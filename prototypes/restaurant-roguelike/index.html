@@ -772,7 +772,7 @@ DATA.objects.forEach(function(o){ OBJ[o.id] = o; });
 DATA.combos.forEach(function(c){ CB[c.id] = c; });
 DATA.events.day.forEach(function(e){ EV.day[e.id] = e; });
 DATA.events.eve.forEach(function(e){ EV.eve[e.id] = e; });
-(function(){ function tf(s){ return typeof s === 'string' ? String(s).replace(/긍정 시너지·시너지/g, '긍정 시너지').replace(/긍정 시너지와 시너지/g, '긍정 시너지').replace(/시너지/g, '시너지').replace(/시너지/g, '시너지') : s; }
+(function(){ var KO='\uCF64\uBCF4', JO='\uC870\uD569'; function tf(s){ return typeof s === 'string' ? String(s).replace(new RegExp('긍정 '+KO+'·시너지','g'), '긍정 시너지').replace(new RegExp('긍정 '+KO+'와 시너지','g'), '긍정 시너지').replace(new RegExp(KO,'g'), '시너지').replace(new RegExp(JO,'g'), '시너지') : s; }
 (DATA.objects || []).forEach(function(o){ if(o.desc) o.desc = tf(o.desc); if(o.short) o.short = tf(o.short); if(Array.isArray(o.tags)) o.tags = o.tags.map(tf); });
 (DATA.unlockDefs || []).forEach(function(d){ if(d.label) d.label = tf(d.label); if(d.desc) d.desc = tf(d.desc); if(d.name) d.name = tf(d.name); });
 })();
