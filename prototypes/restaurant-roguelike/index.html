@@ -491,6 +491,159 @@ h4.cat{font-size:12px;margin:9px 0 4px}
 .hintcard{padding:9px 12px;margin-top:8px}
 .hintcard .hrow .hv{font-size:19px}
 .swap-item{min-height:44px;padding:6px 9px;font-size:13px}
+:root{
+--c-axis:#2F6690; --c-axis-bg:#E9F1F7;
+--a-axis:#B85C38; --a-axis-bg:#F9ECE6; --a-ink:#8E3F22;
+--d-up:#1E6B36; --d-dn:#B3261E;
+}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top,0px);touch-action:manipulation;overscroll-behavior-y:none;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation}
+.hdr-row .qbtn{margin-left:auto;flex:none;width:44px;height:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line-d);background:var(--paper2);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer;padding:0;line-height:1}
+.hdr-row .hdr-day{margin-left:0}
+.hdr-row{align-items:center}
+.hdr-sign{overflow:hidden;text-overflow:ellipsis}
+.cat-menu{--cc:#7A560C;--cb:#FBF0D9;--ct:#B8891E}
+.cat-promo{--cc:#5B4894;--cb:#EFEAF8;--ct:#7A64B8}
+.cat-staff{--cc:#276B47;--cb:#E6F1E9;--ct:#3E8B62}
+.cat-decor{--cc:#963D5F;--cb:#F7E8EE;--ct:#B4587C}
+.cat-equip{--cc:#48596E;--cb:#EAEEF4;--ct:#62748C}
+.cat-op{--cc:#1B6460;--cb:#E2F0EF;--ct:#2C8480}
+.sumsticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:5px 8px 4px;margin:0 0 6px;box-shadow:0 2px 0 rgba(46,34,27,.16);min-height:44px}
+.sumbody{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sumline{display:flex;align-items:stretch;gap:6px;min-width:0}
+.sumline.half .snv,.sumline.foot .snv{font-size:12.5px}
+.sumline.half .snl,.sumline.foot .snl{font-size:9.5px}
+.sumline.half .dl,.sumline.foot .dl{font-size:9.5px}
+.slab{flex:none;width:26px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#FFF6E4;background:var(--ink);border-radius:5px}
+.sn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.snl{font-size:10px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snv{font-family:var(--mono);font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;white-space:nowrap;display:block}
+.sn .dl{font-family:var(--mono);font-size:10.5px;font-weight:800;line-height:1.25;white-space:nowrap;display:block;min-height:13px}
+.dl.up{color:var(--d-up)}
+.dl.dn{color:var(--d-dn)}
+.dl.empty{visibility:hidden}
+@media (max-width:370px){
+.snv{font-size:13px}
+.sumline.half .snv,.sumline.foot .snv{font-size:11.5px}
+}
+.dchip,.deltaline{display:none!important}
+.ctxbar{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:0 0 2px;padding:4px 10px;border:1.5px solid var(--line-d);border-radius:10px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.ctxbar:active{background:var(--paper2)}
+.ctxbar .ctx-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctxbar .ctx-ar{flex:none;color:var(--ink2)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
+.slot{position:relative;min-height:46px;border-radius:9px;border:1.5px dashed var(--line-d);background:transparent;color:var(--ink3);font-size:11px;display:flex;align-items:center;gap:3px;padding:7px 4px 3px 5px;text-align:left;font-weight:700;min-width:0;overflow:hidden}
+.slot.fill{border-style:solid;border-color:var(--cc);background:var(--cb);color:var(--ink);cursor:pointer}
+.slot.fill .sb{position:absolute;left:0;right:0;top:0;height:4px;background:var(--ct)}
+.slot .si{flex:none;font-size:12px;line-height:1}
+.slot .sl{flex:1;min-width:0;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.ac-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:44px;margin:2px 0 0;min-width:0}
+.cbchip{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;border:1.5px solid;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cbchip:active{filter:brightness(.94)}
+.cbchip.tag{background:#E7E1F0;color:#3D2F58;border-color:#A79BC0}
+.cbchip.sig{background:#F3E3B4;color:#4A3607;border-color:#B08A25}
+.cbchip.neg{background:#F1DBD3;color:#6B271D;border-color:#C08E81}
+.cbchip.unk{background:var(--paper2);color:var(--ink2);border-color:var(--line-d);border-style:dashed}
+.ac-none{font-size:12px;color:var(--ink3);font-weight:600}
+.presets{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+@media (min-width:700px){.presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sec .legend{margin-left:auto;display:inline-flex;gap:6px;white-space:nowrap}
+.lg{font-size:10px;font-weight:800;white-space:nowrap}
+.lg.c{color:var(--c-axis)}
+.lg.a{color:var(--a-ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.card{display:flex;flex-direction:column;width:100%;min-width:0;text-align:left;background:var(--cb,#FBF6EA);border:1.5px solid var(--line-d);border-radius:10px;color:var(--ink);position:relative;min-height:44px}
+.card .cband{position:absolute;left:0;right:0;top:0;height:4px;background:var(--ct,#B4A187);border-radius:9px 9px 0 0;pointer-events:none}
+.card.on{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc) inset}
+.card.dim{opacity:.55}
+.card-main{display:block;width:100%;min-width:0;text-align:left;background:none;border:0;padding:9px 8px 8px 10px;color:inherit;cursor:pointer;min-height:56px;flex:1}
+.card-main:active{transform:none;background:rgba(46,34,27,.06)}
+.c-cat{display:flex;align-items:center;gap:4px;min-height:14px;padding-right:38px}
+.catlbl{font-size:10px;font-weight:800;color:var(--cc,#5A4A3E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.c-name{font-size:14.5px;font-weight:800;line-height:1.25;margin-top:2px;padding-right:38px;overflow-wrap:anywhere;word-break:keep-all}
+.card-info{position:absolute;top:0;right:0;width:44px;height:44px;min-height:44px;line-height:44px;padding:0;text-align:center;font-size:10px;font-weight:800;color:var(--ink2);background:none;border:0;border-left:1px dashed var(--line-d);border-radius:0 9px 0 0;cursor:pointer}
+.card-info:active{background:rgba(46,34,27,.08)}
+.c-fxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.axb{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:6px;white-space:nowrap;border:1px solid}
+.axb.c{background:var(--c-axis-bg);color:var(--c-axis);border-color:#9DBAD0}
+.axb.a{background:var(--a-axis-bg);color:var(--a-ink);border-color:#D9A88F}
+.axb.sm{font-size:10.5px;padding:0 5px}
+.c-gam{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px;background:none;border:0;border-radius:0;padding:0;align-self:auto}
+.c-gam .gdie{font-family:var(--mono);font-size:10.5px;font-weight:800;color:#6A4A0C;background:#F6E7BB;border:1px dashed #B08A25;border-radius:5px;padding:0 5px;white-space:nowrap;line-height:1.55}
+.c-gam .gfail{font-size:10px;font-weight:700;color:#7A2A1D;white-space:nowrap}
+.c-gam .gd-txt{font-family:var(--mono);font-size:12px;font-weight:700;color:#3A2B20;line-height:1.5;overflow-wrap:anywhere}
+.c-tags{margin-top:4px;font-size:10.5px;color:var(--ink3);line-height:1.4;overflow-wrap:anywhere}
+.pairrow{margin-top:3px}
+.pair{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;line-height:1.65;white-space:nowrap}
+.pair.syn{background:#E3EFDD;color:#1F4A2E;border:1px solid #6E9A76}
+.pair.neg{background:#F1DBD3;color:#7A2A1D;border:1px solid #C08E81}
+.card .st{left:8px;right:auto;top:-8px;z-index:2;background:var(--ink);color:#FFF6E4;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;letter-spacing:.3px}
+@media (min-width:700px){
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slots{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+#popup{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(46,34,27,.48);padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+#popup.show{display:flex}
+.pop-card{width:100%;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--paper);border:3px double var(--mustard-d);border-radius:16px;padding:14px 14px 16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);overflow-wrap:anywhere;animation:none}
+.pop-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pop-card .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--mustard-d);color:#FFF6E0;border-radius:999px;padding:2px 10px}
+.pop-card .badge.neg{background:var(--brick-d);color:#FFF6E4}
+.pop-card .badge.tag{background:#463877;color:#FFF6E4}
+.pop-card .badge.obj{background:#3B5570;color:#FFF6E4}
+.pop-idx{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--ink2)}
+.pop-subj{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0 14px;max-width:100%;min-width:0}
+.psub{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;padding:5px 10px;border-radius:10px;border:2px solid var(--line-d);background:var(--paper);font-size:12.5px;font-weight:800;line-height:1.25;text-align:left;overflow-wrap:anywhere;animation:psubflash .7s ease-out 1}
+.psub .psic{flex:none;font-size:14px}
+.psub .psl{min-width:0}
+.psub.ps-card{border-color:#B08A25;background:#FFF8E2;color:#3B2C08}
+.psub.ps-obj{border-color:#4A6B8A;background:#EAF1F8;color:#1F3C57}
+.psub.ps-cond{border-color:#7A5AA6;background:#F1ECF8;color:#3D2F58}
+.psub.ps-ev{border-color:#C08E81;background:#F9ECE6;color:#6B271D}
+.psub.ps-evturn{border-color:#C08E81;background:#F9ECE6;color:#6B271D}
+.psub.ps-weather{border-color:#4A6B8A;background:#E9F1F7;color:#234A68}
+.psub.ps-combo{border-color:#B08A25;background:#FBF0D9;color:#4A3607}
+.psub.ps-big{border-color:#B08A25;background:#F3E3B4;color:#4A3607}
+.psub.ps-tag{border-color:#A79BC0;background:#E7E1F0;color:#3D2F58}
+.psub-plus{flex:none;font-family:var(--mono);font-size:16px;font-weight:800;color:var(--ink2)}
+@keyframes psubflash{0%{box-shadow:0 0 0 0 rgba(232,160,0,.95);background-color:#FFE9A8}35%{box-shadow:0 0 0 5px rgba(232,160,0,.75);background-color:#FFE9A8}100%{box-shadow:0 0 0 0 rgba(232,160,0,0)}}
+.flashhl{animation:subjbg .8s ease-out 1}
+@keyframes subjbg{0%{box-shadow:0 0 0 3px rgba(232,160,0,.95)}60%{box-shadow:0 0 0 3px rgba(232,160,0,.55)}100%{box-shadow:0 0 0 3px rgba(232,160,0,0)}}
+.pop-card .nm{font-family:var(--sign);font-size:26px;margin-top:4px;color:var(--ink);letter-spacing:.5px;line-height:1.2}
+.pop-comp{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.pop-card .ds{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.45}
+.pop-card .efs{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:100%}
+.pop-card .efs .ef{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:center}
+.pop-next{margin-top:12px}
+.modal-card{max-width:min(420px,calc(100vw - 24px))}
+.r-h{font-family:var(--sign);font-size:20px;letter-spacing:.4px}
+.rules{margin-top:4px}
+.rules ul{margin:0;padding:0;list-style:none}
+.rules li{font-size:12.5px;line-height:1.5;padding:4px 0 4px 14px;position:relative}
+.rules li:before{content:'';position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mustard-d)}
+.kclist{margin-top:2px}
+.kcl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.kcl:last-child{border-bottom:0}
+.kc-b{font-size:10.5px;font-weight:800;border-radius:5px;padding:0 5px;line-height:1.7;white-space:nowrap}
+.kc-b.syn{background:#E3EFDD;color:#1F4A2E;border:1px solid #6E9A76}
+.kc-b.neg{background:#F1DBD3;color:#7A2A1D;border:1px solid #C08E81}
+.kcl b{font-weight:800}
+.kc-comp{color:var(--ink2);font-size:11.5px}
+.modal-card .c-top .c-name{padding-right:0}
+.modal-card .c-gam .gd-txt{font-size:12.5px}
+.dsec{margin:10px 0 4px}
+.modal-card .c-fxs{margin-top:2px}
+.modal-card .c-tags{margin-top:2px;font-size:11.5px}
+.fc span{white-space:normal;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.card-main:active,.btn:not(:disabled):active,.tn-btn:active{transform:none}
+.btn:not(:disabled):active{filter:brightness(.92)}
+.tn-btn:active{background:var(--paper2)}
+.stamp{transform:none}
+.cas-step.pop{animation:stepfade .22s ease-out both}
+.cas-total.pop{animation:totalfade .32s ease-out both}
+@keyframes stepfade{from{opacity:0}to{opacity:1}}
+@keyframes totalfade{from{opacity:.2}to{opacity:1}}
+.nv.up,.nv.dn{animation:none}
 </style>
 </head>
 <body>
@@ -508,7 +661,7 @@ h4.cat{font-size:12px;margin:9px 0 4px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = '0.3.1';
+var APP_VERSION = '0.4.0';
 var DATA = JSON.parse(document.getElementById('rr-data').textContent);
 var C = {}, CONDS = {}, BIGS = {}, OBJ = {}, CB = {}, EV = {day:{}, eve:{}};
 DATA.cards.forEach(function(c){ C[c.id] = c; });
@@ -520,13 +673,32 @@ DATA.events.day.forEach(function(e){ EV.day[e.id] = e; });
 DATA.events.eve.forEach(function(e){ EV.eve[e.id] = e; });
 var BASE = DATA.base, LIM = DATA.limits, GOAL = DATA.goal, GRAND = Math.round(GOAL * DATA.grandMul);
 var VARS = DATA.vars, HINTP = DATA.hint, RPC = DATA.rp;
-var RUN_DAYS = 7, DEPLOY_N = 6, PICK_N = 10, MAX_DECK = 16;
+var RUN_DAYS = 7, DEPLOY_N = 6, PICK_N = 10, MAX_DECK = 16, MAX_SWAP = 3;
 var REVEAL_MS = 360;
 var CAT_ORDER = ['menu','promo','staff','decor','equip','op'];
 var LS = {run:'rr_run', meta:'rr_meta', dex:'rr_dex', stats:'rr_stats', ver:'rr_ver'};
 try{
 if(localStorage.getItem(LS.ver) !== APP_VERSION){
-[LS.run, LS.meta, LS.dex, LS.stats].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+try{
+var rawOld = localStorage.getItem(LS.run);
+if(rawOld){
+var oldRun = JSON.parse(rawOld);
+if(oldRun && oldRun.v === 3 && oldRun.dayState){
+var dsO = oldRun.dayState;
+if(!Array.isArray(dsO.midOut)) dsO.midOut = [];
+if(!Array.isArray(dsO.midIn)) dsO.midIn = [];
+if(!Array.isArray(dsO.swaps)) dsO.swaps = dsO.swap ? [dsO.swap] : [];
+delete dsO.swap; delete dsO.selOut; delete dsO.selIn;
+(oldRun.history || []).forEach(function(rec){
+if(!Array.isArray(rec.swaps)) rec.swaps = rec.swap ? [rec.swap] : [];
+delete rec.swap;
+});
+localStorage.setItem(LS.run, JSON.stringify(oldRun));
+} else {
+localStorage.removeItem(LS.run);
+}
+}
+}catch(e){ try{ localStorage.removeItem(LS.run); }catch(e2){} }
 localStorage.setItem(LS.ver, APP_VERSION);
 }
 }catch(e){}
@@ -845,11 +1017,12 @@ var pRd = pick(VARS.pRainDay), pRe = pick(VARS.pRainEve);
 var rd = rnd() < pRd, re = rnd() < pRe;
 var eDay = rollEvent('day', F), eEve = rollEvent('eve', F);
 run.dayState = {cond:cond.id, pRd:pRd, pRe:pRe, rd:rd, re:re, eDay:eDay, eEve:eEve, hint:null,
-deploy:[], deploy2:null, swap:null, selOut:null, selIn:null, res1:null, res2:null,
+deploy:[], deploy2:null, swaps:[], midOut:[], midIn:[], res1:null, res2:null,
 reveals:{lunch:0, eve:0}};
 run.usedConds.push(cond.id);
 run.phase = 'prep';
 run.offers = null;
+deltaState = null; hlCard = null;
 pushEvent({d:d, t:'day_start', cond:cond.id, forecast:{pRd:pRd, pRe:pRe}, rd:rd, re:re, eDay:eDay, eEve:eEve,
 bigday: (d >= 3 ? run.bigday : null)});
 }
@@ -864,7 +1037,8 @@ else {
 if(ds.deploy.length >= DEPLOY_N){ flashToast('배치는 ' + DEPLOY_N + '장까지예요. 먼저 한 장을 빼 주세요.'); return; }
 ds.deploy.push(id);
 }
-pulse = {until: Date.now() + 560, prev: prev, mode: 'prep'};
+hlCard = id;
+setDelta('prep:' + run.day, prev);
 saveRun(); render();
 sfx(added ? 'add' : 'remove');
 }
@@ -892,13 +1066,17 @@ pushEvent({d:run.day, t:'half', half:1, deploy:ds.deploy.slice(), c:res.c, a:res
 rolls:rolls, rain:ds.rd, ev:ds.eDay, combos:res.comboIds.slice()});
 saveRun(); render();
 scheduleReveal();
-presentCombos(res.comboIds);
+presentCombos(res, ds.deploy.slice());
 }
 function toMid(){
 if(run.phase !== 'lunch') return;
 clearRevealTimer();
+closePopup();
 var ds = run.dayState;
 ds.reveals.lunch = 5;
+if(!ds.midOut) ds.midOut = [];
+if(!ds.midIn) ds.midIn = [];
+deltaState = null; hlCard = null;
 if(!ds.hint){
 var F = objFlags();
 var acc = F.hintAcc;
@@ -919,40 +1097,61 @@ pushEvent({d:run.day, t:'hint', weather:wLevel, event:eLevel, weatherAcc:acc});
 run.phase = 'mid';
 saveRun(); render();
 }
-function swappedLineup(){
+function midLineup(){
 var ds = run.dayState;
-if(ds.selOut == null || ds.selIn == null) return null;
-return ds.deploy.map(function(x){ return x === ds.selOut ? ds.selIn : x; });
+var out = ds.midOut || [], inn = ds.midIn || [];
+var base = ds.deploy.filter(function(x){ return out.indexOf(x) < 0; });
+return base.concat(inn);
 }
-function selSwap(kind, id){
+function toggleMidSel(kind, id){
 if(run.phase !== 'mid') return;
 var ds = run.dayState;
-var prev = summaryStats(swappedLineup() || ds.deploy);
+if(!ds.midOut) ds.midOut = [];
+if(!ds.midIn) ds.midIn = [];
+var prev = summaryStats(midLineup());
 if(kind === 'out'){
-ds.selOut = (ds.selOut === id) ? null : id;
-if(ds.selOut === null) ds.selIn = null;
-} else {
-ds.selIn = (ds.selIn === id) ? null : id;
+var i = ds.midOut.indexOf(id);
+if(i >= 0) ds.midOut.splice(i, 1);
+else {
+if(ds.midOut.length >= MAX_SWAP){ flashToast('교체는 최대 ' + MAX_SWAP + '장까지예요.'); return; }
+ds.midOut.push(id);
 }
-pulse = {until: Date.now() + 560, prev: prev, mode: 'mid'};
+} else {
+var j = ds.midIn.indexOf(id);
+if(j >= 0) ds.midIn.splice(j, 1);
+else {
+if(ds.midIn.length >= MAX_SWAP){ flashToast('교체는 최대 ' + MAX_SWAP + '장까지예요.'); return; }
+ds.midIn.push(id);
+}
+}
+hlCard = id;
+setDelta('mid:' + run.day, prev);
 saveRun(); render();
 sfx('swap');
 }
-function canConfirmSwap(){ return run.dayState.selOut != null && run.dayState.selIn != null; }
-function startEvening(doSwap){
+function canConfirmSwap(){
+var ds = run.dayState;
+var out = ds.midOut || [], inn = ds.midIn || [];
+return out.length === inn.length;
+}
+function startEvening(){
 if(run.phase !== 'mid') return;
 var ds = run.dayState, F = objFlags();
+var out = ds.midOut || [], inn = ds.midIn || [];
+if(out.length !== inn.length) return;
 var dep2;
-if(doSwap){
-if(!canConfirmSwap()) return;
-dep2 = swappedLineup();
-ds.swap = {out:ds.selOut, in:ds.selIn};
-pushEvent({d:run.day, t:'swap', out:ds.selOut, in:ds.selIn});
+ds.swaps = [];
+if(out.length > 0){
+dep2 = midLineup();
+for(var i = 0; i < out.length; i++){
+ds.swaps.push({out:out[i], in:inn[i]});
+pushEvent({d:run.day, t:'swap', out:out[i], in:inn[i]});
+}
 } else {
 dep2 = ds.deploy.slice();
-ds.swap = null;
 pushEvent({d:run.day, t:'swap', out:null, in:null});
 }
+deltaState = null; hlCard = null;
 ds.deploy2 = dep2;
 var rolls = {};
 dep2.forEach(function(id){
@@ -971,11 +1170,13 @@ pushEvent({d:run.day, t:'half', half:2, deploy:dep2.slice(), c:res.c, a:res.a, r
 rolls:rolls, rain:ds.re, ev:ds.eEve, combos:res.comboIds.slice()});
 saveRun(); render();
 scheduleReveal();
-presentCombos(res.comboIds);
+presentCombos(res, dep2.slice());
 }
 function toReceipt(){
 if(run.phase !== 'eve') return;
 clearRevealTimer();
+closePopup();
+deltaState = null; hlCard = null;
 var ds = run.dayState;
 var rev = ds.res1.rev + ds.res2.rev;
 run.cum += rev;
@@ -989,12 +1190,12 @@ x.count++;
 }
 fold(ds.res1.comboIds); fold(ds.res2.comboIds);
 var rec = {day:run.day, cond:ds.cond, rev:rev, cum:run.cum, half1:ds.res1.rev, half2:ds.res2.rev,
-swap: ds.swap, bigday: (run.day === RUN_DAYS ? run.bigday : null),
+swaps: (ds.swaps || []).slice(), bigday: (run.day === RUN_DAYS ? run.bigday : null),
 comboAgg: Object.keys(agg).map(function(k){ return agg[k]; }),
 newDex: (ds.res1.newDex || []).concat(ds.res2.newDex || [])};
 run.history.push(rec);
 pushEvent({d:run.day, t:'day_end', rev:rev, cum:run.cum, half1:ds.res1.rev, half2:ds.res2.rev,
-combos: rec.comboAgg.map(function(x){ return {id:x.id, kind:x.kind, pos:x.pos, n:x.count}; }), swap:ds.swap});
+combos: rec.comboAgg.map(function(x){ return {id:x.id, kind:x.kind, pos:x.pos, n:x.count}; }), swaps: rec.swaps});
 run.phase = 'receipt';
 saveRun(); render();
 }
@@ -1076,8 +1277,8 @@ run.phase = 'final';
 saveRun(); render();
 }
 function toFinal(){ if(run.phase === 'final') return; grantRunEnd(false); }
-function abandonRun(){ if(!run || run.phase !== 'prep') return; grantRunEnd(true); }
-function newRun(){ try{ localStorage.removeItem(LS.run); }catch(e){} run = null; titleSel = []; render(); }
+function abandonRun(){ if(!run || run.phase !== 'prep') return; closePopup(); deltaState = null; hlCard = null; grantRunEnd(true); }
+function newRun(){ try{ localStorage.removeItem(LS.run); }catch(e){} run = null; titleSel = []; deltaState = null; hlCard = null; closePopup(); render(); }
 var titleSel = [];
 try{ var ts = sessionStorage.getItem('rr_title_sel'); if(ts) titleSel = JSON.parse(ts) || []; }catch(e){}
 function saveTitleSel(){ try{ sessionStorage.setItem('rr_title_sel', JSON.stringify(titleSel)); }catch(e){} }
@@ -1117,29 +1318,215 @@ setTimeout(function(){ flashToast(it.text, it.cls, it.life); }, t);
 t += (it.life || 520) + 40;
 });
 }
-function showPopup(cb){
-var pop = document.getElementById('popup');
-pop.innerHTML = '<div class="pop-card"><span class="badge">' + (cb.major ? '✦ 주요 시그니처 콤보 ✦' : '✦ 시그니처 콤보 ✦') + '</span><div class="nm">' + cb.name + '</div>' +
-'<div class="ds">' + (cb.desc || '') + '</div><div class="efs"><span class="ef plus">' + effText(comboBaseEff(cb, 0)) + '</span></div></div>' +
-'<div class="pop-tip">탭해서 닫기</div>';
-pop.classList.add('show');
-clearTimeout(pop._t);
-pop._t = setTimeout(closePopup, 1500);
+var popQ = null;
+function subj(cls, icon, label, key){ return {cls:cls, icon:icon, label:label, key:key || ''}; }
+function popKindLabel(cb){
+if(cb.kind === 'tag') return '🔥 태그 콤보';
+if(cb.pos) return cb.major ? '✦ 주요 시그니처 콤보' : '✦ 시그니처 콤보';
+return '⚠ 상충';
 }
-function closePopup(){ var pop = document.getElementById('popup'); pop.classList.remove('show'); pop.innerHTML = ''; }
-function presentCombos(ids){
-var list = (ids || []).map(function(id){ return CB[id]; }).filter(Boolean);
-if(!list.length) return;
-var toasts = [], popups = [];
-list.forEach(function(cb){
-if(!cb.pos) toasts.push({text:'⚠ 상충 「' + cb.name + '」', cls:'neg', life: 900});
-else if(cb.kind === 'tag') toasts.push({text:'🔖 태그 콤보 「' + cb.name + '」 발동!', cls:'tag', life: 520});
-else popups.push(cb);
+function comboEffText(cb){
+var t1 = effText(comboBaseEff(cb, 1)), t2 = effText(comboBaseEff(cb, 2));
+return (t1 === t2) ? (t1 || '효과 없음') : ('점심 ' + (t1 || '없음') + ' / 저녁 ' + (t2 || '없음'));
+}
+function comboSubjectChips(cb, lineup){
+var ids = lineup || [];
+if(cb.kind === 'tag'){
+var hit = ids.filter(function(i){ return C[i].tags.indexOf(cb.tag) >= 0; });
+if(!hit.length) hit = DATA.cards.filter(function(c){ return c.tags.indexOf(cb.tag) >= 0; }).map(function(c){ return c.id; }).slice(0, cb.need);
+return hit.map(function(i){ return subj('card', C[i].icon, C[i].name, 'card:' + i); });
+}
+return (cb.ids || []).map(function(i){ return subj('card', C[i].icon, C[i].name, 'card:' + i); });
+}
+function comboPopupItem(cb, lineup){
+var subs = comboSubjectChips(cb, lineup);
+var keys = subs.map(function(x){ return x.key; }).filter(Boolean);
+keys.push('cb:' + cb.id);
+return {kind:'combo', badge:popKindLabel(cb), bcls:(cb.kind === 'tag' ? ' tag' : (cb.pos ? '' : ' neg')), pos:!!cb.pos,
+title:cb.name, comp:(cb.kind === 'tag' ? ('#' + cb.tag + ' 태그 카드 ' + cb.need + '장 이상') : ''),
+desc:cb.desc || '', eff:comboEffText(cb), subjects:subs, keys:keys};
+}
+function effTextFromPack(p){
+var out = [];
+if(p.c) out.push('손님 ' + (p.c > 0 ? '+' : '-') + numFmt(Math.abs(p.c)));
+if(p.a) out.push('객단가 ' + (p.a > 0 ? '+₩' : '-₩') + numFmt(Math.abs(p.a)));
+if(p.pc) out.push('손님 ' + pctU(p.pc));
+if(p.pa) out.push('객단가 ' + pctU(p.pa));
+return out.join(' · ') || '변화 없음';
+}
+function buildCondCardPopups(res, lineup){
+var out = [], e2 = res.steps[2];
+if(!e2 || !e2.tagHits || !e2.tagHits.length) return out;
+var cond = CONDS[e2.condId];
+var ids = lineup || [];
+var subs = [subj('cond', cond.icon, cond.name, 'cond:' + cond.id)];
+var effs = [], keys = ['cond:' + cond.id];
+e2.tagHits.forEach(function(th){
+var hit = ids.filter(function(i){ return C[i].tags.indexOf(th.tag) >= 0; });
+hit.forEach(function(i){
+var dup = subs.some(function(x){ return x.key === 'card:' + i; });
+if(!dup){ subs.push(subj('card', C[i].icon, C[i].name, 'card:' + i)); keys.push('card:' + i); }
 });
-if(toasts.length) queueToasts(toasts);
-var delay = toasts.length ? toasts.reduce(function(s, x){ return s + x.life + 40; }, 0) : 60;
-popups.forEach(function(cb, i){ setTimeout(function(){ if(run && (run.phase === 'lunch' || run.phase === 'eve')) showPopup(cb); }, delay + i * 1550); });
+effs.push('#' + th.tag + ' 카드 ' + th.n + '장 합계 — ' + effTextFromPack(th.eff));
+keys.push('tag:' + th.tag);
+});
+out.push({kind:'cond', badge:'🎯 사정 × 카드', bcls:' obj', pos:true, title:cond.name,
+subjects:subs, desc:cond.text, eff:effs.join(' · '), keys:keys});
+return out;
 }
+function buildObjPopups(res){
+var out = [], F = objFlags(), st = res.steps;
+if(st[0] && st[0].items){
+var lk = st[0].items.filter(function(it){ return it.luck; });
+if(lk.length){
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'행운의 복주머니',
+subjects:[subj('obj', '🎁', '행운의 복주머니', 'obj:o_luck')].concat(lk.map(function(it){ return subj('card', C[it.id].icon, it.name, 'card:' + it.id); })),
+desc:'확률형 카드의 성공 확률이 +' + Math.round(F.luck * 100) + '%p 올라가요.',
+eff:lk.map(function(it){ return it.name + ' ' + pct0(it.pBase) + ' → ' + pct0(it.p); }).join(' · '),
+keys:['obj:o_luck'].concat(lk.map(function(it){ return 'card:' + it.id; }))});
+}
+}
+if(st[1] && st[1].rain && st[1].mitigated){
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'슈퍼컴퓨터',
+subjects:[subj('obj', '🖥️', '슈퍼컴퓨터', 'obj:o_superpc'), subj('weather', '🌧️', '비 오는 날', 'weather:rain')],
+desc:'비로 인한 손님 감소를 ' + Math.round(st[1].rainMitig * 100) + '% 완화해요.',
+eff:'손님 ' + pctU(st[1].rawPct) + ' → ' + pctU(st[1].effPct),
+keys:['obj:o_superpc', 'weather:rain']});
+}
+var e2 = st[2];
+if(e2){
+var infSubs = [], infEffs = [], infKeys = [];
+if(e2.condMitigated){
+var cd = CONDS[e2.condId];
+infSubs.push(subj('cond', cd.icon, cd.name, 'cond:' + cd.id));
+infEffs.push(cd.name + ' ' + effTextFromPack(e2.condPack.raw) + ' → ' + effTextFromPack(e2.condPack.eff));
+infKeys.push('cond:' + cd.id);
+}
+(e2.tagHits || []).forEach(function(th){
+if(!th.mitigated) return;
+infSubs.push(subj('tag', '#', th.tag, 'tag:' + th.tag));
+infEffs.push('#' + th.tag + ' ' + effTextFromPack(th.raw) + ' → ' + effTextFromPack(th.eff));
+infKeys.push('tag:' + th.tag);
+});
+if(e2.evMitigated){
+var evd = EV[res.half === 1 ? 'day' : 'eve'][e2.evId];
+infSubs.push(subj('ev', evd.icon, evd.name, 'ev:' + evd.id));
+infEffs.push(evd.name + ' ' + effTextFromPack(e2.evPack.raw) + ' → ' + effTextFromPack(e2.evPack.eff));
+infKeys.push('ev:' + evd.id);
+}
+if(infSubs.length){
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'동네 정보통',
+subjects:[subj('obj', '📻', '동네 정보통', 'obj:o_info')].concat(infSubs),
+desc:'가게 사정·돌발·태그 악재 효과를 ' + String(Math.round(e2.condNeg * 100)) + '% 완화해요.',
+eff:infEffs.join(' · '), keys:['obj:o_info'].concat(infKeys)});
+}
+if(e2.bigId && e2.bigAdded > 0){
+var bg = BIGS[e2.bigId];
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'황금 메뉴판',
+subjects:[subj('obj', '🏅', '황금 메뉴판', 'obj:o_goldmenu'), subj('big', bg.icon, '대목 날 · ' + bg.name, 'big:' + bg.id)],
+desc:'대목 날 비율 보너스에 +' + e2.bigAdded + ' 를 더해요.',
+eff:(e2.bigAxis === 'c' ? '손님 ' : '객단가 ') + pctU(e2.bigPct) + ' → ' + pctU(e2.bigPctEff),
+keys:['obj:o_goldmenu', 'big:' + bg.id]});
+}
+}
+if(st[3] && st[3].items){
+var noteCbs = [], noteEffs = [], cctvCbs = [], cctvEffs = [], snsCbs = [], snsEffs = [];
+st[3].items.forEach(function(it){
+var cb = CB[it.id]; if(!cb) return;
+var cbIcon = cb.kind === 'tag' ? '🔥' : (cb.pos ? '✦' : '⚠');
+var cbSub = subj('combo', cbIcon, cb.name, 'cb:' + it.id);
+var rawT = effTextFromPack(packOfEff(it.rawEff)), effT = effTextFromPack(packOfEff(it.eff));
+if(it.boosted > 0 && F.comboBonus > 0){ noteCbs.push(cbSub); noteEffs.push(cb.name + ' ' + rawT + ' → ' + effT); }
+if(it.boosted > 0 && cb.sns && F.snsBoost > 0){ snsCbs.push(cbSub); snsEffs.push(cb.name + ' ' + rawT + ' → ' + effT); }
+if(it.reduced > 0){ cctvCbs.push(cbSub); cctvEffs.push(cb.name + ' ' + rawT + ' → ' + effT); }
+});
+if(noteCbs.length){
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'경영 노트',
+subjects:[subj('obj', '📓', '경영 노트', 'obj:o_note')].concat(noteCbs),
+desc:'긍정 콤보 효과를 ' + pctU(F.comboBonus) + ' 강화해요.',
+eff:noteEffs.join(' · '), keys:['obj:o_note'].concat(noteCbs.map(function(x){ return x.key; }))});
+}
+if(cctvCbs.length){
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'CCTV 카메라',
+subjects:[subj('obj', '📹', 'CCTV 카메라', 'obj:o_cctv')].concat(cctvCbs),
+desc:'상충 페널티를 ' + String(Math.round(F.conflictRed * 100)) + '% 경감해요.',
+eff:cctvEffs.join(' · '), keys:['obj:o_cctv'].concat(cctvCbs.map(function(x){ return x.key; }))});
+}
+if((e2 && e2.snsEvtBoost > 0) || snsCbs.length){
+var snsSubs = [subj('obj', '📡', 'SNS 트렌드 모니터', 'obj:o_snsmon')], snsDesc = [], snsAll = [];
+if(e2 && e2.snsEvtBoost > 0){
+snsSubs.push(subj('evturn', '🎉', '돌발 이벤트', 'evturn'));
+snsDesc.push('좋은 돌발 가중 ' + pctU(e2.snsEvtBoost));
+snsAll.push('좋은 돌발 확률 ' + pct0(eventForecast(res.half === 1 ? 'day' : 'eve', F).good));
+}
+if(snsCbs.length){
+snsSubs = snsSubs.concat(snsCbs);
+snsDesc.push('SNS 콤보 효과 ' + pctU(F.snsBoost) + ' 강화');
+snsAll = snsAll.concat(snsEffs);
+}
+out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'SNS 트렌드 모니터',
+subjects:snsSubs, desc:snsDesc.join(' · ') + '.', eff:snsAll.join(' · '),
+keys:['obj:o_snsmon'].concat(snsCbs.map(function(x){ return x.key; }))});
+}
+}
+return out;
+}
+function flashSubj(keys){
+if(!keys || !keys.length) return;
+try{
+keys.forEach(function(k){
+var els = document.querySelectorAll('[data-subj="' + k + '"]');
+for(var i = 0; i < els.length; i++){
+(function(el){
+el.classList.remove('flashhl'); void el.offsetWidth; el.classList.add('flashhl');
+setTimeout(function(){ el.classList.remove('flashhl'); }, 820);
+})(els[i]);
+}
+});
+}catch(e){}
+}
+function psubHtml(s){
+return '<span class="psub ps-' + s.cls + '">' + (s.icon ? '<span class="psic" aria-hidden="true">' + s.icon + '</span>' : '') + '<span class="psl">' + s.label + '</span></span>';
+}
+function showPopupStep(){
+var pop = document.getElementById('popup');
+if(!popQ || popQ.idx >= popQ.list.length){ closePopup(); return; }
+var it = popQ.list[popQ.idx];
+var total = popQ.list.length;
+var last = popQ.idx === total - 1;
+var subjHtml = it.subjects.map(function(s, i){
+return (i ? '<span class="psub-plus" aria-hidden="true">+</span>' : '') + psubHtml(s);
+}).join('');
+pop.innerHTML = '<div class="pop-card" role="dialog" aria-label="' + it.title + '">' +
+'<div class="pop-top"><span class="badge' + (it.bcls || '') + '">' + it.badge + '</span>' +
+(total > 1 ? '<span class="pop-idx">' + (popQ.idx + 1) + ' / ' + total + '</span>' : '') + '</div>' +
+'<div class="pop-subj" role="group" aria-label="만난 주체">' + subjHtml + '</div>' +
+'<div class="nm">' + it.title + '</div>' +
+(it.comp ? '<div class="pop-comp">' + it.comp + '</div>' : '') +
+'<div class="ds">' + (it.desc || '') + '</div>' +
+(it.eff ? '<div class="efs"><span class="ef ' + (it.pos ? 'plus' : 'minus') + '">' + it.eff + '</span></div>' : '') +
+'<button type="button" class="btn ' + (it.pos ? 'primary' : '') + ' block pop-next" data-act="popnext">' + (last ? '확인' : '다음 (' + (popQ.idx + 2) + ' / ' + total + ') ▶') + '</button>' +
+'</div>';
+pop.classList.add('show');
+flashSubj(it.keys);
+}
+function presentCombos(res, lineup){
+var list = [];
+(res.comboIds || []).forEach(function(id){ var cb = CB[id]; if(cb) list.push(comboPopupItem(cb, lineup)); });
+list = list.concat(buildCondCardPopups(res, lineup));
+list = list.concat(buildObjPopups(res));
+popQ = null;
+if(!list.length){ closePopup(); return; }
+popQ = {list:list, idx:0};
+showPopupStep();
+}
+function nextPopup(){
+if(!popQ){ closePopup(); return; }
+popQ.idx++;
+if(popQ.idx >= popQ.list.length) closePopup();
+else showPopupStep();
+}
+function closePopup(){ popQ = null; var pop = document.getElementById('popup'); if(pop){ pop.classList.remove('show'); pop.innerHTML = ''; } }
 var mainEl = document.getElementById('main'), hdrEl = document.getElementById('hdr'), barEl = document.getElementById('barin');
 var topEl = document.getElementById('topnav'), ovEl = document.getElementById('ov'), modalEl = document.getElementById('modal');
 var ov = null;
@@ -1154,75 +1541,73 @@ topEl.innerHTML = '<button type="button" class="tn-btn" data-act="openshop"><spa
 function renderHeader(){
 if(!run){ hdrEl.innerHTML = ''; return; }
 var p = pctOfGoal();
-hdrEl.innerHTML = '<div class="hdr-row"><div class="hdr-sign">망한 가게 살리기</div><div class="hdr-day">DAY ' + run.day + ' / ' + RUN_DAYS + '</div></div>' +
+hdrEl.innerHTML = '<div class="hdr-row"><div class="hdr-sign">망한 가게 살리기</div><button type="button" class="qbtn" data-act="rules" aria-label="게임 규칙 보기">?</button><div class="hdr-day">DAY ' + run.day + ' / ' + RUN_DAYS + '</div></div>' +
 '<div class="hdr-goal"><span>누적 <b>' + WON(run.cum) + '</b></span><span>목표 <b>' + WON(GOAL) + '</b></span></div>' +
 '<div class="meter" aria-hidden="true"><i style="width:' + (p * 100).toFixed(1) + '%"></i></div>';
+}
+function fxBadgeList(e, pre, full){
+var out = [];
+if(!e) return out;
+var c = e.c || 0, a = e.a || 0, cm = e.cMul || 1, am = e.aMul || 1;
+if(Math.abs(c) > 1e-9) out.push({axis:'c', txt:(pre || '') + (full ? '손님 ' : '') + (c > 0 ? '+' : '-') + num(Math.abs(c)) + '명'});
+if(Math.abs(a) > 1e-9) out.push({axis:'a', txt:(pre || '') + (full ? '객단가 ' : '') + (a > 0 ? '+' : '-') + '₩' + num(Math.abs(a))});
+if(Math.abs(cm - 1) > 1e-9) out.push({axis:'c', txt:(pre || '') + '손님 ' + pctU(cm - 1)});
+if(Math.abs(am - 1) > 1e-9) out.push({axis:'a', txt:(pre || '') + '객단가 ' + pctU(am - 1)});
+return out;
+}
+function cardFixedBadges(card, full){
+var out = [];
+out = out.concat(fxBadgeList(card.fx, '', full));
+out = out.concat(fxBadgeList(card.fxDay, '점심 ', full));
+out = out.concat(fxBadgeList(card.fxEve, '저녁 ', full));
+return out;
+}
+function cardGambleBadges(card){
+if(!card.gamble) return null;
+var g = card.gamble;
+var pre = (g.when === 'eve' ? '저녁 ' : (g.when === 'day' ? '점심 ' : ''));
+return {p: Math.round(g.p * 100), succ: fxBadgeList(g.succ, pre, false), fail: fxBadgeList(g.fail || {}, pre, false)};
+}
+function badgeHtml(list, sm){
+return list.map(function(b){ return '<span class="axb ' + b.axis + (sm ? ' sm' : '') + '">' + b.txt + '</span>'; }).join('');
 }
 function cardHtml(card, opts){
 opts = opts || {};
 var on = !!opts.on, stamp = opts.stamp || '';
-var cls = 'card' + (on ? ' on' : '') + (opts.dim ? ' dim' : '');
-return '<div class="' + cls + '" data-id="' + card.id + '">' +
+var cls = 'card cat-' + card.cat + (on ? ' on' : '') + (opts.dim ? ' dim' : '');
+var g = cardGambleBadges(card);
+var h = '<div class="' + cls + '" data-id="' + card.id + '">' +
+'<i class="cband" aria-hidden="true"></i>' +
 (on && stamp ? '<span class="st">' + stamp + '</span>' : '') +
-'<button type="button" class="card-main" data-act="' + opts.act + '" data-id="' + card.id + '"' + (opts.dis ? ' disabled' : '') + '>' +
-'<div class="c-top">' + catChip(card.cat) + '<span class="c-name">' + card.name + '</span></div>' +
-'<div class="c-line"><span class="c-fx">' + card.fxText + '</span></div>' +
-(card.gambleText ? '<div class="c-gam">' + card.gambleText + '</div>' : '') +
+'<button type="button" class="card-main" data-act="' + opts.act + '" data-id="' + card.id + '"' + (opts.dis ? ' disabled' : '') + ' aria-label="' + card.name + '">' +
+'<div class="c-cat"><span class="catlbl">' + DATA.cats[card.cat].icon + ' ' + DATA.cats[card.cat].name + '</span></div>' +
+'<div class="c-name">' + card.name + '</div>' +
+(opts.pair ? '<div class="pairrow"><span class="pair ' + opts.pair.kind + '">' + (opts.pair.kind === 'neg' ? '⚠ 상충' : '🔗 시너지') + '</span></div>' : '') +
+'<div class="c-fxs">' + badgeHtml(cardFixedBadges(card, false), false) + '</div>' +
+(g ? '<div class="c-gam"><span class="gdie">🎲' + g.p + '%</span>' + badgeHtml(g.succ, true) + (g.fail.length ? '<span class="gfail">실패 ' + g.fail.map(function(b){ return b.txt; }).join(' ') + '</span>' : '') + '</div>' : '') +
 '<div class="c-tags">' + tagsText(card) + '</div>' +
 '</button>' +
 '<button type="button" class="card-info" data-act="detail" data-id="' + card.id + '" aria-label="' + card.name + ' 자세히">자세히</button>' +
 '</div>';
+return h;
 }
 function catOf(id){ return C[id].cat; }
 function sortByCat(ids){
 return ids.slice().sort(function(a, b){ return CAT_ORDER.indexOf(C[a].cat) - CAT_ORDER.indexOf(C[b].cat); });
 }
-function formulaParts(deploy, half){
-var cs = [], as = [];
-deploy.forEach(function(id){
-var card = C[id], f = card.fx || {}, t = (half === 1 ? card.fxDay : card.fxEve) || {};
-var dc = (f.c || 0) + (t.c || 0), da = (f.a || 0) + (t.a || 0);
-if(dc) cs.push({v: dc, s: (dc > 0 ? '+ ' : '− ') + num(Math.abs(dc))});
-if(da) as.push({v: da, s: (da > 0 ? '+ ₩' : '− ₩') + num(Math.abs(da))});
-});
-return {cs: cs, as: as};
+var deltaState = null;
+var hlCard = null;
+function setDelta(ctx, prev){ deltaState = {ctx: ctx, prev: prev}; }
+function fmtDelta(kind, v){
+if(v > 0) return kind === 'c' ? '+' + num(v) + '명' : '+₩' + num(v);
+return kind === 'c' ? '-' + num(-v) + '명' : '-₩' + num(-v);
 }
-function formulaLineHtml(deploy, half){
-var fs = fixedStats(deploy, half);
-var p = formulaParts(deploy, half);
-var label = half === 1 ? '점심' : '저녁';
-var cExpr = num(BASE.c) + (p.cs.length ? ' ' + p.cs.map(function(x){ return x.s; }).join(' ') : '');
-var aExpr = '₩' + num(BASE.a) + (p.as.length ? ' ' + p.as.map(function(x){ return x.s; }).join(' ') : '');
-return '<div class="frow"><span class="fh">' + label + '</span>고객 <span class="calc">' + cExpr + '</span> = <b>' + fs.c + '명</b> × 객단가 <span class="calc">' + aExpr + '</span> = <b>' + WON(fs.a) + '</b> → <b>' + WON(fs.c * fs.a) + '</b></div>';
+function deltaTag(kind, d){
+if(d == null || d === 0) return '<span class="dl empty" aria-hidden="true"></span>';
+return '<span class="dl ' + (d > 0 ? 'up' : 'dn') + '">' + fmtDelta(kind, d) + '</span>';
 }
-function formulaBoxHtml(deploy, half){
-var h = '<div class="fbox"><div class="fbox-k">예상 매출액 <small>확정 카드 고정값 기준</small></div>';
-if(half === 0){
-var f1 = fixedStats(deploy, 1), f2 = fixedStats(deploy, 2);
-h += formulaLineHtml(deploy, 1) + formulaLineHtml(deploy, 2);
-var tot = f1.c * f1.a + f2.c * f2.a;
-h += '<div class="fbig"><span class="fk">하루 예상 매출액</span><span class="fv">' + WON(tot) + '</span></div>';
-} else {
-var fs = fixedStats(deploy, half);
-h += formulaLineHtml(deploy, half);
-h += '<div class="fbig"><span class="fk">' + (half === 1 ? '점심' : '저녁') + ' 예상 매출액</span><span class="fv">' + WON(fs.c * fs.a) + '</span></div>';
-}
-h += '<div class="fnote">확률·날씨·가게 사정·돌발·콤보·오브젝트는 장사 때 단계별로 붙어요. 비율(%) 보너스는 같은 축끼리 합산해 한 번만 곱해요.</div></div>';
-return h;
-}
-var pulse = null;
-function pulseActive(){ return !!(pulse && Date.now() < pulse.until); }
-var pulseTimer = null;
-function schedulePulseClear(){
-if(pulseTimer) clearTimeout(pulseTimer);
-pulseTimer = setTimeout(function(){
-var root = document.getElementById('sumSticky');
-if(!root) return;
-var dl = root.querySelectorAll('.deltaline');
-for(var i = 0; i < dl.length; i++) dl[i].parentNode.removeChild(dl[i]);
-var nvs = root.querySelectorAll('.nv.up, .nv.dn');
-for(var j = 0; j < nvs.length; j++) nvs[j].classList.remove('up', 'dn');
-}, 600);
+function sumCell(label, valTxt, d, kind){
+return '<div class="sn"><span class="snl">' + label + '</span><b class="snv mono">' + valTxt + '</b>' + deltaTag(kind, d) + '</div>';
 }
 var actx = null;
 function sfx(kind){
@@ -1245,63 +1630,48 @@ o.start(t0); o.stop(t0 + 0.13);
 }
 function stickySummaryHtml(deploy, mode){
 var st = summaryStats(deploy);
-var pk = pulseActive() ? pulse.prev : null;
-function nbf(key, text){
-var cls = '';
-if(pk && st[key] !== pk[key]) cls = (st[key] > pk[key]) ? ' up' : ' dn';
-return '<b class="nv' + cls + '">' + text + '</b>';
-}
-var h = '<div class="sumsticky" id="sumSticky">';
+var ctx = run ? (run.phase + ':' + run.day) : '';
+var pk = (deltaState && deltaState.ctx === ctx) ? deltaState.prev : null;
+function d(key){ return pk ? (st[key] - pk[key]) : null; }
+var body = '';
 if(mode === 'mid'){
-h += '<div class="sumrow"><span class="sumlab">저녁</span>' +
-'<span class="sumitem">고객 ' + nbf('ec', st.ec + '명') + '</span>' +
-'<span class="sumitem">객단가 ' + nbf('ea', WON(st.ea)) + '</span>' +
-'<span class="sumitem sumrev">→ ' + nbf('er', WON(st.er)) + '</span></div>' +
-'<div class="sumfoot"><span class="sumlab">저녁 예상</span>' + nbf('er', WON(st.er)) + '<span class="sumcap">확정 카드 기준</span></div>';
+body += '<div class="sumline one">' +
+sumCell('저녁 고객 수', st.ec + '명', d('ec'), 'c') +
+sumCell('저녁 객단가', WON(st.ea), d('ea'), 'a') +
+sumCell('저녁 예상 매출', WON(st.er), d('er'), 'r') +
+'</div>';
+} else if(st.lc === st.ec && st.la === st.ea){
+body += '<div class="sumline one">' +
+sumCell('고객 수', st.lc + '명', d('lc'), 'c') +
+sumCell('객단가', WON(st.la), d('la'), 'a') +
+sumCell('하루 예상 매출', WON(st.tot), d('tot'), 'r') +
+'</div>';
 } else {
-h += '<div class="sumrow"><span class="sumlab">점심</span>' +
-'<span class="sumitem">고객 ' + nbf('lc', st.lc + '명') + '</span>' +
-'<span class="sumitem">객단가 ' + nbf('la', WON(st.la)) + '</span>' +
-'<span class="sumitem sumrev">→ ' + nbf('lr', WON(st.lr)) + '</span></div>' +
-'<div class="sumrow"><span class="sumlab">저녁</span>' +
-'<span class="sumitem">고객 ' + nbf('ec', st.ec + '명') + '</span>' +
-'<span class="sumitem">객단가 ' + nbf('ea', WON(st.ea)) + '</span>' +
-'<span class="sumitem sumrev">→ ' + nbf('er', WON(st.er)) + '</span></div>' +
-'<div class="sumfoot"><span class="sumlab">하루 예상</span>' + nbf('tot', WON(st.tot)) + '<span class="sumcap">확정 카드 기준</span></div>';
+body += '<div class="sumline half"><span class="slab">점심</span>' +
+sumCell('고객 수', st.lc + '명', d('lc'), 'c') +
+sumCell('객단가', WON(st.la), d('la'), 'a') +
+sumCell('예상 매출', WON(st.lr), d('lr'), 'r') + '</div>' +
+'<div class="sumline half"><span class="slab">저녁</span>' +
+sumCell('고객 수', st.ec + '명', d('ec'), 'c') +
+sumCell('객단가', WON(st.ea), d('ea'), 'a') +
+sumCell('예상 매출', WON(st.er), d('er'), 'r') + '</div>' +
+'<div class="sumline foot"><span class="slab">하루</span>' +
+sumCell('하루 예상 매출', WON(st.tot), d('tot'), 'r') + '</div>';
 }
-if(pk){
-var defs = (mode === 'mid')
-? [['ec', '고객', function(v){ return num(v) + '명'; }], ['ea', '객단가', function(v){ return '₩' + num(v); }], ['er', '매출', function(v){ return '₩' + num(v); }]]
-: [['lc', '점심 고객', function(v){ return num(v) + '명'; }], ['la', '점심 객단가', function(v){ return '₩' + num(v); }],
-['ec', '저녁 고객', function(v){ return num(v) + '명'; }], ['ea', '저녁 객단가', function(v){ return '₩' + num(v); }],
-['tot', '하루 매출', function(v){ return '₩' + num(v); }]];
-var chips = '';
-defs.forEach(function(r){
-var d = st[r[0]] - pk[r[0]];
-if(d !== 0) chips += '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '">' + r[1] + ' ' + (d > 0 ? '+' : '−') + r[2](Math.abs(d)) + '</span>';
-});
-if(chips) h += '<div class="deltaline">' + chips + '</div>';
+return '<div class="sumsticky" id="sumSticky"><div class="sumbody">' + body + '</div></div>';
 }
-h += '</div>';
-return h;
-}
-function comboPreviewHtml(dep){
-var act = activeCombos(dep);
-if(!act.length) return '<p class="sub" style="margin-top:6px">지금 배치에는 걸리는 콤보가 없어요.</p>';
-var found = [], unknown = 0;
-act.forEach(function(cb){ if(dexHas(cb.id)) found.push(cb); else unknown++; });
-var F = objFlags();
-var h = '<div class="combolist">';
-found.forEach(function(cb){
-var e = comboBaseEff(cb, 1);
-var e2 = comboBaseEff(cb, 2);
-var txt1 = effText(e), txt2 = effText(e2);
-h += '<div class="cbline ' + (cb.pos ? 'pos' : 'neg') + '"><b>' + (cb.pos ? (cb.kind === 'tag' ? '🔖' : '✦') : '⚠') + ' ' + cb.name + '</b>' +
-'<span class="ef ' + (cb.pos ? 'plus' : 'minus') + '">' + (txt1 === txt2 ? txt1 : ('점심 ' + txt1 + ' / 저녁 ' + txt2)) + '</span></div>';
-});
-if(unknown) h += '<div class="cbline unknown"><b>❓ 미발견 콤보 ' + unknown + '개 가능</b><span class="sub">장사하면 도감에 발견!</span></div>';
-h += '</div>';
-return h;
+function rulesListHtml(){
+return '<ul>' +
+'<li>7일 누적 매출 <b>' + WON(GOAL) + '</b> 이상이면 <b>성공</b> · 대박 목표 <b>' + WON(GRAND) + '</b> (150%)</li>' +
+'<li>매출 = <b>고객 수 × 객단가</b> 딱 두 축 — 매일 덱에서 <b>6장 자유 배치</b> (시그니처 메뉴 0장도 OK)</li>' +
+'<li>하루가 <b>점심장사 · 저녁장사</b> 두 판 · 점심 뒤 <b>기색 힌트</b>를 보고 <b>최대 3장 교체</b></li>' +
+'<li><b>예상 매출액</b>은 확정 카드 고정값만 — 확률·날씨·사정·돌발·콤보·오브젝트는 장사 때 <b>5단계</b> 연쇄 계산으로 공개</li>' +
+'<li><b>비율(%) 보너스</b>는 같은 축끼리 <b>합산해 한 번만</b> 적용 — 예: +10% +8% +15% = +33% (연속 곱 아님)</li>' +
+'<li>영업 후 보상: 매일 <b>2장 중 1장</b> 선택 · <b>보유 상한 없음</b> · 최대 16장</li>' +
+'<li>실패해도 <b>손님 인정 포인트(RP)</b>로 <b>오브젝트 10종</b>을 영구히 산다</li>' +
+'<li>카드 색 2단 — 위쪽 띠 = <b>카테고리 6색</b>, 효과 배지 <span class="lg c">● 손님 수</span> / <span class="lg a">● 객단가</span></li>' +
+'<li>도감에 발견한 시너지·상충은 다음 런부터 카드를 탭하면 짝 카드에 <b>🔗 시너지 / ⚠ 상충</b> 배지로 보여요</li>' +
+'</ul>';
 }
 function viewTitle(){
 hdrEl.innerHTML = '';
@@ -1311,15 +1681,8 @@ var h = '<div class="hero"><div class="signboard">망한 가게 살리기</div>'
 h += '<div class="metabar"><div class="metabar-l"><span class="mb-k">손님 인정 포인트</span><b class="mono">RP ' + meta.rp + '</b></div>' +
 '<button type="button" class="btn ghost small" data-act="openshop">🏬 오브젝트 상점</button>' +
 '<button type="button" class="btn ghost small" data-act="opendex">📖 도감 ' + dex.found.length + '/' + dexTotal() + '</button></div>';
-h += '<section class="rules"><ul>' +
-'<li>7일 누적 매출 <b>' + WON(GOAL) + '</b> 이상이면 <b>성공</b> · 대박 목표 <b>' + WON(GRAND) + '</b> (150%)</li>' +
-'<li>매출 = <b>고객 수 × 객단가</b> 딱 두 축 — 매일 덱에서 <b>6장 자유 배치</b> (시그니처 메뉴 0장도 OK)</li>' +
-'<li>하루가 <b>점심장사 · 저녁장사</b> 두 판 · 점심 뒤 <b>기색 힌트</b>를 보고 <b>1장 교체</b></li>' +
-'<li><b>예상 매출액</b>은 확정 카드 고정값만 — 확률·날씨·사정·돌발·콤보·오브젝트는 장사 때 단계별로 공개</li>' +
-'<li><b>비율(%) 보너스</b>는 같은 축끼리 <b>합산해 한 번만</b> 적용 — 예: +10% +8% +15% = +33% (연속 곱 아님)</li>' +
-'<li>영업 후 보상: 매일 <b>2장 중 1장</b> 선택 · <b>보유 상한 없음</b> · 최대 16장</li>' +
-'<li>실패해도 <b>손님 인정 포인트(RP)</b>로 <b>오브젝트 10종</b>을 영구히 산다</li></ul></section>';
-h += '<h3 class="sec">빠른 추천 덱 <small>1탭으로 10장 선택</small></h3><div class="grid">';
+h += '<section class="rules">' + rulesListHtml() + '</section>';
+h += '<h3 class="sec">빠른 추천 덱 <small>1탭으로 10장 선택</small></h3><div class="presets">';
 DATA.presets.forEach(function(p){
 var on = p.cards.length === titleSel.length && p.cards.every(function(x){ return titleSel.indexOf(x) >= 0; });
 h += '<button type="button" class="preset' + (on ? ' on' : '') + '" data-act="preset" data-id="' + p.id + '"><span class="ic">' + p.icon + '</span><span><b>' + p.name + '</b><small>' + p.desc + '</small></span></button>';
@@ -1372,30 +1735,68 @@ return '<div class="fc"><span>🌦 점심 비 <span class="mono">' + pct0(ds.pRd
 '<span>🎉 저녁 돌발 좋음 <span class="mono">' + pct0(fe.good) + '</span> · 흉조 <span class="mono">' + pct0(fe.bad) + '</span></span></div>' +
 '<p class="sub" style="margin-top:4px">오늘 예보예요. 실제 결과는 다를 수 있어요.</p>';
 }
-function viewPrep(){
-var ds = run.dayState, cond = condOf(ds);
-var dep = ds.deploy;
-var h = stickySummaryHtml(dep, 'prep');
-h += '<h2 class="page">DAY ' + run.day + ' 영업 준비<small>' + (run.day < RUN_DAYS ? '7일 중 ' + run.day + '일차' : '마지막 날') + '</small></h2>';
-h += conditionHtml(cond);
-h += forecastHtml(ds);
-if(run.day === RUN_DAYS && run.bigday) h += bigdayHtml(BIGS[run.bigday], false);
-else if(run.day >= 3 && run.bigday) h += bigdayHtml(BIGS[run.bigday], true);
-h += activeObjChipsHtml();
-h += '<h3 class="sec">오늘의 6장 배치 <small>탭해서 넣고 빼기 · 자유 배치</small><span class="count">' + dep.length + ' / ' + DEPLOY_N + '</span></h3>';
-h += '<div class="slots">';
+function ctxBarHtml(ds){
+var cond = condOf(ds), F = objFlags();
+var fd = eventForecast('day', F), fe = eventForecast('eve', F);
+var txt = cond.icon + ' ' + cond.name + ' · 🌦 비 ' + pct0(ds.pRd) + '/' + pct0(ds.pRe) + ' · 🎉 좋음 ' + pct0(fd.good) + '/' + pct0(fe.good);
+if(run.day >= 3 && run.bigday) txt += ' · ⭐ ' + (run.day === RUN_DAYS ? '대목 날 ' : '대목 예고 ') + BIGS[run.bigday].name;
+return '<button type="button" class="ctxbar" data-act="ctx" aria-label="오늘의 사정·날씨·돌발 자세히"><span class="ctx-t">' + txt + '</span><span class="ctx-ar" aria-hidden="true">▸</span></button>';
+}
+function slotsHtml(dep){
+var h = '<div class="slots">';
 for(var i = 0; i < DEPLOY_N; i++){
 var id = dep[i];
-if(id) h += '<button type="button" class="slot fill" data-act="pick" data-id="' + id + '"><span>' + DATA.cats[C[id].cat].icon + '</span><span class="nm">' + C[id].name + '</span><span class="x">✕</span></button>';
-else h += '<div class="slot"><span>' + (i + 1) + '</span><span class="nm">빈 칸</span></div>';
+if(id) h += '<button type="button" class="slot fill cat-' + C[id].cat + '" data-act="pick" data-id="' + id + '" aria-label="' + C[id].name + ' 빼기"><i class="sb" aria-hidden="true"></i><span class="si" aria-hidden="true">' + DATA.cats[C[id].cat].icon + '</span><span class="sl">' + C[id].name + '</span></button>';
+else h += '<div class="slot"><span class="si" aria-hidden="true">+</span><span class="sl">빈 칸</span></div>';
 }
-h += '</div>';
-h += formulaBoxHtml(dep, 0);
-h += '<h3 class="sec">이 배치에서 걸리는 콤보 <small>예상 매출액엔 아직 안 들어가요</small></h3>' + comboPreviewHtml(dep);
-h += '<h3 class="sec">출전 덱 <small>' + run.deck.length + '장 · 상한 없음</small></h3><div class="grid">';
+return h + '</div>';
+}
+function activeCombosHtml(dep){
+var act = activeCombos(dep);
+if(!act.length) return '<div class="ac-row"><span class="ac-none">발동 중인 시너지 없음</span></div>';
+var h = '<div class="ac-row" id="actCombos">', unk = 0;
+act.forEach(function(cb){
+if(!dexHas(cb.id)){ unk++; return; }
+var cls = cb.pos ? (cb.kind === 'tag' ? 'tag' : 'sig') : 'neg';
+var ic = cb.kind === 'tag' ? '🔥' : (cb.pos ? '✦' : '⚠');
+h += '<button type="button" class="cbchip ' + cls + '" data-act="cb" data-id="' + cb.id + '">' + ic + ' ' + cb.name + '</button>';
+});
+if(unk) h += '<button type="button" class="cbchip unk" data-act="cbunk">❓ 미발견 콤보 ' + unk + '개</button>';
+return h + '</div>';
+}
+function pairBadgeMap(poolIds){
+var map = {};
+if(!hlCard || poolIds.indexOf(hlCard) < 0) return map;
+var hl = C[hlCard]; if(!hl) return map;
+function add(id, cb){
+var m = map[id] = map[id] || {kind:'syn', names:[]};
+if(!cb.pos) m.kind = 'neg';
+if(m.names.indexOf(cb.name) < 0) m.names.push(cb.name);
+}
+DATA.combos.forEach(function(cb){
+if(!dexHas(cb.id)) return;
+if(cb.kind === 'tag'){
+if(hl.tags.indexOf(cb.tag) < 0) return;
+poolIds.forEach(function(id){ if(id !== hlCard && C[id].tags.indexOf(cb.tag) >= 0) add(id, cb); });
+} else if(cb.ids && cb.ids.indexOf(hlCard) >= 0){
+cb.ids.forEach(function(id){ if(id !== hlCard && poolIds.indexOf(id) >= 0) add(id, cb); });
+}
+});
+return map;
+}
+function viewPrep(){
+var ds = run.dayState;
+var dep = ds.deploy;
+var pairs = pairBadgeMap(run.deck);
+var h = stickySummaryHtml(dep, 'prep');
+h += ctxBarHtml(ds);
+h += '<h3 class="sec">오늘의 6장 배치 <small>카드를 탭해서 넣고 빼기</small><span class="count">' + dep.length + ' / ' + DEPLOY_N + '</span></h3>';
+h += slotsHtml(dep);
+h += activeCombosHtml(dep);
+h += '<h3 class="sec deck-h">출전 덱 <small>' + run.deck.length + '장</small><span class="legend"><span class="lg c">● 손님 수</span><span class="lg a">● 객단가</span></span></h3><div class="grid">';
 sortByCat(run.deck).forEach(function(id){
 var on = dep.indexOf(id) >= 0;
-h += cardHtml(C[id], {act:'pick', on:on, stamp:'배치됨'});
+h += cardHtml(C[id], {act:'pick', on:on, stamp:'배치됨', pair:pairs[id]});
 });
 h += '</div>';
 h += '<button type="button" class="linkbtn" data-act="abandon">런 접기 — 지금까지 기록으로 RP 받기</button>';
@@ -1448,39 +1849,39 @@ if(it.luck){
 anyAssist = true;
 prob = '<span class="gp objp">' + pct0(it.pBase) + ' → ' + pct0(it.p) + ' <span class="objtag">행운의 복주머니</span></span>';
 } else prob = '<span class="gp">' + pct0(it.p) + '</span>';
-h += '<div class="cas-item">🎲 <b>' + it.name + '</b> ' + prob + ' ' +
+h += '<div class="cas-item" data-subj="card:' + it.id + '">🎲 <b>' + it.name + '</b> ' + prob + ' ' +
 (it.ok ? '<span class="gb ok">성공!</span>' : '<span class="gb fail">실패</span>') + ' <span class="ge">' + (pre + et) + '</span></div>';
 });
 } else if(st.key === 'weather'){
 if(st.rain){
 var wRaw = {c:0, a:0, pc:st.rawPct, pa:0}, wEff = {c:0, a:0, pc:st.effPct, pa:0};
 if(st.mitigated){ anyAssist = true; }
-h += '<div class="cas-item">🌧 비 — ' + rangeHtml(wRaw, wEff, st.mitigated ? ('슈퍼컴퓨터: 비 피해 ' + String(Math.round(st.rainMitig * 100)) + '% 완화') : '') + '</div>';
+h += '<div class="cas-item" data-subj="weather:rain">🌧 비 — ' + rangeHtml(wRaw, wEff, st.mitigated ? ('슈퍼컴퓨터: 비 피해 ' + String(Math.round(st.rainMitig * 100)) + '% 완화') : '') + '</div>';
 } else {
 h += '<div class="cas-item dim">☀ 맑음 — 비 안 옴, 변화 없음</div>';
 }
 } else if(st.key === 'events'){
 var cond = CONDS[st.condId];
 if(st.condMitigated) anyAssist = true;
-h += '<div class="cas-item">' + cond.icon + ' <b>' + cond.name + '</b> — ' + rangeHtml(st.condPack.raw, st.condPack.eff, st.condMitigated ? ('동네 정보통: 악재 ' + String(Math.round(st.condNeg * 100)) + '% 완화') : '') + '</div>';
+h += '<div class="cas-item" data-subj="cond:' + cond.id + '">' + cond.icon + ' <b>' + cond.name + '</b> — ' + rangeHtml(st.condPack.raw, st.condPack.eff, st.condMitigated ? ('동네 정보통: 악재 ' + String(Math.round(st.condNeg * 100)) + '% 완화') : '') + '</div>';
 st.tagHits.forEach(function(th){
 if(th.mitigated) anyAssist = true;
-h += '<div class="cas-item">#' + th.tag + ' 카드 ' + th.n + '장 — ' + rangeHtml(th.raw, th.eff, th.mitigated ? ('동네 정보통 ' + String(Math.round(st.condNeg * 100)) + '% 완화') : '') + '</div>';
+h += '<div class="cas-item" data-subj="tag:' + th.tag + '">#' + th.tag + ' 카드 ' + th.n + '장 — ' + rangeHtml(th.raw, th.eff, th.mitigated ? ('동네 정보통 ' + String(Math.round(st.condNeg * 100)) + '% 완화') : '') + '</div>';
 });
 var ev = EV[res.half === 1 ? 'day' : 'eve'][st.evId];
 if(st.evMitigated) anyAssist = true;
 var evTxt = (st.evKind === 'neutral') ? '<span class="ge">변수 없음</span>' : rangeHtml(st.evPack.raw, st.evPack.eff, st.evMitigated ? ('동네 정보통 ' + String(Math.round(st.condNeg * 100)) + '% 완화') : '');
-h += '<div class="cas-item">' + ev.icon + ' <b>' + ev.name + '</b> — ' + evTxt + '</div>';
+h += '<div class="cas-item" data-subj="ev:' + ev.id + '">' + ev.icon + ' <b>' + ev.name + '</b> — ' + evTxt + '</div>';
 if(st.snsEvtBoost > 0){
 anyAssist = true;
-h += '<div class="cas-item dim">📈 SNS 트렌드 모니터 — 좋은 돌발 가중 ' + pctU(st.snsEvtBoost) + ' 분포에서 추첨</div>';
+h += '<div class="cas-item dim" data-subj="obj:o_snsmon">📈 SNS 트렌드 모니터 — 좋은 돌발 가중 ' + pctU(st.snsEvtBoost) + ' 분포에서 추첨</div>';
 }
 if(st.bigId){
 var b = BIGS[st.bigId];
 var bRaw = st.bigAxis === 'c' ? {c:0, a:0, pc:st.bigPct, pa:0} : {c:0, a:0, pc:0, pa:st.bigPct};
 var bEff = st.bigAxis === 'c' ? {c:0, a:0, pc:st.bigPctEff, pa:0} : {c:0, a:0, pc:0, pa:st.bigPctEff};
 if(st.bigAdded) anyAssist = true;
-h += '<div class="cas-item">⭐ <b>대목 날 · ' + b.name + '</b> — ' + rangeHtml(bRaw, bEff, st.bigAdded ? ('황금 메뉴판 +' + st.bigAdded) : '') + '</div>';
+h += '<div class="cas-item" data-subj="big:' + b.id + '">⭐ <b>대목 날 · ' + b.name + '</b> — ' + rangeHtml(bRaw, bEff, st.bigAdded ? ('황금 메뉴판 +' + st.bigAdded) : '') + '</div>';
 }
 } else if(st.key === 'combo'){
 if(!st.items.length) h += '<div class="cas-item dim">발동한 콤보 없음</div>';
@@ -1490,7 +1891,7 @@ var mark = it.kind === 'tag' ? '🔖 태그 콤보' : (it.pos ? '✦ 시그니�
 var rRaw = packOfEff(it.rawEff), rEff = packOfEff(it.eff);
 if(it.boosted > 0 || it.reduced > 0) anyAssist = true;
 var note = (it.notes || []).join(' · ');
-h += '<div class="cas-item">' + mark + ' 「<b>' + it.name + '</b>」 ' + rangeHtml(rRaw, rEff, note) + '</div>';
+h += '<div class="cas-item" data-subj="cb:' + it.id + '">' + mark + ' 「<b>' + it.name + '</b>」 ' + rangeHtml(rRaw, rEff, note) + '</div>';
 if(!it.pos) h += '<div class="sub" style="margin-left:14px;font-size:11.5px">↳ ' + cb.desc + '</div>';
 });
 } else if(st.key === 'object'){
@@ -1499,7 +1900,7 @@ st.items.forEach(function(it){
 var et = [];
 if(it.c) et.push('손님 +' + it.c);
 if(it.a) et.push('객단가 +₩' + num(it.a));
-h += '<div class="cas-item">' + it.icon + ' <b>' + it.name + '</b> — <span class="ge">' + et.join(' · ') + '</span></div>';
+h += '<div class="cas-item" data-subj="obj:' + it.id + '">' + it.icon + ' <b>' + it.name + '</b> — <span class="ge">' + et.join(' · ') + '</span></div>';
 });
 if(anyAssist) h += '<div class="cas-item dim">확률·날씨·악재·상충에 개입한 오브젝트는 해당 단계에 표시돼요.</div>';
 }
@@ -1537,9 +1938,10 @@ var cond = condOf(ds), ev = evOf(ds, which);
 var big = bigOf(run.day);
 var reveal = ds.reveals[which] || 0;
 var h = '<h2 class="page">' + (which === 'lunch' ? '점심장사 결과' : '저녁장사 결과') + '<small>DAY ' + run.day + ' · ' + (half === 1 ? '점심' : '저녁') + '</small></h2>';
-h += '<div class="fc"><span>' + cond.icon + ' ' + cond.name + '</span><span>' + ev.icon + ' ' + ev.name + '</span>' +
-(big ? '<span>' + big.icon + ' ' + big.name + '</span>' : '') +
-(which === 'eve' ? (ds.swap ? '<span>🔄 ' + C[ds.swap.out].name + ' → ' + C[ds.swap.in].name + '</span>' : '<span>배치 유지</span>') : '<span>배치 ' + ds.deploy.length + '장</span>') + '</div>';
+var swl = ds.swaps || [];
+h += '<div class="fc"><span data-subj="cond:' + cond.id + '">' + cond.icon + ' ' + cond.name + '</span><span data-subj="ev:' + ev.id + '">' + ev.icon + ' ' + ev.name + '</span>' +
+(big ? '<span data-subj="big:' + big.id + '">' + big.icon + ' ' + big.name + '</span>' : '') +
+(which === 'eve' ? (swl.length ? '<span>🔄 교체 ' + swl.length + '장: ' + swl.map(function(s){ return C[s.out].name + ' → ' + C[s.in].name; }).join(' · ') + '</span>' : '<span>배치 유지</span>') : '<span>배치 ' + ds.deploy.length + '장</span>') + '</div>';
 h += newDexHtml(res.newDex);
 h += '<h3 class="sec">단계별 연쇄 계산 <small>탭하면 전부 펼침</small></h3>';
 h += cascadeHtml(res, reveal, which);
@@ -1568,36 +1970,39 @@ return '<div class="hintcard"><div class="k">💡 중간 힌트 — 저녁장사
 '<div class="hfoot">날씨 힌트 신뢰도 <b>' + (high ? '높음 (슈퍼컴퓨터 적용)' : '보통') + '</b> · 이벤트 힌트 신뢰도 <b>보통</b> — 기색이라 빗나갈 수 있어요.</div></div>';
 }
 function viewMid(){
-var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day);
-var h = stickySummaryHtml(swappedLineup() || ds.deploy, 'mid');
-h += '<h2 class="page">중간 점검<small>DAY ' + run.day + ' · 힌트 & 1장 교체</small></h2>';
+var ds = run.dayState;
+var arr = midLineup();
+var out = ds.midOut || [], inn = ds.midIn || [];
+var pairs = pairBadgeMap(run.deck);
+var h = stickySummaryHtml(arr, 'mid');
 h += hintHtml(ds);
-h += '<p class="sub" style="margin-top:10px">점심장사 매출 <b class="mono">' + WON(ds.res1.rev) + '</b>. 저녁 기색을 보고 <b>1장</b>을 바꿔 저녁장사를 준비하세요.</p>';
-h += '<h3 class="sec">① 뺄 카드 <small>점심 배치 6장</small></h3><div class="grid">';
+h += ctxBarHtml(ds);
+h += '<h3 class="sec">중간 점검 <small>저녁 기색 보고 카드 교체</small><span class="count">교체 ' + Math.max(out.length, inn.length) + ' / ' + MAX_SWAP + '장</span></h3>';
+h += '<p class="sub">점심장사 매출 <b class="mono">' + WON(ds.res1.rev) + '</b>. ①에서 뺄 카드, ②에서 넣을 카드를 <b>최대 ' + MAX_SWAP + '장</b>까지 골라 저녁 전략을 바꿔 보세요. (남은 교체 ' + (MAX_SWAP - out.length) + '장)</p>';
+h += '<h3 class="sec">① 뺄 카드 <small>점심 배치 6장 · ' + out.length + '장 선택</small></h3><div class="grid">';
 ds.deploy.forEach(function(id){
-var on = ds.selOut === id;
-h += '<button type="button" class="swap-item' + (on ? ' out' : '') + '" data-act="swapout" data-id="' + id + '">' + catChip(C[id].cat) + ' ' + C[id].name +
-' <small>' + C[id].fxText + '</small></button>';
+var on = out.indexOf(id) >= 0;
+h += cardHtml(C[id], {act:'swapout', on:on, stamp:'뺌', pair:pairs[id]});
 });
 h += '</div>';
 var rest = sortByCat(run.deck.filter(function(id){ return ds.deploy.indexOf(id) < 0; }));
-h += '<h3 class="sec">② 넣을 카드 <small>대기 중 ' + rest.length + '장</small></h3><div class="grid">';
+h += '<h3 class="sec">② 넣을 카드 <small>대기 중 ' + rest.length + '장 · ' + inn.length + '장 선택</small></h3><div class="grid">';
 if(!rest.length) h += '<p class="sub">대기 중인 카드가 없어요. 이대로 저녁장사를 시작하세요.</p>';
 rest.forEach(function(id){
-var on = ds.selIn === id;
-h += '<button type="button" class="swap-item' + (on ? ' in' : '') + '" data-act="swapin" data-id="' + id + '">' + catChip(C[id].cat) + ' ' + C[id].name +
-' <small>' + C[id].fxText + '</small></button>';
+var on = inn.indexOf(id) >= 0;
+h += cardHtml(C[id], {act:'swapin', on:on, stamp:'넣음', pair:pairs[id]});
 });
 h += '</div>';
-var arr = swappedLineup() || ds.deploy;
-h += '<h3 class="sec">저녁 예상 매출액 계산 <small>' + (swappedLineup() ? '🔄 교체 반영 · ' : '') + '확정 카드 고정값 기준</small></h3>';
-h += formulaBoxHtml(arr, 2);
-h += '<h3 class="sec">이 배치에서 걸리는 콤보</h3>' + comboPreviewHtml(arr);
+h += activeCombosHtml(arr);
 mainEl.innerHTML = h;
 var ready = canConfirmSwap();
-barEl.innerHTML = '<div class="info"><b>' + (ready ? '교체 준비됨' : '교체 없이 유지') + '</b>' +
-(ready ? (C[ds.selOut].name + ' → ' + C[ds.selIn].name) : '지금 6장으로 저녁장사') + '</div>' +
-'<button type="button" class="btn ' + (ready ? 'primary' : '') + '" data-act="toeve">' + (ready ? '교체하고 저녁장사 ▶' : '그대로 저녁장사 ▶') + '</button>';
+var nswap = ready ? out.length : 0;
+var infoTxt, subTxt;
+if(!ready){ infoTxt = '개수 맞추기'; subTxt = '뺄 카드 ' + out.length + '장 · 넣을 카드 ' + inn.length + '장'; }
+else if(nswap > 0){ infoTxt = '교체 ' + nswap + '장 준비됨'; subTxt = '남은 교체 ' + (MAX_SWAP - nswap) + '장'; }
+else { infoTxt = '교체 없이 유지'; subTxt = '지금 6장으로 저녁장사'; }
+barEl.innerHTML = '<div class="info"><b>' + infoTxt + '</b>' + subTxt + '</div>' +
+'<button type="button" class="btn ' + (nswap ? 'primary' : '') + '" data-act="toeve" ' + (ready ? '' : 'disabled') + '>' + (nswap ? '교체하고 저녁장사 ▶' : '그대로 저녁장사 ▶') + '</button>';
 }
 function viewReceipt(){
 var rec = run.history[run.history.length - 1];
@@ -1609,7 +2014,7 @@ h += '<div class="receipt">' +
 '<div class="rc-h">망한 가게 살리기</div><div class="rc-sub">영 수 증 · DAY ' + rec.day + ' / 7</div><hr class="rc-hr">' +
 '<div class="rc-row"><span>점심장사</span><b>' + WON(rec.half1) + '</b></div>' +
 '<div class="rc-row"><span>저녁장사</span><b>' + WON(rec.half2) + '</b></div>' +
-(rec.swap ? '<div class="rc-row"><span>중간 교체</span><span>' + C[rec.swap.out].name + ' → ' + C[rec.swap.in].name + '</span></div>' : '') +
+((rec.swaps && rec.swaps.length) ? '<div class="rc-row"><span>중간 교체</span><b>' + rec.swaps.length + '장</b></div>' + rec.swaps.map(function(s){ return '<div class="rc-li"><span>' + C[s.out].name + ' → ' + C[s.in].name + '</span><span class="v">🔄</span></div>'; }).join('') : '') +
 '<div class="rc-row total"><span>오늘 합계</span><b>' + WON(rec.rev) + '</b></div>' +
 '<div class="rc-row"><span>누적 매출</span><b>' + WON(run.cum) + '</b></div>' +
 '<div class="rc-row"><span>목표 ' + WON(GOAL) + '</span><b>' + p.toFixed(1) + '%</b></div>' +
@@ -1695,7 +2100,7 @@ return '<div class="cbitem pos"><div><div class="nm">' + (i + 1) + '. ' + t.name
 var swaps = run.events.filter(function(e){ return e.t === 'swap' && e.out; }).length;
 var deckNames = sortByCat(run.deck).map(function(id){ return C[id].name; }).join(', ');
 h += '<h3 class="sec">최종 덱 <small>' + run.deck.length + '장</small></h3><p class="sub">' + deckNames + '</p>';
-h += '<p class="sub" style="margin-top:6px">중간 교체 ' + swaps + '회 · 보상 2장 중 1장 · 이번 런 오브젝트 ' + (run.objects || []).length + '개</p>';
+h += '<p class="sub" style="margin-top:6px">중간 교체 ' + swaps + '장 · 보상 2장 중 1장 · 이번 런 오브젝트 ' + (run.objects || []).length + '개</p>';
 h += '<p class="sub" style="margin-top:6px">도감 진행 ' + dex.found.length + ' / ' + dexTotal() + '</p>';
 mainEl.innerHTML = h;
 barEl.innerHTML = '<div class="info"><b>시드 ' + run.seed + '</b>같은 판은 다시 나오지 않아요</div>' +
@@ -1769,19 +2174,69 @@ ovEl.innerHTML = '<div class="ov-in">' + (ov === 'shop' ? shopHtml() : codexHtml
 ovEl.classList.add('show');
 ovEl.scrollTop = 0;
 }
+function knownCombosFor(cardId){
+var out = [], card = C[cardId];
+DATA.combos.forEach(function(cb){
+if(!dexHas(cb.id)) return;
+if(cb.kind === 'tag'){
+if(card.tags.indexOf(cb.tag) >= 0) out.push({cb:cb, comp:'#' + cb.tag + ' 태그 카드 ' + cb.need + '장'});
+} else if(cb.ids && cb.ids.indexOf(cardId) >= 0){
+var others = cb.ids.filter(function(x){ return x !== cardId; }).map(function(x){ return C[x] ? C[x].name : x; });
+out.push({cb:cb, comp:'짝: ' + others.join(' + ')});
+}
+});
+return out;
+}
 function detailHtml(card){
 var h = '<div class="modal-card"><div class="c-top">' + catChip(card.cat) + '<span class="c-name">' + card.name + '</span></div>' +
 '<div class="c-tags">' + tagsText(card) + '</div>' +
-'<h4 class="dsec">고정 효과 (예상 매출액에 그대로 반영)</h4><div class="c-fx">' + card.fxText + '</div>';
+'<h4 class="dsec">고정 효과</h4><div class="c-fxs">' + (badgeHtml(cardFixedBadges(card, true), false) || '<span class="sub">없음</span>') + '</div>';
 if(card.gamble){
-h += '<h4 class="dsec">개별 확률 효과 (장사할 때 추첨)</h4><div class="c-gam">' + card.gambleText + '</div>' +
-'<p class="sub" style="margin-top:4px">행운의 복주머니가 있으면 성공 확률 +10%p</p>';
+h += '<h4 class="dsec">확률 효과</h4><div class="c-gam"><span class="gd-txt">' + card.gambleText + '</span></div>';
 }
-h += '<p class="c-desc" style="margin-top:8px">' + card.desc + '</p>' +
-'<p class="sub" style="margin-top:8px">고정 효과는 점심·저녁 장사 출발값에 그대로 더해지고, 확률 효과·날씨·사정·콤보·오브젝트는 장사할 때 단계별로 붙어요.</p>' +
-'<p class="sub" style="margin-top:4px">비율(%) 보너스는 같은 축끼리 합산해 한 번만 곱해요 — 예: 손님 +10% 와 +8% → 합산 +18%.</p>' +
-'<button type="button" class="btn ghost block" style="margin-top:12px" data-act="closemodal">닫기</button></div>';
+h += '<p class="c-desc" style="margin-top:8px">' + card.desc + '</p>';
+var kn = knownCombosFor(card.id);
+if(kn.length){
+h += '<h4 class="dsec">도감에 발견된 조합</h4><div class="kclist">';
+kn.forEach(function(k){
+var cb = k.cb, eff = comboEffText(cb);
+h += '<div class="kcl"><span class="kc-b ' + (cb.pos ? 'syn' : 'neg') + '">' + (cb.pos ? '🔗 시너지' : '⚠ 상충') + '</span><b>' + cb.name + '</b><span class="kc-comp">' + k.comp + '</span><span class="ef ' + (cb.pos ? 'plus' : 'minus') + '">' + eff + '</span></div>';
+});
+h += '</div>';
+}
+h += '<button type="button" class="btn ghost block" style="margin-top:12px" data-act="closemodal">닫기</button></div>';
 return h;
+}
+function rulesHtml(){
+return '<div class="modal-card"><div class="ov-head"><h4 class="r-h">📖 게임 룰</h4><button type="button" class="btn ghost small" data-act="closemodal">닫기 ✕</button></div><div class="rules">' + rulesListHtml() + '</div></div>';
+}
+function ctxHtml(ds){
+var cond = condOf(ds);
+var h = '<div class="modal-card"><div class="ov-head"><h4 class="r-h">오늘의 사정 · 날씨 · 돌발</h4><button type="button" class="btn ghost small" data-act="closemodal">닫기 ✕</button></div>' +
+conditionHtml(cond) + forecastHtml(ds);
+if(run.day >= 3 && run.bigday) h += bigdayHtml(BIGS[run.bigday], run.day < RUN_DAYS);
+h += '<div style="margin-top:6px">' + activeObjChipsHtml() + '</div>';
+h += '</div>';
+return h;
+}
+function comboModalHtml(cb){
+var line = run ? (run.phase === 'mid' ? midLineup() : (run.phase === 'prep' ? run.dayState.deploy : (run.dayState.deploy2 || run.dayState.deploy))) : [];
+var subs = comboSubjectChips(cb, line);
+var h = '<div class="modal-card">' +
+'<div class="c-top"><span class="dx-badge ' + (cb.pos ? (cb.kind === 'tag' ? 'tag' : 'sig') : 'neg') + '">' + comboKindLabel(cb) + '</span><span class="c-name">' + cb.name + '</span></div>' +
+'<div class="pop-subj" style="margin-top:8px">' + subs.map(function(s, i){ return (i ? '<span class="psub-plus" aria-hidden="true">+</span>' : '') + psubHtml(s); }).join('') + '</div>' +
+'<p class="c-desc" style="margin-top:8px">' + (cb.desc || '') + '</p>' +
+'<div class="c-eff" style="margin-top:8px"><span class="ef ' + (cb.pos ? 'plus' : 'minus') + '">' + comboEffText(cb) + '</span></div>' +
+'<button type="button" class="btn ghost block" style="margin-top:12px" data-act="closemodal">확인</button></div>';
+return h;
+}
+function comboUnkModalHtml(){
+var line = run ? (run.phase === 'mid' ? midLineup() : run.dayState.deploy) : [];
+var act = run ? activeCombos(line) : [];
+var unk = act.filter(function(cb){ return !dexHas(cb.id); }).length;
+return '<div class="modal-card"><div class="c-name" style="font-family:var(--sign);font-size:22px">❓ 미발견 콤보 ' + unk + '개</div>' +
+'<p class="c-desc" style="margin-top:8px">지금 배치에 아직 도감에 없는 조합이 ' + unk + '개 걸려 있어요. 장사를 시작하면 발동하면서 도감에 등록되고, 다음 런부터 카드를 탭할 때 짝 카드에 배지가 보여요.</p>' +
+'<button type="button" class="btn ghost block" style="margin-top:12px" data-act="closemodal">확인</button></div>';
 }
 function confirmAbandonHtml(){
 var days = run ? run.history.length : 0;
@@ -1795,6 +2250,10 @@ function renderModal(){
 if(!modalEl) return;
 if(!modal){ modalEl.classList.remove('show'); modalEl.innerHTML = ''; return; }
 if(modal.type === 'detail') modalEl.innerHTML = detailHtml(C[modal.id]);
+else if(modal.type === 'rules') modalEl.innerHTML = rulesHtml();
+else if(modal.type === 'ctx') modalEl.innerHTML = ctxHtml(run.dayState);
+else if(modal.type === 'combo') modalEl.innerHTML = comboModalHtml(CB[modal.id]);
+else if(modal.type === 'cbunk') modalEl.innerHTML = comboUnkModalHtml();
 else if(modal.type === 'confirmAbandon') modalEl.innerHTML = confirmAbandonHtml();
 modalEl.classList.add('show');
 }
@@ -1815,7 +2274,6 @@ else { run.phase = 'prep'; viewPrep(); }
 }
 renderOverlay();
 renderModal();
-if(pulseActive()) schedulePulseClear();
 window.scrollTo(0, y);
 }
 function findAct(el){
@@ -1845,7 +2303,8 @@ if(inRun){ flashToast('이번 런 계산에는 그대로예요. 변경은 다음
 render();
 }
 document.addEventListener('click', function(e){
-if(e.target && e.target.id === 'popup'){ closePopup(); return; }
+var popEl = document.getElementById('popup');
+if(popEl && popEl.classList.contains('show') && e.target && e.target.closest && e.target.closest('#popup')){ nextPopup(); return; }
 if(e.target && e.target.id === 'ov'){ ov = null; renderOverlay(); return; }
 if(e.target && e.target.id === 'modal'){ modal = null; renderModal(); return; }
 var el = findAct(e.target);
@@ -1859,6 +2318,11 @@ case 'start': if(titleSel.length === PICK_N){ var sel = titleSel.slice(); titleS
 case 'pick': toggleDeploy(id); break;
 case 'detail': modal = {type:'detail', id:id}; renderModal(); break;
 case 'closemodal': modal = null; renderModal(); break;
+case 'rules': modal = {type:'rules'}; renderModal(); break;
+case 'ctx': modal = {type:'ctx'}; renderModal(); break;
+case 'cb': modal = {type:'combo', id:id}; renderModal(); break;
+case 'cbunk': modal = {type:'cbunk'}; renderModal(); break;
+case 'popnext': nextPopup(); break;
 case 'openshop': ov = 'shop'; modal = null; renderOverlay(); renderModal(); break;
 case 'opendex': ov = 'codex'; modal = null; renderOverlay(); renderModal(); break;
 case 'closeov': ov = null; renderOverlay(); break;
@@ -1867,9 +2331,9 @@ case 'toggleobj': toggleObject(id); break;
 case 'tolunch': startLunch(); break;
 case 'revealall': revealAll(); break;
 case 'tomid': toMid(); break;
-case 'swapout': selSwap('out', id); break;
-case 'swapin': selSwap('in', id); break;
-case 'toeve': startEvening(canConfirmSwap()); break;
+case 'swapout': toggleMidSel('out', id); break;
+case 'swapin': toggleMidSel('in', id); break;
+case 'toeve': startEvening(); break;
 case 'toreceipt': toReceipt(); break;
 case 'toreward': toReward(); break;
 case 'pickre': pickReward(id); break;
@@ -1895,7 +2359,11 @@ calcRP:calcRP, getDex:function(){ return dex; }, getMeta:function(){ return meta
 getRun:function(){ return run; }, setRun:function(r){ run = r; saveRun(); render(); },
 startRun:startRun, beginDay:beginDay, WON:WON, render:render, revealAll:revealAll,
 summaryStats:summaryStats, fixedAdds:fixedAdds, curObjs:curObjs, stickySummaryHtml:stickySummaryHtml,
-pctU:pctU, numFmt:numFmt, getPulse:function(){ return pulse; }
+pctU:pctU, numFmt:numFmt, getDelta:function(){ return deltaState; }, getHl:function(){ return hlCard; },
+pairBadgeMap:pairBadgeMap, midLineup:midLineup, activeCombosHtml:activeCombosHtml,
+cardFixedBadges:cardFixedBadges, buildObjPopups:buildObjPopups, getPopQ:function(){ return popQ; },
+comboSubjectChips:comboSubjectChips, buildCondCardPopups:buildCondCardPopups,
+replayPop:function(){ if(!run || (run.phase !== 'lunch' && run.phase !== 'eve')) return; var res = run.phase === 'lunch' ? run.dayState.res1 : run.dayState.res2; presentCombos(res, run.phase === 'lunch' ? run.dayState.deploy : run.dayState.deploy2); }
 };
 })();
 </script>
