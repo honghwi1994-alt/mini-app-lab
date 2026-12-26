@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EFE4">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>망한 가게 살리기</title>
+<style>
+:root{
+--cream:#F5EFE4; --paper:#FBF6EA; --paper2:#EFE6D3; --ink:#2E221B; --ink2:#5A4A3E; --ink3:#6E5C4C;
+--mustard:#C89B2E; --mustard-d:#77590F; --mustard-l:#F3E3B4;
+--brick:#A44535; --brick-d:#7C3025; --brick-l:#F1DBD3;
+--green:#3C6A4D; --green-d:#2B5139; --green-l:#DCE8D8;
+--line:#D6C8B2; --line-d:#B4A187;
+--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+--sign:'Do Hyeon','Hanna',sans-serif;
+--r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--cream);color:var(--ink)}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;
+background:var(--cream);background-image:repeating-linear-gradient(0deg,rgba(46,34,27,.025) 0 1px,transparent 1px 28px);
+min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom));overflow-x:hidden}
+button{font-family:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+#wrap{max-width:560px;margin:0 auto;padding:0 14px;min-width:0}
+#hdr{padding:10px 0 4px}
+.hdr-row{display:flex;align-items:center;gap:8px}
+.hdr-sign{font-family:var(--sign);font-size:18px;letter-spacing:.5px;color:var(--ink);white-space:nowrap}
+.hdr-day{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:13px;background:var(--ink);color:#FBF6EA;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.hdr-goal{margin-top:6px;font-size:12.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.hdr-goal b{font-family:var(--mono);color:var(--ink)}
+.meter{height:9px;border-radius:999px;background:#E2D5BE;border:1px solid var(--line-d);margin-top:4px;overflow:hidden;position:relative}
+.meter > i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--mustard) 0 8px,#B98C24 8px 10px);border-radius:999px}
+.meter .gmark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+h2.page{font-family:var(--sign);font-size:26px;letter-spacing:.5px;margin:14px 0 4px}
+h2.page small{font-family:'Pretendard';font-size:13px;font-weight:600;color:var(--ink2);margin-left:6px;letter-spacing:0}
+h3.sec{font-size:14px;font-weight:800;margin:18px 0 8px;display:flex;align-items:baseline;gap:6px}
+h3.sec small{font-weight:500;font-size:12px;color:var(--ink2)}
+h4.cat{font-size:13px;font-weight:800;color:var(--ink2);margin:14px 0 6px;display:flex;align-items:center;gap:6px}
+.sub{color:var(--ink2);font-size:13px}
+.card{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line-d);border-radius:var(--r);
+padding:10px 12px 11px;color:var(--ink);cursor:pointer;position:relative;min-height:44px;transition:transform .06s, box-shadow .1s}
+.card:active{transform:scale(.992)}
+.card.on{border-color:var(--mustard-d);box-shadow:0 0 0 2px var(--mustard) inset;background:#FAF0D8}
+.card .st{position:absolute;top:-9px;right:10px;background:var(--mustard-d);color:#FFF8E6;font-size:11px;font-weight:800;
+padding:2px 8px;border-radius:999px;letter-spacing:.3px}
+.card.on .st{background:var(--mustard-d)}
+.card.dim{opacity:.55}
+.c-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cat-chip{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;border:1px solid var(--line-d);background:var(--paper2);color:var(--ink2);white-space:nowrap}
+.cat-menu{background:#F3E3B4;border-color:#B08A25;color:#4A3607}
+.cat-promo{background:#E7DCCB}
+.cat-staff{background:#DCE8D8;border-color:#8BA98F;color:#274B33}
+.cat-decor{background:#F1DBD3;border-color:#C08E81;color:#6C2A1F}
+.cat-equip{background:#DEE3EA;border-color:#9AA8BB;color:#2E3C50}
+.cat-op{background:#EFE1CF;border-color:#B89E7E}
+.c-name{font-weight:800;font-size:16px}
+.c-eff{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.ef{font-size:12px;font-family:var(--mono);font-weight:700;border-radius:6px;padding:1px 6px;background:#E9DCC2;color:#3A2B20;white-space:nowrap}
+.ef.plus{background:#DCE8D8;color:#234630}
+.ef.minus{background:#F1DBD3;color:#6B271D}
+.ef.time{background:#E7E1F0;color:#3D2F58}
+.c-tags{margin-top:5px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+.c-desc{margin-top:4px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.cond{margin-top:10px;border-radius:14px;padding:12px 14px;border:2px solid var(--brick-d);background:var(--brick);color:#FFF6E8;position:relative;overflow:hidden}
+.cond .k{font-size:12px;font-weight:700;opacity:.9;letter-spacing:.4px}
+.cond .n{font-family:var(--sign);font-size:22px;letter-spacing:.4px;margin-top:1px}
+.cond .d{font-size:13px;margin-top:3px;line-height:1.45}
+.cond .t{margin-top:7px;font-family:var(--mono);font-size:12.5px;background:rgba(0,0,0,.22);border-radius:8px;padding:5px 8px;font-weight:700}
+.cond .ic{position:absolute;right:10px;top:8px;font-size:34px;opacity:.85}
+.cond.cool{background:#3E4A5C;border-color:#2A3442}
+.cond.warm{background:#8A6A16;border-color:#5C4509}
+.bigday{margin-top:10px;border-radius:14px;padding:11px 14px;border:2px dashed var(--mustard-d);background:var(--mustard-l);color:#3B2C08}
+.bigday .k{font-size:12px;font-weight:800;letter-spacing:.3px}
+.bigday .n{font-family:var(--sign);font-size:20px}
+.bigday .d{font-size:13px;margin-top:2px}
+.bigday .t{margin-top:6px;font-family:var(--mono);font-size:12px;font-weight:700;background:#E8D59B;border-radius:8px;padding:5px 8px}
+.fc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fc span{font-size:12.5px;font-weight:700;border-radius:999px;border:1.5px solid var(--line-d);background:var(--paper);padding:4px 10px;white-space:nowrap}
+.fc .mono{font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.slot{min-height:46px;border-radius:10px;border:1.5px dashed var(--line-d);background:transparent;color:var(--ink3);
+font-size:12.5px;display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer;text-align:left;font-weight:600}
+.slot.fill{border-style:solid;border-color:var(--mustard-d);background:var(--paper);color:var(--ink)}
+.slot .x{margin-left:auto;font-size:11px;color:var(--ink3)}
+.slot .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pv{margin-top:10px;border-radius:14px;border:1.5px solid var(--line-d);background:var(--paper);padding:11px 13px}
+.pv .big{font-family:var(--mono);font-size:19px;font-weight:800;letter-spacing:-.2px}
+.pv .exp{font-size:12.5px;color:var(--ink2);margin-top:1px}
+.pv .exp b{font-family:var(--mono);color:var(--ink)}
+.pv .warn{margin-top:8px;font-size:13px;font-weight:700;color:var(--brick-d)}
+.combolist{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.cbline{font-size:12.5px;line-height:1.4;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+.cbline b{font-weight:800}
+.cbline.pos b{color:var(--green-d)}
+.cbline.neg b{color:var(--brick-d)}
+.sheet{margin-top:10px;border-radius:12px;border:1.5px solid var(--line-d);background:var(--paper);padding:10px 14px}
+.sheet .row{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sheet .row:last-child{border-bottom:none}
+.sheet .row span{color:var(--ink2);flex:none}
+.sheet .row b{margin-left:auto;font-family:var(--mono);font-weight:800;font-size:15px}
+.sheet .row small{color:var(--ink3);font-size:11.5px;font-family:var(--mono)}
+.sheet .row.total{border-top:2px solid var(--ink);border-bottom:none;margin-top:4px;padding-top:8px}
+.sheet .row.total b{font-size:19px}
+.sheet .row.total span{color:var(--ink);font-weight:800}
+.why li{font-size:13px;line-height:1.5;padding:5px 0 5px 14px;position:relative;color:var(--ink)}
+.why li:before{content:'·';position:absolute;left:2px;font-weight:900}
+.why li.up:before{content:'▲';font-size:9px;top:9px;color:var(--green-d)}
+.why li.dn:before{content:'▼';font-size:9px;top:9px;color:var(--brick-d)}
+.why li b{font-family:var(--mono)}
+.cbitem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.cbitem:last-child{border-bottom:none}
+.cbitem .nm{font-weight:800}
+.cbitem .val{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
+.cbitem.pos .val{color:var(--green-d)}
+.cbitem.neg .val{color:var(--brick-d)}
+.cbitem .ds{font-size:12px;color:var(--ink2)}
+.receipt{margin-top:12px;background:#FFFBF1;border:1.5px solid var(--line-d);border-radius:6px;padding:16px 16px 10px;
+font-family:var(--mono);font-size:13.5px;box-shadow:0 2px 0 var(--line);position:relative}
+.receipt:before,.receipt:after{content:'';position:absolute;left:0;right:0;height:8px;
+background:linear-gradient(-45deg,transparent 5px,var(--cream) 0) 0 0/10px 10px repeat-x,
+linear-gradient(45deg,transparent 5px,var(--cream) 0) 0 0/10px 10px repeat-x}
+.receipt:before{top:-1px;transform:scaleY(-1)}
+.receipt:after{bottom:-1px}
+.rc-h{text-align:center;font-family:var(--sign);font-size:22px;letter-spacing:2px}
+.rc-sub{text-align:center;font-size:11.5px;color:var(--ink2);letter-spacing:2px}
+.rc-hr{border:0;border-top:1.5px dashed var(--line-d);margin:10px 0}
+.rc-row{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.rc-row b{font-weight:800}
+.rc-row.total{border-top:1.5px solid var(--ink);margin-top:6px;padding-top:6px;font-size:15px}
+.rc-sec{font-size:11.5px;letter-spacing:1px;color:var(--ink2);margin:10px 0 3px;font-weight:700}
+.rc-li{font-size:12px;line-height:1.5;display:flex;justify-content:space-between;gap:8px}
+.rc-li span:first-child{min-width:0;overflow-wrap:anywhere}
+.rc-li .v{flex:none;font-weight:700}
+.rc-li.pos .v{color:var(--green-d)}
+.rc-li.neg .v{color:var(--brick-d)}
+.rc-bars{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:44px;margin:10px 0 2px}
+.rc-bars i{flex:0 0 22px;background:var(--mustard);border:1px solid var(--mustard-d);border-radius:2px 2px 0 0;min-height:2px;display:block}
+.rc-bars i.me{background:var(--brick)}
+.barcode{text-align:center;letter-spacing:-1px;font-size:18px;margin-top:8px;opacity:.75;user-select:none}
+.hintcard{margin-top:10px;border-radius:14px;border:2px solid var(--mustard-d);background:var(--mustard-l);padding:12px 14px;color:#3B2C08}
+.hintcard .k{font-size:12px;font-weight:800}
+.hintcard .hb{font-family:var(--mono);font-size:20px;font-weight:800;line-height:1.3;margin-top:2px}
+.hintcard .hb b{font-size:30px}
+.hintcard .hs{font-size:12.5px;margin-top:3px}
+.swap-item{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;background:var(--paper);
+border:1.5px solid var(--line-d);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13.5px;font-weight:700}
+.swap-item.out{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick) inset;background:var(--brick-l);color:var(--brick-d)}
+.swap-item.in{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset;background:var(--green-l);color:var(--green-d)}
+.swap-item small{font-weight:500;color:var(--ink2);font-family:var(--mono);font-size:11.5px}
+.hero{padding:26px 0 6px;text-align:center}
+.signboard{display:inline-block;font-family:var(--sign);font-size:38px;letter-spacing:2px;color:#FFF6E4;background:var(--ink);
+padding:10px 20px 12px;border-radius:14px;box-shadow:0 4px 0 var(--mustard-d);border:2px solid var(--ink)}
+.hero .tag{margin-top:12px;font-weight:800;font-size:15px}
+.hero .lede{margin-top:4px;font-size:13px;color:var(--ink2)}
+.rules{margin-top:14px;border-radius:14px;border:1.5px solid var(--line-d);background:var(--paper);padding:10px 14px}
+.rules li{font-size:13px;line-height:1.5;padding:4px 0 4px 14px;position:relative}
+.rules li:before{content:'';position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mustard-d)}
+.rules b{font-weight:800}
+.seg{display:flex;gap:8px;margin-top:8px}
+.segbtn{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line-d);background:var(--paper);font-size:13.5px;font-weight:700;cursor:pointer;padding:6px 8px;line-height:1.3}
+.segbtn small{display:block;font-size:11px;font-weight:600;color:var(--ink2)}
+.segbtn.on{background:var(--ink);color:#FFF6E4;border-color:var(--ink)}
+.segbtn.on small{color:#E6D9BF}
+.preset{display:flex;gap:10px;align-items:center;width:100%;min-height:56px;text-align:left;border:1.5px solid var(--line-d);background:var(--paper);border-radius:12px;padding:9px 12px;cursor:pointer}
+.preset.on{border-color:var(--mustard-d);box-shadow:0 0 0 2px var(--mustard) inset;background:#FAF0D8}
+.preset .ic{font-size:24px;flex:none}
+.preset b{display:block;font-size:14.5px}
+.preset small{font-size:12px;color:var(--ink2)}
+.count{margin-left:auto;font-family:var(--mono);font-weight:800;font-size:14px;color:var(--mustard-d)}
+.offers{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.offer{border:1.5px solid var(--line-d);background:var(--paper);border-radius:12px;padding:10px 12px}
+.offer .btn{width:100%;margin-top:8px}
+.stamp{display:inline-block;font-family:var(--sign);font-size:34px;letter-spacing:4px;border:4px double currentColor;border-radius:10px;padding:2px 16px 4px;transform:rotate(-4deg);margin:8px 0 4px}
+.stamp.win{color:var(--green-d)}
+.stamp.lose{color:var(--brick-d)}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.brow{display:flex;align-items:center;gap:8px;font-size:12px;font-family:var(--mono)}
+.brow .d{width:34px;color:var(--ink2);flex:none}
+.brow .btrack{flex:1;height:16px;background:#E7DBC5;border-radius:4px;overflow:hidden;border:1px solid var(--line-d)}
+.brow .bfill{display:block;height:100%;background:var(--mustard);border:0;border-right:2px solid var(--mustard-d)}
+.brow .bfill.hit{background:var(--green)}
+.brow .bfill.miss{background:var(--brick)}
+.brow .v{width:74px;text-align:right;flex:none;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(180deg,rgba(245,239,228,.2),var(--cream) 30%);
+border-top:1.5px solid var(--line-d);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bar-in{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center;min-width:0}
+.bar-in .info{font-size:12px;line-height:1.3;color:var(--ink2);min-width:0;flex:1}
+.bar-in .info b{display:block;font-family:var(--mono);font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:#FFF6E4;
+font-weight:800;font-size:15.5px;cursor:pointer;white-space:nowrap;flex:none}
+.btn.primary{background:var(--brick);border-color:var(--brick-d);color:#FFF8EE}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line-d)}
+.btn.small{font-size:13.5px;min-height:44px;padding:8px 12px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:not(:disabled):active{transform:translateY(1px)}
+.linkbtn{display:block;width:100%;min-height:44px;background:none;border:none;color:var(--ink2);font-size:13px;text-decoration:underline;cursor:pointer}
+.backline{margin-top:8px;font-size:12.5px;color:var(--ink2);text-align:center}
+#toasts{position:fixed;left:0;right:0;top:calc(6px + env(safe-area-inset-top));z-index:70;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;padding:0 10px}
+.toast{max-width:420px;width:auto;background:rgba(46,34,27,.94);color:#FFF6E4;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:999px;
+box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tin .12s ease-out both,tout .16s ease-in .34s forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.toast.neg{background:rgba(122,47,37,.96)}
+.toast.major{background:#7C5A0E;color:#FFF6E0}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
+#popup{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(46,34,27,.35);padding:20px}
+#popup.show{display:flex}
+.pop-card{max-width:340px;width:100%;background:var(--paper);border:3px double var(--mustard-d);border-radius:16px;padding:16px 18px 18px;text-align:center;
+box-shadow:0 8px 24px rgba(0,0,0,.25);animation:popin .45s cubic-bezier(.2,1.4,.4,1) both}
+.pop-card .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;background:var(--mustard-d);color:#FFF6E0;border-radius:999px;padding:2px 10px}
+.pop-card .nm{font-family:var(--sign);font-size:28px;margin-top:6px;color:var(--ink);letter-spacing:1px}
+.pop-card .ds{font-size:13px;color:var(--ink2);margin-top:4px}
+.pop-card .efs{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+@keyframes popin{0%{transform:scale(.5) rotate(-10deg);opacity:0}60%{transform:scale(1.06) rotate(-2deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}
+.pop-tip{color:#FFF6E4;font-size:12px;text-align:center;margin-top:10px;opacity:.9}
+@media (min-width:700px){
+#wrap{max-width:720px}
+.bar-in{max-width:720px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+.offers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.signboard{font-size:46px}
+}
+@media (max-width:360px){
+.signboard{font-size:31px}
+.cond .n{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+*,*:before,*:after{animation-duration:.001s!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header id="hdr"></header>
+  <main id="main"></main>
+</div>
+<div id="bar"><div class="bar-in" id="barin"></div></div>
+<div id="toasts"></div>
+<div id="popup"></div>
+<script id="rr-data" type="application/json">{"v":2,"base":{"c":78,"v":0.68,"a":8200,"k":66},"goal":20000000,"grandMul":1.5,"cats":{"menu":{"name":"메뉴","icon":"🍽"},"promo":{"name":"홍보수단","icon":"📣"},"staff":{"name":"직원","icon":"🧑‍🍳"},"decor":{"name":"인테리어","icon":"🪑"},"equip":{"name":"운영 장비","icon":"🔧"},"op":{"name":"운영 방식","icon":"📋"}},"cards":[{"id":"m_tteok","cat":"menu","name":"즉석 떡볶이","tag":["분식","매운맛","학생","저렴"],"eff":{"c":34,"v":0.03,"a":-500,"k":2},"desc":"매콤한 국물 냄새로 학생을 끈다. 싼 값에 팔수록 객단가는 내려간다."},{"id":"m_burger","cat":"menu","name":"수제 버거","tag":["패스트푸드","젊은","SNS","사진"],"eff":{"c":10,"v":0.02,"a":1100,"k":-10},"desc":"사진 잘 받는 비주얼에 단가가 높다. 만드는 손이 느려 처리량은 줄어든다."},{"id":"m_pocha","cat":"menu","name":"불맛 술안주","tag":["술안주","저녁","노포","매운맛"],"eff":{"c":-20,"v":0.02,"a":1400},"eve":{"c":14,"v":0.02,"a":300},"desc":"낮에는 한산하지만 저녁이면 술 손님이 몰려 한 잔 값이 크게 뛴다."},{"id":"m_gimbap","cat":"menu","name":"김밥·라면 세트","tag":["분식","직장인","학생","저렴","회전","국물"],"eff":{"c":26,"v":0.04,"a":-600,"k":14},"desc":"직장인 점심과 학생 한 끼를 다 잡는다. 값은 싸도 회전이 좋다."},{"id":"p_sns","cat":"promo","name":"SNS 먹스타그램","tag":["SNS","젊은","사진","화제"],"eff":{"c":24,"v":0.03},"desc":"예쁜 사진 한 장이 골목 밖 손님까지 부른다. 손님은 늘지만 처리량이 받쳐 줘야 산다."},{"id":"p_flyer","cat":"promo","name":"골목 전단지","tag":["전단","동네","가족","직장인"],"eff":{"c":20,"v":0.03,"a":-100},"day":{"c":12},"desc":"동네 주민에게 확실히 닿는다. 낮에 특히 잘 먹히고, 쿠폰 탓에 단가는 조금 낮다."},{"id":"p_delivery","cat":"promo","name":"배달앱 입점","tag":["배달","집밥","젊은"],"eff":{"c":12,"k":12,"v":0.02},"note":"비 오는 날 고객 감소가 절반으로 줄어든다","desc":"비가 와도 주문이 들어온다. 포장 주문은 처리량을 더 쓴다."},{"id":"p_review","cat":"promo","name":"단골 리뷰 이벤트","tag":["리뷰","친절","재방문","가족"],"eff":{"c":12,"v":0.12,"a":-100},"desc":"리뷰 약속에 토핑을 얹는다. 전환율이 크게 오르지만 객단가는 조금 내준다."},{"id":"s_chef","cat":"staff","name":"베테랑 주방장","tag":["주방","베테랑","노포"],"eff":{"k":26,"v":0.02},"desc":"손이 엄청 빠르다. 주문이 몰려도 밀리지 않는다. 홀은 그대로라 손님을 부르진 못한다."},{"id":"s_fast","cat":"staff","name":"손 빠른 알바생","tag":["주방","홀","회전","젊은"],"eff":{"k":22,"c":8,"v":0.02},"desc":"주방과 홀을 오가며 접시를 나른다. 처리량과 회전에 두루 도움이 된다."},{"id":"s_kind","cat":"staff","name":"친절한 홀서빙","tag":["홀","친절","재방문","가족"],"eff":{"c":14,"v":0.1},"desc":"웃으며 맞아 주니 손님이 편하게 머문다. 전환율이 오른다."},{"id":"s_night","cat":"staff","name":"야간 알바생","tag":["저녁","홀","젊은"],"eff":{"c":4,"k":8},"eve":{"c":12,"k":16,"v":0.03},"desc":"저녁에만 나온다. 낮엔 덤이고 밤에 일손이 크게 붙는다."},{"id":"i_hardseat","cat":"decor","name":"불편한 의자","tag":["회전","저렴"],"eff":{"k":18,"c":6,"v":-0.02},"desc":"오래 앉아 있기 힘든 의자. 손님이 빨리 일어나 자리가 잘 돈다. 사진 찍으러 오는 손님에겐 독이다."},{"id":"i_old","cat":"decor","name":"노포 세월의 흔적","tag":["노포","저녁","술안주","동네"],"eff":{"c":4,"v":0.02,"a":200},"eve":{"c":6,"v":0.03,"a":300},"desc":"삐걱대는 문과 묵은 세월. 저녁 술 손님이 유독 좋아한다."},{"id":"i_insta","cat":"decor","name":"인스타 감성 조명","tag":["감성","SNS","사진","젊은"],"eff":{"c":14,"v":0.04,"a":300},"desc":"따뜻한 전구와 벽화. 젊은 손님이 사진을 찍어 퍼뜨린다."},{"id":"i_family","cat":"decor","name":"가족 단골 좌석","tag":["가족","동네","친절"],"eff":{"c":14,"v":0.06,"a":300,"k":-8},"desc":"아이 의자와 널찍한 상. 가족 손님은 단가가 높지만 오래 앉아 자리가 느리게 돈다."},{"id":"e_fryer","cat":"equip","name":"더블 튀김기","tag":["튀김","주방","회전","패스트푸드"],"eff":{"k":24,"c":4},"desc":"기름 두 통으로 튀김 주문이 밀리지 않는다. 고장 나면 이 카드도 같이 멈춘다."},{"id":"e_kiosk","cat":"equip","name":"무인 키오스크","tag":["키오스크","패스트푸드","회전","젊은"],"eff":{"k":20,"c":8,"a":200,"v":-0.02},"desc":"주문이 빠르고 인건비가 없다. 기계가 낯선 손님은 주춤한다."},{"id":"e_fridge","cat":"equip","name":"대용량 냉장고","tag":["주방","재고","국물"],"eff":{"k":14,"v":0.07,"a":200},"desc":"재료가 떨어지는 일이 없다. 신선한 맛이 전환율을 받쳐 준다."},{"id":"e_table","cat":"equip","name":"넉넉한 테이블","tag":["가족","단체","홀"],"eff":{"c":14,"v":0.02,"a":200,"k":2},"desc":"4인·6인 상이 많아 단체 손님을 받는다. 자리를 넓히면 그만큼 회전은 느리다."},{"id":"o_self","cat":"op","name":"셀프 바·정리","tag":["셀프","회전","저렴"],"eff":{"k":22,"c":4,"v":-0.02,"a":-150},"desc":"손님이 물과 반찬을 직접 챙긴다. 회전이 빨라지지만 아쉬운 손님도 생긴다."},{"id":"o_fast","cat":"op","name":"선주문·빠른 제공","tag":["회전","패스트푸드","직장인"],"eff":{"k":16,"c":10,"v":0.02},"desc":"주문 즉시 내준다. 점심 직장인에게 강하다."},{"id":"o_friendly","cat":"op","name":"인사·수제 서비스","tag":["친절","재방문","손수","가족"],"eff":{"c":12,"v":0.08,"a":300,"k":-4},"desc":"직접 만든 반찬 한 접시. 손님이 다시 온다. 일손은 조금 더 든다."},{"id":"o_late","cat":"op","name":"심야 영업","tag":["저녁","술안주","노포","심야"],"eff":{"c":-4},"eve":{"c":16,"a":600,"v":0.03},"desc":"밤 늦게까지 불을 켠다. 낮엔 손해지만 저녁 뒤 손님이 몰린다."}],"combos":[{"id":"x_tteok_sns","pos":true,"major":true,"name":"떡볶이 먹스타그램","ids":["m_tteok","p_sns"],"eff":{"c":24,"v":0.05},"desc":"매콤 떡볶이 사진이 퍼지며 학생 손님이 밀려든다."},{"id":"x_pocha_old","pos":true,"name":"노포의 술상","ids":["m_pocha","i_old"],"eff":{},"eve":{"c":4,"v":0.06,"a":1000},"desc":"묵은 세월의 가게에서 한 잔. 저녁 객단가가 크게 오른다."},{"id":"x_burger_kiosk","pos":true,"name":"패스트 회전","ids":["m_burger","e_kiosk"],"eff":{"k":26,"v":0.03},"desc":"키오스크 주문에 버거가 빠르게 나간다."},{"id":"x_chef_fast","pos":true,"major":true,"name":"환상의 주방 호흡","ids":["s_chef","s_fast"],"eff":{"k":30,"v":0.03},"desc":"베테랑과 알바생이 호흡을 맞춰 주문이 밀리지 않는다."},{"id":"x_gimbap_fast","pos":true,"name":"점심 5분 컷","ids":["m_gimbap","o_fast"],"eff":{"v":0.03},"day":{"c":24,"k":12},"desc":"선주문과 빠른 김밥이 점심을 장악한다."},{"id":"x_insta_sns","pos":true,"name":"포토 스팟","ids":["i_insta","p_sns"],"eff":{"c":26,"v":0.04,"a":250},"desc":"사진 찍기 좋은 가게로 소문나 손님이 줄 선다."},{"id":"x_burger_fryer","pos":true,"name":"감튀 세트","ids":["m_burger","e_fryer"],"eff":{"a":600,"k":14},"desc":"버거엔 감튀. 세트 주문으로 단가가 오른다."},{"id":"x_old_late","pos":true,"name":"밤의 노포","ids":["i_old","o_late"],"eff":{},"eve":{"c":14,"a":500},"desc":"늦은 밤까지 불 켜진 노포에 술 손님이 꼬인다."},{"id":"x_kind_review","pos":true,"name":"입소문 단골","ids":["s_kind","p_review"],"eff":{"v":0.08,"c":10},"desc":"친절과 리뷰가 맞물려 단골이 는다."},{"id":"x_table_family","pos":true,"name":"가족 나들이 상","ids":["e_table","i_family"],"eff":{"c":20,"v":0.03,"a":300},"desc":"넓은 상과 아이 의자. 가족 손님이 한 상 가득 채운다."},{"id":"x_self_hardseat","pos":true,"name":"쉬지 않는 자리","ids":["o_self","i_hardseat"],"eff":{"k":22,"c":10},"desc":"셀프 정리와 불편한 의자가 만나 자리가 끊임없이 돈다."},{"id":"y_sns_hardseat","pos":false,"name":"앉기 불편한 포토존","ids":["p_sns","i_hardseat"],"eff":{"v":-0.08},"desc":"사진은 예쁜데 앉기 불편해 다시 오지 않는다."},{"id":"y_kiosk_kind","pos":false,"name":"겹치는 일손","ids":["e_kiosk","s_kind"],"eff":{"k":-14,"v":-0.03},"desc":"주문은 키오스크, 안내는 직원. 역할이 겹쳐 오히려 느려진다."},{"id":"y_family_hardseat","pos":false,"name":"가족은 앉을 곳이 없다","ids":["i_family","i_hardseat"],"eff":{"c":-16,"v":-0.05},"desc":"좁고 불편한 자리에 가족 손님이 돌아선다."},{"id":"y_menu_overflow","pos":false,"name":"주문 폭주·주방 마비","special":"menu3_no_equip","eff":{"k":-30},"desc":"메뉴만 늘리고 장비 없이 주문이 쏟아져 주방이 멈춘다."},{"id":"y_kiosk_old","pos":false,"name":"노포의 키오스크","ids":["e_kiosk","i_old"],"eff":{"c":-14,"v":-0.03},"desc":"묵직한 노포 분위기에 기계 주문은 겉돈다."}],"conditions":[{"id":"cond_fryer","name":"튀김기 고장","icon":"🔧","desc":"튀김기 한 대가 죽었다. 주방이 전체적으로 밀리고 튀김 카드는 힘을 못 쓴다.","mod":{"k":-14},"tagMods":[{"tag":"튀김","eff":{"k":-20,"c":-6}}],"text":"처리 −14 · 「튀김」 카드마다 처리 −20, 고객 −6"},{"id":"cond_staff","name":"알바 결근","icon":"🚪","desc":"알바생이 연락 없이 안 나왔다. 직원 카드가 제 힘을 못 낸다.","mod":{"k":-10},"catMult":{"staff":0.5},"text":"처리 −10 · 직원 카드 효과 절반"},{"id":"cond_rival","name":"옆 가게 분식 할인","icon":"🥟","desc":"옆 분식집이 반값 행사를 연다. 분식 메뉴 손님이 빠진다.","mod":{"c":-14},"tagMods":[{"tag":"분식","eff":{"c":-22}}],"text":"고객 −14 · 「분식」 카드마다 고객 −22"},{"id":"cond_festival","name":"대학 축제","icon":"🎉","desc":"근처 대학 축제로 학생과 젊은 손님이 쏟아진다.","mod":{"c":18},"tagMods":[{"tag":"학생","eff":{"c":18}},{"tag":"젊은","eff":{"c":12}}],"text":"고객 +18 · 「학생」 카드마다 고객 +18, 「젊은」 카드마다 고객 +12"},{"id":"cond_booking","name":"단체 예약","icon":"📞","desc":"비 오는 날 저녁 단체 예약이 두 팀 잡혔다. 받을 처리량이 있어야 돈이 된다.","mod":{"c":26,"v":0.06},"text":"고객 +26 · 전환 +6%p"},{"id":"cond_power","name":"전기 점검","icon":"⚡","desc":"오전 두 시간 정전. 전반전에는 전기를 쓰는 장비가 멈춘다.","dayMod":{"k":-28},"dayCatMult":{"equip":0.5},"text":"전반전 처리 −28 · 전반전 장비 카드 효과 절반"},{"id":"cond_rain","name":"종일 비","icon":"☔","desc":"아침부터 저녁까지 비. 발길이 뚝 끊긴다. 배달은 오히려 는다.","mod":{"c":-20},"tagMods":[{"tag":"배달","eff":{"c":20}}],"text":"고객 −20 · 「배달」 카드마다 고객 +20"},{"id":"cond_health","name":"위생 점검","icon":"📋","desc":"보건소 점검이 나왔다. 청결과 친절은 가점, 셀프·노포 운영은 감점.","mod":{"v":-0.02},"tagMods":[{"tag":"셀프","eff":{"v":-0.05}},{"tag":"노포","eff":{"v":-0.035}},{"tag":"친절","eff":{"v":0.06}},{"tag":"키오스크","eff":{"v":0.02}}],"text":"전환 −2%p · 「셀프」 −5%p, 「노포」 −3.5%p, 「친절」 +6%p, 「키오스크」 +2%p"}],"bigdays":[{"id":"big_youtuber","name":"맛집 유튜버 방문","icon":"🎥","desc":"유튜버가 화제의 가게를 찾는다. 사진·SNS·화제 카드에 불이 붙고, 손님을 받을 처리량이 관건이다.","mod":{"c":24,"v":0.04},"mul":{"c":1.45},"tagMods":[{"tag":"사진","eff":{"c":32,"v":0.06}},{"tag":"SNS","eff":{"c":32,"v":0.04}},{"tag":"화제","eff":{"c":32,"v":0.04}},{"tag":"젊은","eff":{"c":20}}],"text":"대목: 고객 +24·×1.45, 전환 +4%p · 「사진」 고객 +32·전환 +6%p, 「SNS」·「화제」 +32·+4%p, 「젊은」 +20"},{"id":"big_festival","name":"지역 축제","icon":"🎪","desc":"동네 축제가 열린다. 가족·동네·저녁 손님이 몰리고 구경꾼이 섞인다.","mod":{"c":28,"v":-0.02},"mul":{"c":1.45},"tagMods":[{"tag":"가족","eff":{"c":28}},{"tag":"동네","eff":{"c":24}},{"tag":"저녁","eff":{"c":24,"v":0.04}},{"tag":"술안주","eff":{"c":24}}],"text":"대목: 고객 +28·×1.45, 전환 −2%p · 「가족」 +28, 「동네」 +24, 「저녁」 +24·+4%p, 「술안주」 +24"},{"id":"big_franchise","name":"대형 프랜차이즈 오픈","icon":"🏢","desc":"길 건너에 대형 프랜차이즈가 문을 열었다. 회전과 패스트푸드로 맞불을 놓아야 버틴다.","mod":{"c":-12,"v":-0.02},"mul":{"c":1.45},"tagMods":[{"tag":"회전","eff":{"c":28,"k":20}},{"tag":"패스트푸드","eff":{"c":28}},{"tag":"저렴","eff":{"c":24}},{"tag":"가족","eff":{"c":-24}}],"text":"대목: 고객 −12·×1.45, 전환 −2%p · 「회전」 고객 +28·처리 +20, 「패스트푸드」 +28, 「저렴」 +24, 「가족」 −24"}],"presets":[{"id":"fast","name":"패스트푸드 회전형","icon":"🍔","desc":"버거·김밥에 키오스크·튀김기로 처리량을 챙긴다","cards":["m_burger","m_gimbap","p_flyer","p_delivery","s_fast","e_kiosk","e_fryer","e_table","o_fast","o_self"]},{"id":"pocha","name":"술안주 객단가형","icon":"🍶","desc":"노포·심야와 주방 호흡으로 저녁 객단가를 노린다","cards":["m_pocha","m_tteok","p_review","s_kind","s_chef","s_fast","i_old","i_insta","e_table","o_late"]},{"id":"snack","name":"분식 SNS 유행형","icon":"🌶","desc":"떡볶이·김밥을 SNS와 감성 조명으로 띄운다","cards":["m_tteok","m_gimbap","p_sns","s_kind","s_chef","e_fryer","i_insta","e_table","o_fast","p_delivery"]}],"vars":{"rainDayMul":0.75,"rainDayMulDelivery":0.9,"rainEveMul":0.75,"rainEveMulDelivery":0.9,"boomEveMul":1.28,"pRainDay":[0.15,0.25,0.35,0.45],"pRainEve":[0.15,0.25,0.35,0.45,0.55],"pBoomEve":[0.25,0.35,0.45]}}</script>
+<script>
+(function(){
+'use strict';
+var DATA = JSON.parse(document.getElementById('rr-data').textContent);
+var C = {}, CONDS = {}, BIGS = {};
+DATA.cards.forEach(function(c){ C[c.id] = c; });
+DATA.conditions.forEach(function(c){ CONDS[c.id] = c; });
+DATA.bigdays.forEach(function(b){ BIGS[b.id] = b; });
+var BASE = DATA.base, GOAL = DATA.goal, GRAND = Math.round(GOAL * DATA.grandMul), VARS = DATA.vars;
+var DECK_CAP = 14, RUN_DAYS = 7, PICK_N = 10;
+var CAT_ORDER = ['menu','promo','staff','decor','equip','op'];
+var LS = {run:'rr_run', meta:'rr_meta', stats:'rr_stats'};
+function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+var meta = lsGet(LS.meta, null);
+if(!meta || typeof meta !== 'object') meta = {v:1, rewardMode:'3of1', runs:0, wins:0, best:0};
+if(meta.rewardMode !== '2of1') meta.rewardMode = '3of1';
+var stats = lsGet(LS.stats, null);
+if(!stats || typeof stats !== 'object') stats = {plays:0, wins:0, losses:0, grand:0, totalRevenue:0, best:0, comboHits:{}, cardPicks:{}};
+var run = lsGet(LS.run, null);
+if(run && (!run.v || !run.deck || !run.phase)) run = null;
+function saveRun(){ if(run) lsSet(LS.run, run); else { try{ localStorage.removeItem(LS.run); }catch(e){} } }
+function saveMeta(){ lsSet(LS.meta, meta); }
+function saveStats(){ lsSet(LS.stats, stats); }
+function rnd(){
+run.rng = (run.rng + 0x6D2B79F5) >>> 0;
+var t = run.rng;
+t = Math.imul(t ^ (t >>> 15), 1 | t);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function rndInt(n){ return Math.floor(rnd() * n); }
+function pick(arr){ return arr[rndInt(arr.length)]; }
+function shuffle(arr){ for(var i = arr.length - 1; i > 0; i--){ var j = rndInt(i + 1); var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; } return arr; }
+var WON = function(n){ return '₩' + Math.round(n).toLocaleString('en-US'); };
+var PCT1 = function(x){ return (Math.round(x * 1000) / 10) + '%'; };
+var pct0 = function(p){ return Math.round(p * 100) + '%'; };
+function signed(n, fmt){
+var a = Math.abs(n);
+return (n > 0 ? '+' : '−') + (fmt ? fmt(a) : a);
+}
+function signedWon(n){ if(Math.abs(n) < 1) return '₩0'; return signed(n, function(x){ return WON(x); }); }
+function effChips(e, timeLabel){
+var out = [];
+if(!e) return out;
+if(e.c) out.push({t:'고객 ' + signed(e.c), cls: e.c > 0 ? 'plus' : 'minus'});
+if(e.v) out.push({t:'전환 ' + signed(e.v * 100, function(x){ return (Math.round(x * 10) / 10) + '%p'; }), cls: e.v > 0 ? 'plus' : 'minus'});
+if(e.a) out.push({t:'객단가 ' + signed(e.a, function(x){ return '₩' + x.toLocaleString('en-US'); }), cls: e.a > 0 ? 'plus' : 'minus'});
+if(e.k) out.push({t:'처리 ' + signed(e.k), cls: e.k > 0 ? 'plus' : 'minus'});
+if(timeLabel && out.length) out = out.map(function(o){ return {t: timeLabel + ' ' + o.t, cls: o.cls + ' time'}; });
+return out;
+}
+function chipsHtml(chips){
+return chips.map(function(c){ return '<span class="ef ' + c.cls + '">' + c.t + '</span>'; }).join('');
+}
+function cardChips(card){
+var ch = effChips(card.eff);
+if(card.day) ch = ch.concat(effChips(card.day, '☀'));
+if(card.eve) ch = ch.concat(effChips(card.eve, '🌙'));
+return ch;
+}
+function catChip(cat){
+var info = DATA.cats[cat];
+return '<span class="cat-chip cat-' + cat + '">' + info.icon + ' ' + info.name + '</span>';
+}
+var SK = ['c','v','a','k'];
+function zero4(){ return {c:0, v:0, a:0, k:0}; }
+function comboActive(cb, ids){
+if(cb.special === 'menu3_no_equip'){
+var nm = 0, ne = 0;
+ids.forEach(function(i){ if(C[i].cat === 'menu') nm++; else if(C[i].cat === 'equip') ne++; });
+return nm >= 3 && ne === 0;
+}
+for(var i = 0; i < cb.ids.length; i++){ if(ids.indexOf(cb.ids[i]) < 0) return false; }
+return true;
+}
+function activeCombos(ids){ return DATA.combos.filter(function(cb){ return comboActive(cb, ids); }); }
+function comboEffForHalf(cb, half){
+var e = {c:0, v:0, a:0, k:0};
+function add(x){ if(!x) return; SK.forEach(function(k){ if(x[k]) e[k] += x[k]; }); }
+add(cb.eff); if(half === 1) add(cb.day); else add(cb.eve);
+return e;
+}
+function comboEffText(cb){
+var ch = effChips(cb.eff);
+if(cb.day) ch = ch.concat(effChips(cb.day, '☀'));
+if(cb.eve) ch = ch.concat(effChips(cb.eve, '🌙'));
+return ch;
+}
+function halfCalc(deploy, cond, big, half, skipCombo){
+var s = {c:BASE.c, v:BASE.v, a:BASE.a, k:BASE.k};
+var parts = {cards:zero4(), combos:zero4(), cond:zero4(), big:zero4(), mul:{c:1, v:1, a:1, k:1}};
+var hasDeliv = false, tagHits = {};
+function put(e, dst, mm){
+if(!e) return; SK.forEach(function(k){ if(e[k]){ s[k] += e[k] * mm; dst[k] += e[k] * mm; } });
+}
+deploy.forEach(function(id){
+var card = C[id], tags = card.tag;
+if(tags.indexOf('배달') >= 0) hasDeliv = true;
+var m = 1;
+if(cond.catMult && cond.catMult[card.cat] != null) m *= cond.catMult[card.cat];
+if(half === 1 && cond.dayCatMult && cond.dayCatMult[card.cat] != null) m *= cond.dayCatMult[card.cat];
+put(card.eff, parts.cards, m);
+put(half === 2 ? card.eve : card.day, parts.cards, m);
+(cond.tagMods || []).forEach(function(tm){
+if(tags.indexOf(tm.tag) >= 0){ put(tm.eff, parts.cond, 1); tagHits['c:' + tm.tag] = (tagHits['c:' + tm.tag] || 0) + 1; }
+});
+if(big) (big.tagMods || []).forEach(function(tm){
+if(tags.indexOf(tm.tag) >= 0){ put(tm.eff, parts.big, 1); tagHits['b:' + tm.tag] = (tagHits['b:' + tm.tag] || 0) + 1; }
+});
+});
+activeCombos(deploy).forEach(function(cb){
+if(cb.id === skipCombo) return;
+put(comboEffForHalf(cb, half), parts.combos, 1);
+});
+put(cond.mod, parts.cond, 1);
+if(half === 1) put(cond.dayMod, parts.cond, 1);
+if(big){
+put(big.mod, parts.big, 1);
+if(big.mul){ SK.forEach(function(k){ if(big.mul[k]){ s[k] *= big.mul[k]; parts.mul[k] = big.mul[k]; } }); }
+}
+return {s:s, parts:parts, hasDeliv:hasDeliv, tagHits:tagHits};
+}
+function finishStats(s, varMul){
+var c = Math.max(10, Math.round(s.c));
+var v = Math.min(0.98, Math.max(0.2, s.v));
+var a = Math.max(3000, Math.round(s.a / 100) * 100);
+var k = Math.max(8, Math.round(s.k));
+var demand = Math.round(c * v);
+var sold = Math.min(demand, k);
+return {c:c, v:v, a:a, k:k, demand:demand, sold:sold, rev:sold * a, varMul:varMul};
+}
+function evalHalf(deploy, cond, big, half, vars, skipCombo){
+var hc = halfCalc(deploy, cond, big, half, skipCombo);
+var varMul = 1, rain = false, boom = false;
+if(half === 1 && vars && vars.rd){ rain = true; varMul *= hc.hasDeliv ? VARS.rainDayMulDelivery : VARS.rainDayMul; }
+if(half === 2 && vars && vars.re){ rain = true; varMul *= hc.hasDeliv ? VARS.rainEveMulDelivery : VARS.rainEveMul; }
+if(half === 2 && vars && vars.be){ boom = true; varMul *= VARS.boomEveMul; }
+var s2 = {c:hc.s.c * varMul, v:hc.s.v, a:hc.s.a, k:hc.s.k};
+var out = finishStats(s2, varMul);
+out.parts = hc.parts; out.hasDeliv = hc.hasDeliv; out.tagHits = hc.tagHits;
+out.rain = rain; out.boom = boom;
+return out;
+}
+function dayRange(deploy, cond, big, pRd, pRe, pBe, rd){
+var mn = Infinity, mx = -Infinity, ex = 0;
+var rdList = (rd == null) ? [false, true] : [rd];
+rdList.forEach(function(rdx){
+[false, true].forEach(function(rex){
+[false, true].forEach(function(bex){
+var r1 = evalHalf(deploy, cond, big, 1, {rd:rdx}, null).rev;
+var r2 = evalHalf(deploy, cond, big, 2, {re:rex, be:bex}, null).rev;
+var rev = r1 + r2;
+if(rev < mn) mn = rev;
+if(rev > mx) mx = rev;
+var pr = (rd == null ? (rdx ? pRd : 1 - pRd) : 1) * (rex ? pRe : 1 - pRe) * (bex ? pBe : 1 - pBe);
+ex += pr * rev;
+});
+});
+});
+return {min:mn, max:mx, exp:ex};
+}
+function eveRange(deploy, cond, big, pRe, pBe){
+var mn = Infinity, mx = -Infinity, ex = 0;
+[false, true].forEach(function(rex){
+[false, true].forEach(function(bex){
+var rev = evalHalf(deploy, cond, big, 2, {re:rex, be:bex}, null).rev;
+if(rev < mn) mn = rev; if(rev > mx) mx = rev;
+ex += (rex ? pRe : 1 - pRe) * (bex ? pBe : 1 - pBe) * rev;
+});
+});
+return {min:mn, max:mx, exp:ex};
+}
+function hasMenu(ids){ return ids.some(function(i){ return C[i].cat === 'menu'; }); }
+function bigOf(dayIndex){ return dayIndex === RUN_DAYS && run.bigday ? BIGS[run.bigday] : null; }
+function condOf(ds){ return CONDS[ds.cond]; }
+function comboDetails(deploy, cond, big, half, vars){
+var full = evalHalf(deploy, cond, big, half, vars, null);
+var out = [];
+activeCombos(deploy).forEach(function(cb){
+var without = evalHalf(deploy, cond, big, half, vars, cb.id);
+var e = comboEffForHalf(cb, half);
+var any = SK.some(function(k){ return e[k]; });
+if(!any) return;
+out.push({id:cb.id, name:cb.name, pos:!!cb.pos, major:!!cb.major, desc:cb.desc, chips:comboEffText(cb),
+eff:e, revDelta:full.rev - without.rev});
+});
+return out;
+}
+function pushEvent(o){ o.ts = Date.now(); run.events.push(o); }
+function newSeed(){
+var a = (Date.now() >>> 0), b = Math.floor(Math.random() * 4294967296) >>> 0;
+return ((a ^ b) >>> 0) || 1;
+}
+function startRun(cards10, mode){
+run = {v:1, seed:newSeed(), rng:0, phase:'prep', day:1, deck:cards10.slice(), rewardMode:mode || meta.rewardMode,
+bigday:null, usedConds:[], seenRewards:[], history:[], events:[], dayState:null, cum:0, offers:null, pendingCard:null, discardSel:null, startedAt:Date.now()};
+run.rng = run.seed;
+pushEvent({d:0, t:'run_start', seed:run.seed, mode:run.rewardMode, deck:cards10.slice(), goal:GOAL, grand:GRAND});
+beginDay(1);
+saveRun(); render();
+}
+function beginDay(d){
+run.day = d;
+if(d === 3 && !run.bigday) run.bigday = pick(DATA.bigdays).id;
+var pool = DATA.conditions.filter(function(c){ return run.usedConds.indexOf(c.id) < 0; });
+if(!pool.length) pool = DATA.conditions;
+var cond = pick(pool);
+var pRd = pick(VARS.pRainDay), pRe = pick(VARS.pRainEve), pBe = pick(VARS.pBoomEve);
+var rd = rnd() < pRd, re = rnd() < pRe, be = rnd() < pBe;
+run.dayState = {cond:cond.id, pRd:pRd, pRe:pRe, pBe:pBe, rd:rd, re:re, be:be, hint:null,
+deploy:[], deploy2:null, swap:null, selOut:null, selIn:null, res1:null, res2:null};
+run.usedConds.push(cond.id);
+run.phase = 'prep';
+run.offers = null; run.pendingCard = null; run.discardSel = null;
+pushEvent({d:d, t:'day_start', cond:cond.id, forecast:{pRd:pRd, pRe:pRe, pBe:pBe}, bigday: (d >= 3 ? run.bigday : null)});
+}
+function toggleDeploy(id){
+var ds = run.dayState;
+if(run.phase !== 'prep') return;
+var i = ds.deploy.indexOf(id);
+if(i >= 0){ ds.deploy.splice(i, 1); }
+else {
+if(ds.deploy.length >= 6){ flashToast('배치는 6장까지예요. 먼저 한 장을 빼 주세요.'); return; }
+ds.deploy.push(id);
+}
+saveRun(); render();
+}
+function canStartDay(){
+var ds = run.dayState;
+return ds.deploy.length === 6 && hasMenu(ds.deploy);
+}
+function startFirstHalf(){
+if(!canStartDay()) return;
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day);
+var vars = {rd:ds.rd};
+var res = evalHalf(ds.deploy, cond, big, 1, vars, null);
+res.combos = comboDetails(ds.deploy, cond, big, 1, vars);
+res.vars = {rd:ds.rd};
+res.fc = {pRd:ds.pRd};
+ds.res1 = res;
+pushEvent({d:run.day, t:'half', half:1, deploy:ds.deploy.slice(), res:{c:res.c, v:res.v, a:res.a, k:res.k, demand:res.demand, sold:res.sold, rev:res.rev},
+combos:res.combos.map(function(x){ return {id:x.id, pos:x.pos, rev:x.revDelta}; }), vars:{rd:ds.rd}});
+run.phase = 'first';
+saveRun(); render(); presentCombos(res.combos);
+}
+function toMid(){
+if(run.phase !== 'first') return;
+var ds = run.dayState;
+if(!ds.hint){
+var v = pick(['rainEve', 'boomEve']);
+var truth = v === 'rainEve' ? ds.re : ds.be;
+var p = truth ? 0.70 + 0.05 * rndInt(5) : 0.10 + 0.05 * rndInt(6);
+ds.hint = {var:v, p: Math.round(p * 100) / 100};
+pushEvent({d:run.day, t:'hint', var:v, p:ds.hint.p, forecast: v === 'rainEve' ? ds.pRe : ds.pBe});
+}
+run.phase = 'mid';
+saveRun(); render();
+}
+function hintProbs(){
+var ds = run.dayState, h = ds.hint;
+return {pRe: h.var === 'rainEve' ? h.p : ds.pRe, pBe: h.var === 'boomEve' ? h.p : ds.pBe};
+}
+function swappedLineup(){
+var ds = run.dayState;
+if(ds.selOut == null || ds.selIn == null) return null;
+var arr = ds.deploy.map(function(x){ return x === ds.selOut ? ds.selIn : x; });
+if(arr.indexOf(ds.selIn) >= 0 && ds.selOut !== ds.selIn) {  }
+return arr;
+}
+function selSwap(kind, id){
+if(run.phase !== 'mid') return;
+var ds = run.dayState;
+if(kind === 'out'){
+ds.selOut = (ds.selOut === id) ? null : id;
+if(ds.selOut === null) ds.selIn = null;
+} else {
+ds.selIn = (ds.selIn === id) ? null : id;
+}
+saveRun(); render();
+}
+function canConfirmSwap(){
+var ds = run.dayState;
+if(ds.selOut == null || ds.selIn == null) return false;
+var arr = swappedLineup();
+return !!arr && hasMenu(arr);
+}
+function startSecondHalf(doSwap){
+if(run.phase !== 'mid') return;
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day);
+var dep2;
+if(doSwap){
+if(!canConfirmSwap()) return;
+dep2 = swappedLineup();
+ds.deploy2 = dep2;
+ds.swap = {out:ds.selOut, in:ds.selIn};
+pushEvent({d:run.day, t:'swap', out:ds.selOut, in:ds.selIn});
+} else {
+dep2 = ds.deploy.slice();
+ds.deploy2 = dep2; ds.swap = null;
+pushEvent({d:run.day, t:'swap', out:null, in:null});
+}
+var vars = {re:ds.re, be:ds.be};
+var res = evalHalf(dep2, cond, big, 2, vars, null);
+res.combos = comboDetails(dep2, cond, big, 2, vars);
+res.vars = vars;
+res.fc = {pRe:ds.pRe, pBe:ds.pBe};
+ds.res2 = res;
+pushEvent({d:run.day, t:'half', half:2, deploy:dep2.slice(), res:{c:res.c, v:res.v, a:res.a, k:res.k, demand:res.demand, sold:res.sold, rev:res.rev},
+combos:res.combos.map(function(x){ return {id:x.id, pos:x.pos, rev:x.revDelta}; }), vars:{re:ds.re, be:ds.be}});
+run.phase = 'eve';
+saveRun(); render(); presentCombos(res.combos);
+}
+function toReceipt(){
+if(run.phase !== 'eve') return;
+var ds = run.dayState;
+var rev = ds.res1.rev + ds.res2.rev;
+run.cum += rev;
+var rec = {day:run.day, cond:ds.cond, rev:rev, cum:run.cum,
+half1:ds.res1.rev, half2:ds.res2.rev,
+combos: ds.res1.combos.concat(ds.res2.combos).map(function(x){ return {id:x.id, pos:x.pos, name:x.name, revDelta:x.revDelta, half:0}; })};
+// 단일 콤보 id로 합산
+var agg = {};
+ds.res1.combos.forEach(function(x){ (agg[x.id] = agg[x.id] || {id:x.id, name:x.name, pos:x.pos, major:x.major, rev:0}); agg[x.id].rev += x.revDelta; });
+ds.res2.combos.forEach(function(x){ (agg[x.id] = agg[x.id] || {id:x.id, name:x.name, pos:x.pos, major:x.major, rev:0}); agg[x.id].rev += x.revDelta; });
+rec.comboAgg = Object.keys(agg).map(function(k){ return agg[k]; });
+rec.swap = ds.swap;
+run.history.push(rec);
+pushEvent({d:run.day, t:'day_end', rev:rev, cum:run.cum, half1:ds.res1.rev, half2:ds.res2.rev,
+combos:rec.comboAgg.map(function(x){ return {id:x.id, pos:x.pos, rev:Math.round(x.rev)}; }), swap:ds.swap});
+run.phase = 'receipt';
+saveRun(); render();
+}
+function makeOffers(){
+var k = run.rewardMode === '3of1' ? 3 : 2;
+var inDeck = function(id){ return run.deck.indexOf(id) >= 0; };
+var fresh = DATA.cards.filter(function(c){ return !inDeck(c.id) && run.seenRewards.indexOf(c.id) < 0; }).map(function(c){ return c.id; });
+shuffle(fresh);
+var offers = fresh.slice(0, k);
+if(offers.length < k){
+var rest = DATA.cards.filter(function(c){ return !inDeck(c.id) && offers.indexOf(c.id) < 0; }).map(function(c){ return c.id; });
+shuffle(rest);
+offers = offers.concat(rest.slice(0, k - offers.length));
+}
+if(offers.length < k){
+var rest2 = DATA.cards.filter(function(c){ return offers.indexOf(c.id) < 0; }).map(function(c){ return c.id; });
+shuffle(rest2);
+offers = offers.concat(rest2.slice(0, k - offers.length));
+}
+offers.forEach(function(id){ if(run.seenRewards.indexOf(id) < 0) run.seenRewards.push(id); });
+return offers;
+}
+function toReward(){
+if(run.phase !== 'receipt') return;
+if(run.day >= RUN_DAYS){ toFinal(); return; }
+run.offers = makeOffers();
+run.pendingCard = null; run.discardSel = null;
+run.phase = 'reward';
+saveRun(); render();
+}
+function pickReward(id){
+if(run.phase !== 'reward' || !C[id]) return;
+if(run.deck.length >= DECK_CAP){
+run.pendingCard = id; run.discardSel = null;
+saveRun(); render();
+return;
+}
+finishReward(id, null);
+}
+function finishReward(pickId, dropId){
+if(dropId){
+var di = run.deck.indexOf(dropId);
+if(di < 0) return;
+run.deck.splice(di, 1);
+}
+run.deck.push(pickId);
+(stats.cardPicks = stats.cardPicks || {})[pickId] = (stats.cardPicks[pickId] || 0) + 1;
+saveStats();
+pushEvent({d:run.day, t:'reward', pick:pickId, drop:dropId || null, offered:(run.offers || []).slice(), deckSize:run.deck.length});
+run.pendingCard = null; run.discardSel = null;
+beginDay(run.day + 1);
+saveRun(); render();
+flashToast('「' + C[pickId].name + '」 덱에 추가! (덱 ' + run.deck.length + '장)');
+}
+function skipReward(){
+if(run.phase !== 'reward') return;
+pushEvent({d:run.day, t:'reward', pick:null, drop:null, offered:(run.offers || []).slice(), deckSize:run.deck.length});
+beginDay(run.day + 1);
+saveRun(); render();
+}
+function toFinal(){
+var total = run.cum;
+var success = total >= GOAL, grand = total >= GRAND;
+pushEvent({d:RUN_DAYS, t:'final', total:total, goal:GOAL, grand:GRAND, success:success, grandHit:grand, deck:run.deck.slice()});
+meta.runs = (meta.runs || 0) + 1;
+if(success) meta.wins = (meta.wins || 0) + 1;
+meta.best = Math.max(meta.best || 0, total);
+saveMeta();
+stats.plays = (stats.plays || 0) + 1;
+if(success) stats.wins = (stats.wins || 0) + 1; else stats.losses = (stats.losses || 0) + 1;
+if(grand) stats.grand = (stats.grand || 0) + 1;
+stats.totalRevenue = (stats.totalRevenue || 0) + total;
+stats.best = Math.max(stats.best || 0, total);
+stats.comboHits = stats.comboHits || {};
+run.events.forEach(function(ev){
+if(ev.t === 'half' && ev.combos) ev.combos.forEach(function(cb){ if(cb.pos) stats.comboHits[cb.id] = (stats.comboHits[cb.id] || 0) + 1; });
+});
+saveStats();
+run.phase = 'final';
+saveRun(); render();
+}
+function newRun(){
+try{ localStorage.removeItem(LS.run); }catch(e){}
+run = null; titleSel = []; render();
+}
+var titleSel = [];
+try{ var ts = sessionStorage.getItem('rr_title_sel'); if(ts) titleSel = JSON.parse(ts) || []; }catch(e){}
+function saveTitleSel(){ try{ sessionStorage.setItem('rr_title_sel', JSON.stringify(titleSel)); }catch(e){} }
+var toastTimer = null;
+function flashToast(text, cls){
+var box = document.getElementById('toasts');
+var el = document.createElement('div');
+el.className = 'toast' + (cls ? ' ' + cls : '');
+el.textContent = text;
+box.appendChild(el);
+setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 520);
+}
+function queueToasts(items){
+items.forEach(function(it, i){ setTimeout(function(){ flashToast(it.text, it.cls); }, i * 520); });
+}
+function showPopup(cb){
+var pop = document.getElementById('popup');
+pop.innerHTML = '<div class="pop-card"><span class="badge">✦ 주요 콤보 발동 ✦</span><div class="nm">' + cb.name + '</div>' +
+'<div class="ds">' + (cb.desc || '') + '</div><div class="efs">' + chipsHtml(cb.chips) + '</div></div>' +
+'<div class="pop-tip">탭해서 닫기</div>';
+pop.classList.add('show');
+clearTimeout(pop._t);
+pop._t = setTimeout(closePopup, 1700);
+}
+function closePopup(){ var pop = document.getElementById('popup'); pop.classList.remove('show'); pop.innerHTML = ''; }
+function presentCombos(list){
+if(!list || !list.length) return;
+var popups = list.filter(function(c){ return c.pos && c.major; });
+var toasts = list.filter(function(c){ return !(c.pos && c.major); });
+if(popups.length){
+popups.forEach(function(cb, i){ setTimeout(function(){ showPopup(cb); }, i * 1750); });
+}
+var delay = popups.length ? popups.length * 1750 : 60;
+if(toasts.length) setTimeout(function(){
+queueToasts(toasts.map(function(c){ return {text:(c.pos ? '✦ 콤보 「' + c.name + '」 발동!' : '⚠ 상충 「' + c.name + '」'), cls: c.pos ? '' : 'neg'}; }));
+}, delay);
+}
+var mainEl = document.getElementById('main'), hdrEl = document.getElementById('hdr'), barEl = document.getElementById('barin');
+function pctOfGoal(){ return Math.min(1, Math.max(0, run.cum / GOAL)); }
+function renderHeader(){
+if(!run){ hdrEl.innerHTML = ''; return; }
+var p = pctOfGoal();
+var gmark = (GRAND / GOAL > 1.25) ? '' : '';
+hdrEl.innerHTML = '<div class="hdr-row"><div class="hdr-sign">망한 가게 살리기</div><div class="hdr-day">DAY ' + run.day + ' / ' + RUN_DAYS + '</div></div>' +
+'<div class="hdr-goal"><span>누적 <b>' + WON(run.cum) + '</b></span><span>목표 <b>' + WON(GOAL) + '</b></span></div>' +
+'<div class="meter" aria-hidden="true"><i style="width:' + (p * 100).toFixed(1) + '%"></i></div>';
+}
+function cardHtml(card, opts){
+opts = opts || {};
+var on = !!opts.on, stamp = opts.stamp || '';
+var cls = 'card' + (on ? ' on' : '') + (opts.dim ? ' dim' : '');
+var chips = cardChips(card);
+var h = '<button type="button" class="' + cls + '" data-act="' + opts.act + '" data-id="' + card.id + '"' + (opts.dis ? ' disabled' : '') + '>' +
+(on && stamp ? '<span class="st">' + stamp + '</span>' : '') +
+'<div class="c-top">' + catChip(card.cat) + '<span class="c-name">' + card.name + '</span></div>' +
+'<div class="c-eff">' + chipsHtml(chips) + '</div>' +
+(card.note ? '<div class="c-eff"><span class="ef">💧 ' + card.note + '</span></div>' : '') +
+(opts.hideDesc ? '' : '<div class="c-desc">' + card.desc + '</div>') +
+'<div class="c-tags">' + card.tag.map(function(t){ return '#' + t; }).join(' ') + '</div>' +
+'</button>';
+return h;
+}
+function catOf(id){ return C[id].cat; }
+function sortByCat(ids){
+return ids.slice().sort(function(a, b){ return CAT_ORDER.indexOf(C[a].cat) - CAT_ORDER.indexOf(C[b].cat); });
+}
+function viewTitle(){
+hdrEl.innerHTML = '';
+var selSet = titleSel.slice();
+var h = '<div class="hero"><div class="signboard">망한 가게 살리기</div>' +
+'<div class="tag">7일 동안 망해 가는 동네 가게를 살려라!</div>' +
+'<div class="lede">카드를 배치하고, 매일 바뀌는 가게 사정과 날씨를 읽어 목표 매출을 넘겨라.</div></div>';
+h += '<section class="rules"><ul>' +
+'<li>7일 누적 매출 <b>' + WON(GOAL) + '</b> 이상이면 <b>성공</b> · 대박 목표 <b>' + WON(GRAND) + '</b> (150%)</li>' +
+'<li>매일 출전 덱에서 <b>6장</b>을 배치 — <b>메뉴 최소 1장</b> 필수</li>' +
+'<li>매일 <b>가게 사정</b> 1개가 확정 공개되고, <b>3일차</b>에 <b>7일차 대목 날</b>을 예고</li>' +
+'<li>하루가 <b>전반전(낮)·후반전(저녁)</b>으로 나뉘고, 중간에 <b>확률 힌트</b>를 보고 <b>1장 교체</b></li>' +
+'<li>영업 후 <b>보상 카드</b>로 덱을 키운다 (최대 ' + DECK_CAP + '장, 넘치면 1장 폐기)</li></ul></section>';
+h += '<h3 class="sec">보상 난이도</h3><div class="seg">' +
+'<button type="button" class="segbtn' + (meta.rewardMode === '3of1' ? ' on' : '') + '" data-act="mode" data-mode="3of1">3장 중 1장<small>기본</small></button>' +
+'<button type="button" class="segbtn' + (meta.rewardMode === '2of1' ? ' on' : '') + '" data-act="mode" data-mode="2of1">2장 중 1장<small>클로드 권장 · 도전</small></button></div>' +
+'<p class="sub" style="margin-top:5px">3장 중 1장은 고를 폭이 넓고, 2장 중 1장은 더 어렵습니다. 언제든 바꿀 수 있어요.</p>';
+h += '<h3 class="sec">빠른 추천 덱 <small>1탭으로 10장 선택</small></h3><div class="grid">';
+DATA.presets.forEach(function(p){
+var on = p.cards.length === titleSel.length && p.cards.every(function(x){ return titleSel.indexOf(x) >= 0; });
+h += '<button type="button" class="preset' + (on ? ' on' : '') + '" data-act="preset" data-id="' + p.id + '"><span class="ic">' + p.icon + '</span><span><b>' + p.name + '</b><small>' + p.desc + '</small></span></button>';
+});
+h += '</div>';
+h += '<h3 class="sec">출전 덱 고르기 <small>24장 중 10장</small><span class="count">' + titleSel.length + ' / ' + PICK_N + '</span></h3>';
+CAT_ORDER.forEach(function(cat){
+h += '<h4 class="cat">' + DATA.cats[cat].icon + ' ' + DATA.cats[cat].name + '</h4><div class="grid">';
+DATA.cards.filter(function(c){ return c.cat === cat; }).forEach(function(card){
+var on = titleSel.indexOf(card.id) >= 0;
+h += cardHtml(card, {act:'tselect', on:on, stamp:'선택'});
+});
+h += '</div>';
+});
+mainEl.innerHTML = h;
+var ok = titleSel.length === PICK_N;
+barEl.innerHTML = '<div class="info">' + (ok ? '<b>준비 완료!</b>출전 덱 10장 선택됨' : '<b>' + titleSel.length + ' / ' + PICK_N + '</b>10장을 골라 주세요') + '</div>' +
+'<button type="button" class="btn primary" data-act="start" ' + (ok ? '' : 'disabled') + '>장사 시작 ▶</button>';
+}
+function toggleTitleSelect(id){
+var i = titleSel.indexOf(id);
+if(i >= 0) titleSel.splice(i, 1);
+else { if(titleSel.length >= PICK_N){ flashToast('10장까지 고를 수 있어요.'); return; } titleSel.push(id); }
+saveTitleSel(); render();
+}
+function conditionHtml(cond){
+var warm = ['cond_festival', 'cond_booking'].indexOf(cond.id) >= 0;
+var cool = ['cond_fryer', 'cond_power', 'cond_rain'].indexOf(cond.id) >= 0;
+return '<section class="cond' + (warm ? ' warm' : cool ? ' cool' : '') + '"><div class="k">오늘의 가게 사정</div>' +
+'<div class="n">' + cond.name + '</div><div class="d">' + cond.desc + '</div>' +
+'<div class="t">' + cond.text + '</div><span class="ic" aria-hidden="true">' + cond.icon + '</span></section>';
+}
+function bigdayHtml(b, announced){
+return '<section class="bigday"><div class="k">' + (announced ? '7일차 대목 날 예고' : '7일차 대목 날 — 오늘!') + '</div>' +
+'<div class="n">' + b.icon + ' ' + b.name + '</div><div class="d">' + b.desc + '</div>' +
+'<div class="t">' + b.text + '</div></section>';
+}
+function comboChipsHtml(list){
+if(!list.length) return '<div class="sub" style="margin-top:6px">발동 중인 콤보·상충이 없어요.</div>';
+return '<div class="combolist">' + list.map(function(cb){
+var ch = (cb.chips || []).map(function(c){ return '<span class="ef ' + c.cls + '">' + c.t + '</span>'; }).join('');
+return '<div class="cbline ' + (cb.pos ? 'pos' : 'neg') + '"><b>' + (cb.pos ? '✦ ' : '⚠ ') + cb.name + '</b>' + ch + '</div>';
+}).join('') + '</div>';
+}
+function comboListPlain(list){ return list.map(function(cb){ return {name:cb.name, pos:cb.pos, chips:comboEffText(cb)}; }); }
+function viewPrep(){
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day);
+var dep = ds.deploy;
+var h = '<h2 class="page">DAY ' + run.day + ' 영업 준비<small>' + (run.day < RUN_DAYS ? '7일 중 ' + run.day + '일차' : '마지막 날') + '</small></h2>';
+h += conditionHtml(cond);
+h += '<div class="fc"><span>☔ 낮 비 <span class="mono">' + pct0(ds.pRd) + '</span></span><span>🌧 저녁 비 <span class="mono">' + pct0(ds.pRe) + '</span></span>' +
+'<span>🙌 저녁 붐빔 <span class="mono">' + pct0(ds.pBe) + '</span></span></div>' +
+'<p class="sub" style="margin-top:4px">확률 예보예요. 실제 결과는 다를 수 있어요.</p>';
+if(run.day === RUN_DAYS && run.bigday) h += bigdayHtml(BIGS[run.bigday], false);
+else if(run.day >= 3 && run.bigday) h += bigdayHtml(BIGS[run.bigday], true);
+h += '<h3 class="sec">오늘의 6장 배치 <small>탭해서 넣고 빼기</small><span class="count">' + dep.length + ' / 6</span></h3>';
+h += '<div class="slots">';
+for(var i = 0; i < 6; i++){
+var id = dep[i];
+if(id) h += '<button type="button" class="slot fill" data-act="pick" data-id="' + id + '"><span>' + DATA.cats[C[id].cat].icon + '</span><span class="nm">' + C[id].name + '</span><span class="x">✕</span></button>';
+else h += '<div class="slot"><span>' + (i + 1) + '</span><span class="nm">빈 칸</span></div>';
+}
+h += '</div>';
+// 미리보기
+var valid = dep.length === 6 && hasMenu(dep);
+var pv = '<div class="pv">';
+if(dep.length === 6){
+var rg = dayRange(dep, cond, big, ds.pRd, ds.pRe, ds.pBe, null);
+pv += '<div class="big">' + WON(rg.min) + ' ~ ' + WON(rg.max) + '</div>' +
+'<div class="exp">오늘 예상 매출 범위 · 기대 <b>' + WON(Math.round(rg.exp)) + '</b> · 목표까지 <b>' + WON(Math.max(0, GOAL - run.cum)) + '</b></div>';
+var act = activeCombos(dep);
+pv += comboChipsHtml(act.map(function(cb){ return {name:cb.name, pos:cb.pos, chips:comboEffText(cb)}; }));
+} else {
+pv += '<div class="exp">6장을 배치하면 오늘 예상 매출 범위와 콤보가 여기에 표시돼요.</div>';
+}
+if(dep.length === 6 && !hasMenu(dep)) pv += '<div class="warn">⚠ 메뉴 카드를 최소 1장 배치해야 해요.</div>';
+else if(dep.length < 6) pv += '<div class="warn">' + (6 - dep.length) + '장 더 배치해 주세요.</div>';
+pv += '</div>';
+h += pv;
+h += '<h3 class="sec">출전 덱 <small>' + run.deck.length + '장</small></h3><div class="grid">';
+sortByCat(run.deck).forEach(function(id){
+var on = dep.indexOf(id) >= 0;
+h += cardHtml(C[id], {act:'pick', on:on, stamp:'배치됨'});
+});
+h += '</div>';
+mainEl.innerHTML = h;
+var info = '';
+if(dep.length === 6 && hasMenu(dep)){
+var r2 = dayRange(dep, cond, big, ds.pRd, ds.pRe, ds.pBe, null);
+info = '<div class="info"><b>' + WON(r2.min) + ' ~ ' + WON(r2.max) + '</b>예상 매출 · 기대 ' + WON(Math.round(r2.exp)) + '</div>';
+} else {
+info = '<div class="info"><b>' + dep.length + ' / 6장</b>' + (dep.length === 6 ? '메뉴 카드가 필요해요' : '카드를 배치해 주세요') + '</div>';
+}
+barEl.innerHTML = info + '<button type="button" class="btn primary" data-act="tofirst" ' + (valid ? '' : 'disabled') + '>전반전 시작 ▶</button>';
+}
+function whyList(res, cond, big, half, ds){
+var p = res.parts, out = [];
+function chips(e){ return effChips(e).map(function(c){ return c.t; }).join(' · '); }
+var cardTxt = chips(p.cards);
+if(cardTxt) out.push({cls:(p.cards.c + p.cards.a*0.001 + p.cards.k + p.cards.v*100) >= 0 ? 'up' : 'dn', html:'<b>카드 6장</b> → ' + cardTxt});
+var cbTxt = chips(p.combos);
+if(cbTxt) out.push({cls:'up', html:'<b>콤보·상충 합계</b> → ' + cbTxt});
+var condTxt = chips(p.cond);
+out.push({cls:'', html:'<b>가게 사정 「' + cond.name + '」</b> → ' + (condTxt || cond.text) + (half === 1 && cond.dayMod ? ' <span class="sub">(전반전 적용)</span>' : '')});
+if(big){
+var bigTxt = chips(p.big) + (p.mul.c !== 1 ? ' · 고객 ×' + p.mul.c : '');
+out.push({cls:'', html:'<b>대목 「' + big.name + '」</b> → ' + (bigTxt || big.text)});
+}
+if(res.rain){
+var pRain = half === 1 ? ds.pRd : ds.pRe;
+out.push({cls:'dn', html:'<b>☔ 비가 왔다</b> (예보 ' + pct0(pRain) + ') → 고객 ×' + (res.hasDeliv ? (half === 1 ? VARS.rainDayMulDelivery : VARS.rainEveMulDelivery) : (half === 1 ? VARS.rainDayMul : VARS.rainEveMul)) + (res.hasDeliv ? ' <span class="sub">(배달앱이 충격을 절반으로)</span>' : '')});
+} else if(half === 1){
+out.push({cls:'', html:'<b>☁ 비 안 옴</b> (예보 ' + pct0(ds.pRd) + ') → 변수 영향 없음'});
+} else {
+out.push({cls:'', html:'<b>☁ 저녁 비 안 옴</b> (예보 ' + pct0(ds.pRe) + ')'});
+}
+if(half === 2){
+if(res.boom) out.push({cls:'up', html:'<b>🙌 저녁 유동인구 붐빔</b> (예보 ' + pct0(ds.pBe) + ') → 고객 ×' + VARS.boomEveMul});
+else out.push({cls:'', html:'<b>🙌 저녁 붐빔 없음</b> (예보 ' + pct0(ds.pBe) + ')'});
+}
+return out.map(function(x){ return '<li class="' + x.cls + '">' + x.html + '</li>'; }).join('');
+}
+function resultSheet(res){
+var missed = res.demand - res.sold;
+return '<div class="sheet">' +
+'<div class="row"><span>손님</span><b>' + res.c.toLocaleString('en-US') + '명</b></div>' +
+'<div class="row"><span>구매 전환율</span><b>' + pct0(res.v) + '</b><small>→ 수요 ' + res.demand + '명</small></div>' +
+'<div class="row"><span>처리 가능 수</span><b>' + res.k + '명</b>' + (missed > 0 ? '<small>한도 초과</small>' : '<small>여유</small>') + '</div>' +
+'<div class="row"><span>판매 수</span><b>' + res.sold + '개</b>' + (missed > 0 ? '<small>' + missed + '명 놓침</small>' : '') + '</div>' +
+'<div class="row"><span>객단가</span><b>' + WON(res.a) + '</b></div>' +
+'<div class="row total"><span>매출</span><b>' + WON(res.rev) + '</b></div></div>';
+}
+function comboItemHtml(cb){
+return '<div class="cbitem ' + (cb.pos ? 'pos' : 'neg') + '"><div><div class="nm">' + (cb.pos ? '✦' : '⚠') + ' ' + cb.name + '</div>' +
+'<div class="ds">' + cb.desc + '</div><div class="c-eff">' + chipsHtml(cb.chips) + '</div></div>' +
+'<div class="val">' + signedWon(cb.revDelta) + '</div></div>';
+}
+function viewFirst(){
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day), res = ds.res1;
+var h = '<h2 class="page">전반전 영업 결과<small>DAY ' + run.day + ' · 낮</small></h2>';
+h += '<div class="fc"><span>' + cond.icon + ' ' + cond.name + '</span><span>배치 ' + ds.deploy.length + '장</span></div>';
+h += resultSheet(res);
+h += '<h3 class="sec">원인</h3><ul class="why">' + whyList(res, cond, big, 1, ds) + '</ul>';
+if(res.combos.length){
+h += '<h3 class="sec">발동 콤보 · 상충 <small>기여도 추정</small></h3><div class="sheet" style="padding:4px 14px">' + res.combos.map(comboItemHtml).join('') + '</div>';
+} else {
+h += '<h3 class="sec">발동 콤보 · 상충</h3><p class="sub">없음</p>';
+}
+mainEl.innerHTML = h;
+barEl.innerHTML = '<div class="info"><b>전반전 ' + WON(res.rev) + '</b>중간 힌트를 확인하세요</div>' +
+'<button type="button" class="btn primary" data-act="tomid">중간 점검 · 힌트 보기 →</button>';
+}
+function hintText(ds){
+var h = ds.hint;
+if(h.var === 'rainEve') return {title:'🌧 저녁 비 올 확률', big: pct0(h.p), fname:'저녁 비', old: ds.pRe};
+return {title:'🙌 저녁 유동인구 붐빌 확률', big: pct0(h.p), fname:'저녁 붐빔', old: ds.pBe};
+}
+function viewMid(){
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day);
+var ht = hintText(ds);
+var h = '<h2 class="page">중간 점검<small>DAY ' + run.day + ' · 힌트 & 1장 교체</small></h2>';
+h += '<div class="hintcard"><div class="k">💡 중간 힌트</div><div class="hb">' + ht.title + ' <b>' + ht.big + '</b></div>' +
+'<div class="hs">아까 예보 ' + pct0(ht.old) + ' → ' + ht.big + ' · 예측이니 빗나갈 수 있어요</div></div>';
+h += '<p class="sub" style="margin-top:10px">전반전 매출 <b class="mono">' + WON(ds.res1.rev) + '</b>. 덱의 다른 카드와 <b>1장</b>을 바꿔 후반전을 준비하세요.</p>';
+h += '<h3 class="sec">① 뺄 카드 <small>현재 배치 6장</small></h3><div class="grid">';
+ds.deploy.forEach(function(id){
+var on = ds.selOut === id;
+h += '<button type="button" class="swap-item' + (on ? ' out' : '') + '" data-act="swapout" data-id="' + id + '">' + catChip(C[id].cat) + ' ' + C[id].name +
+' <small>' + effChips(C[id].eff).slice(0, 2).map(function(c){ return c.t; }).join(' ') + '</small></button>';
+});
+h += '</div>';
+var rest = sortByCat(run.deck.filter(function(id){ return ds.deploy.indexOf(id) < 0; }));
+h += '<h3 class="sec">② 넣을 카드 <small>대기 중 ' + rest.length + '장</small></h3><div class="grid">';
+if(!rest.length) h += '<p class="sub">대기 중인 카드가 없어요. 이대로 후반전을 시작하세요.</p>';
+rest.forEach(function(id){
+var on = ds.selIn === id;
+h += '<button type="button" class="swap-item' + (on ? ' in' : '') + '" data-act="swapin" data-id="' + id + '">' + catChip(C[id].cat) + ' ' + C[id].name +
+' <small>' + effChips(C[id].eff).slice(0, 2).map(function(c){ return c.t; }).join(' ') + '</small></button>';
+});
+h += '</div>';
+// 교체 후 미리보기
+var pr = hintProbs();
+var preview;
+if(ds.selOut != null && ds.selIn != null){
+var arr = swappedLineup();
+if(!hasMenu(arr)){
+preview = '<div class="pv"><div class="warn">⚠ 메뉴 카드가 최소 1장은 남아야 해요. 다른 카드를 골라 주세요.</div></div>';
+} else {
+var rg = eveRange(arr, cond, big, pr.pRe, pr.pBe);
+var act = activeCombos(arr);
+preview = '<div class="pv"><div class="exp">🔄 <b>' + C[ds.selOut].name + '</b> → <b>' + C[ds.selIn].name + '</b> 교체 시 후반전 예상</div>' +
+'<div class="big">' + WON(rg.min) + ' ~ ' + WON(rg.max) + '</div><div class="exp">기대 <b>' + WON(Math.round(rg.exp)) + '</b></div>' +
+comboChipsHtml(act.map(function(cb, i){ return {name:cb.name, pos:cb.pos, chips:comboEffText(cb)}; })) + '</div>';
+}
+} else {
+var rg2 = eveRange(ds.deploy, cond, big, pr.pRe, pr.pBe);
+preview = '<div class="pv"><div class="exp">지금 배치 그대로 후반전 예상</div><div class="big">' + WON(rg2.min) + ' ~ ' + WON(rg2.max) + '</div>' +
+'<div class="exp">기대 <b>' + WON(Math.round(rg2.exp)) + '</b> · 카드를 골라 1장 교체할 수 있어요</div></div>';
+}
+h += preview;
+mainEl.innerHTML = h;
+var ready = canConfirmSwap();
+barEl.innerHTML = '<div class="info"><b>' + (ready ? (C[ds.selOut].name + ' → ' + C[ds.selIn].name) : '교체 없이 유지') + '</b>' + (ready ? '후반전 예상 ₩' + Math.round(eveRange(swappedLineup(), cond, big, pr.pRe, pr.pBe).exp).toLocaleString('en-US') : '지금 6장으로 후반전 시작') + '</div>' +
+'<button type="button" class="btn ' + (ready ? 'primary' : '') + '" data-act="toeve">' + (ready ? '교체하고 후반전 ▶' : '그대로 후반전 ▶') + '</button>';
+}
+function viewEve(){
+var ds = run.dayState, cond = condOf(ds), big = bigOf(run.day), res = ds.res2;
+var h = '<h2 class="page">후반전 영업 결과<small>DAY ' + run.day + ' · 저녁</small></h2>';
+h += '<div class="fc"><span>' + cond.icon + ' ' + cond.name + '</span>' + (ds.swap ? '<span>🔄 ' + C[ds.swap.out].name + ' → ' + C[ds.swap.in].name + '</span>' : '<span>배치 유지</span>') + '</div>';
+h += resultSheet(res);
+h += '<div class="pv"><div class="exp">오늘 합계</div><div class="big">' + WON(ds.res1.rev + res.rev) + '</div>' +
+'<div class="exp">전반전 ' + WON(ds.res1.rev) + ' + 후반전 ' + WON(res.rev) + ' · 누적 <b>' + WON(run.cum + ds.res1.rev + res.rev) + '</b> / 목표 ' + WON(GOAL) + '</div></div>';
+h += '<h3 class="sec">원인</h3><ul class="why">' + whyList(res, cond, big, 2, ds) + '</ul>';
+if(res.combos.length){
+h += '<h3 class="sec">발동 콤보 · 상충 <small>기여도 추정</small></h3><div class="sheet" style="padding:4px 14px">' + res.combos.map(comboItemHtml).join('') + '</div>';
+}
+mainEl.innerHTML = h;
+barEl.innerHTML = '<div class="info"><b>오늘 합계 ' + WON(ds.res1.rev + res.rev) + '</b>영수증으로 정산</div>' +
+'<button type="button" class="btn primary" data-act="toreceipt">영수증 정산 →</button>';
+}
+function viewReceipt(){
+var rec = run.history[run.history.length - 1];
+var ds = run.dayState, cond = condOf(ds);
+var p = Math.min(999, run.cum / GOAL * 100);
+var h = '<h2 class="page">하루 마감 영수증<small>DAY ' + rec.day + '</small></h2>';
+h += '<div class="receipt">' +
+'<div class="rc-h">망한 가게 살리기</div><div class="rc-sub">영 수 증 · DAY ' + rec.day + ' / 7</div><hr class="rc-hr">' +
+'<div class="rc-row"><span>전반전 (낮)</span><b>' + WON(rec.half1) + '</b></div>' +
+'<div class="rc-row"><span>후반전 (저녁)</span><b>' + WON(rec.half2) + '</b></div>' +
+(rec.swap ? '<div class="rc-row"><span>중간 교체</span><span>' + C[rec.swap.out].name + ' → ' + C[rec.swap.in].name + '</span></div>' : '') +
+'<div class="rc-row total"><span>오늘 합계</span><b>' + WON(rec.rev) + '</b></div>' +
+'<div class="rc-row"><span>누적 매출</span><b>' + WON(run.cum) + '</b></div>' +
+'<div class="rc-row"><span>목표 ' + WON(GOAL) + '</span><b>' + p.toFixed(1) + '%</b></div>' +
+'<div class="rc-bars">' + run.history.map(function(x){ return '<i style="height:' + Math.max(4, Math.round(x.rev / Math.max.apply(null, run.history.map(function(y){ return y.rev; })) * 100)) + '%"></i>'; }).join('') + '</div>' +
+'<div class="rc-sub">일별 매출</div>' +
+'<hr class="rc-hr"><div class="rc-sec">오늘의 원인</div>';
+// 원인 요약: 날씨 변수·사정·대목 (콤보 기여는 아래 별도 섹션)
+if(ds.rd) h += '<div class="rc-li neg"><span>전반전 비 (예보 ' + pct0(ds.pRd) + ') → 고객 ↓</span><span class="v">▼</span></div>';
+else h += '<div class="rc-li"><span>전반전 비 없음 (예보 ' + pct0(ds.pRd) + ')</span><span class="v"></span></div>';
+if(ds.re) h += '<div class="rc-li neg"><span>저녁 비 (예보 ' + pct0(ds.pRe) + ') → 고객 ↓</span><span class="v">▼</span></div>';
+if(ds.be) h += '<div class="rc-li pos"><span>저녁 유동인구 붐빔 (예보 ' + pct0(ds.pBe) + ') → 고객 ↑</span><span class="v">▲</span></div>';
+h += '<div class="rc-li"><span>가게 사정 「' + cond.icon + ' ' + cond.name + '」</span><span class="v"></span></div>';
+if(rec.day === RUN_DAYS && run.bigday) h += '<div class="rc-li"><span>대목 「' + BIGS[run.bigday].icon + ' ' + BIGS[run.bigday].name + '」</span><span class="v"></span></div>';
+h += '<hr class="rc-hr"><div class="rc-sec">콤보 · 상충 기여 (추정)</div>';
+if(rec.comboAgg.length){
+rec.comboAgg.forEach(function(x){
+h += '<div class="rc-li ' + (x.rev >= 0 ? 'pos' : 'neg') + '"><span>' + (x.pos ? '✦ ' : '⚠ ') + x.name + '</span><span class="v">' + signedWon(Math.round(x.rev)) + '</span></div>';
+});
+} else h += '<div class="rc-li"><span>발동한 콤보 없음</span><span class="v"></span></div>';
+h += '<hr class="rc-hr"><div class="rc-sub">오늘도 문을 닫음 · 수고했어요</div><div class="barcode">▮▯▮▮▯▮▯▯▮▮▯▮▮▯▮</div></div>';
+mainEl.innerHTML = h;
+var last = rec.day >= RUN_DAYS;
+barEl.innerHTML = '<div class="info"><b>' + (last ? '7일 영업 끝!' : 'DAY ' + rec.day + ' 마감') + '</b>' + (last ? '보상 없이 최종 결산으로' : '보상 카드 받기') + '</div>' +
+'<button type="button" class="btn primary" data-act="toreward">' + (last ? '최종 결산 →' : '오늘의 보상 →') + '</button>';
+}
+function viewReward(){
+var k = run.rewardMode === '3of1' ? 3 : 2;
+if(run.pendingCard){
+var pc = C[run.pendingCard];
+var menuCnt = run.deck.filter(function(id){ return C[id].cat === 'menu'; }).length;
+var h = '<h2 class="page">덱이 가득 찼어요<small>' + run.deck.length + ' / ' + DECK_CAP + '장</small></h2>';
+h += '<p class="sub" style="margin-top:6px">「' + pc.name + '」을(를) 받으려면 기존 카드 1장을 버려야 해요.' + (menuCnt <= 1 ? ' (메뉴 카드가 덱에 1장뿐이라 못 버려요)' : '') + '</p>';
+h += '<div class="pv"><div class="exp">받을 카드</div><div class="big">' + pc.name + '</div><div class="c-eff" style="justify-content:flex-start">' + chipsHtml(cardChips(pc)) + '</div></div>';
+h += '<h3 class="sec">버릴 카드 1장</h3><div class="grid">';
+sortByCat(run.deck).forEach(function(id){
+var isMenu = C[id].cat === 'menu';
+var dis = isMenu && menuCnt <= 1;
+h += cardHtml(C[id], {act:'discard', on: run.discardSel === id, stamp:'버릴 카드', dis: dis});
+});
+h += '</div>';
+mainEl.innerHTML = h;
+var ok = !!run.discardSel;
+barEl.innerHTML = '<button type="button" class="btn ghost small" data-act="cancelDiscard">취소</button>' +
+'<button type="button" class="btn primary" style="flex:1" data-act="confirmDiscard" ' + (ok ? '' : 'disabled') + '>' + (ok ? '「' + C[run.discardSel].name + '」 버리고 받기' : '버릴 카드를 골라 주세요') + '</button>';
+return;
+}
+var h2 = '<h2 class="page">오늘의 보상<small>DAY ' + run.day + ' · ' + (run.rewardMode === '3of1' ? '3장 중 1장' : '2장 중 1장') + '</small></h2>';
+h2 += '<p class="sub" style="margin-top:6px">덱에 없는 카드 3장을 보여 줘요. 1장을 골라 덱에 넣으세요. (덱 ' + run.deck.length + ' / ' + DECK_CAP + '장)</p>';
+h2 += '<div class="offers" style="margin-top:10px">';
+(run.offers || []).forEach(function(id){
+var card = C[id];
+h2 += '<div class="offer">' + catChip(card.cat) + ' <span class="c-name">' + card.name + '</span>' +
+'<div class="c-eff">' + chipsHtml(cardChips(card)) + '</div>' +
+(card.note ? '<div class="c-eff"><span class="ef">💧 ' + card.note + '</span></div>' : '') +
+'<div class="c-desc">' + card.desc + '</div><div class="c-tags">' + card.tag.map(function(t){ return '#' + t; }).join(' ') + '</div>' +
+'<button type="button" class="btn primary" data-act="pickre" data-id="' + id + '">' + (run.deck.length >= DECK_CAP ? '이 카드 받기 (1장 폐기)' : '이 카드 받기') + '</button></div>';
+});
+h2 += '</div><button type="button" class="linkbtn" data-act="skipReward">이번 보상 건너뛰기</button>';
+mainEl.innerHTML = h2;
+barEl.innerHTML = '<div class="info"><b>DAY ' + run.day + ' 보상</b>' + (run.deck.length >= DECK_CAP ? '덱이 가득 차서 1장을 폐기하게 돼요' : '고른 카드는 내일부터 배치 가능') + '</div>' +
+'<button type="button" class="btn ghost" data-act="skipReward">건너뛰기</button>';
+}
+function viewFinal(){
+hdrEl.innerHTML = '<div class="hdr-row"><div class="hdr-sign">망한 가게 살리기</div><div class="hdr-day">7일 결산</div></div>';
+var total = run.cum, success = total >= GOAL, grand = total >= GRAND;
+var pct = total / GOAL * 100;
+var h = '<div class="hero" style="padding-top:12px"><div class="stamp ' + (success ? 'win' : 'lose') + '">' + (success ? '성공' : '실패') + '</div>' +
+'<h2 class="page" style="margin-top:4px">7일 누적 매출 ' + WON(total) + '</h2>' +
+'<p class="sub">목표 ' + WON(GOAL) + ' 대비 <b class="mono">' + pct.toFixed(1) + '%</b> ' + (success ? '— 목표 달성!' : '— ' + WON(GOAL - total) + ' 부족') + '</p></div>';
+h += '<div class="pv"><div class="exp">대박 목표 (목표의 150%)</div><div class="big">' + WON(GRAND) + '</div>' +
+'<div class="meter" style="margin-top:6px"><i style="width:' + Math.min(100, total / GRAND * 100).toFixed(1) + '%"></i></div>' +
+'<div class="exp" style="margin-top:4px">' + (grand ? '🎊 대박 달성!' : '대박까지 ' + WON(Math.max(0, GRAND - total))) + '</div></div>';
+var maxRev = Math.max.apply(null, run.history.map(function(x){ return x.rev; }));
+h += '<h3 class="sec">일별 매출</h3><div class="bars">';
+run.history.forEach(function(x){
+var w = Math.max(2, Math.round(x.rev / maxRev * 100));
+var cls = x.rev >= GOAL / RUN_DAYS ? 'hit' : 'miss';
+h += '<div class="brow"><span class="d">D' + x.day + '</span><span class="btrack"><span class="bfill ' + cls + '" style="width:' + w + '%"></span></span><span class="v">' + (x.rev / 1e6).toFixed(2) + 'M</span></div>';
+});
+h += '</div>';
+// 콤보 TOP
+var agg = {};
+run.events.forEach(function(ev){
+if(ev.t === 'day_end' && ev.combos) ev.combos.forEach(function(cb){
+if(!cb.pos) return;
+if(!agg[cb.id]) agg[cb.id] = {rev:0};
+agg[cb.id].rev += cb.rev;
+});
+});
+var top = Object.keys(agg).map(function(id){ return {id:id, rev:agg[id].rev, name:(DATA.combos.filter(function(c){ return c.id === id; })[0] || {}).name || id}; })
+.sort(function(a, b){ return b.rev - a.rev; }).slice(0, 3);
+h += '<h3 class="sec">가장 많이 기여한 콤보 TOP 3</h3>';
+if(top.length){
+h += '<div class="sheet" style="padding:4px 14px">' + top.map(function(t, i){
+return '<div class="cbitem pos"><div><div class="nm">' + (i + 1) + '. ' + t.name + '</div></div><div class="val">' + signedWon(Math.round(t.rev)) + '</div></div>';
+}).join('') + '</div>';
+} else h += '<p class="sub">발동한 콤보가 없어요.</p>';
+var swaps = run.events.filter(function(e){ return e.t === 'swap' && e.out; }).length;
+var deckNames = sortByCat(run.deck).map(function(id){ return C[id].name; }).join(', ');
+h += '<h3 class="sec">최종 덱 <small>' + run.deck.length + '장</small></h3><p class="sub">' + deckNames + '</p>';
+h += '<p class="sub" style="margin-top:6px">중간 교체 ' + swaps + '회 · 보상 모드 ' + (run.rewardMode === '3of1' ? '3장 중 1장' : '2장 중 1장') + '</p>';
+mainEl.innerHTML = h;
+barEl.innerHTML = '<div class="info"><b>시드 ' + run.seed + '</b>같은 판은 다시 나오지 않아요</div>' +
+'<button type="button" class="btn primary" data-act="newrun">새 런 시작 →</button>';
+}
+function render(){
+var y = window.scrollY || 0;
+if(!run){ viewTitle(); barEl.style.display = ''; }
+else {
+renderHeader();
+if(run.phase === 'prep') viewPrep();
+else if(run.phase === 'first') viewFirst();
+else if(run.phase === 'mid') viewMid();
+else if(run.phase === 'eve') viewEve();
+else if(run.phase === 'receipt') viewReceipt();
+else if(run.phase === 'reward') viewReward();
+else if(run.phase === 'final') viewFinal();
+else { run.phase = 'prep'; viewPrep(); }
+}
+window.scrollTo(0, y);
+}
+function findAct(el){
+while(el && el !== document.body){
+if(el.dataset && el.dataset.act) return el;
+el = el.parentNode;
+}
+return null;
+}
+document.addEventListener('click', function(e){
+if(e.target && e.target.id === 'popup'){ closePopup(); return; }
+var el = findAct(e.target);
+if(!el) return;
+var act = el.dataset.act, id = el.dataset.id;
+if(el.disabled) return;
+switch(act){
+case 'tselect': toggleTitleSelect(id); break;
+case 'preset': { var p = DATA.presets.filter(function(x){ return x.id === id; })[0]; if(p){ titleSel = p.cards.slice(); saveTitleSel(); render(); } break; }
+case 'mode': meta.rewardMode = el.dataset.mode === '2of1' ? '2of1' : '3of1'; saveMeta(); render(); break;
+case 'start': if(titleSel.length === PICK_N){ var picked = titleSel.slice(); titleSel = []; saveTitleSel(); startRun(picked, meta.rewardMode); } break;
+case 'pick': toggleDeploy(id); break;
+case 'tofirst': startFirstHalf(); break;
+case 'tomid': toMid(); break;
+case 'swapout': selSwap('out', id); break;
+case 'swapin': selSwap('in', id); break;
+case 'toeve': startSecondHalf(canConfirmSwap()); break;
+case 'toreceipt': toReceipt(); break;
+case 'toreward': toReward(); break;
+case 'pickre': pickReward(id); break;
+case 'skipReward': skipReward(); break;
+case 'discard': run.discardSel = (run.discardSel === id) ? null : id; saveRun(); render(); break;
+case 'cancelDiscard': run.pendingCard = null; run.discardSel = null; saveRun(); render(); break;
+case 'confirmDiscard': if(run.discardSel && run.pendingCard) finishReward(run.pendingCard, run.discardSel); break;
+case 'newrun': newRun(); break;
+}
+});
+if(run && run.phase === 'final'){  }
+render();
+if(run && run.phase === 'reward' && !run.offers){ run.offers = makeOffers(); saveRun(); render(); }
+window.RR = {
+DATA:DATA, C:C, CONDS:CONDS, BIGS:BIGS, BASE:BASE, GOAL:GOAL, GRAND:GRAND, VARS:VARS, DECK_CAP:DECK_CAP,
+evalHalf:evalHalf, halfCalc:halfCalc, dayRange:dayRange, eveRange:eveRange, activeCombos:activeCombos,
+comboDetails:comboDetails, comboEffForHalf:comboEffForHalf, cardChips:cardChips, effChips:effChips,
+getRun:function(){ return run; }, setRun:function(r){ run = r; saveRun(); render(); },
+startRun:startRun, beginDay:beginDay, WON:WON
+};
+})();
+</script>
+</body>
+</html>
