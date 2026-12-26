@@ -712,6 +712,37 @@ button{touch-action:manipulation}
 .dx-tagcards{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
 .axb.sm{font-size:12px;padding:0 5px}
 .c-gam .gdie{font-size:12px}
+.shop-art canvas,.scene-wrap canvas{box-sizing:content-box;image-rendering:pixelated}
+.scene-wrap{display:flex;justify-content:center;margin:8px auto 6px}
+.scene-wrap canvas{display:block;border:2px solid var(--ink);border-radius:10px;background:#F5EFE4;box-shadow:0 3px 0 var(--line-d)}
+.c-spr{display:block;image-rendering:pixelated}
+.tut{width:100%;max-width:400px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:8px 0 0;box-shadow:0 6px 0 var(--line-d);overflow:hidden}
+.tut-top{display:flex;align-items:center;justify-content:space-between;padding:0 12px 2px}
+.tut-step{font-family:var(--mono);font-weight:700;font-size:12px;color:var(--ink2)}
+.tut-skip{border:0;background:none;font-size:13px;font-weight:800;color:var(--ink2);min-height:44px;padding:0 4px;cursor:pointer}
+.tut-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}
+.tut-track::-webkit-scrollbar{display:none}
+.tut-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;padding:0 16px 2px;text-align:center}
+.tut-art{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px;margin:0 0 6px}
+.tut-art .shop-art{margin:0}
+.tut-k{font-size:12px;font-weight:800;color:var(--brick)}
+.tut-t{font-family:var(--sign);font-size:22px;margin:2px 0 6px;letter-spacing:.3px}
+.tut-b{font-size:13.5px;line-height:1.55;color:var(--ink);text-align:left;word-break:keep-all;margin:0;min-height:86px}
+.tut-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.tut-op{font-family:var(--mono);font-size:16px;color:var(--ink2)}
+.tut-ic{display:inline-flex;border:1.5px solid var(--line-d);border-radius:10px;background:#FFFBF1;padding:4px}
+.tut-ic canvas{display:block}
+.tut-ic.sil{background:#E9E0D0}
+.tut-syn{font-family:var(--sign);font-size:20px;color:var(--brick)}
+.tut-q{font-family:var(--sign);font-size:40px;line-height:1;color:var(--ink2);margin-left:2px}
+.axb.eq{background:var(--ink);color:#FFF6E4;border-color:var(--ink)}
+.tut-dots{display:flex;justify-content:center;align-items:center;gap:5px;padding:8px 0 2px}
+.tut-dot{display:block;width:7px;height:7px;border-radius:50%;background:var(--line-d)}
+.tut-dot.on{background:var(--ink);width:18px;border-radius:99px}
+.tut-nav{display:flex;gap:8px;padding:6px 14px 0}
+.tut-nav .btn{flex:1}
+.tut-foot{text-align:center;padding:2px 14px 10px}
+.tut-rules{border:0;background:none;font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:underline;padding:6px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -725,14 +756,14 @@ button{touch-action:manipulation}
 <div id="popup"></div>
 <div id="ov"></div>
 <div id="modal"></div>
-<script id="rr-art" type="application/json">{"pal":{"a":"#241A17","b":"#6B4526","c":"#9C6737","d":"#C48F52","e":"#CFB98F","f":"#F0DDBD","g":"#FFF6E1","h":"#A94C33","i":"#7A3528","j":"#D2543A","k":"#E28A45","l":"#F5CB78","m":"#DDA53C","n":"#2E3553","o":"#5A4859","p":"#3F5A5F","q":"#7C9B9A","r":"#9CC5C8","s":"#3E6B46","t":"#5F8F52","u":"#8FB673","v":"#E8988A","w":"#6E6257","x":"#4E86A6"},"shop":{"w":80,"h":48,"day":"27r5g22r2g2q5g1r7g9r/4r6g16r7g20r1g2r2q13g3r1b1c4r/2r10g13r9g22r2a6r7g3r1b1c4r/3w10g6r1p40q1p3r7g1a2r1b1c1r1a1r1a/1f2r6w3r1f3r1f1r44p1q1r1f2g3w1a9b/5w1f1r1f1r7w1p2q2p2b2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p5w1a9b/3r1f1r8w2q2p2q2p1q3b2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q2p2q1p3r1f2r1b1c3r1f/1f1r3f1r3f1r1f1p1b2q2p2q2p2q2p2q2p2q2p2q11p1q2p2q2p2q1p2b1q2p2q2p2q2p1q3f1r1b1c1f1r2f/9w1a61p1a2f1b1c4f/9f1a2f6a1m10a1m10a1m10a1m10a1m6a6b1c4f/9f1a2f1a55d5q1f1b1c4f/9f1a2f1a1d1b3g9a3g9a5g1a5g1a2g6a3g1a3g1b1c1a3q1a1f1b1c4f/9f1a2f1a1d12g1a3g1a7g1a5g1a5g1a2g1a8g1a4g1c1a3g1a1f1b1c4f/9f1a2f1a1d8g1a3g1a3g1a7g1a5g1a5g1a2g1a8g2a3g1c1a3l1a1f1b1c4f/9f1a2f1a1d8g1a3g1a3g9a4g1a1g1a4g1a2g1a8g1a4g1c1a2f1a2f1b1c4f/2f3w4f1a2f1a1d3g11a6g1a7g1a3g1a3g1a2g1a8g1a4g1c1a2f1a2f1b1c4f/2f3w4f1a2f1a1d15g11a1g1a5g1a2g1a2g6a3g1a4g1c1a2f1a2f1b1c4f/2f3e1f3w1a2f1a1d4g9a40g1c1a2f1a2f1b1c4f/2f3e1f3w1a2f1a1d12g1a3g9a3g9a4g7a5g1c1a2f1a2f1b1c4f/9w1a2f1a1d4g9a11g1a11g1a3g1a7g1a4g1c1a2f1a2f1b1c4f/9w1a2f1a1d4g1a19g1a11g1a3g1a7g1a4g1c1a2f1a2f1b1c4f/1w8e1a2f1a1d4g9a11g1a11g1a4g7a5g1c1a2f1a2f1b1c4f/1w8e1a2f1a1d1b51g1b1c1a2f1a2f1b1c4f/1w8e1a2f1a55e1a2f1a2f1b1c4f/9w1a2f57a2f1a2f1b1c4f/9w1a5f4h4f4h4f4h4f4h4f4h4f4h4f4h4f1a2f1b1c4f/1w8e1a4f4h4f4h4f4h4f4h4f4h4f4h4f4h4f1h1a2f1b1c4f/1w8e4f4h4f4h4f4h4f4h4f4h4f4h4f4h4f3h2f1b1c4w/4w1e3w4e4i4e4i4e4i4e4i4e4i4e4i4e4i4e4i1e1f1b1c4w/2w1e1w1e1w1e1w4e4i4e4i4e4i4e4i4e4i4e4i4e4i4e4i1e1f1b1c4e/3w1b18d1i1f3e1f3i1f3e1f3i1f3e1f3i1f3e1f3i1f3e1f3i1f3e1f3i1a1e1f1b1c4e/1w2e1b17f1b1i2j2e1f1e2i1f3e2j14d2j13d1e1f1e2j1a2f1b1c4e/1w2e1b3f1a4f1a3f1a4f1b13d2j1b12c1b2j1c11p1c3e2j1a2f1b1c1e2w1e/1w2e1b3f1a4f1a3f1a4f1b3l1b1l1g6l1b2m1b1c1l1g2l1b1l1g3l1c1b2m1c1p6g1p2g1p1c3e2m1a2f1b1c1e2w1e/1w2e1b3f6a3f2a3f1b3l1b1l3g4l1b1i1h1b1c1l2g1l1b1l2g2l1c1b2h1c11p1c1h1t1h1t1h1a2f1b1c4e/3w1b3f1a4f1a3f1a4f14b2i1b1c10b1c1b2i1c1p5g2p2g1p1c2i1s1t1i1a2f1b1c4e/2w1e1b3f1a4f1a3f1a4f3b1l1b2l1b2l2b1l1b2h1b1c2l1b1l1b5l1c1b2h1c11p1c1t1s1i1h1t1a2f1b1c4e/3w1b3f6a3f1a4f6b1a3b1a3b2i1b1c2l1b1l1b3l1b1m1c1b2i1c1p6g1p2g1p1t1s1i2t1i1a2f1b1c4e/1w2e1b17f1b1l3b1a1k1a1l1a1k1a2b1i1h1b1c2l1b1l1b2l2b1m1c1b2h12c1t1h1t1s1h1s1a2f1b1c4e/1w2e1b4f1a7f1a4f5b1a5k1a2b2i1b1c10b1c1b2i7c6i1a3b2a2f1b1c4e/1w2e1b4f9a4f1b3d1a1k1a3k1a1k1a1d1a1h1b1c10b1c1b2h1m1c1m1c1m1c1m2h1i3h5b1a2f1b1c4e/1w2e1b4f1a7f1a4f1b5a1k3f1k5a14b2a7c6a5i1a2f1b1c4e/1e2f1b4f9a4f1b1e1f1e1f1a5k1a1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e1f1e7f/3f1b17f1b3f1a7k2a1f1e7f1e7f1e7f1e7f1e7f1e3f/3e19b58e/80w/80w/80w","night":"16n1e10n5e22n2e2w5e1n6g1e9n/4n6e16n7e8n1e10n2e2n2w6e6g1e3n1b1c1n1e2n/2n10e11n1e1n9e22n2a5n7g1e3n1b1c4n/3a10e6n1a40p1a3n5g2e1a2n1b1c1n1a1n1a/1o2n6a2n1e1o3n1o1n44a1p1n5g2a9b/5a1o1n1o1n8a2p2a2b2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p3a1g4a9b/3n1o1n4a1l3a2p2a2p2a1p3b2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p2a2p1a3n1o2n1b1c3n1o/1o1n3o1n2o1l1g1l1a1b2p2a2p2a2p2a2p2a2p2a2p11a1p2a2p2a2p1a2b1p2a2p2a2p2a1p3o1n1b1c1o1n2o/9a1l62a2o1b1c4o/7o1e1o1a2o6a1g10a1g10a1g10a1g10a1g6a6b1c4o/9o1a2o1a55d5w1o1b1c4o/9o1a2o1a1d1b3d9a3d9a5d1a5d1a2d6a3d1a3d1b1c1a3w1a1o1b1c4o/9o1a2o1a13d1a3d1a7d1a5d1a5d1a2d1a8d1a4d1c1a3g1a1o1b1c4o/9o1a2o1a9d1a3d1a3d1a7d1a5d1a5d1a2d1a8d2a3d1c1a3l1a1o1b1c4o/9o1a2o1a9d1a3d1a3d9a4d1a1d1a4d1a2d1a8d1a4d1c1a2o1a2o1b1c4o/2o3a4o1a2o1a4d11a6d1a7d1a3d1a3d1a2d1a8d1a4d1c1a2o1a2o1b1c4o/2o3a4o1a2o1a16d11a1d1a5d1a2d1a2d6a3d1a4d1c1a2o1a2o1b1c4o/6o4a2o1a5d9a40d1c1a2o1a2o1b1c4o/6o4a2o1a13d1a3d9a3d9a4d7a5d1c1a2o1a2o1b1c4o/10a2o1a5d9a11d1a11d1a3d1a7d1a4d1c1a2o1a2o1b1c4o/10a2o1a5d1a19d1a11d1a3d1a7d1a4d1c1a2o1a2o1b1c4o/1a8o1a2o1a5d9a11d1a11d1a4d7a5d1c1a2o1a2o1b1c4o/1a8o1a2o1a1d1b51d1b1c1a2o1a2o1b1c4o/1a8o1a2o1a55b1a2o1a2o1b1c4o/10a2o57a2o1a2o1b1c4o/10a5o4i4o4i4o4i4o4i4o4i4o4i4o4i4o1a2o1b1c4o/1a8o1a4o4i4o4i4o4i4o4i4o4i4o4i4o4i4o1i1a2o1b1c4o/1a12o4i4o4i4o4i4o4i4o4i4o4i4o4i4o3i2o1b1c4a/4a1o3a65b1o1b1c4a/2a1o1a1o1a1o1a65b1o1b1c4o/3a1b18d1b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1o3b1a1b1o1b1c4o/1a2o1b17o1b1k2j2b1o3b1o2b1k2j13d1k2j13d1b1o1k2j1a2o1b1c4o/1a2o1b3o1a4o1a3o1a4o1b1k2d1k8d1k2j1k12c1k2j1k11n1c2b1k2j1k2o1b1c1o2a1o/1a2o1b3o1a4o1a3o1a4o1b3l1b1l1g6l1b2c1b1c1l1g2l1b1l1g3l1c1b3c1n6e1n2e1n1c3b2c1a2o1b1c1o2a1o/1a2o1b3o6a3o2a3o1b3l1b1l3g4l1b1a1i1b1c1l2g1l1b1l2g2l1c1b2i1c11n1c1i1s1i1s1i1a2o1b1c4o/3a1b3o1a4o1a3o1a4o14b2a1b1c10b1c1b2a1c1n5e2n2e1n1c3a1s2a2o1b1c4o/2a1o1b3o1a4o1a3o1a4o3b1l1b2l1b2l2b1l1b2i1b1c2l1b1l1b5l1c1b2i1c11n1c1s2a1i1s1a2o1b1c4o/3a1b3o6a3o1a4o6b1a3b1a3b2a1b1c2l1b1l1b3l1b2c1b2a1c1n6e1n2e1n1s2a2s2a2o1b1c4o/1a2o1b17o1b1l3b1a1d1a1l1a1d1a2b1a1i1b1c2l1b1l1b2l2b2c1b2i12c1s1i1s1a1i2a2o1b1c4o/1a2o1b4o1a7o1a4o5b1a5d1a2b2a1b1c10b1c1b2a7b7a3b2a2o1b1c4o/1a2o1b4o9a4o1b3d1a1d1a3d1a1d1a1d1a1i1b1c10b1c1b2i1c1b1c1b1c1b1c2i1a3i5b1a2o1b1c4o/1a2o1b4o1a7o1a4o1b5a1d3o1d5a14b2a7b12a2o1b1c4o/1b2w1b4o9a4o1b4l1a5d1a1l1k1w1k1w2k9l1w1k1w1b1w1k1w1k1w1k1w1k1w2k1l1w11l1w1k1w/3w1b17o1b1w1k1w1a7d2a1k1b2w1k1w1k1w1k1b1k1w1k1w1k2w1b6w1k1b1k1w1k1w1k1w1l1b1l1w1l1w1l1w1k1b1k1w1k/22b1k1b3k1b3k1b3k1b1k1b1k1b3k1b3k1b1k1b1k1b1k1b1k1b1k1b1k1b1k1b1k1b3k1b1k2l1b3k1b1k1b1k1b/15w1k1w1k1w1k1w1k1w1k1w1k1w1k1w1k1w1k1w1k7w1k1w1k1w1k1w1k1w1k11w1k1w1k1w1k1w1k1w1k1w1k1w1k1w1k1w1k2w/2w1a6w1a4w1k1w1k1w1k2l1g2l1g2l1g2l1g2l1g1k2w1a1k1w1k1w1k1w1k1w1k1w1k1w1k1a2w1k3w1k1w1k3l1g2l1g2l1g2l1g2l1k1w1k1a/5w1a8w1a6w1l1k1l1k1l1k1l1k1l1k1l1a8w1a8w1a8w1a3w1l1k1l1k1l1k1l1k1l1k1l3w1a2w"},"icons":{"m_gukbap":"32./32./32./32./16.1a15./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a9.1a10./6.20a6./5.1a4j2g6j2g2j1t3j1a5./5.1a4j2g2j2t2j2g6j1a5./4.1a1p20j1p1a4./4.1a1p20j1p1a4./3.1a24p1a3./3.1a24p1a3./4.1a22p1a4./4.1a22p1a4./4.1a22p1a4./5.1a20p1a5./5.1a20b1a5./6.1a18b1a6./6.1a18b1a6./7.1a16b1a7./8.16a8./32./32./32./32.","m_bulgogi":"32./32./8.16a8./7.5a8p5a7./5.5a2p1a1b3c2b1a2p5a5./4.4a2p1a2b2c2b1i1b3a2p4a4./4.3a1p1a2b2c1b2i3c1b4a1p3a4./3.3a1p2b1c3t1i6c2b3a1p3a3./2.3a1p1b1c2b1t1u1t7c3b1t2a1p3a2./2.3a1p2b2i3t5c2b1i3c2b1p3a2./2.2a1p1b1i6c1b2c2b1i7c1b1p2a2./2.2a1p7c1b1a1b2t1c3t5c1b1p2a2./2.1a1p1b7c2b1i3c1t1u1t2c2b1i1b1a1p1a2./2.1a1p1a1b2c1t1c1b2i5c3t2b2i2c1b1p1a2./2.1a1p2a3b2i8c2b2i4c1b1p1a2./2.1a1p1a2b2i8c2b1i7c1b1p1a2./2.1a1p1b1i9c2b1i9c1b1p1a2./2.1a1p1b8c2b1i9c3b1p1a2./2.1a1p1a1b4c3b2a1b6c4b1a2p1a2./2.1a1p1a5b2a1p3a1b3c3b4a2p1a2./2.2a1p2j1p4j1p4j3b2j1p4j1p2a2./2.2a24p2a2./2.3a1p1j1p4j1p4j1p4j1p3j1p3a2./2.3a1p1j1p4j1p4j1p4j1p1j2m1p3a2./3.3a2p1j2m1j1p4j1p4j1p2j1p3a3./4.3a1p4j1p4j1p4j1p1j1p3a4./4.4a16p4a4./5.5a3p1j1m2j1p2j2p5a5./7.5a8p5a7./8.16a8./32./32.","m_crofl":"32./32./32./32./32./9.13a10./8.1a4g1u4g2j1g1k1a9./7.1a4g2t3g2j1v1j2k1a8./7.1a3g1l3g2f5j2k1a7./7.1a3g1h1l5g2j1h3k1a7./7.1a1g2l1h2l3g2l1c1l3k1a7./7.1a1g9h5c1k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g9h5c1k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1c3l1c3l1c4k1a7./7.1a1g2l1c3l1c3l1c4k1a7./7.1a1g14c1k1a7./7.1a3k1c3k1c3k1c4k1a7./8.1a13k2a8./7.3a12k3a7./6.1a18g1a6./5.1a18g2e1a5./5.1a18g2e1a5./6.1a18e1a6./7.3a12e3a7./10.12a10./32./32./32.","m_nakbal":"32./32./32./23.1a8./8.2a12.1a1i1a7./7.1a2i1a11.1a2i1a6./7.1a1k1h1a11.1a1h1a7./4.2a1.1a2h1a7.2a1.1a1k1h1a7./3.1a2i1a1.1a1h1a6.1a2i2a1l1h1a2.1a4./3.1a1i1h1a1.1a1l1k1a2.2a1.1a1k1h2a1l1h1a1.1a1i1a3./4.1a1h1a1.1a1k1h1a1.1a2i2a1k1h2a1k1h1a1.1a1i1a3./4.1a2k2a1k1h1a1.1a1h1a1.1a1k1h1a1k1j1h2a1k1h1a3./4.1a1h1j1k1a1k1h2a1k1h1a1.1a1k1h1a1k1j1l1a1k1h1a4./5.1a1k1j1k1j1l2a1k1l1a1.1a1k1h1a1l1h1a1k1j1l1a4./5.1a1h1l3j1k1a1k1h1a1.1a1h1j1k1j1h1a1k1j1h1a4./6.1a1h1l3j1k1l1a3.1a1l3j1k1g1l1a5./7.1a1k1j1l2j1h1a3.1a1k2l2j1h1a6./7.1a1h2j1l1h1a4.1a1k3j1h1a7./8.1a1k2j1h6a1h3j1h1a7./7.2a3h1a4k2j1a3h1a8./6.1a2k3a3k5j3a1h1a7./4.2a2k1l4k8j2h1l1h2a5./3.1a2q1p1t1g2k1g1s1t3j1g1j1g2h1g1h1p2q1a4./2.1a2q2g1p1s1g3j1g1j1g1j1h1t1u1h1g1h1p4q1a3./2.1a1q3g1r7p1i7p5q1a3./2.1a2g1q9r1p1r11q1a3./3.2a5p7r4q5p2a4./5.2a17p2a6./7.17a8./32./32./32.","p_reels":"32./32./9.10a13./8.1a10g1a2.5a5./7.1a11g1e2a5g1a4./7.1a4g5c2g2e7g1a3./7.1a11g2e3g1j1g1j2g1a2./7.1a2g9q2e3g3j2g1a2./7.1a2g9q2e4g1j3g1a2./7.1a2g1q2v1p4g1p2e8g1a2./7.1a2g1q2v1p3q2p2e1a5g2a3./7.1a2g2q1g6p2e2a4g1a4./7.1a2g2q2g5p2e1a1g4a5./7.1a2g2q3g4p2e1g1a9./7.1a2g2q4g3p2e1a10./7.1a2g2q5g2p2e1a10./7.1a2g2q4g3p2e1a10./7.1a2g2q3g4p2e1a10./7.1a2g2q2g5p2e1a10./7.1a2g2q1g6p2e1a10./7.1a2g2q7p2e1a10./7.1a2g1q2j1p4q1p2e1a10./7.1a2g1q2j6p2e1a10./7.1a2g8q1p2e1a10./7.1a2g2q7p2e1a10./7.1a11g2e1a10./7.1a4g5c2g2e1a10./8.1a10e2a11./9.1a9e1a12./10.9a13./32./32.","p_flyer":"32./32./32./12.17a3./9.3a17e1a2./7.2a17f3e1a2./6.1a17k2f3e1a2./6.1a17j2f3e1a2./6.1a17j2f3e1a2./6.1a17j2f3e1a2./6.1a1j2h2j2h2j2h2j2h2j2f3e1a2./6.1a2g2m12g1e2f3e1a2./6.1a1g2m1l2m1g8c1g1e2f3e1a2./6.1a2m2l2m10g1e2f3e1a2./6.1a2m1l1m1l1m1g8c1g1e2f3e1a2./6.1a1g2m1c2m10g1e2f3e1a2./6.1a2g2m3g8c1g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a7g8c1g1e2f3e1a2./6.1a1g8h7g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g5h10g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g12c3g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g10c5g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a16g1e2f3a3./6.1a17e2a6./7.17a8./32./32.","p_coupon":"32./32./32./32./32./32./32./3.9a20./2.1a8l1c1a12.3a4./2.1a1l7m1c1a11.1a1q1g1a4./2.1a1l7m1c1a10.1a1q1g1a5./2.1a1l7m1c1a9.1a1q1g1a6./2.1a9j1a6.4a1q1g1a6./2.1a9j5a1.1a3j1q1g3a5./2.1a1l6m6c1b2a4j1h3l1a4./2.1a1l6m8b1a4j1h1l1g1l1a4./2.1a8c6b1a5j1h3l1a4./3.1a1j5k5j1h2a5j1h3l1a4./3.1a11j2h1a5j1h3a5./3.1a11j3h5j1h1a7./3.1a11j3h1a4j1h4a4./3.1a11j1h3a1j8q1a3./4.1a11h4a8p1a3./5.1a10h6a2q4a4./5.2a4q5a3.2a4q2a5./5.2a2q1g1q2a6.2a2q1g1q2a5./6.2a2q2a8.2a2q2a6./6.6a8.6a6./8.2a12.2a8./32./32./32.","p_mukbang":"32./32./6.3a15.3a5./5.1a3m1a13.1a3m1a4./5.1a3m1a13.1a3m1a4./6.2a1q1g1a11.1a1q1g2a5./8.1a1q1g2a7.2a1q1g1a7./9.1a1q2g1a5.1a1q2g1a8./4.8a1q1g5a1q1g4a7./3.1a8c13b1a6./2.1a1c22b1a5./2.1a1c23b1a4./2.1a1c2b15q1b3m2b1a4./2.1a1c2b15q1b1m1l1m2b1a4./2.1a1c2b2q3p1g3p1g5p1b3m2b1a4./2.1a1c2b2q4p1g3p1g4p6b1a4./2.1a1c2b2q3p1g3p1g5p6b1a4./2.1a1c2b2q2p7g4p1b3m2b1a4./2.1a1c2b2q1g1j1k1j1k2j1k2j3p1b1m1l1m2b1a4./2.1a1c2b2q1g2j2f2j1f2j3p1b3m2b1a4./2.1a1c2b2q1p8g4p6b1a4./2.1a1c2b2q4p3e6p6b1a4./2.1a1c2b2q4p3q6p1b3a2b1a4./3.1a21b2a5./4.1a20b1a6./5.3a4b8a4b1a7./7.1a4b1a6.1a4b1a7./7.1a4b1a6.1a4b1a7./7.1a4b1a6.1a4b1a7./8.4a8.4a8./32./32.","s_hall":"32./32./32./32./32./12.8a12./11.1a3c5b1a11./10.1a1b2c7b1a10./9.1a5b1g1f5b1a9./9.1a12b1a9./9.1a2b2g6f2b1a9./5.5a1b2g8f1b1a9./4.1a2e1g1e1a1b1f1a6f1a1f1b1a9./4.1a1g2f1e1a1b1f1a6f1a1f1b1a9./4.1a4j1a1b9f1e1b1a9./4.1a3g1e2a1v2f4b1f1e1v1a10./3.1a1q4e2a1b2f2e1a1f2e1b1a10./2.1a1q6g2a1b3f3e1b1a11./3.2a3q6a4e4a10./5.4a12g1e3a7./5.1a3g1h1i2g6a1g1e1h3g1a6./5.1a3g2i3g4a2g2e2g1e1a6./5.1a3g2i9g2e2g1e1a6./5.1a3g2i7g2m2e2g1e1a6./5.1a3g2i7g2m2e2g1e1a6./4.1a4f2i9g2e2g1e1a6./4.1a4f2i9g2e2g1e1a6./5.4a13e3f1a6./9.2a10e1a3f1a6./11.10a1.3a7./32./32.","s_fast":"32./32./32./32./32./12.8a12./11.1a8j1a11./10.1a1j3k5j1h1a10./9.1a2j1k7j2h1a9./5.4a11j3h1a8./4.1a1h14j3h1a8./4.1a1h3j1b9j3h1b1a8./4.1a1j1a1j1a1b8j4h1b1a8./4.1a2j2a2b1f5j3h1f2b1a8./3.1a1h1a1j2a2b1f1a2f1j1h2f1a1f2b1a8./4.1a1h1a2.1a1b8f2e1b1a9./5.1a3.1a1b1v6f2e1v1b1a9./10.1a1b3f2a3e1b1a10./7.5a2b4e2b2a10./5.2a5g1p6g1p1g1e3a7./4.1a6g1q1p3q5p1e3g1a6./3.1a7g1q9p1e2g1e1a6./3.1a7g1q9p1e2g1e1a6./3.2a6g10p1e2g1e1a6./2.1a5l1c2g10p1e2g1e1a6./2.1a1l3m2c2g2p6q2p1e2g1e1a6./2.1a1l1m2c1m1c2g10p1e2g1e1a6./2.1a1l1c3m1c2e10p1e3f1a6./2.1a6c2a10p1a3f1a6./3.6a2.10a1.3a7./32./32.","s_star":"32./32./32./23.6a3./13.6a4.1a4g2a2./11.2a6b2a2.1a1g3p1g1a2./10.1a3c7b1a1.1a1g1p1g1p1g1a2./9.1a1b2c9b2a1g1p1g1p1g1a2./9.1a12b2a5g1a2./8.1a1b3j2h2m2h3j1b1a1g3p1g1a2./8.1a4b6f4b1a1g3p1g1a2./8.1a2b1g9f2b1a1g3p1g1a2./8.1a2b1f1a6f1a1f2b1a2g1e2g1a2./8.1a2b1f1a6f1a1f2b2a3g2a2./8.1a2b9f1e2b6a3./7.1a3b1v6f2e1v2b3f1a5./7.1a4b3f2a3e3b3f1a5./8.1a4b3f3e3b3g1e1a5./8.1a5b4e4b4g1a5./5.4a12g1e2g1e1g1a5./4.1a7g5q3p2e4g1a5./4.1a1e6g1q7p3e3a6./4.1a1e6g1q7p4e1a7./4.1a1e6g8p4e1a7./4.1a7g3p2m3p4e1a7./4.1a7g2p1l2m1l2p4e1a7./4.1a3f4g8p3e1a8./4.1a1f1e1f1a3e8p2e1a9./5.3a1.2a1e8p1e1a10./11.10a11./32./32.","s_chef":"32./32./11.9a12./10.1a9g1a11./9.1a10g1e1a10./9.1a10g1e1a10./3.4a2.1a10g2e1a9./2.1a1q2g1q1a1.1a10g1e1a10./2.1a4g1q2a7g4f1e1a9./2.1a4g1q2a3g2b1g1f2b2f1e1a9./2.1a1q2g1q1a2.2a1b2g4f1b2a10./2.1a1g2q1a3.1a1b2g6f1b1a10./2.1a1g1q1a4.1a2g8f1a10./3.1a1g1q1a2.1a1b1f1a6f1a1f1b1a9./3.1a1g1q1a2.1a1b1f1a6f1a1f1b1a9./3.1a1g1q1a3.1a9f1e1a10./3.1a1g1q1a3.1a1v1f1b2c3b1e1v1a10./4.1a1g1q1a3.1a2b1f2a1e2b1a11./4.1a1g1q1a4.1a3f3e1a12./4.1a1g1q1a1.5a4e4a10./4.1a1g1q2a5g4j3g1e3a7./5.1a1g1q7g2j3g2e3g1a6./5.1a1g1q5g1a4g1a1g2e2g1e1a6./6.2a12g2e2g1e1a6./7.1a5g1a4g1a1g2e2g1e1a6./7.1a12g2e2g1e1a6./7.1a5g1a4g1a1g2e2g1e1a6./8.1a13e3f1a6./9.2a10e1a3f1a6./11.10a1.3a7./32./32.","d_photo":"32./32./14.4a14./12.2a1c2m1c2a12./10.2a2c4a2c2a10./4.6a2c8a2c5a5./3.1a14d8c1b1a4./3.1a1d1a12d8c1a1b1a3./3.1a1d21c2b1a3./3.1a1d2c13r2m3r1c2b1a3./3.1a1d2c13r1l4r1c2b1a3./3.1a1d2c12r3l3r1c2b1a3./3.1a1d2c10r1m5l1r1m1c2b1a3./3.1a1d2c10r1m1r3l2r1m1c2b1a3./3.1a1d2c4r6j3r1l4r1c2b1a3./3.1a1d2c3r1j2v5j7r1c2b1a3./3.1a1d2c3r1j1v6j7r1c2b1a3./3.1a1d2c3r8j7r1c2b1a3./3.1a1d2c2u1t1u6j1u1t2u1t2u1t1c2b1a3./3.1a1d2c5u4j9u1c2b1a3./3.1a1d2c5u3j10u1c2b1a3./3.1a1d2c6u1j11u1c2b1a3./3.1a1d2c18u1c2b1a3./3.1a1d2c18u1c2b1a3./3.1a1d2c18t1c2b1a3./3.1a1d21c2b1a3./3.1a1d1a20b1a1b1a3./4.1a22b1a4./5.22a5./32./32./32.","d_lamp":"32./32./15.1a16./14.1a1q1a15./15.2a15./15.2a15./15.2a15./12.8a12./11.1a8c1a11./11.1a2f6e1a11./10.1a1g2f6e1d1a10./9.1a2g8e2d1a9./9.1a2g8e2d1a9./8.1a3g8e3d1a8./8.1a11e3d1a8./7.1a12e4d1a7./6.1a18d1a6./6.1a7c1l1g2l7c1a6./7.6a1l3g2l6a7./3.4a5.1a1l3g2l1a5.4a3./2.1a4l1a4.1a6l1a4.1a4l1a2./2.1a4m2a4.1a4l1a4.2a4m1a2./3.5a1l1a4.4a4.1a1l5a3./7.1a1m2a3.1a2l1a3.2a1m1a7./8.2a1l1a2.1a2m1a2.1a1l2a8./9.1a1m1a3.2a3.1a1m1a9./10.1a10.1a10./32./32./32./32./32.","d_open":"32./32./32./4.23a5./3.1a12d10c1b1a4./3.1a12d10c2b1a3./3.1a1d21c2b1a3./3.1a1d2c8q1a9q1c2b1a3./3.1a1d2c8q1a9q1c2b1a3./3.1a1d2c2q4p2g1a9p1c2b1a3./3.1a1d2c2q3p1g2p2l8p1c2b1a3./3.1a1d2c2q6p2m8p1c2b1a3./3.1a1d2c2q1p8g7p1c2b1a3./3.1a1d2c11q1p1q5p1c2b1a3./3.1a1d2c11q1p1q5p1c2b1a3./3.1a1d2c11q1p1q1p3g1p1c2b1a3./3.1a1d2c2q1p8q3p4g1c2b1a3./3.1a1d2c2q1p8q3p4e1c2b1a3./3.1a1d2c11q1p6q1c2b1a3./3.1a1d2c2q3p1l1k1l1k1l8p1c2b1a3./3.1a1d2c2q4p1k1p1k9p1c2b1a3./2.1a25e1b1a2./2.1a25d1b1a2./2.1a1d2c2d2c2d2c2d2c2d2c2d2c2d1b1a2./2.1a26b1a2./3.1a3c18a3c1a3./3.1a3c1a16.1a3c1a3./3.1a2c1b1a16.1a2c1b1a3./4.3a18.3a4./32./32./32.","d_lp":"32./32./32./23.5a4./22.1a2l3m1a3./22.1a2m2a1m1a3./22.1a2m1a2m1a3./22.1a2m3a4./8.7a7.1a2m1a6./6.2a7p2a5.1a2m1a6./5.2a1q2a4p1a2p1a2.3a2m1a6./4.1a1p1q1a1q1a3p1a4p2a5m1a6./3.2a5q5p1a3p2m2l2m1a6./3.1a1p1a1p2q7p1a2p5m1a7./3.1a5p5j6p4m1a7./2.1a1p1a3p1j2k4j2p2a1p4a8./2.1a1p2a2p1j1k1j2a2j2p1a2p1a11./2.1a1p2a2p2j1a1g1a2j2p1a2p1a11./2.1a1p1a3p1j6h2p2a1p1a11./2.2a5p1j4h4p1a1p1a11./3.1a2p1a3p3j3p1a2p1a12./3.1a3p1a9p1a1p1a12./4.1a1p1a1p1a5p1a1p1a1p1a13./5.1a2p1a8p2a13./6.1a3p3a3p2a14./7.3a3p3a16./10.3a19./32./32./32./32./32.","e_oven":"32./32./32./5.21a6./4.1a21r1a5./3.1a1r12g1p1g1p2g1p1g1p2g1a4./3.1a2r1p2l1p1l1p1r1u2r1p1q1g1q2p1q1g1q1p1r1p1a3./3.1a2r6p1r1t2r1p3q2p3q1p1r1p1a3./3.1a1r12q3p2q3p2q1p1a3./3.1a1r23p1a3./2.1a2g24r1a2./2.1a26p1a2./3.1a1r1q16p4q2p1a3./3.1a1r1q1p14j2p3q2p1a3./3.1a1r1q1p1j2g1f11j1p3q2p1a3./3.1a1r1q1p1j1g3k6h2l1k1j1p1q4p1a3./3.1a1r1q1p1j2k1h4j4h2k1j1p3q2p1a3./3.1a1r1q1p1j1k2h3j3h1i3k1j1p1q4p1a3./3.1a1r1q1p1j1k8h1i3k1j1p3q2p1a3./3.1a1r1q1p1j2k7h1i3k1j1p1q4p1a3./3.1a1r1q1p1j4k4i1l4k1j1p3q2p1a3./3.1a1r1q1p1j13i1j1p3q2p1a3./3.1a1r1q2p4k5l4k2p3q2p1a3./3.1a1r2q15p4q2p1a3./3.1a1r2q6p13q2p1a3./4.1a21p2a4./5.1a20p1a5./5.1a4p12a4p1a5./5.1a4w1a10.1a4w1a5./6.4a12.4a6./32./32.","e_kiosk":"32./32./4.23a5./3.1a14c9b1a4./2.1a15c10b1a3./2.1a1c25b1a2./2.1a1c2b20p3b1a2./2.1a1c2b2p10q8p3b1a2./2.1a1c2b20p3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g1f1l3k1f1l3j1f1l3m3f3b1a2./2.1a1c2b2g1f4k1f4j1f4m3f3b1a2./2.1a1c2b2g1f4k1f4j1f4m3f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g1f1l3j1f1l3m1f1l3k3f3b1a2./2.1a1c2b2g1f4j1f4m1f4k3f3b1a2./2.1a1c2b2g1f4j1f4m1f4k3f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2g4b7e4b4j4b1a2./3.1a23b2a3./4.1a22b1a4./5.8a1d4c1b8a5./12.1a1d4c1b1a12./12.1a1d4c1b1a12./8.5a1d4c1b5a8./7.1a1q14g1p1a7./7.1a7q2p6q1p1a7./7.1a16p1a7./8.16a8./32./32.","e_fridge":"32./32./7.17a8./6.1a17r1a7./5.1a1r4g4q1p1r3q2g2q1p1a6./5.1a1r1g1q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f1q2g1q1p1r1q2g4q2p1a5./5.1a1r2q2f1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r2q2f1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r2q2r1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1e1p1q1p1r1q1e1p4q2p1a5./5.1a1r17q2p1a5./5.1a1r1q18p1a5./5.1a1r1q16w2p1a5./5.1a1r1q18p1a5./6.1a18p1a6./7.1a16p1a7./7.1a3p10a3p1a7./7.1a3w1a8.1a3w1a7./8.3a10.3a8./32./32.","e_farm":"32./32./24.3a5./9.11a3.1a3t1a4./8.1a10g1e1a1.1a2t2u1t1a3./7.1a11g2e2a5t1a3./7.1a4g6c1g3e1a1t1a2t1a4./7.1a11g3e1t1a1.2a5./7.1a2g10f1e1s1t1a8./7.1a2g10f1e1t1a9./7.1a2g6f4u2e1a9./7.1a2g3t2f2u2g2u1e1a9./7.1a1g2t2u1t1f6u1e1a9./7.1a1g6t1f4u2e1a9./7.1a1g5t1s1t4f2e1a9./7.1a2g1f1t2f1s1t4f2e1a9./7.1a2g4f1s1t4f2e1a9./7.1a2g4f1s1t2m2f2e1a9./7.1a2g4f1s1m2l1m1f2e1a9./7.1a2g4f1s3m1c1m2e1a9./7.1a2g4f1s2m1c1m1f2e1a9./7.1a2g4f1s1t3m1f2e1a9./7.1a2g4f1s1t4f2e1a9./7.1a2g10u2e1a9./7.1a2g10t2e1a9./7.1a11g3e1a9./7.1a5e4c5e1a9./8.1a11e2a10./9.1a10e1a11./10.10a12./32./32.","o_course":"32./32./2.28a2./2.1a26p1a2./2.1a26e1a2./2.1a1e14g1a10g1a2./2.1a1e14g1a1g1v1k1g1v1k1g1v1k1g1a2./2.1a1e2g1m1l1m1l1m1l1m5g1a1g2k1g2k1g2k1g1a2./2.1a1e2g1m1l1m1l1m1l1m1g1a3g1a1g2k1g2k1g2k1g1a2./2.1a1e2g1m1l1m1l1m1l1m5g1a1g2k1g2k1g2k1g1a2./2.1a1e2g7e5g1a1g1k1j1g1k1j1g1k1j1g1a2./2.1a1e6g1a7g1a10g1a2./2.1a1e14g1a10e1a2./2.1a1e14g1a10g1a2./2.1a1e11g1a2g1a1g1c1l3c1l2c1g1a2./2.1a1e1g1a12g1a1g8c1g1a2./2.1a1e14g1a1g3c1l4c1g1a2./2.1a1e14g1a1g2c1l3c1l1c1g1a2./2.1a1e8g1a5g1a1g4c1l3c1g1a2./2.1a1e14g1a10g1a2./2.1a1e14g1a10e1a2./2.1a1e14g1a10g1a2./2.1a1e12g1a1g1a1g8j1g1a2./2.1a1e3g1a10g1a1g1j1i3j1i2j1g1a2./2.1a1e14g1a1g8j1g1a2./2.1a1e14g1a1g3j1i2j1i1j1g1a2./2.1a1e5g1a8g1a1g8j1g1a2./2.1a15e1a10g1a2./2.1a26e1a2./2.28a2./32./32.","o_twoshift":"32./32./32./32./32./32./32./12.8a12./11.1a8f1a11./10.1a2f6g2f1a10./9.1a1f4g1a5g1f1a9./8.1a1f5g1a6g1e1a8./7.1a2f5g1a6g2e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g6a2g1e1a7./7.1a1f14g1e1a7./7.1a1f14g1e1a7./7.1a2f12g2e1a7./8.1a1f12g1e1a8./9.1a1f10g1e1a9./10.1a2e6g2e1a10./11.1a8e1a11./12.8a12./32./32./32./32./32./32./32.","o_review":"32./32./32./32./5.21a6./4.1a21g1a5./3.1a22g1e1a4./2.1a23g2e1a3./2.1a23g2e1a3./2.1a6g1l6g1l6g1l2g3e1a2./2.1a5g1l2m4g1l2m4g1l2m1g3e1a2./2.1a4g1l4m2g1l4m2g1l4m3e1a2./2.1a3g1l6m1l6m1l6m2e1a2./2.1a4g5m2g5m2g5m3e1a2./2.1a5g3m4g3m4g3m1g3e1a2./2.1a4g2m1g2m2g2m1g2m2g2m1g2m3e1a2./2.1a23g3e1a2./2.1a23g3e1a2./2.1a23g2e1a3./3.1a23e1a4./4.1a21e1a5./5.2a4e6g8e1a6./7.4a1g1e3g9a7./10.1a2g1e1g1a16./10.1a3g1a17./10.1a2g1a18./10.1a1g1a19./11.1a20./32./32./32./32.","o_booking":"32./32./9.3a8.3a9./8.1a1q1g1q1a6.1a1q1g1q1a8./4.5a1q1g1q8a1q1g1q5a4./3.1a6k1p10k1p6k1a3./3.1a24j1a3./3.1a24j1a3./3.1a3j7k3j8h3j1a3./3.1a24j1a3./3.1a24h1a3./3.1a21g3e1a3./3.1a21g3e1a3./3.1a3g1f3e2g1f3e2g4j2g3e1a3./3.1a3g5e1g5e1g2j1l2j1g3e1a3./3.1a3g5e1g5e1g1j3l1j1g3e1a3./3.1a3g5e1g5e1g2j1l2j1g3e1a3./3.1a4g3e3g3e3g3j2g3e1a3./3.1a21g3e1a3./3.1a3g1f3e2g1f3e2g1f3e2g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a4g3e3g3e3g3e2g3e1a3./3.1a21g3e1a3./3.1a21g3e1a3./3.1a24e1a3./4.1a21e2a4./5.1a20e1a5./6.20a6./32./32."}}</script>
+<script id="rr-art" type="application/json">{"pal":{"a":"#241A17","b":"#6B4526","c":"#9C6737","d":"#C48F52","e":"#CFB98F","f":"#F0DDBD","g":"#FFF6E1","h":"#A94C33","i":"#7A3528","j":"#D2543A","k":"#E28A45","l":"#F5CB78","m":"#DDA53C","n":"#2E3553","o":"#5A4859","p":"#3F5A5F","q":"#7C9B9A","r":"#9CC5C8","s":"#3E6B46","t":"#5F8F52","u":"#8FB673","v":"#E8988A","w":"#6E6257","x":"#4E86A6"},"icons":{"m_gukbap":"32./32./32./32./16.1a15./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a3.1a1e1a3.1a10./10.1a1e1a3.1a3.1a1e1a9./11.1a9.1a10./6.20a6./5.1a4j2g6j2g2j1t3j1a5./5.1a4j2g2j2t2j2g6j1a5./4.1a1p20j1p1a4./4.1a1p20j1p1a4./3.1a24p1a3./3.1a24p1a3./4.1a22p1a4./4.1a22p1a4./4.1a22p1a4./5.1a20p1a5./5.1a20b1a5./6.1a18b1a6./6.1a18b1a6./7.1a16b1a7./8.16a8./32./32./32./32.","m_bulgogi":"32./32./8.16a8./7.5a8p5a7./5.5a2p1a1b3c2b1a2p5a5./4.4a2p1a2b2c2b1i1b3a2p4a4./4.3a1p1a2b2c1b2i3c1b4a1p3a4./3.3a1p2b1c3t1i6c2b3a1p3a3./2.3a1p1b1c2b1t1u1t7c3b1t2a1p3a2./2.3a1p2b2i3t5c2b1i3c2b1p3a2./2.2a1p1b1i6c1b2c2b1i7c1b1p2a2./2.2a1p7c1b1a1b2t1c3t5c1b1p2a2./2.1a1p1b7c2b1i3c1t1u1t2c2b1i1b1a1p1a2./2.1a1p1a1b2c1t1c1b2i5c3t2b2i2c1b1p1a2./2.1a1p2a3b2i8c2b2i4c1b1p1a2./2.1a1p1a2b2i8c2b1i7c1b1p1a2./2.1a1p1b1i9c2b1i9c1b1p1a2./2.1a1p1b8c2b1i9c3b1p1a2./2.1a1p1a1b4c3b2a1b6c4b1a2p1a2./2.1a1p1a5b2a1p3a1b3c3b4a2p1a2./2.2a1p2j1p4j1p4j3b2j1p4j1p2a2./2.2a24p2a2./2.3a1p1j1p4j1p4j1p4j1p3j1p3a2./2.3a1p1j1p4j1p4j1p4j1p1j2m1p3a2./3.3a2p1j2m1j1p4j1p4j1p2j1p3a3./4.3a1p4j1p4j1p4j1p1j1p3a4./4.4a16p4a4./5.5a3p1j1m2j1p2j2p5a5./7.5a8p5a7./8.16a8./32./32.","m_crofl":"32./32./32./32./32./9.13a10./8.1a4g1u4g2j1g1k1a9./7.1a4g2t3g2j1v1j2k1a8./7.1a3g1l3g2f5j2k1a7./7.1a3g1h1l5g2j1h3k1a7./7.1a1g2l1h2l3g2l1c1l3k1a7./7.1a1g9h5c1k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g9h5c1k1a7./7.1a1g2l1h3l1h3l1c1l3k1a7./7.1a1g2l1c3l1c3l1c4k1a7./7.1a1g2l1c3l1c3l1c4k1a7./7.1a1g14c1k1a7./7.1a3k1c3k1c3k1c4k1a7./8.1a13k2a8./7.3a12k3a7./6.1a18g1a6./5.1a18g2e1a5./5.1a18g2e1a5./6.1a18e1a6./7.3a12e3a7./10.12a10./32./32./32.","m_nakbal":"32./32./32./23.1a8./8.2a12.1a1i1a7./7.1a2i1a11.1a2i1a6./7.1a1k1h1a11.1a1h1a7./4.2a1.1a2h1a7.2a1.1a1k1h1a7./3.1a2i1a1.1a1h1a6.1a2i2a1l1h1a2.1a4./3.1a1i1h1a1.1a1l1k1a2.2a1.1a1k1h2a1l1h1a1.1a1i1a3./4.1a1h1a1.1a1k1h1a1.1a2i2a1k1h2a1k1h1a1.1a1i1a3./4.1a2k2a1k1h1a1.1a1h1a1.1a1k1h1a1k1j1h2a1k1h1a3./4.1a1h1j1k1a1k1h2a1k1h1a1.1a1k1h1a1k1j1l1a1k1h1a4./5.1a1k1j1k1j1l2a1k1l1a1.1a1k1h1a1l1h1a1k1j1l1a4./5.1a1h1l3j1k1a1k1h1a1.1a1h1j1k1j1h1a1k1j1h1a4./6.1a1h1l3j1k1l1a3.1a1l3j1k1g1l1a5./7.1a1k1j1l2j1h1a3.1a1k2l2j1h1a6./7.1a1h2j1l1h1a4.1a1k3j1h1a7./8.1a1k2j1h6a1h3j1h1a7./7.2a3h1a4k2j1a3h1a8./6.1a2k3a3k5j3a1h1a7./4.2a2k1l4k8j2h1l1h2a5./3.1a2q1p1t1g2k1g1s1t3j1g1j1g2h1g1h1p2q1a4./2.1a2q2g1p1s1g3j1g1j1g1j1h1t1u1h1g1h1p4q1a3./2.1a1q3g1r7p1i7p5q1a3./2.1a2g1q9r1p1r11q1a3./3.2a5p7r4q5p2a4./5.2a17p2a6./7.17a8./32./32./32.","p_reels":"32./32./9.10a13./8.1a10g1a2.5a5./7.1a11g1e2a5g1a4./7.1a4g5c2g2e7g1a3./7.1a11g2e3g1j1g1j2g1a2./7.1a2g9q2e3g3j2g1a2./7.1a2g9q2e4g1j3g1a2./7.1a2g1q2v1p4g1p2e8g1a2./7.1a2g1q2v1p3q2p2e1a5g2a3./7.1a2g2q1g6p2e2a4g1a4./7.1a2g2q2g5p2e1a1g4a5./7.1a2g2q3g4p2e1g1a9./7.1a2g2q4g3p2e1a10./7.1a2g2q5g2p2e1a10./7.1a2g2q4g3p2e1a10./7.1a2g2q3g4p2e1a10./7.1a2g2q2g5p2e1a10./7.1a2g2q1g6p2e1a10./7.1a2g2q7p2e1a10./7.1a2g1q2j1p4q1p2e1a10./7.1a2g1q2j6p2e1a10./7.1a2g8q1p2e1a10./7.1a2g2q7p2e1a10./7.1a11g2e1a10./7.1a4g5c2g2e1a10./8.1a10e2a11./9.1a9e1a12./10.9a13./32./32.","p_flyer":"32./32./32./12.17a3./9.3a17e1a2./7.2a17f3e1a2./6.1a17k2f3e1a2./6.1a17j2f3e1a2./6.1a17j2f3e1a2./6.1a17j2f3e1a2./6.1a1j2h2j2h2j2h2j2h2j2f3e1a2./6.1a2g2m12g1e2f3e1a2./6.1a1g2m1l2m1g8c1g1e2f3e1a2./6.1a2m2l2m10g1e2f3e1a2./6.1a2m1l1m1l1m1g8c1g1e2f3e1a2./6.1a1g2m1c2m10g1e2f3e1a2./6.1a2g2m3g8c1g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a7g8c1g1e2f3e1a2./6.1a1g8h7g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g5h10g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g12c3g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a1g10c5g1e2f3e1a2./6.1a16g1e2f3e1a2./6.1a16g1e2f3a3./6.1a17e2a6./7.17a8./32./32.","p_coupon":"32./32./32./32./32./32./32./3.9a20./2.1a8l1c1a12.3a4./2.1a1l7m1c1a11.1a1q1g1a4./2.1a1l7m1c1a10.1a1q1g1a5./2.1a1l7m1c1a9.1a1q1g1a6./2.1a9j1a6.4a1q1g1a6./2.1a9j5a1.1a3j1q1g3a5./2.1a1l6m6c1b2a4j1h3l1a4./2.1a1l6m8b1a4j1h1l1g1l1a4./2.1a8c6b1a5j1h3l1a4./3.1a1j5k5j1h2a5j1h3l1a4./3.1a11j2h1a5j1h3a5./3.1a11j3h5j1h1a7./3.1a11j3h1a4j1h4a4./3.1a11j1h3a1j8q1a3./4.1a11h4a8p1a3./5.1a10h6a2q4a4./5.2a4q5a3.2a4q2a5./5.2a2q1g1q2a6.2a2q1g1q2a5./6.2a2q2a8.2a2q2a6./6.6a8.6a6./8.2a12.2a8./32./32./32.","p_mukbang":"32./32./6.3a15.3a5./5.1a3m1a13.1a3m1a4./5.1a3m1a13.1a3m1a4./6.2a1q1g1a11.1a1q1g2a5./8.1a1q1g2a7.2a1q1g1a7./9.1a1q2g1a5.1a1q2g1a8./4.8a1q1g5a1q1g4a7./3.1a8c13b1a6./2.1a1c22b1a5./2.1a1c23b1a4./2.1a1c2b15q1b3m2b1a4./2.1a1c2b15q1b1m1l1m2b1a4./2.1a1c2b2q3p1g3p1g5p1b3m2b1a4./2.1a1c2b2q4p1g3p1g4p6b1a4./2.1a1c2b2q3p1g3p1g5p6b1a4./2.1a1c2b2q2p7g4p1b3m2b1a4./2.1a1c2b2q1g1j1k1j1k2j1k2j3p1b1m1l1m2b1a4./2.1a1c2b2q1g2j2f2j1f2j3p1b3m2b1a4./2.1a1c2b2q1p8g4p6b1a4./2.1a1c2b2q4p3e6p6b1a4./2.1a1c2b2q4p3q6p1b3a2b1a4./3.1a21b2a5./4.1a20b1a6./5.3a4b8a4b1a7./7.1a4b1a6.1a4b1a7./7.1a4b1a6.1a4b1a7./7.1a4b1a6.1a4b1a7./8.4a8.4a8./32./32.","s_hall":"32./32./32./32./32./12.8a12./11.1a3c5b1a11./10.1a1b2c7b1a10./9.1a5b1g1f5b1a9./9.1a12b1a9./9.1a2b2g6f2b1a9./5.5a1b2g8f1b1a9./4.1a2e1g1e1a1b1f1a6f1a1f1b1a9./4.1a1g2f1e1a1b1f1a6f1a1f1b1a9./4.1a4j1a1b9f1e1b1a9./4.1a3g1e2a1v2f4b1f1e1v1a10./3.1a1q4e2a1b2f2e1a1f2e1b1a10./2.1a1q6g2a1b3f3e1b1a11./3.2a3q6a4e4a10./5.4a12g1e3a7./5.1a3g1h1i2g6a1g1e1h3g1a6./5.1a3g2i3g4a2g2e2g1e1a6./5.1a3g2i9g2e2g1e1a6./5.1a3g2i7g2m2e2g1e1a6./5.1a3g2i7g2m2e2g1e1a6./4.1a4f2i9g2e2g1e1a6./4.1a4f2i9g2e2g1e1a6./5.4a13e3f1a6./9.2a10e1a3f1a6./11.10a1.3a7./32./32.","s_fast":"32./32./32./32./32./12.8a12./11.1a8j1a11./10.1a1j3k5j1h1a10./9.1a2j1k7j2h1a9./5.4a11j3h1a8./4.1a1h14j3h1a8./4.1a1h3j1b9j3h1b1a8./4.1a1j1a1j1a1b8j4h1b1a8./4.1a2j2a2b1f5j3h1f2b1a8./3.1a1h1a1j2a2b1f1a2f1j1h2f1a1f2b1a8./4.1a1h1a2.1a1b8f2e1b1a9./5.1a3.1a1b1v6f2e1v1b1a9./10.1a1b3f2a3e1b1a10./7.5a2b4e2b2a10./5.2a5g1p6g1p1g1e3a7./4.1a6g1q1p3q5p1e3g1a6./3.1a7g1q9p1e2g1e1a6./3.1a7g1q9p1e2g1e1a6./3.2a6g10p1e2g1e1a6./2.1a5l1c2g10p1e2g1e1a6./2.1a1l3m2c2g2p6q2p1e2g1e1a6./2.1a1l1m2c1m1c2g10p1e2g1e1a6./2.1a1l1c3m1c2e10p1e3f1a6./2.1a6c2a10p1a3f1a6./3.6a2.10a1.3a7./32./32.","s_star":"32./32./32./23.6a3./13.6a4.1a4g2a2./11.2a6b2a2.1a1g3p1g1a2./10.1a3c7b1a1.1a1g1p1g1p1g1a2./9.1a1b2c9b2a1g1p1g1p1g1a2./9.1a12b2a5g1a2./8.1a1b3j2h2m2h3j1b1a1g3p1g1a2./8.1a4b6f4b1a1g3p1g1a2./8.1a2b1g9f2b1a1g3p1g1a2./8.1a2b1f1a6f1a1f2b1a2g1e2g1a2./8.1a2b1f1a6f1a1f2b2a3g2a2./8.1a2b9f1e2b6a3./7.1a3b1v6f2e1v2b3f1a5./7.1a4b3f2a3e3b3f1a5./8.1a4b3f3e3b3g1e1a5./8.1a5b4e4b4g1a5./5.4a12g1e2g1e1g1a5./4.1a7g5q3p2e4g1a5./4.1a1e6g1q7p3e3a6./4.1a1e6g1q7p4e1a7./4.1a1e6g8p4e1a7./4.1a7g3p2m3p4e1a7./4.1a7g2p1l2m1l2p4e1a7./4.1a3f4g8p3e1a8./4.1a1f1e1f1a3e8p2e1a9./5.3a1.2a1e8p1e1a10./11.10a11./32./32.","s_chef":"32./32./11.9a12./10.1a9g1a11./9.1a10g1e1a10./9.1a10g1e1a10./3.4a2.1a10g2e1a9./2.1a1q2g1q1a1.1a10g1e1a10./2.1a4g1q2a7g4f1e1a9./2.1a4g1q2a3g2b1g1f2b2f1e1a9./2.1a1q2g1q1a2.2a1b2g4f1b2a10./2.1a1g2q1a3.1a1b2g6f1b1a10./2.1a1g1q1a4.1a2g8f1a10./3.1a1g1q1a2.1a1b1f1a6f1a1f1b1a9./3.1a1g1q1a2.1a1b1f1a6f1a1f1b1a9./3.1a1g1q1a3.1a9f1e1a10./3.1a1g1q1a3.1a1v1f1b2c3b1e1v1a10./4.1a1g1q1a3.1a2b1f2a1e2b1a11./4.1a1g1q1a4.1a3f3e1a12./4.1a1g1q1a1.5a4e4a10./4.1a1g1q2a5g4j3g1e3a7./5.1a1g1q7g2j3g2e3g1a6./5.1a1g1q5g1a4g1a1g2e2g1e1a6./6.2a12g2e2g1e1a6./7.1a5g1a4g1a1g2e2g1e1a6./7.1a12g2e2g1e1a6./7.1a5g1a4g1a1g2e2g1e1a6./8.1a13e3f1a6./9.2a10e1a3f1a6./11.10a1.3a7./32./32.","d_photo":"32./32./14.4a14./12.2a1c2m1c2a12./10.2a2c4a2c2a10./4.6a2c8a2c5a5./3.1a14d8c1b1a4./3.1a1d1a12d8c1a1b1a3./3.1a1d21c2b1a3./3.1a1d2c13r2m3r1c2b1a3./3.1a1d2c13r1l4r1c2b1a3./3.1a1d2c12r3l3r1c2b1a3./3.1a1d2c10r1m5l1r1m1c2b1a3./3.1a1d2c10r1m1r3l2r1m1c2b1a3./3.1a1d2c4r6j3r1l4r1c2b1a3./3.1a1d2c3r1j2v5j7r1c2b1a3./3.1a1d2c3r1j1v6j7r1c2b1a3./3.1a1d2c3r8j7r1c2b1a3./3.1a1d2c2u1t1u6j1u1t2u1t2u1t1c2b1a3./3.1a1d2c5u4j9u1c2b1a3./3.1a1d2c5u3j10u1c2b1a3./3.1a1d2c6u1j11u1c2b1a3./3.1a1d2c18u1c2b1a3./3.1a1d2c18u1c2b1a3./3.1a1d2c18t1c2b1a3./3.1a1d21c2b1a3./3.1a1d1a20b1a1b1a3./4.1a22b1a4./5.22a5./32./32./32.","d_lamp":"32./32./15.1a16./14.1a1q1a15./15.2a15./15.2a15./15.2a15./12.8a12./11.1a8c1a11./11.1a2f6e1a11./10.1a1g2f6e1d1a10./9.1a2g8e2d1a9./9.1a2g8e2d1a9./8.1a3g8e3d1a8./8.1a11e3d1a8./7.1a12e4d1a7./6.1a18d1a6./6.1a7c1l1g2l7c1a6./7.6a1l3g2l6a7./3.4a5.1a1l3g2l1a5.4a3./2.1a4l1a4.1a6l1a4.1a4l1a2./2.1a4m2a4.1a4l1a4.2a4m1a2./3.5a1l1a4.4a4.1a1l5a3./7.1a1m2a3.1a2l1a3.2a1m1a7./8.2a1l1a2.1a2m1a2.1a1l2a8./9.1a1m1a3.2a3.1a1m1a9./10.1a10.1a10./32./32./32./32./32.","d_open":"32./32./32./4.23a5./3.1a12d10c1b1a4./3.1a12d10c2b1a3./3.1a1d21c2b1a3./3.1a1d2c8q1a9q1c2b1a3./3.1a1d2c8q1a9q1c2b1a3./3.1a1d2c2q4p2g1a9p1c2b1a3./3.1a1d2c2q3p1g2p2l8p1c2b1a3./3.1a1d2c2q6p2m8p1c2b1a3./3.1a1d2c2q1p8g7p1c2b1a3./3.1a1d2c11q1p1q5p1c2b1a3./3.1a1d2c11q1p1q5p1c2b1a3./3.1a1d2c11q1p1q1p3g1p1c2b1a3./3.1a1d2c2q1p8q3p4g1c2b1a3./3.1a1d2c2q1p8q3p4e1c2b1a3./3.1a1d2c11q1p6q1c2b1a3./3.1a1d2c2q3p1l1k1l1k1l8p1c2b1a3./3.1a1d2c2q4p1k1p1k9p1c2b1a3./2.1a25e1b1a2./2.1a25d1b1a2./2.1a1d2c2d2c2d2c2d2c2d2c2d2c2d1b1a2./2.1a26b1a2./3.1a3c18a3c1a3./3.1a3c1a16.1a3c1a3./3.1a2c1b1a16.1a2c1b1a3./4.3a18.3a4./32./32./32.","d_lp":"32./32./32./23.5a4./22.1a2l3m1a3./22.1a2m2a1m1a3./22.1a2m1a2m1a3./22.1a2m3a4./8.7a7.1a2m1a6./6.2a7p2a5.1a2m1a6./5.2a1q2a4p1a2p1a2.3a2m1a6./4.1a1p1q1a1q1a3p1a4p2a5m1a6./3.2a5q5p1a3p2m2l2m1a6./3.1a1p1a1p2q7p1a2p5m1a7./3.1a5p5j6p4m1a7./2.1a1p1a3p1j2k4j2p2a1p4a8./2.1a1p2a2p1j1k1j2a2j2p1a2p1a11./2.1a1p2a2p2j1a1g1a2j2p1a2p1a11./2.1a1p1a3p1j6h2p2a1p1a11./2.2a5p1j4h4p1a1p1a11./3.1a2p1a3p3j3p1a2p1a12./3.1a3p1a9p1a1p1a12./4.1a1p1a1p1a5p1a1p1a1p1a13./5.1a2p1a8p2a13./6.1a3p3a3p2a14./7.3a3p3a16./10.3a19./32./32./32./32./32.","e_oven":"32./32./32./5.21a6./4.1a21r1a5./3.1a1r12g1p1g1p2g1p1g1p2g1a4./3.1a2r1p2l1p1l1p1r1u2r1p1q1g1q2p1q1g1q1p1r1p1a3./3.1a2r6p1r1t2r1p3q2p3q1p1r1p1a3./3.1a1r12q3p2q3p2q1p1a3./3.1a1r23p1a3./2.1a2g24r1a2./2.1a26p1a2./3.1a1r1q16p4q2p1a3./3.1a1r1q1p14j2p3q2p1a3./3.1a1r1q1p1j2g1f11j1p3q2p1a3./3.1a1r1q1p1j1g3k6h2l1k1j1p1q4p1a3./3.1a1r1q1p1j2k1h4j4h2k1j1p3q2p1a3./3.1a1r1q1p1j1k2h3j3h1i3k1j1p1q4p1a3./3.1a1r1q1p1j1k8h1i3k1j1p3q2p1a3./3.1a1r1q1p1j2k7h1i3k1j1p1q4p1a3./3.1a1r1q1p1j4k4i1l4k1j1p3q2p1a3./3.1a1r1q1p1j13i1j1p3q2p1a3./3.1a1r1q2p4k5l4k2p3q2p1a3./3.1a1r2q15p4q2p1a3./3.1a1r2q6p13q2p1a3./4.1a21p2a4./5.1a20p1a5./5.1a4p12a4p1a5./5.1a4w1a10.1a4w1a5./6.4a12.4a6./32./32.","e_kiosk":"32./32./4.23a5./3.1a14c9b1a4./2.1a15c10b1a3./2.1a1c25b1a2./2.1a1c2b20p3b1a2./2.1a1c2b2p10q8p3b1a2./2.1a1c2b20p3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g1f1l3k1f1l3j1f1l3m3f3b1a2./2.1a1c2b2g1f4k1f4j1f4m3f3b1a2./2.1a1c2b2g1f4k1f4j1f4m3f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g1f1l3j1f1l3m1f1l3k3f3b1a2./2.1a1c2b2g1f4j1f4m1f4k3f3b1a2./2.1a1c2b2g1f4j1f4m1f4k3f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2b2g18f3b1a2./2.1a1c2g4b7e4b4j4b1a2./3.1a23b2a3./4.1a22b1a4./5.8a1d4c1b8a5./12.1a1d4c1b1a12./12.1a1d4c1b1a12./8.5a1d4c1b5a8./7.1a1q14g1p1a7./7.1a7q2p6q1p1a7./7.1a16p1a7./8.16a8./32./32.","e_fridge":"32./32./7.17a8./6.1a17r1a7./5.1a1r4g4q1p1r3q2g2q1p1a6./5.1a1r1g1q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f4q1p1r3q2r2q2p1a5./5.1a1r2q2f1q2g1q1p1r1q2g4q2p1a5./5.1a1r2q2f1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r2q2f1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r2q2r1q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1g1p1q1p1r1q1g1p4q2p1a5./5.1a1r5q1e1p1q1p1r1q1e1p4q2p1a5./5.1a1r17q2p1a5./5.1a1r1q18p1a5./5.1a1r1q16w2p1a5./5.1a1r1q18p1a5./6.1a18p1a6./7.1a16p1a7./7.1a3p10a3p1a7./7.1a3w1a8.1a3w1a7./8.3a10.3a8./32./32.","e_farm":"32./32./24.3a5./9.11a3.1a3t1a4./8.1a10g1e1a1.1a2t2u1t1a3./7.1a11g2e2a5t1a3./7.1a4g6c1g3e1a1t1a2t1a4./7.1a11g3e1t1a1.2a5./7.1a2g10f1e1s1t1a8./7.1a2g10f1e1t1a9./7.1a2g6f4u2e1a9./7.1a2g3t2f2u2g2u1e1a9./7.1a1g2t2u1t1f6u1e1a9./7.1a1g6t1f4u2e1a9./7.1a1g5t1s1t4f2e1a9./7.1a2g1f1t2f1s1t4f2e1a9./7.1a2g4f1s1t4f2e1a9./7.1a2g4f1s1t2m2f2e1a9./7.1a2g4f1s1m2l1m1f2e1a9./7.1a2g4f1s3m1c1m2e1a9./7.1a2g4f1s2m1c1m1f2e1a9./7.1a2g4f1s1t3m1f2e1a9./7.1a2g4f1s1t4f2e1a9./7.1a2g10u2e1a9./7.1a2g10t2e1a9./7.1a11g3e1a9./7.1a5e4c5e1a9./8.1a11e2a10./9.1a10e1a11./10.10a12./32./32.","o_course":"32./32./2.28a2./2.1a26p1a2./2.1a26e1a2./2.1a1e14g1a10g1a2./2.1a1e14g1a1g1v1k1g1v1k1g1v1k1g1a2./2.1a1e2g1m1l1m1l1m1l1m5g1a1g2k1g2k1g2k1g1a2./2.1a1e2g1m1l1m1l1m1l1m1g1a3g1a1g2k1g2k1g2k1g1a2./2.1a1e2g1m1l1m1l1m1l1m5g1a1g2k1g2k1g2k1g1a2./2.1a1e2g7e5g1a1g1k1j1g1k1j1g1k1j1g1a2./2.1a1e6g1a7g1a10g1a2./2.1a1e14g1a10e1a2./2.1a1e14g1a10g1a2./2.1a1e11g1a2g1a1g1c1l3c1l2c1g1a2./2.1a1e1g1a12g1a1g8c1g1a2./2.1a1e14g1a1g3c1l4c1g1a2./2.1a1e14g1a1g2c1l3c1l1c1g1a2./2.1a1e8g1a5g1a1g4c1l3c1g1a2./2.1a1e14g1a10g1a2./2.1a1e14g1a10e1a2./2.1a1e14g1a10g1a2./2.1a1e12g1a1g1a1g8j1g1a2./2.1a1e3g1a10g1a1g1j1i3j1i2j1g1a2./2.1a1e14g1a1g8j1g1a2./2.1a1e14g1a1g3j1i2j1i1j1g1a2./2.1a1e5g1a8g1a1g8j1g1a2./2.1a15e1a10g1a2./2.1a26e1a2./2.28a2./32./32.","o_twoshift":"32./32./32./32./32./32./32./12.8a12./11.1a8f1a11./10.1a2f6g2f1a10./9.1a1f4g1a5g1f1a9./8.1a1f5g1a6g1e1a8./7.1a2f5g1a6g2e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g1a7g1e1a7./7.1a1f6g6a2g1e1a7./7.1a1f14g1e1a7./7.1a1f14g1e1a7./7.1a2f12g2e1a7./8.1a1f12g1e1a8./9.1a1f10g1e1a9./10.1a2e6g2e1a10./11.1a8e1a11./12.8a12./32./32./32./32./32./32./32.","o_review":"32./32./32./32./5.21a6./4.1a21g1a5./3.1a22g1e1a4./2.1a23g2e1a3./2.1a23g2e1a3./2.1a6g1l6g1l6g1l2g3e1a2./2.1a5g1l2m4g1l2m4g1l2m1g3e1a2./2.1a4g1l4m2g1l4m2g1l4m3e1a2./2.1a3g1l6m1l6m1l6m2e1a2./2.1a4g5m2g5m2g5m3e1a2./2.1a5g3m4g3m4g3m1g3e1a2./2.1a4g2m1g2m2g2m1g2m2g2m1g2m3e1a2./2.1a23g3e1a2./2.1a23g3e1a2./2.1a23g2e1a3./3.1a23e1a4./4.1a21e1a5./5.2a4e6g8e1a6./7.4a1g1e3g9a7./10.1a2g1e1g1a16./10.1a3g1a17./10.1a2g1a18./10.1a1g1a19./11.1a20./32./32./32./32.","o_booking":"32./32./9.3a8.3a9./8.1a1q1g1q1a6.1a1q1g1q1a8./4.5a1q1g1q8a1q1g1q5a4./3.1a6k1p10k1p6k1a3./3.1a24j1a3./3.1a24j1a3./3.1a3j7k3j8h3j1a3./3.1a24j1a3./3.1a24h1a3./3.1a21g3e1a3./3.1a21g3e1a3./3.1a3g1f3e2g1f3e2g4j2g3e1a3./3.1a3g5e1g5e1g2j1l2j1g3e1a3./3.1a3g5e1g5e1g1j3l1j1g3e1a3./3.1a3g5e1g5e1g2j1l2j1g3e1a3./3.1a4g3e3g3e3g3j2g3e1a3./3.1a21g3e1a3./3.1a3g1f3e2g1f3e2g1f3e2g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a3g5e1g5e1g5e1g3e1a3./3.1a4g3e3g3e3g3e2g3e1a3./3.1a21g3e1a3./3.1a21g3e1a3./3.1a24e1a3./4.1a21e2a4./5.1a20e1a5./6.20a6./32./32."},"img":{"extDay":"data:image/png;base64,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","extNight":"data:image/png;base64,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","intDay":"data:image/png;base64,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","sprites":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABDCAMAAABgBzGOAAADAFBMVEX89+L+8s3+8cz56Mn82YH906T90qP90KP90J7+z2D80ZX10J39yJr9wk78uE/1unrbu43znjjxkk31eFD6alfPhE+KenZUcp/6YEbvYkzoUESoWDHAQi7LNix+TkB9Szt3ST50Rj5vRkFyQTtIXYtNT29tR0JlRkZqRD9dQ0VpPjlgPTlfNzRNOD5PLy0AAAD/AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP8GCqVAAAABAHRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AU/cHJQAAB29JREFUeNrtmGuTujoSxhUmECUOlxl0QEDAyzIQ8/2/ndudCwQv/9qtWs++OKdrdIqHkF+60yRpF7f/ky3+tuChAxuG2b1+6NqZ0F4uF2xna52y3pKOB7T768Mz8KW7YJ+Xy2B1eJHWTZK8RLl74FqjOYx2vBcewE17MdZazmkz5GrSRkpdG67RDKSqGn7HNSMZwUNV1arDumo7ha30OC5wTwe+qi5ti2GpKwPuaxBB6jquRwNAiYX/6sHDfj+CqztwB/21VVtXwjjTIaJqwXhr/EOnapAHbMR1oDH2VVvVXdipOVHOApzr0OpxHA79PNYLPU/Iruml63szcz14V9Vh241gRF+oP00879SUty0hepa1awfG+rq2Ix2y+gE8DNBDP9Q+jQYuuxyGDtK879oKxjLwKY14TYgPra/TqwBJwD1CjgYMnh0PjNJK+YBTi6LnHfv7OeZCQO9R5Hm8F5IiOOfDMDSd5wU9H8ED5wQsEPq9k6/ghQ8eqkJy+p7XfUqpT1gvnzseORAPvu95Pb8DCyF4EFTEo8ITUgVB8O22hx7pVkl914mQbAUimOjMFA89Z0SKqewWKL3nCeAINqiR0L4nle/5orp/nQRlwiPCgw9JlCzomqNECGcmjwZGSVAjg/DOOEyZB12iGKooeCzAfnxfUJ35lFEv8j3C/Yf3GG75PiXEC2iodQ8l7DAw4G6glPkYVJ+JwQSfgshA81ioAgl9wWB84lP94I0x34fheYQ+rlw0BIzHvLHx7RYimUBrLcGUCxGiQlLOe52CkAspjsYjFTcLTUYpPOaNmLzIIVZkzh3X6hD69L3Zve8QnieevroKAPNjkvSQi4Ocd+BzzI8kSfCfTp08z/IkSfPMjOMbLEvy/OkmcTqd4PGzfUdK6XQNNB7Hn2EcjwzMQRHHcZjEQpiUzREUZt8GnIOB8P39FLzbnaIgOu12440dSLsoOllt409pm9jS8g3YTAMPkZWNIDkS0LIn4B3aYoEwCywlq+3nRln8R01GFj+ZJXx/TddPwaeTzUXJchm6fwCjv4/gHND593gtfX4GPmFYFXhnc0E6nexIa3BsO6y1TzuXFNyAlZTNyQa8m4PVUFT052CYZAscfxpwnBhwPgNn2uHvbJ7Xd+DzA/gUmXcsnsw8zdY4DGnhWqdSZsC5XlDCPEPLE/a4cvkhUKIIwEyta5TKsUBWM6Z7vK3XX8R1lo6TrOkIDr+CJVqy1s0oU5ws0wLgzmg5ewQzWm23EdjW3PTpDYQgSre3qTmLHDDXiUKrg8Bxl67jTgK7npWtR+kMa8L5xSkzCoItfKw72wBt1pgoMLG1yCUItjYAxFxP9gKAykyYg2/gsnUnTR/AN0JcN3BnEmOBgxvHHHO2Oefz9fxncBDZ3DQFMZq1DtcsmU8VLPLh7XtN5/7drnMw2GtwNPPYRXB6D8ZEozZksQ5xwv8Idk/nM4rnp2AXghVZM+W6uD/cx9olGFv78YWON5s5KD9jT+5ZDmexeAJegKmvqb2RJ3Pwaqa4+mJpqfhMZD3oyq7c5cL9p1r8+4GPTdPN1SPYk8ZLZ6nMcbRSgplvZavN3UOzXeUO3PdigK+xuO7hgh+P93iJdSRXk8vy5wegOX6/AMcfq9VqU+TPwFC4NA2Whq12HE6PXdOg1jSWvwh1ttHvNnKUz2XJ/J8fwP6MZDgZfFrd/6w+0OHNpngGFkJRurZRtbDgfVM30up6chi4JFxtf/+1dR0D/vrRpsB3x6DbB3A/Ns/I6heBWmL6Y1Mrn3ldKwnuVBPYLWD0RZHv90RuhBjpGXhjzMR9BUgEx0/BXAKahnnDUf0U0bVwXTV1iFUuH1NrXxQFgItiX6kd2AbLNglSpxM0gska5vg5GHIJ2QcCZapMMAFBH2CCe0KivuGjx/t0j+wJPJFNbgH5SyJHMObWC/DQD7xpOZRVoS6PoVDijSyGfci8MandNJKWbsczRznnmqz+XH2qCwj16nWosfCJsK4CsgaDcqTeqCiPHSfdV3BKSvEgcrPIpX3Sxg+6KcHyEPoquTilHAppwAi9L/KBcgblNdbCwn6fwJaY3eMKIsnlw/IQrr7U4Xaz0q9T/ux1wppWFsOmdobak1KCP21E1F64tC0dC3wryyeLnMnrL5zhzYsFBDdyLNsZlNxaLhjz4I9Myhht6bD7H6/JWbzfx8XLTYKHUJVTfzo/ij4Mobgm/pO+nP+CCz6gvd6doJZOkrt5elBGsvs/2xaXTukyt3RnW1HA/BQWvY937scAhl2ntI/qy2XgLsv0M95u3weGKgT31LJwbTApy31eFD/5cvEu8HIZKbBjF0ULVlRpGicue5fHcAAtFHg6RmcRboLqJ9++fxPY0ZEGj8dYZ0WZfmVlkSZvPOyFYVKWUAR9lSGbXj9UyveeMuk6lWD4mhaMfVmCx28/3qpQ25ziXngPuLgHX69/Dfh6vYrr1eL+/qJw/SvA1+vvVPr/Ahjp7wf/qo+pNJEr3X6/x+pjyl71Pv9Gi8Wbwbowv6v0Fwv33R7/Ux+/3f4NXneHYwahHA8AAAAASUVORK5CYII=","props":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAA3CAMAAADwtH5ZAAADAFBMVEX38eb76dL55sr748H93qTn3dHk0MDRy8z1zWfcuqD5tj/BvsjBu8e/u8m/u8i+u8fBusm+usjAuMrAtry7wMG0rreZwJF6t5ronE/ulifhfSXRdy3RbiXYZiHGYyKro7Kpl5t8mWmuajxvcVjATx6sUiClSh+ZSSGYQiFwUEJqRzZZTE1VRUZfPzNNOzkAAAD/AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP/0lFTaAAABAHRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AU/cHJQAABSpJREFUeNrllwt7qjgQhtWqRMql1OMe7hIggGD4///OnUkCyKXd09PW3efs15onRs2bmUyGyer2L2n1nwSfpjqL4bXSWz/bLmoRnJzHEoO7uex77nrTzxKN5nTdw0yuuwQ+Tbin8wnBtu04jm3ZiQ09W0hwr1LNOlkG38jPkRxsyAL4WUlD7eAP+viZI2UnJjR21jSmBKv5mk0PDqdgx4GvOYLorNZr6C2Bj8c7MAj7OKdlSnKCljvnpnEUeCX0jsWOiVshf71bw3dNZwGsnZvrvTSjaTLY5uM5makDE30EztkwI6UuMVdrsHMlF246Joi4WTYBv7xeS4aK85yx+qqd27YB8E79zE4cU/acswKTNNVWg6sLVgzcjNLMnEgnP2iW0WwMfnWueZ7Huh7HsefFAxg8DD9yrMSWYGgVeKvrmzuwx5g+gIGgabquDdIDHVZDpxYLcKSDPHxdtVPTIPjmqPUmTi8Eb36ufoAGsC4k+xlyswMBlmTqBBsdLZ6B7Wvue538Kdi5A4+DS4JdnaA6tHDpAVey30tj9/uDTg5o8cTVpgEWxyhscwD7vgBLe6mZ0Cl4t1rtNQkmkivQ0uS6JpRSfX8g+z0VC4C3lNT1NKpfjStDJ0fC3fHEYjuzkmzk6vVVnuOrAOt6z5UmP20JOWTZX0gDJC5if8gomSRNBcbN9TxsIgiuJJFgy7JMK3vuwSpztSA4dlkP3q5WkIyJrjI1QdhU+IX5Ho/P8Ume45uFMudgmag3GzzHW7Bk+yTAW3JQ4CDwJvL9BfCLMeJmmpFJMORp07q32JSu3iSJAAuLpw+ggBA3Dhe03QYzsIFJ0hB6FinTMJTFY7AKrs3hsN40zaY/x7jF3YSQhSANsZxNBMP5HNzJNgwAY09EtQXhZdHnJBGJpAcLa68tHVLmbxYCNjwI5XP+LHrwElOixaZlPid4mIc93vT6LPjWTgZbOSDPsYVgabCjCgGJXe9vXw1WA4YlyBKMZPE8xoKle1J9U81lGGgw5GqzIzvygz3q8G3g3QtQrWcAW8J02+4sFuD991nclWD0DLlM9JLHgOdBd3sQeFnd4/2YPBh8VDo9Gvxn3J12XzIZ/TDYOA8jifY7yDQti5Tq1E37sade74BHUftxLKVlEcdFiaVGNge7v7bHxke5F1qmDLhBXKbbvpYcuNt3wMebqD4wXR0/yvXrOmZ5UYVwoYjdp4wHE3DwNtiF8o2zGtrL5aNgH8FhFYZFEBRBUV14GE7AS2QB9ryWt1EUcc5d33X/2bcXXl8ud+CaV6yoclZxXre1H46474LRWBTxAi8YFWV4rRpTOfcC1/N43YH9uK078TYM/WAEhqIzWAZj/em66u4EbXmPjYKUjaq0GgtwSqGVZBYCmquFtyW8CSu5HqWQvXWc8OqSi1sM1oZxXPYeraM81WmQ55x3nr15OgFu6ukKfCuKcT1ZVGNE/GYCAWJf/eIVqux8WntR5KU0Lf2It4pc1ylYjE6qOe/uxyP9euZ6Exx54OqcRXkU5Z3JlxriCgXe5Z/M1ZH0EBxD0TLpqvByEcTIQz6eEuE3QIKpSp8Es5kAHYYlmJbnBV4BCgjXWBzPMObSYojfNgw/CS4vJdxfyxqIKAUO4VDCf2dfiBhomHrftvGnwWmWbknjXggrK/gT4IJNb1249QyjoZRHFrrsa8A1KQaLZaiWRVmWsldV8wAuvhJcVl14LTO+BDuACYD5yOIHlD7zqH5UzTU+jxW/PQo88Wz154P/VwX93yyu/3+u1z1gAAAAAElFTkSuQmCC"},"meta":{"spr":{"c1s":[2,2,16,30],"c1w":[20,2,17,30],"c2s":[39,2,17,30],"c2w":[58,2,18,30],"c3s":[78,2,15,30],"c3w":[95,2,15,30],"stS":[2,34,15,31],"stT":[19,34,20,31],"fxOrder":[41,34,17,16],"fxHeart":[60,34,14,13],"fxSpark":[76,34,15,13],"fxCoin":[93,34,13,14]},"prp":{"e_oven":[2,2,22,20],"e_fridge":[26,2,21,25],"e_kiosk":[49,2,12,26],"d_lamp":[63,2,14,16],"d_photo":[79,2,30,16],"d_lp":[2,30,20,23],"d_grill":[24,30,20,18],"d_gukbap":[46,30,17,18],"d_bulgogi":[65,30,20,11],"o_booking":[87,30,16,10]}},"night":"f9eac7=e1ad72,f7e2c4=dfa770,fde2af=e5a765,fce1b4=e4a667,e5dad4=d0a179,faddb0=e2a365,e4d8d2=cfa078,e3d8d4=cea079,e3d8d2=cea078,e3d7d2=ce9f78,e6d5ca=d19e74,f8d2a5=e09c5f,e1dad3=cca179,e2d7d2=cd9f78,e1d6d1=cc9e78,e0d5d0=cb9e77,e0d3cf=cb9c76,e0d3cd=cb9c75,ded3ce=ca9c76,ddd1cd=c99b75,ddcfcc=c99975,d1d5cc=be9e75,93dde2=3d6eb4,e5c8b3=d09567,f9c070=e18f41,f0b278=d98546,fbb34c=e3862d,c6c2c2=b5906f,cabfba=b88e6b,c6b6a9=b58861,b5b4b3=a68667,85b25f=37612d,ef9256=d86e33,e37c35=ce5f20,c78355=b66432,7a8e6c=334e33,d3692a=c0511a,e1512c=cc401b,b24f40=a33f26,86574f=7d442f"}</script>
 <script id="rr-data" type="application/json">{"v":3,"base":{"c":30,"a":10000},"limits":{"cMin":5,"aMin":3000},"goal":43000000,"grandMul":1.5,"cats":{"menu":{"name":"시그니처 메뉴","icon":"🍽"},"promo":{"name":"홍보수단","icon":"📣"},"staff":{"name":"직원","icon":"🧑‍🍳"},"decor":{"name":"인테리어","icon":"🪑"},"equip":{"name":"운영 장비","icon":"🔧"},"op":{"name":"운영 방식","icon":"📋"}},"tags":["국물","SNS","포토","단골","가성비","야식","친절","회전"],"cards":[{"id":"m_gukbap","cat":"menu","name":"진한 사골 국밥","icon":"🍲","tags":["국물","단골"],"fx":{"c":14},"desc":"국물이 진해 재방문이 많다. 시그니처 국물 메뉴 하나로 손님을 꾸준히 부른다.","fxText":"손님 +14","gambleText":"","isGamble":false},{"id":"m_bulgogi","cat":"menu","name":"숯불 불고기 한상","icon":"🥩","tags":["단골","야식"],"fx":{"a":1800},"gamble":{"p":0.35,"succ":{"aMul":1.25},"fail":{}},"desc":"고기 굽는 냄새가 골목을 채운다. 손님이 더 시키면 객단가 비율 +25% 보너스가 붙는다.","fxText":"객단가 +₩1,800","gambleText":"🎲 35%: 객단가 +25% / 실패 효과 없음","isGamble":true},{"id":"m_crofl","cat":"menu","name":"수제 크로플 디저트","icon":"🧇","tags":["포토","SNS"],"fx":{"a":1200},"gamble":{"p":0.45,"succ":{"c":20},"fail":{}},"desc":"비주얼이 좋아 사진으로 퍼진다. 사진이 터지면 손님이 20명 는다.","fxText":"객단가 +₩1,200","gambleText":"🎲 45%: 손님 +20 / 실패 효과 없음","isGamble":true},{"id":"m_nakbal","cat":"menu","name":"심야 닭발 포차 메뉴","icon":"🌶","tags":["야식","국물"],"fxEve":{"c":22},"gamble":{"p":0.5,"when":"eve","succ":{"a":2500},"fail":{"c":-5}},"desc":"저녁에만 나오는 매운 닭발. 잘 팔리면 한 잔 더, 안 맞으면 손님 발길이 뚝.","fxText":"저녁 손님 +22","gambleText":"🎲 50%: 저녁 객단가 +₩2,500 / 실패 저녁 손님 −5","isGamble":true},{"id":"p_reels","cat":"promo","name":"인스타 릴스 광고","icon":"🎬","tags":["SNS","포토"],"fx":{"c":10},"gamble":{"p":0.4,"succ":{"cMul":1.25},"fail":{}},"desc":"짧은 영상이 터지면 골목 밖 손님까지 몰린다. 터지면 손님 비율 +25% 보너스, 안 터지면 깔끔하게 끝난다.","fxText":"손님 +10","gambleText":"🎲 40%: 손님 +25% / 실패 효과 없음","isGamble":true},{"id":"p_flyer","cat":"promo","name":"동네 전단지 살포","icon":"📄","tags":["가성비","단골"],"fx":{"c":12},"desc":"전단을 본 동네 주민이 찾아온다. 확률 없이 꾸준한 손님.","fxText":"손님 +12","gambleText":"","isGamble":false},{"id":"p_coupon","cat":"promo","name":"배달 앱 쿠폰 이벤트","icon":"🛵","tags":["가성비","야식"],"fxEve":{"c":14},"desc":"저녁 배달 앱에 쿠폰을 뿌린다. 저녁에만 손님이 는다.","fxText":"저녁 손님 +14","gambleText":"","isGamble":false},{"id":"p_mukbang","cat":"promo","name":"유튜브 먹방 협업","icon":"📺","tags":["SNS","포토"],"fx":{"a":800},"gamble":{"p":0.25,"succ":{"c":24},"fail":{"c":-6}},"desc":"먹방 한 편의 힘은 크다. 터지면 손님이 24명 몰리고, 안 터지면 촬영 때문에 손님이 불편하다.","fxText":"객단가 +₩800","gambleText":"🎲 25%: 손님 +24 / 실패 손님 −6","isGamble":true},{"id":"s_hall","cat":"staff","name":"베테랑 홀 서빙","icon":"🤵","tags":["친절","단골"],"fx":{"a":900},"desc":"손님에게 한 접시 더 권하는 서빙. 객단가를 꾸준히 올린다.","fxText":"객단가 +₩900","gambleText":"","isGamble":false},{"id":"s_fast","cat":"staff","name":"빠른 주방 보조","icon":"🧽","tags":["회전","가성비"],"fx":{"c":16},"desc":"손발이 빨라 자리가 잘 돈다. 손님이 꾸준히 들어온다.","fxText":"손님 +16","gambleText":"","isGamble":false},{"id":"s_star","cat":"staff","name":"SNS 스타 알바생","icon":"🌟","tags":["SNS","친절"],"fx":{"c":8},"gamble":{"p":0.5,"succ":{"c":18},"fail":{}},"desc":"알바생이 올린 영상이 반반의 확률로 터진다. 터지면 손님이 18명 는다.","fxText":"손님 +8","gambleText":"🎲 50%: 손님 +18 / 실패 효과 없음","isGamble":true},{"id":"s_chef","cat":"staff","name":"이중 조리 주방장","icon":"👨‍🍳","tags":["회전","국물"],"fxEve":{"a":1500},"desc":"저녁 주문을 두 솥으로 동시에 끓인다. 저녁 객단가가 오른다.","fxText":"저녁 객단가 +₩1,500","gambleText":"","isGamble":false},{"id":"d_photo","cat":"decor","name":"포토존 벽화","icon":"🖼","tags":["포토","SNS"],"fx":{"c":10},"desc":"벽화 앞에서 사진을 찍고 싶어 찾아오는 손님이 는다.","fxText":"손님 +10","gambleText":"","isGamble":false},{"id":"d_lamp","cat":"decor","name":"아늑한 조명","icon":"🕯","tags":["친절","단골"],"fx":{"a":1000},"desc":"따뜻한 불빛에 손님이 오래 앉아 한 잔 더 주문한다.","fxText":"객단가 +₩1,000","gambleText":"","isGamble":false},{"id":"d_open","cat":"decor","name":"오픈 키친","icon":"🪟","tags":["회전","친절"],"fx":{"c":12},"desc":"조리하는 모습을 보여 주는 신뢰감. 구경하러 오는 손님이 는다.","fxText":"손님 +12","gambleText":"","isGamble":false},{"id":"d_lp","cat":"decor","name":"빈티지 LP 가게","icon":"💿","tags":["포토","야식"],"fxEve":{"a":1300},"desc":"저녁에 흐르는 LP 음악이 한 잔 값을 올린다.","fxText":"저녁 객단가 +₩1,300","gambleText":"","isGamble":false},{"id":"e_oven","cat":"equip","name":"고속 오븐","icon":"🔥","tags":["회전","국물"],"fx":{"c":14},"desc":"한 번에 많이 데워 제시간에 내간다. 손님이 꾸준히 들어온다.","fxText":"손님 +14","gambleText":"","isGamble":false},{"id":"e_kiosk","cat":"equip","name":"셀프 주문 키오스크","icon":"🖥","tags":["회전","가성비"],"fx":{"a":700},"gamble":{"p":0.3,"succ":{"c":16},"fail":{"c":-4}},"desc":"주문이 빨라진다. 손님이 적응하면 16명이 더 쏠리고, 낯선 손님은 4명 빠진다.","fxText":"객단가 +₩700","gambleText":"🎲 30%: 손님 +16 / 실패 손님 −4","isGamble":true},{"id":"e_fridge","cat":"equip","name":"대용량 냉장고","icon":"🧊","tags":["국물","가성비"],"fx":{"a":800},"desc":"재료가 떨어지는 일이 없다. 신선함이 값을 받쳐 준다.","fxText":"객단가 +₩800","gambleText":"","isGamble":false},{"id":"e_farm","cat":"equip","name":"소싱 직거래 앱","icon":"📱","tags":["가성비","단골"],"fx":{"a":600},"gamble":{"p":0.35,"succ":{"a":2000},"fail":{}},"desc":"싸게 들인 좋은 재료가 걸리면 원가를 확 줄인다.","fxText":"객단가 +₩600","gambleText":"🎲 35%: 객단가 +₩2,000 / 실패 효과 없음","isGamble":true},{"id":"o_course","cat":"op","name":"1인 1메뉴 정식 세팅","icon":"🍱","tags":["단골","친절"],"fx":{"a":1400},"desc":"한 상에 다 차려 내는 정식. 객단가를 꾸준히 올린다.","fxText":"객단가 +₩1,400","gambleText":"","isGamble":false},{"id":"o_twoshift","cat":"op","name":"2교대 빠른 영업","icon":"⏱","tags":["회전","야식"],"fxEve":{"c":18},"desc":"저녁 교대조를 붙여 늦게까지 자리를 돌린다. 저녁 손님이 는다.","fxText":"저녁 손님 +18","gambleText":"","isGamble":false},{"id":"o_review","cat":"op","name":"SNS 리뷰 이벤트","icon":"📝","tags":["SNS","친절"],"fx":{"c":8},"gamble":{"p":0.5,"succ":{"c":16},"fail":{}},"desc":"리뷰를 남기면 토핑 하나. 리뷰가 쌓이면 손님이 확 는다.","fxText":"손님 +8","gambleText":"🎲 50%: 손님 +16 / 실패 효과 없음","isGamble":true},{"id":"o_booking","cat":"op","name":"한정판 예약제","icon":"📅","tags":["포토","야식"],"fx":{"a":1600},"gamble":{"p":0.3,"succ":{"a":2400},"fail":{"a":-800}},"desc":"희소성을 건 예약제. 예약이 차면 한 상 값이 ₩2,400 뛰고, 비면 자리가 빈다.","fxText":"객단가 +₩1,600","gambleText":"🎲 30%: 객단가 +₩2,400 / 실패 객단가 −₩800","isGamble":true}],"combos":[{"id":"t_gukmul","kind":"tag","pos":true,"tag":"국물","need":2,"name":"뜨끈한 국물의 힘","eff":{"a":900},"desc":"국물 태그 카드 2장 이상 — 뜨끈한 메뉴가 객단가를 올린다.","hint":"같은 태그 #국물 카드 2장 이상","sns":false},{"id":"t_sns","kind":"tag","pos":true,"tag":"SNS","need":2,"name":"SNS 바이럴","eff":{"cMul":1.1},"desc":"SNS 태그 카드 2장 이상 — 소문이 퍼져 손님 비율 +10%.","hint":"같은 태그 #SNS 카드 2장 이상","sns":true},{"id":"t_photo","kind":"tag","pos":true,"tag":"포토","need":2,"name":"인증샷 스팟","eff":{"cMul":1.08},"desc":"포토 태그 카드 2장 이상 — 사진 찍으러 오는 손님이 는다.","hint":"같은 태그 #포토 카드 2장 이상","sns":false},{"id":"t_dangol","kind":"tag","pos":true,"tag":"단골","need":2,"name":"동네 단골들","eff":{"c":14},"desc":"단골 태그 카드 2장 이상 — 동네 단골이 14명 는다.","hint":"같은 태그 #단골 카드 2장 이상","sns":false},{"id":"t_gasungbi","kind":"tag","pos":true,"tag":"가성비","need":2,"name":"가성비 입소문","eff":{"c":12},"desc":"가성비 태그 카드 2장 이상 — 싸고 좋다는 소문에 손님이 는다.","hint":"같은 태그 #가성비 카드 2장 이상","sns":false},{"id":"t_yasik","kind":"tag","pos":true,"tag":"야식","need":2,"name":"야식 타임","eff":{"c":8},"desc":"야식 태그 카드 2장 이상 — 손님 +8, 저녁에는 손님 +10%.","hint":"같은 태그 #야식 카드 2장 이상","sns":false,"eve":{"cMul":1.1}},{"id":"t_chinjeol","kind":"tag","pos":true,"tag":"친절","need":2,"name":"친절한 응대","eff":{"a":800},"desc":"친절 태그 카드 2장 이상 — 친절이 한 접시를 더 부른다.","hint":"같은 태그 #친절 카드 2장 이상","sns":false},{"id":"t_hoejeon","kind":"tag","pos":true,"tag":"회전","need":2,"name":"쾌속 회전","eff":{"c":14},"desc":"회전 태그 카드 2장 이상 — 자리가 빨리 돌아 손님이 는다.","hint":"같은 태그 #회전 카드 2장 이상","sns":false},{"id":"x_gukbap_oven","kind":"sig","pos":true,"major":true,"name":"육수 대량 생산","ids":["m_gukbap","e_oven"],"eff":{"cMul":1.15},"desc":"사골 국밥을 고속 오븐에 올려 빠르게 끓여 낸다. 손님 비율 +15%.","hint":"시그니처 메뉴 × 운영 장비"},{"id":"x_crofl_photo","kind":"sig","pos":true,"name":"디저트 인증샷 코스","ids":["m_crofl","d_photo"],"eff":{"a":700,"cMul":1.1},"desc":"크로플을 들고 포토존 앞에서 한 컷. 손님 비율 +10%, 객단가 +₩700.","hint":"시그니처 메뉴 × 인테리어"},{"id":"x_reels_star","kind":"sig","pos":true,"major":true,"name":"셀프 릴스 제작","ids":["p_reels","s_star"],"eff":{"cMul":1.18},"sns":true,"desc":"SNS 스타 알바생이 릴스를 직접 찍는다. 손님 비율 +18%.","hint":"홍보수단 × 직원 (SNS)"},{"id":"x_nakbal_coupon","kind":"sig","pos":true,"name":"심야 배달 폭주","ids":["m_nakbal","p_coupon"],"eff":{"cMul":1.15},"desc":"배달 쿠폰과 심야 닭발이 만나 밤 손님이 몰린다. 손님 비율 +15%.","hint":"시그니처 메뉴 × 홍보수단"},{"id":"x_bulgogi_lp","kind":"sig","pos":true,"name":"레트로 고기집","ids":["m_bulgogi","d_lp"],"eff":{"a":1500},"desc":"LP 음악과 숯불 고기 냄새. 객단가 +₩1,500.","hint":"시그니처 메뉴 × 인테리어"},{"id":"x_mukbang_booking","kind":"sig","pos":true,"name":"예약 폭주 먹방","ids":["p_mukbang","o_booking"],"eff":{"aMul":1.18},"desc":"먹방에 나온 한정판을 예약으로만 판다. 객단가 비율 +18%.","hint":"홍보수단 × 운영 방식"},{"id":"x_fast_kiosk","kind":"sig","pos":true,"name":"무인 회전 시스템","ids":["s_fast","e_kiosk"],"eff":{"cMul":1.15},"desc":"키오스크 주문과 빠른 주방 보조가 맞물린다. 손님 비율 +15%.","hint":"직원 × 운영 장비"},{"id":"x_hall_course","kind":"sig","pos":true,"name":"정식 코스 완성","ids":["s_hall","o_course"],"eff":{"a":1600},"desc":"베테랑 홀 서빙이 1인 정식을 코스처럼 차린다. 객단가 +₩1,600.","hint":"직원 × 운영 방식"},{"id":"x_farm_fridge","kind":"sig","pos":true,"name":"신선 직거래","ids":["e_farm","e_fridge"],"eff":{"a":1400},"desc":"직거래 재료를 대용량 냉장고에 그대로. 객단가 +₩1,400.","hint":"운영 장비 × 운영 장비"},{"id":"x_lamp_lp","kind":"sig","pos":true,"name":"감성 저녁집","ids":["d_lamp","d_lp"],"eff":{"a":1200},"desc":"아늑한 조명에 LP 선곡. 객단가 +₩1,200.","hint":"인테리어 × 인테리어"},{"id":"y_nakbal_oven","kind":"neg","pos":false,"name":"오븐으로 닭발은 못 볶아요","ids":["m_nakbal","e_oven"],"eff":{"a":-900},"desc":"매운 닭발은 오븐에 안 맞아 조리가 꼬인다. 객단가 −₩900.","hint":"시그니처 메뉴 × 운영 장비"},{"id":"y_crofl_flyer","kind":"neg","pos":false,"name":"크로플엔 전단지가 촌스러워요","ids":["m_crofl","p_flyer"],"eff":{"c":-10},"desc":"감성 디저트에 골목 전단지는 이미지가 안 맞는다. 손님 −10.","hint":"시그니처 메뉴 × 홍보수단"},{"id":"y_mukbang_flyer","kind":"neg","pos":false,"name":"먹방은 유튜브인데 전단지는 구식","ids":["p_mukbang","p_flyer"],"eff":{"c":-9},"desc":"먹방 협업과 전단지 살포는 채널이 겹친다. 손님 −9.","hint":"홍보수단 × 홍보수단"},{"id":"y_booking_twoshift","kind":"neg","pos":false,"name":"예약제와 2교대 영업은 정면 충돌","ids":["o_booking","o_twoshift"],"eff":{"cMul":0.93},"desc":"예약제인데 회전을 재촉하니 손님이 어색해한다. 손님 비율 −7%.","hint":"운영 방식 × 운영 방식"},{"id":"y_kiosk_hall","kind":"neg","pos":false,"name":"키오스크와 홀서빙 역할이 겹쳐요","ids":["e_kiosk","s_hall"],"eff":{"a":-700},"desc":"키오스크가 주문을 가져가 홀서빙이 할 일이 없다. 객단가 −₩700.","hint":"운영 장비 × 직원"},{"id":"y_course_flyer","kind":"neg","pos":false,"name":"1인 정식과 전단지 가성비는 안 맞아요","ids":["o_course","p_flyer"],"eff":{"c":-9},"desc":"정식 세팅에 싼 전단지 손님은 부담스럽다. 손님 −9.","hint":"운영 방식 × 홍보수단"},{"id":"y_open_fast","kind":"neg","pos":false,"name":"오픈 키친에서 실수가 다 보여요","ids":["d_open","s_fast"],"eff":{"c":-8},"desc":"빠른 주방 보조가 오픈 키친에서 실수를 노출한다. 손님 −8.","hint":"인테리어 × 직원"},{"id":"y_coupon_photo","kind":"neg","pos":false,"name":"배달 손님은 포토존을 못 봐요","ids":["p_coupon","d_photo"],"eff":{"c":-7},"desc":"배달 쿠폰 손님은 가게 포토존을 보지 못한다. 손님 −7.","hint":"홍보수단 × 인테리어"},{"id":"y_nakbal_crofl","kind":"neg","pos":false,"name":"매운 닭발과 디저트는 같이 안 팔려요","ids":["m_nakbal","m_crofl"],"eff":{"a":-700},"desc":"매운 뒤 디저트는 입맛이 안 당긴다. 객단가 −₩700.","hint":"시그니처 메뉴 × 시그니처 메뉴"},{"id":"y_oven_fridge","kind":"neg","pos":false,"name":"오븐과 냉장고 전기요금 폭탄","ids":["e_oven","e_fridge"],"eff":{"a":-600},"desc":"고속 오븐과 대용량 냉장고가 전기요금을 잡아먹는다. 객단가 −₩600.","hint":"운영 장비 × 운영 장비"},{"id":"y_lp_kiosk","kind":"neg","pos":false,"name":"LP 음악과 키오스크 알림음이 뒤엉켜요","ids":["d_lp","e_kiosk"],"eff":{"c":-7},"desc":"LP 음악과 키오스크 알림음이 뒤엉켜 분위기가 깨진다. 손님 −7.","hint":"인테리어 × 운영 장비"},{"id":"y_star_fast","kind":"neg","pos":false,"name":"알바생이 폰만 보고 있어요","ids":["s_star","s_fast"],"eff":{"c":-8},"desc":"SNS 스타 알바생이 릴스만 찍느라 일손이 빠진다. 손님 −8.","hint":"직원 × 직원"}],"conditions":[{"id":"cond_rent","name":"임대료 인상","icon":"🧾","desc":"건물주가 이번 달 임대료를 올렸다.","text":"원가 부담이 커져 객단가 −₩700","eff":{"a":-700}},{"id":"cond_power","name":"주방 설비 점검","icon":"🔧","desc":"가스 점검으로 주방 절반이 멈췄다.","text":"점심·저녁 손님 −8%","eff":{"cMul":0.92}},{"id":"cond_road","name":"앞 도로 공사","icon":"🚧","desc":"가게 앞 도로를 파헤치는 공사가 시작됐다.","text":"점심·저녁 손님 −10%","eff":{"cMul":0.9}},{"id":"cond_inspect","name":"위생 점검","icon":"📋","desc":"보건소 위생 점검이 나왔다.","text":"객단가 −₩500 · #친절 카드마다 객단가 +₩900","eff":{"a":-500},"tagMods":[{"tag":"친절","eff":{"a":900}}]},{"id":"cond_festival","name":"동네 장날","icon":"🎪","desc":"근처 장날에 구경 나온 사람이 길을 채운다.","text":"손님 +12%","eff":{"cMul":1.12}},{"id":"cond_article","name":"지역 맛집 기사","icon":"📰","desc":"지역 신문에 가게 이름이 실렸다.","text":"손님 +12","eff":{"c":12}},{"id":"cond_cold","name":"한파 주의보","icon":"🥶","desc":"아침부터 한파가 몰아친다.","text":"손님 −6% · #국물 카드마다 손님 +8","eff":{"cMul":0.94},"tagMods":[{"tag":"국물","eff":{"c":8}}]},{"id":"cond_supply","name":"식자재값 급등","icon":"📈","desc":"채소··고기 시세가 갑자기 올랐다.","text":"객단가 −₩600","eff":{"a":-600}}],"events":{"day":[{"id":"ev_day_group","name":"단체 회식 예약","icon":"🍱","kind":"good","p":0.3,"eff":{"a":1500},"text":"객단가 +₩1,500"},{"id":"ev_day_blogger","name":"블로거 방문","icon":"📸","kind":"good","p":0.15,"eff":{"cMul":1.15},"text":"손님 +15%"},{"id":"ev_day_shower","name":"갑작스런 소나기","icon":"🌦","kind":"bad","p":0.25,"eff":{"cMul":0.88},"text":"손님 −12%"},{"id":"ev_day_none","name":"평범한 점심","icon":"🍚","kind":"neutral","p":0.3,"eff":{},"text":"변수 없음"}],"eve":[{"id":"ev_eve_hoesik","name":"직장인 회식","icon":"🍻","kind":"good","p":0.3,"eff":{"a":1800},"text":"객단가 +₩1,800"},{"id":"ev_eve_blogger","name":"블로거 방문","icon":"📸","kind":"good","p":0.15,"eff":{"cMul":1.15},"text":"손님 +15%"},{"id":"ev_eve_takeout","name":"심야 포장 손님","icon":"🥡","kind":"good","p":0.1,"eff":{"c":15},"text":"손님 +15"},{"id":"ev_eve_shower","name":"갑작스런 소나기","icon":"🌦","kind":"bad","p":0.25,"eff":{"cMul":0.88},"text":"손님 −12%"},{"id":"ev_eve_none","name":"평범한 저녁","icon":"🌙","kind":"neutral","p":0.2,"eff":{},"text":"변수 없음"}]},"bigdays":[{"id":"big_festival","name":"동네 축제","icon":"🎪","axis":"c","mul":1.5,"desc":"축제 인파가 골목을 가득 채운다.","text":"대목 날 — 손님 +50%"},{"id":"big_year","name":"연말 송년회","icon":"🥂","axis":"a","mul":1.5,"desc":"송년 모임 손님으로 한 상 값이 뛴다.","text":"대목 날 — 객단가 +50%"},{"id":"big_tv","name":"지역 방송 촬영","icon":"📺","axis":"c","mul":1.5,"desc":"지역 방송에 나와 구경꾼이 몰린다.","text":"대목 날 — 손님 +50%"}],"objects":[{"id":"o_dangol","name":"단골 장부","icon":"📒","cost":50,"kind":"전략형","short":"#단골·#친절·#국물 카드 1장당 객단가 +₩300","desc":"단골·친절·국물 태그가 붙은 카드 한 장당 객단가가 ₩300 오른다. 여러 태그가 겹쳐도 카드당 한 번만 적용된다.","tags":["#단골","#친절","#국물"],"params":{"tagA":{"tags":["단골","친절","국물"],"a":300}}},{"id":"o_yasik","name":"야식 영업 허가증","icon":"🌙","cost":50,"kind":"전략형","short":"저녁장사 #야식·#회전 카드 1장당 손님 +6","desc":"저녁장사에서 야식·회전 태그가 붙은 카드 한 장당 손님이 6명 는다. 점심에는 적용되지 않는다.","tags":["#야식","#회전"],"params":{"tagCEve":{"tags":["야식","회전"],"c":6}}},{"id":"o_info","name":"동네 정보통","icon":"📻","cost":95,"kind":"범용형","short":"가게 사정·돌발 악재 페널티 35% 완화","desc":"동네 사정을 꿰고 있어 갑작스러운 악재의 타격이 35% 줄어든다.","tags":["가게 사정·돌발"],"params":{"condNeg":0.35}},{"id":"o_menu","name":"시그니처 메뉴 연구서","icon":"📕","cost":105,"kind":"전략형","short":"시그니처 메뉴 카드 1장당 객단가 +₩600","desc":"시그니처 메뉴(🍽) 카드 한 장당 객단가가 ₩600 오른다. 메뉴 카드를 여러 장 깔수록 커진다.","tags":["🍽 시그니처 메뉴"],"params":{"menuA":{"a":600}}},{"id":"o_snsmon","name":"SNS 트렌드 모니터","icon":"📈","cost":110,"kind":"전략형","short":"좋은 돌발 확률 상승 · #SNS 시너지 +35%","desc":"실시간 유행을 읽어 좋은 돌발 이벤트가 뜰 확률을 올리고, SNS 콤보·시그니처 효과를 35% 키운다.","tags":["#SNS"],"params":{"snsEvtBoost":0.3,"snsBoost":0.35}},{"id":"o_cctv","name":"CCTV 카메라","icon":"📹","cost":130,"kind":"전략형","short":"부정 상충 페널티 80% 경감 · 상충 발생 시 손님 +4","desc":"안 맞는 조합의 페널티를 80% 줄인다. 상충이 한 가지 이상 발동하면 장사마다 손님 4명을 보정한다.","tags":["⚠ 상충"],"params":{"conflictRed":0.8,"conflictFixC":4}},{"id":"o_luck","name":"행운의 복주머니","icon":"🎲","cost":175,"kind":"전략형","short":"카드 확률 효과 성공률 +10%p","desc":"주머니 속 복권. 확률형 카드의 성공 확률이 10%p 오른다.","tags":["확률형 카드"],"params":{"luck":0.1}},{"id":"o_superpc","name":"슈퍼컴퓨터","icon":"🖥","cost":230,"kind":"범용형","short":"날씨 힌트 정확도 67% → 95% · 비 피해 50% 완화","desc":"날씨 데이터를 돌려 중간 힌트가 거의 맞고, 비 오는 날의 타격도 50% 줄어든다.","tags":["날씨·중간 힌트"],"params":{"hintAcc":0.95,"rainMitig":0.5}},{"id":"o_note","name":"경영 노트","icon":"📓","cost":320,"kind":"범용형","short":"긍정 콤보·시너지 효과 +25%","desc":"손익을 적어 온 장부. 긍정 콤보와 시너지의 효과가 25% 커진다.","tags":["긍정 콤보"],"params":{"comboBonus":0.25}},{"id":"o_goldmenu","name":"황금 메뉴판","icon":"🏆","cost":420,"kind":"범용형","short":"7일차 대목 날 비율 +45%p (+50% → +95%)","desc":"대목 날의 비율 보너스에 45%p를 더한다(+50% → +95%) — 150% 대박의 열쇠.","tags":["7일차 대목 날"],"params":{"bigAdd":0.45}}],"vars":{"rainCMul":0.8,"pRainDay":[0.25,0.35],"pRainEve":[0.3,0.4]},"hint":{"accBase":0.67,"accSuperPC":0.95,"accEvent":0.67,"halfNoise":0.1},"rp":{"unit":700000,"clear":45,"grand":75},"initialCards":["m_gukbap","m_bulgogi","p_flyer","p_coupon","s_hall","s_fast","d_lamp","d_open","e_oven","e_fridge","o_course","o_review"],"unlockDefs":[{"id":"p_reels","cond":"snsDays","goal":15,"unit":"일","label":"#SNS 카드로 누적 15일 영업"},{"id":"d_photo","cond":"snsHalves","goal":45,"unit":"회","label":"#SNS 카드로 누적 45회 장사"},{"id":"s_chef","cond":"gukHoe","goal":70,"unit":"회","label":"#국물·#회전 태그 콤보 누적 70회 발동"},{"id":"o_twoshift","cond":"eveRevMax","goal":5300000,"unit":"원","money":1,"label":"저녁장사 한 판 매출 530만 원 달성"},{"id":"s_star","cond":"snsCust","goal":8000,"unit":"명","label":"#SNS 카드와 함께 손님 누적 8,000명"},{"id":"p_mukbang","cond":"custTotal","goal":16000,"unit":"명","label":"누적 손님 16,000명"},{"id":"e_farm","cond":"cbDangol","goal":92,"unit":"회","label":"#단골 태그 콤보 누적 92회 발동"},{"id":"m_nakbal","cond":"yasikEve","goal":56,"unit":"회","label":"#야식 카드로 저녁장사 누적 56회"},{"id":"m_crofl","cond":"gambleSuccess","goal":118,"unit":"회","label":"확률 효과 누적 118회 발동"},{"id":"d_lp","cond":"eveCustMax","goal":350,"unit":"명","label":"저녁장사 한 판에 손님 350명 돌파"},{"id":"e_kiosk","cond":"dayCustMax","goal":625,"unit":"명","label":"하루 손님 625명 돌파"},{"id":"o_booking","cond":"clearCount","goal":2,"unit":"회","label":"목표 매출 4,300만 원 달성 2회"}],"strategyGroups":[{"id":"sns","name":"SNS·바이럴","ids":["p_reels","d_photo","s_star","p_mukbang"]},{"id":"dangol","name":"단골·국물·회전","ids":["e_farm","s_chef"]},{"id":"yasik","name":"야식·저녁","ids":["o_twoshift","m_nakbal","e_kiosk"]},{"id":"high","name":"고위험·고점","ids":["m_crofl","d_lp","o_booking"]}]}</script>
 <script>
 (function(){
 'use strict';
-var APP_VERSION = '0.6.1';
+var APP_VERSION = '0.7.0';
 var DATA = JSON.parse(document.getElementById('rr-data').textContent);
-var ART = (function(){ try{ return JSON.parse(document.getElementById('rr-art').textContent); }catch(e){ return {pal:{},shop:{},icons:{}}; } })();
+var ART = (function(){ try{ return JSON.parse(document.getElementById('rr-art').textContent); }catch(e){ return {pal:{},icons:{},img:{},meta:{}}; } })();
 var C = {}, CONDS = {}, BIGS = {}, OBJ = {}, CB = {}, EV = {day:{}, eve:{}};
 DATA.cards.forEach(function(c){ C[c.id] = c; });
 DATA.conditions.forEach(function(c){ CONDS[c.id] = c; });
@@ -741,12 +772,16 @@ DATA.objects.forEach(function(o){ OBJ[o.id] = o; });
 DATA.combos.forEach(function(c){ CB[c.id] = c; });
 DATA.events.day.forEach(function(e){ EV.day[e.id] = e; });
 DATA.events.eve.forEach(function(e){ EV.eve[e.id] = e; });
+(function(){ function tf(s){ return typeof s === 'string' ? String(s).replace(/긍정 시너지·시너지/g, '긍정 시너지').replace(/긍정 시너지와 시너지/g, '긍정 시너지').replace(/시너지/g, '시너지').replace(/시너지/g, '시너지') : s; }
+(DATA.objects || []).forEach(function(o){ if(o.desc) o.desc = tf(o.desc); if(o.short) o.short = tf(o.short); if(Array.isArray(o.tags)) o.tags = o.tags.map(tf); });
+(DATA.unlockDefs || []).forEach(function(d){ if(d.label) d.label = tf(d.label); if(d.desc) d.desc = tf(d.desc); if(d.name) d.name = tf(d.name); });
+})();
 var BASE = DATA.base, LIM = DATA.limits, GOAL = DATA.goal, GRAND = Math.round(GOAL * DATA.grandMul);
 var VARS = DATA.vars, HINTP = DATA.hint, RPC = DATA.rp;
 var RUN_DAYS = 7, DEPLOY_N = 6, PICK_N = 10, MAX_DECK = 16, MAX_SWAP = 3;
 var REVEAL_MS = 360;
 var CAT_ORDER = ['menu','promo','staff','decor','equip','op'];
-var LS = {run:'rr_run', meta:'rr_meta', dex:'rr_dex', stats:'rr_stats', ver:'rr_ver', unlock:'rr_unlock'};
+var LS = {run:'rr_run', meta:'rr_meta', dex:'rr_dex', stats:'rr_stats', ver:'rr_ver', unlock:'rr_unlock', tut:'rr_tut'};
 var UNLOCK_DEFS = {}, STRAT_GROUPS = DATA.strategyGroups || [];
 DATA.unlockDefs.forEach(function(d){ UNLOCK_DEFS[d.id] = d; });
 function emptyUnlockCounters(){
@@ -819,6 +854,9 @@ stats.plays = stats.plays || 0; stats.wins = stats.wins || 0; stats.losses = sta
 stats.grand = stats.grand || 0; stats.totalRevenue = stats.totalRevenue || 0; stats.best = stats.best || 0;
 stats.rpTotal = stats.rpTotal || 0;
 stats.comboHits = stats.comboHits || {}; stats.cardPicks = stats.cardPicks || {};
+var tutDone = false;
+try{ tutDone = localStorage.getItem(LS.tut) === '1'; }catch(e){}
+function hasOldProgress(){ return !!(run || (stats.plays || 0) > 0 || (meta.rp || 0) > 0 || (stats.totalRevenue || 0) > 0 || (dex.found && dex.found.length > 0)); }
 var run = lsGet(LS.run, null);
 if(run && (run.v !== 3 || !run.deck || !run.phase || !Array.isArray(run.objects))) run = null;
 function saveRun(){ if(run) lsSet(LS.run, run); else { try{ localStorage.removeItem(LS.run); }catch(e){} } }
@@ -1502,8 +1540,8 @@ t += (it.life || 520) + 40;
 var popQ = null;
 function subj(cls, icon, label, key){ return {cls:cls, icon:icon, label:label, key:key || ''}; }
 function popKindLabel(cb){
-if(cb.kind === 'tag') return '🔥 태그 콤보';
-if(cb.pos) return cb.major ? '✦ 주요 시그니처 콤보' : '✦ 시그니처 콤보';
+if(cb.kind === 'tag') return '🔥 태그 시너지';
+if(cb.pos) return cb.major ? '✦ 주요 시그니처 시너지' : '✦ 시그니처 시너지';
 return '⚠ 상충';
 }
 function comboEffText(cb){
@@ -1624,7 +1662,7 @@ if(it.reduced > 0){ cctvCbs.push(cbSub); cctvEffs.push(cb.name + ' ' + rawT + ' 
 if(noteCbs.length){
 out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'경영 노트',
 subjects:[subj('obj', '📓', '경영 노트', 'obj:o_note')].concat(noteCbs),
-desc:'긍정 콤보 효과를 ' + pctU(F.comboBonus) + ' 강화해요.',
+desc:'긍정 시너지 효과를 ' + pctU(F.comboBonus) + ' 강화해요.',
 eff:noteEffs.join(' · '), keys:['obj:o_note'].concat(noteCbs.map(function(x){ return x.key; }))});
 }
 if(cctvCbs.length){
@@ -1642,7 +1680,7 @@ snsAll.push('좋은 돌발 확률 ' + pct0(eventForecast(res.half === 1 ? 'day' 
 }
 if(snsCbs.length){
 snsSubs = snsSubs.concat(snsCbs);
-snsDesc.push('SNS 콤보 효과 ' + pctU(F.snsBoost) + ' 강화');
+snsDesc.push('SNS 시너지 효과 ' + pctU(F.snsBoost) + ' 강화');
 snsAll = snsAll.concat(snsEffs);
 }
 out.push({kind:'obj', badge:'🧩 오브젝트 개입', bcls:' obj', pos:true, title:'SNS 트렌드 모니터',
@@ -1732,11 +1770,10 @@ if(!GRID_CACHE[key]) GRID_CACHE[key] = rleRows(((ART.shop || {})[which]) || '');
 return GRID_CACHE[key];
 }
 function shopScale(compact){
-if(compact) return 2;
+if(compact) return 1;
 var w = window.innerWidth || 390;
-if(w >= 700) return 8;
-if(w >= 360) return 4;
-return 3;
+var avail = Math.min(w, 560) - 32;
+return avail >= 164 * 2 ? 2 : 1;
 }
 function shopArtHtml(which, compact){
 return '<div class="shop-art' + (compact ? ' compact' : '') + '"><canvas class="c-shop" data-shop="' + which + '"' + (compact ? ' data-compact="1"' : '') + ' role="img" aria-label="골목식당 ' + (which === 'night' ? '저녁' : '낮') + ' 매장 도트"></canvas></div>';
@@ -1765,13 +1802,282 @@ x += run;
 }
 }
 }
+var IMG_CACHE = {}, NIGHT_MAP = null, NIGHT_CV = null, REPAINT_T = 0;
+function imgOf(k){
+if(Object.prototype.hasOwnProperty.call(IMG_CACHE, k)) return IMG_CACHE[k];
+var src = (ART.img || {})[k]; if(!src) return (IMG_CACHE[k] = null);
+var im = new Image();
+im.onload = function(){ if(k === 'intDay') NIGHT_CV = null; if(!REPAINT_T) REPAINT_T = setTimeout(function(){ REPAINT_T = 0; paintDots(); }, 30); };
+im.src = src;
+return (IMG_CACHE[k] = im);
+}
+function nightMap(){
+if(NIGHT_MAP) return NIGHT_MAP;
+NIGHT_MAP = {};
+String(ART.night || '').split(',').forEach(function(p){
+var kv = p.split('='); if(kv.length !== 2) return;
+NIGHT_MAP[kv[0]] = [parseInt(kv[1].slice(0, 2), 16), parseInt(kv[1].slice(2, 4), 16), parseInt(kv[1].slice(4, 6), 16)];
+});
+return NIGHT_MAP;
+}
+function nightInterior(){
+if(NIGHT_CV) return NIGHT_CV;
+var im = imgOf('intDay'); if(!im || !im.complete || !im.naturalWidth) return null;
+var c = document.createElement('canvas'); c.width = SC_W; c.height = SC_H;
+var x = c.getContext('2d'); if(!x) return null;
+x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0);
+try{
+var d = x.getImageData(0, 0, SC_W, SC_H), a = d.data, mp = nightMap();
+for(var i = 0; i < a.length; i += 4){
+var key = ((a[i] << 16) | (a[i + 1] << 8) | a[i + 2]).toString(16);
+while(key.length < 6) key = '0' + key;
+var nv = mp[key];
+if(nv){ a[i] = nv[0]; a[i + 1] = nv[1]; a[i + 2] = nv[2]; }
+}
+x.putImageData(d, 0, 0);
+}catch(e){}
+NIGHT_CV = c; return c;
+}
+function paintShop(cv){
+var im = imgOf(cv.dataset.shop === 'night' ? 'extNight' : 'extDay');
+var sc = shopScale(!!cv.dataset.compact);
+cv.width = 164 * sc; cv.height = 92 * sc;
+cv.style.width = (164 * sc) + 'px'; cv.style.height = (92 * sc) + 'px';
+var ctx = cv.getContext('2d'); if(!ctx) return;
+ctx.imageSmoothingEnabled = false;
+if(im && im.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, 164, 92, 0, 0, 164 * sc, 92 * sc);
+else { ctx.fillStyle = '#F5EFE4'; ctx.fillRect(0, 0, cv.width, cv.height); }
+}
+function paintSpr(cv){
+var name = cv.dataset.spr || '';
+var sc = parseInt(cv.dataset.scale || '2', 10) || 2;
+var mm = ART.meta || {};
+var isPrp = !!(mm.prp && mm.prp[name]);
+var r = isPrp ? mm.prp[name] : ((mm.spr || {})[name]);
+if(!r) return;
+var im = imgOf(isPrp ? 'props' : 'sprites');
+cv.width = r[2] * sc; cv.height = r[3] * sc;
+cv.style.width = (r[2] * sc) + 'px'; cv.style.height = (r[3] * sc) + 'px';
+var ctx = cv.getContext('2d'); if(!ctx) return;
+ctx.imageSmoothingEnabled = false;
+if(im && im.complete && im.naturalWidth) ctx.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2] * sc, r[3] * sc);
+}
+var SC_W = 158, SC_H = 186, SC_TICK = 285;
+var SC_TABLES = [
+{ cx:48,  cy:84,  seat:{x:62,  y:102}, stand:{x:78, y:99} },
+{ cx:110, cy:84,  seat:{x:96,  y:102}, stand:{x:86, y:99} },
+{ cx:48,  cy:121, seat:{x:34,  y:139}, stand:{x:78, y:136} },
+{ cx:110, cy:121, seat:{x:124, y:139}, stand:{x:86, y:136} }
+];
+var SC_PROPS = { e_oven:[[8, 26]], e_fridge:[[131, 14]], e_kiosk:[[15, 62]], d_lamp:[[40, 56], [102, 56]], d_photo:[[101, 4]], d_lp:[[136, 122]], o_booking:[[42, 146]] };
+var SC_DISH = { m_gukbap:'d_gukbap', m_bulgogi:'d_bulgogi', m_nakbal:'d_grill' };
+var SC = { tick: 0, timer: null, key: '', data: null, reduced: false, dur: 1, paused: false };
+function sceneScale2(){
+var w = window.innerWidth || 390;
+var avail = Math.min(w, 560) - 32;
+return avail >= SC_W * 2 ? 2 : 1;
+}
+function sceneHtml(which){
+return '<div class="scene-wrap"><canvas class="c-scene" data-scene="' + which + '" width="' + SC_W + '" height="' + SC_H + '" role="img" aria-label="' + (which === 'lunch' ? '점심' : '저녁') + ' 장사 중인 가게 실내 모션"></canvas></div>';
+}
+function scSegs(path){
+var segs = [], len = 0;
+for(var k = 1; k < path.length; k++){
+var l = Math.abs(path[k][0] - path[k - 1][0]) + Math.abs(path[k][1] - path[k - 1][1]);
+segs.push({x0:path[k - 1][0], y0:path[k - 1][1], x1:path[k][0], y1:path[k][1], len:l}); len += l;
+}
+return { segs: segs, len: len };
+}
+function scPos(segs, dist){
+if(dist <= 0){ var f0 = segs[0]; return { x: f0.x0, y: f0.y0 }; }
+for(var i = 0; i < segs.length; i++){
+var sg = segs[i];
+if(dist <= sg.len){
+var f = sg.len ? dist / sg.len : 1;
+return { x: Math.round(sg.x0 + (sg.x1 - sg.x0) * f), y: Math.round(sg.y0 + (sg.y1 - sg.y0) * f) };
+}
+dist -= sg.len;
+}
+var last = segs[segs.length - 1];
+return { x: last.x1, y: last.y1 };
+}
+function buildSceneData(which){
+if(!run || !run.dayState) return null;
+var ds = run.dayState;
+var res = which === 'lunch' ? ds.res1 : ds.res2;
+if(!res) return null;
+var dep = (which === 'lunch' ? ds.deploy : (ds.deploy2 || ds.deploy) || []).slice();
+var STEP_C = 16, STEP_S = 24, LAG = 5;
+var types = ['c1', 'c2', 'c3', 'c1'];
+var custs = [], tasks = [], i, k;
+for(i = 0; i < 4; i++){
+var seat = SC_TABLES[i].seat;
+var pp = scSegs([[105, 168], [84, 166], [84, seat.y], [seat.x, seat.y]]);
+var walk = Math.max(2, Math.ceil(pp.len / STEP_C));
+custs.push({ type: types[i], start: i * LAG, walk: walk, seatAt: i * LAG + walk, segs: pp.segs, len: pp.len });
+}
+var prevEnd = -1;
+for(i = 0; i < 4; i++){
+var st = SC_TABLES[i].stand;
+var p2 = scSegs([[44, 56], [44, 68], [st.x, 68], [st.x, st.y]]);
+var go = Math.max(2, Math.ceil(p2.len / STEP_S));
+var depart = Math.max(custs[i].seatAt + 1, prevEnd + 1);
+var arrive = depart + go;
+var end = arrive + go;
+tasks.push({ segs: p2.segs, len: p2.len, go: go, depart: depart, arrive: arrive, end: end });
+prevEnd = end;
+}
+var props = [];
+Object.keys(SC_PROPS).forEach(function(id){
+if(dep.indexOf(id) >= 0) SC_PROPS[id].forEach(function(xy){ props.push({ name: id, x: xy[0], y: xy[1] }); });
+});
+var dishIds = [];
+dep.forEach(function(id){ if(SC_DISH[id] && dishIds.indexOf(SC_DISH[id]) < 0) dishIds.push(SC_DISH[id]); });
+if(!dishIds.length) dishIds.push('d_gukbap');
+var dishes = [];
+for(i = 0; i < 4; i++) dishes.push(dishIds[i % dishIds.length]);
+var posCombo = !!(res.steps && res.steps[3] && res.steps[3].items && res.steps[3].items.some(function(it){ return it.pos; }));
+return { which: which, res: res, dep: dep, custs: custs, tasks: tasks, props: props, dishes: dishes, dur: prevEnd + 8, combo: posCombo };
+}
+function sampleScene(sc, tt){
+var t = ((tt % sc.dur) + sc.dur) % sc.dur;
+var out = { custs: [], staff: null, dishes: [], pops: [] };
+var i, k;
+for(i = 0; i < 4; i++){
+var c = sc.custs[i], seat = SC_TABLES[i].seat, tk = sc.tasks[i];
+if(t >= c.start){
+if(t < c.seatAt){
+var p = scPos(c.segs, (t - c.start + 1) / c.walk * c.len);
+out.custs.push({ i: i, type: c.type, x: p.x, y: p.y, frame: (t % 2 ? 'w' : 's'), sortY: p.y });
+} else {
+out.custs.push({ i: i, type: c.type, x: seat.x, y: seat.y, frame: 's', sortY: seat.y });
+if(t < c.seatAt + 2) out.pops.push({ name: 'fxOrder', x: seat.x, y: seat.y - 40 });
+}
+}
+if(t >= tk.arrive){
+out.dishes[i] = true;
+if(t < tk.arrive + 2) out.pops.push({ name: 'fxHeart', x: seat.x, y: seat.y - 40 });
+if(t >= tk.arrive + 3 && t < tk.arrive + 5) out.pops.push({ name: 'fxCoin', x: SC_TABLES[i].cx, y: SC_TABLES[i].cy - 17 });
+}
+}
+if(sc.combo){
+for(i = 1; i < 4; i += 2){
+var ta = sc.tasks[i].arrive;
+if(t >= ta + 1 && t < ta + 4){
+for(k = i - 1; k <= i; k++) out.pops.push({ name: 'fxSpark', x: SC_TABLES[k].cx, y: SC_TABLES[k].cy - 19 });
+}
+}
+}
+var sPos = null, sFrame = 'stS';
+for(i = 0; i < 4; i++){
+var s = sc.tasks[i];
+if(t >= s.depart && t < s.end){
+var d2;
+if(t < s.arrive){ d2 = (t - s.depart + 1) / s.go * s.len; sFrame = 'stT'; }
+else if(t === s.arrive){ d2 = s.len; sFrame = 'stT'; }
+else { d2 = s.len * (1 - (t - s.arrive) / s.go); sFrame = 'stS'; }
+sPos = scPos(s.segs, d2);
+break;
+}
+}
+if(!sPos) sPos = { x: 44, y: 56 };
+out.staff = { x: sPos.x, y: sPos.y, frame: sFrame, sortY: sPos.y };
+return out;
+}
+function drawSceneSpr(ctx, sheet, metaKey, name, cx, cy, mode){
+var im = imgOf(sheet); if(!im || !im.complete || !im.naturalWidth) return;
+var r = ((ART.meta || {})[metaKey] || {})[name]; if(!r) return;
+var x = Math.round(cx - r[2] / 2), y = Math.round(cy);
+if(mode === 'foot') y = Math.round(cy - r[3]);
+else if(mode === 'center') y = Math.round(cy - r[3] / 2);
+else if(mode === 'dish') y = Math.round(cy - 2);
+ctx.drawImage(im, r[0], r[1], r[2], r[3], x, y, r[2], r[3]);
+}
+function nightGlow(ctx){
+ctx.save();
+ctx.globalCompositeOperation = 'multiply';
+ctx.fillStyle = '#ffebd2';
+ctx.fillRect(0, 0, SC_W, SC_H);
+ctx.globalCompositeOperation = 'lighter';
+var pts = [[48, 86, 55, 0.18], [110, 86, 55, 0.18], [100, 160, 42, 0.14]];
+for(var i = 0; i < pts.length; i++){
+var g = ctx.createRadialGradient(pts[i][0], pts[i][1], 0, pts[i][0], pts[i][1], pts[i][2]);
+g.addColorStop(0, 'rgba(255,190,90,' + pts[i][3] + ')');
+g.addColorStop(1, 'rgba(255,190,90,0)');
+ctx.fillStyle = g;
+ctx.fillRect(pts[i][0] - pts[i][2], pts[i][1] - pts[i][2], pts[i][2] * 2, pts[i][2] * 2);
+}
+ctx.restore();
+}
+function drawSceneNow(cv){
+var sc = SC.data; if(!sc) return;
+var ctx = cv.getContext('2d'); if(!ctx) return;
+ctx.imageSmoothingEnabled = false;
+var night = sc.which === 'eve';
+var bg = night ? nightInterior() : imgOf('intDay');
+var bgOk = bg && (bg.naturalWidth !== undefined ? (bg.complete && bg.naturalWidth > 0) : bg.width > 0);
+if(bgOk) ctx.drawImage(bg, 0, 0, SC_W, SC_H);
+else { ctx.fillStyle = '#F5EFE4'; ctx.fillRect(0, 0, SC_W, SC_H); }
+sc.props.forEach(function(p){ drawSceneSpr(ctx, 'props', 'prp', p.name, p.x, p.y, 'tl'); });
+var sm = sampleScene(sc, SC.tick);
+var actors = sm.custs.map(function(c){ return { s: 0, o: c }; });
+actors.push({ s: 1, o: sm.staff });
+actors.sort(function(a, b){ return a.o.sortY - b.o.sortY; });
+actors.forEach(function(a){
+if(a.s) drawSceneSpr(ctx, 'sprites', 'spr', a.o.frame, a.o.x, a.o.y, 'foot');
+else drawSceneSpr(ctx, 'sprites', 'spr', a.o.frame === 'w' ? (a.o.type + 'w') : (a.o.type + 's'), a.o.x, a.o.y, 'foot');
+});
+for(var i = 0; i < 4; i++){
+if(sm.dishes[i]) drawSceneSpr(ctx, 'props', 'prp', sc.dishes[i], SC_TABLES[i].cx, SC_TABLES[i].cy, 'dish');
+}
+if(night) nightGlow(ctx);
+sm.pops.forEach(function(p){ drawSceneSpr(ctx, 'sprites', 'spr', p.name, p.x, p.y, 'center'); });
+}
+function stopScene(){ if(SC.timer){ clearInterval(SC.timer); SC.timer = null; } }
+function paintScene(){
+var cv = document.querySelector('canvas.c-scene');
+if(!cv){ stopScene(); SC.key = ''; return; }
+var which = cv.dataset.scene || 'lunch';
+var key = run ? (run.seed + ':' + (run.day || 0) + ':' + which + ':' + ((which === 'lunch' ? run.dayState.deploy : run.dayState.deploy2) || []).join(',')) : '';
+if(SC.key !== key){
+SC.key = key; SC.tick = 0; SC.data = buildSceneData(which);
+SC.reduced = false;
+try{ SC.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+if(SC.data){
+SC.dur = SC.data.dur;
+if(SC.reduced) SC.tick = SC.data.tasks[1].arrive + 2;
+}
+}
+if(!SC.data) return;
+var sc2 = sceneScale2();
+cv.width = SC_W; cv.height = SC_H;
+cv.style.width = (SC_W * sc2) + 'px'; cv.style.height = (SC_H * sc2) + 'px';
+drawSceneNow(cv);
+if(SC.reduced){ stopScene(); return; }
+if(!SC.timer && !document.hidden){
+SC.timer = setInterval(function(){
+if(document.hidden){ if(SC.timer){ clearInterval(SC.timer); SC.timer = null; } return; }
+var c = document.querySelector('canvas.c-scene');
+if(!c){ if(SC.timer){ clearInterval(SC.timer); SC.timer = null; } return; }
+if(SC.paused) return;
+SC.tick = (SC.tick + 1) % Math.max(1, SC.dur);
+drawSceneNow(c);
+}, SC_TICK);
+}
+}
+document.addEventListener('visibilitychange', function(){
+if(document.hidden){ if(SC.timer){ clearInterval(SC.timer); SC.timer = null; } }
+else if(SC.key && document.querySelector('canvas.c-scene')) paintScene();
+});
 function paintDots(){
-var cs = document.querySelectorAll('canvas.c-shop, canvas.c-card');
+var cs = document.querySelectorAll('canvas.c-shop, canvas.c-card, canvas.c-spr');
 for(var i = 0; i < cs.length; i++){
 var cv = cs[i];
-if(cv.dataset.shop) paintGrid(cv, shopGrid(cv.dataset.shop), shopScale(!!cv.dataset.compact), false);
+if(cv.dataset.shop) paintShop(cv);
 else if(cv.dataset.icon) paintGrid(cv, iconGrid(cv.dataset.icon), 2, !!cv.dataset.sil);
+else if(cv.dataset.spr) paintSpr(cv);
 }
+paintScene();
 }
 var mainEl = document.getElementById('main'), hdrEl = document.getElementById('hdr'), barEl = document.getElementById('barin');
 var topEl = document.getElementById('topnav'), ovEl = document.getElementById('ov'), modalEl = document.getElementById('modal');
@@ -1781,9 +2087,9 @@ function pctOfGoal(){ return Math.min(1, Math.max(0, run.cum / GOAL)); }
 function renderTopnav(){
 if(!topEl) return;
 var dc = dex.found.length;
-topEl.innerHTML = '<button type="button" class="tn-btn" data-act="openshop"><span aria-hidden="true">🏬</span> 오브젝트 <span class="tn-v">RP ' + meta.rp + '</span></button>' +
+topEl.innerHTML = '<button type="button" class="tn-btn" data-act="openshop"><span aria-hidden="true">🏬</span> 오브젝트 <span class="tn-v">명성 ' + meta.rp + '</span></button>' +
 '<button type="button" class="tn-btn" data-act="opencoll"><span aria-hidden="true">🗂</span> 컬렉션 <span class="tn-v">' + unlock.unlocked.length + ' / ' + DATA.cards.length + '</span></button>' +
-'<button type="button" class="tn-btn" data-act="opendex"><span aria-hidden="true">📖</span> 콤보 <span class="tn-v">' + dc + ' / ' + dexTotal() + '</span></button>';
+'<button type="button" class="tn-btn" data-act="opendex"><span aria-hidden="true">📖</span> 시너지 <span class="tn-v">' + dc + ' / ' + dexTotal() + '</span></button>';
 }
 function renderHeader(){
 if(!run){ hdrEl.innerHTML = ''; return; }
@@ -1910,30 +2216,26 @@ return '<div class="sumsticky" id="sumSticky"><div class="sumbody">' + body + '<
 }
 function rulesListHtml(){
 return '<ul>' +
-'<li>7일 누적 매출 <b>' + WON(GOAL) + '</b> 이상이면 <b>성공</b> · 대박 목표 <b>' + WON(GRAND) + '</b> (150%)</li>' +
-'<li>매출 = <b>고객 수 × 객단가</b> 딱 두 축 — 매일 덱에서 <b>6장 자유 배치</b> (시그니처 메뉴 0장도 OK)</li>' +
+'<li>7일 누적 매출 <b>' + WON(GOAL) + '</b> 이상이면 <b>성공</b> · 대박 성공 <b>' + WON(GRAND) + '</b> (150%)</li>' +
+'<li>매출 = <b>손님 수 × 1인당 결제액</b>(객단가) 딱 두 축 — 매일 덱에서 <b>6장 자유 배치</b> (시그니처 메뉴 0장도 OK)</li>' +
 '<li>하루가 <b>점심장사 · 저녁장사</b> 두 판 · 점심 뒤 <b>기색 힌트</b>를 보고 <b>최대 3장 교체</b></li>' +
-'<li><b>예상 매출액</b>은 확정 카드 고정값만 — 확률·날씨·사정·돌발·콤보·오브젝트는 장사 때 <b>5단계</b> 연쇄 계산으로 공개</li>' +
+'<li><b>예상 매출액</b>은 확정 카드 고정값만 — 확률·날씨·사정·돌발·시너지·오브젝트는 장사 때 <b>5단계</b> 연쇄 계산으로 공개</li>' +
 '<li><b>비율(%) 보너스</b>는 같은 축끼리 <b>합산해 한 번만</b> 적용 — 예: +10% +8% +15% = +33% (연속 곱 아님)</li>' +
 '<li>영업 후 보상: 덱에 없는 새 카드 <b>2장 중 1장</b> · 남은 후보가 없으면 <b>보상 건너뜀</b> · 최대 16장</li>' +
-'<li>런 종료 RP = <b>기본 RP floor(누적 매출 ÷ 700,000)</b> + 7일 완주 & 목표 달성 <b>클리어 +45</b> + 대박 <b>+75</b> (중복, 총 +120) · 중도 접기는 기본 RP만 · 만 원 단위 이하 버림 → 70만 원당 1 RP</li>' +
-'<li>RP로 <b>오브젝트 10종</b>(전략형 6·범용형 4)을 영구히 산다 — 구매·변경은 <b>다음 런부터</b></li>' +
+'<li>런 종료 <b>명성 포인트</b> = <b>기본 명성 floor(누적 매출 ÷ 700,000)</b> + 7일 완주 & 목표 달성 <b>클리어 +45</b> + 대박 <b>+75</b> (중복, 총 +120) · 중도 접기는 기본 명성만 · 만 원 단위 이하 버림 → 70만 원당 1 명성 포인트</li>' +
+'<li><b>명성 포인트</b>로 <b>오브젝트 10종</b>(전략형 6·범용형 4)을 영구히 산다 — 구매·변경은 <b>다음 런부터</b></li>' +
 '<li>카드는 <b>초기 12장 중 10장</b>으로 시작 · 컬렉션의 해금 조건을 채우면 나머지 12장이 열리고 <b>다음 런부터</b> 고를 수 있어요</li>' +
-'<li>카드 색 2단 — 위쪽 띠 = <b>카테고리 6색</b>, 효과 배지 <span class="lg c">● 손님 수</span> / <span class="lg a">● 객단가</span> · 도감에서 발견한 조합은 짝 카드에 배지로 보여요</li>' +
+'<li>카드 색 2단 — 위쪽 띠 = <b>카테고리 6색</b>, 효과 배지 <span class="lg c">● 손님 수</span> / <span class="lg a">● 객단가</span> · 도감에서 발견한 시너지는 짝 카드에 배지로 보여요</li>' +
 '</ul>';
 }
 function viewTitle(){
-hdrEl.innerHTML = '';
+hdrEl.innerHTML = '<div class="hdr-row"><button type="button" class="qbtn" data-act="rules" aria-label="게임 안내·규칙 보기">?</button></div>';
 var pool = unlockedCardIds();
 var h = '<div class="hero"><div class="signboard">망한 가게 살리기</div>' +
 shopArtHtml('day', false) +
 '<div class="tag">7일 동안 망해 가는 동네 가게를 살려라!</div>' +
 '<div class="lede">매출 = 고객 수 × 객단가. 카드를 배치하고 확률·날씨·돌발을 뚫어라.</div></div>';
-h += '<div class="metabar"><div class="metabar-l"><span class="mb-k">손님 인정 포인트</span><b class="mono">RP ' + meta.rp + '</b></div>' +
-'<button type="button" class="btn ghost small" data-act="openshop">🏬 상점</button>' +
-'<button type="button" class="btn ghost small" data-act="opencoll">🗂 컬렉션 ' + unlock.unlocked.length + ' / ' + DATA.cards.length + '</button>' +
-'<button type="button" class="btn ghost small" data-act="opendex">📖 콤보 ' + dex.found.length + '/' + dexTotal() + '</button></div>';
-h += '<section class="rules">' + rulesListHtml() + '</section>';
+h += '<div class="metabar"><div class="metabar-l"><span class="mb-k">명성 포인트</span><b class="mono">' + meta.rp + '</b></div></div>';
 h += '<h3 class="sec">출전 덱 고르기 <small>보유 ' + pool.length + '장 중 ' + PICK_N + '장 선택</small><span class="count">' + titleSel.length + ' / ' + PICK_N + '</span></h3>';
 h += '<p class="sub title-note">랜덤으로 ' + PICK_N + '장을 골라 뒀어요. 탭해서 빼고 다른 보유 카드를 넣어 보세요. 잠긴 카드 ' + lockCount() + '장은 🗂 컬렉션에서 조건을 채우면 열려요.</p>';
 CAT_ORDER.forEach(function(cat){
@@ -1969,7 +2271,7 @@ return '<section class="bigday"><div class="k">' + (announced ? '7일차 대목 
 }
 function activeObjChipsHtml(){
 var ids = curObjs();
-if(!ids.length) return '<div class="objchips none">적용 중인 오브젝트 없음 <span class="sub">— 상점에서 RP로 구매</span></div>';
+if(!ids.length) return '<div class="objchips none">적용 중인 오브젝트 없음 <span class="sub">— 상점에서 명성 포인트로 구매</span></div>';
 return '<div class="objchips"><span class="objchips-k">적용 중 오브젝트</span>' + ids.map(function(id){
 return '<span class="objchip">' + OBJ[id].icon + ' ' + OBJ[id].name + '</span>';
 }).join('') + '</div>';
@@ -2009,7 +2311,7 @@ var cls = cb.pos ? (cb.kind === 'tag' ? 'tag' : 'sig') : 'neg';
 var ic = cb.kind === 'tag' ? '🔥' : (cb.pos ? '✦' : '⚠');
 h += '<button type="button" class="cbchip ' + cls + '" data-act="cb" data-id="' + cb.id + '">' + ic + ' ' + cb.name + '</button>';
 });
-if(unk) h += '<button type="button" class="cbchip unk" data-act="cbunk">❓ 미발견 콤보 ' + unk + '개</button>';
+if(unk) h += '<button type="button" class="cbchip unk" data-act="cbunk">❓ 미발견 시너지 ' + unk + '개</button>';
 return h + '</div>';
 }
 function pairBadgeMap(poolIds){
@@ -2048,7 +2350,7 @@ var on = dep.indexOf(id) >= 0;
 h += cardHtml(C[id], {act:'pick', on:on, stamp:'배치됨', pair:pairs[id]});
 });
 h += '</div>';
-h += '<button type="button" class="linkbtn" data-act="abandon">런 접기 — 지금까지 기록으로 RP 받기</button>';
+h += '<button type="button" class="linkbtn" data-act="abandon">런 접기 — 지금까지 기록으로 명성 포인트 받기</button>';
 mainEl.innerHTML = h;
 var st = summaryStats(dep);
 var ready = canStartDay();
@@ -2081,7 +2383,7 @@ return '<span class="ge">' + (a || '0') + ' → ' + (b || '0') + '</span>' + (no
 function cascadeHtml(res, reveal, which){
 var h = '<div class="cas" data-act="revealall">';
 h += '<div class="cas-row"><span class="ck">출발</span><div class="cb">고객 <b>' + res.c0 + '명</b> × 객단가 <b>' + WON(res.a0) + '</b> <span class="sub">(카드 고정값)</span></div><span class="cr">' + WON(res.rev0) + '</span></div>';
-var names = {gamble:'카드 확률 추첨', weather:'날씨', events:'가게 사정 · 돌발 이벤트', combo:'카드 시너지 (콤보 · 상충)', object:'고정 수치 오브젝트'};
+var names = {gamble:'카드 확률 추첨', weather:'날씨', events:'가게 사정 · 돌발 이벤트', combo:'카드 시너지 · 상충', object:'고정 수치 오브젝트'};
 var nums = ['①','②','③','④','⑤'];
 var anyAssist = false;
 res.steps.forEach(function(st, i){
@@ -2133,10 +2435,10 @@ if(st.bigAdded) anyAssist = true;
 h += '<div class="cas-item" data-subj="big:' + b.id + '">⭐ <b>대목 날 · ' + b.name + '</b> — ' + rangeHtml(bRaw, bEff, st.bigAdded ? ('황금 메뉴판 +' + st.bigAdded) : '') + '</div>';
 }
 } else if(st.key === 'combo'){
-if(!st.items.length) h += '<div class="cas-item dim">발동한 콤보 없음</div>';
+if(!st.items.length) h += '<div class="cas-item dim">발동한 시너지 없음</div>';
 st.items.forEach(function(it){
 var cb = CB[it.id];
-var mark = it.kind === 'tag' ? '🔖 태그 콤보' : (it.pos ? '✦ 시그니처' : '⚠ 상충');
+var mark = it.kind === 'tag' ? '🔖 태그 시너지' : (it.pos ? '✦ 시그니처' : '⚠ 상충');
 var rRaw = packOfEff(it.rawEff), rEff = packOfEff(it.eff);
 if(it.boosted > 0 || it.reduced > 0) anyAssist = true;
 var note = (it.notes || []).join(' · ');
@@ -2188,7 +2490,7 @@ var cond = condOf(ds), ev = evOf(ds, which);
 var big = bigOf(run.day);
 var reveal = ds.reveals[which] || 0;
 var h = '<h2 class="page">' + (which === 'lunch' ? '점심장사 결과' : '저녁장사 결과') + '<small>DAY ' + run.day + ' · ' + (half === 1 ? '점심' : '저녁') + '</small></h2>';
-h += shopArtHtml(which === 'lunch' ? 'day' : 'night', false);
+h += sceneHtml(which);
 var swl = ds.swaps || [];
 h += '<div class="fc"><span data-subj="cond:' + cond.id + '">' + cond.icon + ' ' + cond.name + '</span><span data-subj="ev:' + ev.id + '">' + ev.icon + ' ' + ev.name + '</span>' +
 (big ? '<span data-subj="big:' + big.id + '">' + big.icon + ' ' + big.name + '</span>' : '') +
@@ -2197,7 +2499,7 @@ h += newDexHtml(res.newDex);
 h += '<h3 class="sec">단계별 연쇄 계산 <small>탭하면 전부 펼침</small></h3>';
 h += cascadeHtml(res, reveal, which);
 if(res.steps[3].items.length){
-h += '<h3 class="sec">발동 콤보 · 상충</h3><div class="sheet" style="padding:4px 14px">' + res.steps[3].items.map(comboItemHtml).join('') + '</div>';
+h += '<h3 class="sec">발동 시너지 · 상충</h3><div class="sheet" style="padding:4px 14px">' + res.steps[3].items.map(comboItemHtml).join('') + '</div>';
 }
 mainEl.innerHTML = h;
 if(which === 'lunch'){
@@ -2261,6 +2563,7 @@ var cond = CONDS[rec.cond];
 var p = Math.min(999, run.cum / GOAL * 100);
 var maxRev = Math.max.apply(null, run.history.map(function(x){ return x.rev; }));
 var h = '<h2 class="page">하루 마감 영수증<small>DAY ' + rec.day + '</small></h2>';
+h += shopArtHtml('night', true);
 h += '<div class="receipt">' +
 '<div class="rc-h">망한 가게 살리기</div><div class="rc-sub">영 수 증 · DAY ' + rec.day + ' / 7</div><hr class="rc-hr">' +
 '<div class="rc-row"><span>점심장사</span><b>' + WON(rec.half1) + '</b></div>' +
@@ -2274,13 +2577,13 @@ h += '<div class="receipt">' +
 h += '<hr class="rc-hr"><div class="rc-sec">오늘의 가게 사정</div>' +
 '<div class="rc-li"><span>' + cond.icon + ' ' + cond.name + ' — ' + cond.text + '</span><span class="v"></span></div>';
 if(rec.bigday){ var b = BIGS[rec.bigday]; h += '<div class="rc-li pos"><span>⭐ 대목 날 「' + b.icon + ' ' + b.name + '」 — ' + b.text + '</span><span class="v">▲</span></div>'; }
-h += '<hr class="rc-hr"><div class="rc-sec">오늘 발동한 콤보 · 상충</div>';
+h += '<hr class="rc-hr"><div class="rc-sec">오늘 발동한 시너지 · 상충</div>';
 if(rec.comboAgg.length){
 rec.comboAgg.forEach(function(x){
 var mark = x.kind === 'tag' ? '🔖 ' : (x.pos ? '✦ ' : '⚠ ');
 h += '<div class="rc-li ' + (x.pos ? 'pos' : 'neg') + '"><span>' + mark + x.name + ' ×' + x.count + '</span><span class="v">' + (x.pos ? '▲' : '▼') + '</span></div>';
 });
-} else h += '<div class="rc-li"><span>발동한 콤보 없음</span><span class="v"></span></div>';
+} else h += '<div class="rc-li"><span>발동한 시너지 없음</span><span class="v"></span></div>';
 if(rec.newDex && rec.newDex.length) h += '<div class="rc-li"><span>📖 도감 신규 등록 ' + rec.newDex.length + '건</span><span class="v"></span></div>';
 h += '<hr class="rc-hr"><div class="rc-sub">오늘도 문을 닫음 · 수고했어요</div><div class="barcode">▮▯▮▮▯▮▯▯▮▮▯▮▮▯▮</div></div>';
 mainEl.innerHTML = h;
@@ -2328,20 +2631,21 @@ var h = '<div class="hero" style="padding-top:12px"><div class="stamp ' + (succe
 '<h2 class="page" style="margin-top:4px">' + (abandoned ? '영업 ' + days + '일 접음 · 매출 ' : '7일 누적 매출 ') + WON(total) + '</h2>' +
 '<p class="sub">목표 ' + WON(GOAL) + ' 대비 <b class="mono">' + pct.toFixed(1) + '%</b> ' +
 (abandoned ? '— ' + days + '일 만에 문을 닫았어요' : (success ? '— 목표 달성!' : '— ' + WON(GOAL - total) + ' 부족')) + '</p></div>';
+h += shopArtHtml('night', true);
 h += '<div class="pv"><div class="exp">대박 목표 (목표의 150%)</div><div class="big">' + WON(GRAND) + '</div>' +
 '<div class="meter" style="margin-top:6px"><i style="width:' + Math.min(100, total / GRAND * 100).toFixed(1) + '%"></i></div>' +
 '<div class="exp" style="margin-top:4px">' + (grand ? '🎊 대박 달성!' : '대박까지 ' + WON(Math.max(0, GRAND - total))) + '</div></div>';
-h += '<div class="rpbox"><div class="rp-k">손님 인정 포인트 획득</div><div class="rp-v">+' + rb.total + ' RP</div>' +
+h += '<div class="rpbox"><div class="rp-k">명성 포인트 획득</div><div class="rp-v">+' + rb.total + ' 명성 포인트</div>' +
 '<div class="rp-lines">' +
-'<div class="rp-line"><span>기본 RP</span><small>floor(누적 매출 ÷ 700,000)</small><b class="mono">+' + rb.base + '</b></div>' +
+'<div class="rp-line"><span>기본 명성</span><small>floor(누적 매출 ÷ 700,000)</small><b class="mono">+' + rb.base + '</b></div>' +
 '<div class="rp-line"><span>클리어 보너스</span><small>' + (rb.clear ? '7일 완주 + 목표 달성' : (abandoned ? '중도 접기는 제외' : '미달성')) + '</small><b class="mono">+' + rb.clear + '</b></div>' +
 '<div class="rp-line"><span>대박 보너스</span><small>' + (rb.grand ? '7일 완주 + 대박 달성' : (abandoned ? '중도 접기는 제외' : '미달성')) + '</small><b class="mono">+' + rb.grand + '</b></div>' +
-'<div class="rp-line tot"><span>합계</span><small>클리어 + 대박은 중복 지급</small><b class="mono">+' + rb.total + ' RP</b></div>' +
+'<div class="rp-line tot"><span>합계</span><small>클리어 + 대박은 중복 지급</small><b class="mono">+' + rb.total + ' 명성</b></div>' +
 '</div>' +
-'<div class="rp-s">지급 시점: 런 종료 시 · 만 원 단위 이하 버림 → 70만 원당 1 RP · 보유 RP ' + meta.rp + ' RP</div>' +
+'<div class="rp-s">지급 시점: 런 종료 시 · 만 원 단위 이하 버림 → 70만 원당 1 명성 포인트 · 보유 명성 ' + meta.rp + '</div>' +
 '<div class="rp-acts"><button type="button" class="btn ghost small" data-act="openshop">🏬 오브젝트 상점</button>' +
 '<button type="button" class="btn ghost small" data-act="opencoll">🗂 컬렉션</button>' +
-'<button type="button" class="btn ghost small" data-act="opendex">📖 콤보 도감</button></div></div>';
+'<button type="button" class="btn ghost small" data-act="opendex">📖 시너지 도감</button></div></div>';
 if(run.newUnlocks && run.newUnlocks.length){
 h += '<h3 class="sec">🎉 새 카드 해금! <small>컬렉션에 추가됨 · 탭하면 자세히</small></h3><div class="unlockbox">';
 run.newUnlocks.forEach(function(id){
@@ -2369,17 +2673,17 @@ var arow = agg[cb.id] = agg[cb.id] || {n:0}; arow.n += cb.n;
 });
 var top = Object.keys(agg).map(function(id){ return {id:id, n:agg[id].n, name:(CB[id] || {}).name || id}; })
 .sort(function(a, b){ return b.n - a.n; }).slice(0, 3);
-h += '<h3 class="sec">가장 자주 터진 콤보 TOP 3</h3>';
+h += '<h3 class="sec">가장 자주 터진 시너지 TOP 3</h3>';
 if(top.length){
 h += '<div class="sheet" style="padding:4px 14px">' + top.map(function(t, i){
 return '<div class="cbitem pos"><div><div class="nm">' + (i + 1) + '. ' + t.name + '</div></div><div class="val">×' + t.n + '</div></div>';
 }).join('') + '</div>';
-} else h += '<p class="sub">발동한 콤보가 없어요.</p>';
+} else h += '<p class="sub">발동한 시너지가 없어요.</p>';
 var swaps = run.events.filter(function(e){ return e.t === 'swap' && e.out; }).length;
 var deckNames = sortByCat(run.deck).map(function(id){ return C[id].name; }).join(', ');
 h += '<h3 class="sec">최종 덱 <small>' + run.deck.length + '장</small></h3><p class="sub">' + deckNames + '</p>';
 h += '<p class="sub" style="margin-top:6px">중간 교체 ' + swaps + '장 · 이번 런 오브젝트 ' + (run.objects || []).length + '개</p>';
-h += '<p class="sub" style="margin-top:6px">카드 컬렉션 ' + unlock.unlocked.length + ' / ' + DATA.cards.length + ' · 콤보 도감 ' + dex.found.length + ' / ' + dexTotal() + '</p>';
+h += '<p class="sub" style="margin-top:6px">카드 컬렉션 ' + unlock.unlocked.length + ' / ' + DATA.cards.length + ' · 시너지 도감 ' + dex.found.length + ' / ' + dexTotal() + '</p>';
 mainEl.innerHTML = h;
 barEl.innerHTML = '<div class="info"><b>시드 ' + run.seed + '</b>같은 판은 다시 나오지 않아요</div>' +
 '<button type="button" class="btn ghost small" data-act="openshop">🏬 상점</button>' +
@@ -2388,8 +2692,8 @@ barEl.innerHTML = '<div class="info"><b>시드 ' + run.seed + '</b>같은 판은
 function shopHtml(){
 var list = DATA.objects.slice().sort(function(a, b){ return a.cost - b.cost; });
 var h = '<div class="ov-head"><h2 class="page">🏬 오브젝트 상점<small>영구 성장</small></h2><button type="button" class="btn ghost small" data-act="closeov">닫기 ✕</button></div>';
-h += '<div class="rpbar"><span>손님 인정 포인트</span><b class="mono">RP ' + meta.rp + '</b></div>';
-h += '<p class="sub" style="margin-top:6px">런 종료 시 RP를 받아요 — 누적 매출 70만 원당 기본 RP 1개 + 클리어 +45 / 대박 +75. 오브젝트는 한 번 사면 영구히 유지되고, 켜고 끌 수 있어요. <b>구매·변경은 다음 런부터 적용돼요.</b></p>';
+h += '<div class="rpbar"><span>명성 포인트</span><b class="mono">' + meta.rp + '</b></div>';
+h += '<p class="sub" style="margin-top:6px">런 종료 시 명성 포인트를 받아요 — 누적 매출 70만 원당 기본 1점 + 클리어 +45 / 대박 +75. 오브젝트는 한 번 사면 영구히 유지되고, 켜고 끌 수 있어요. <b>구매·변경은 다음 런부터 적용돼요.</b></p>';
 if(run && run.phase !== 'final'){
 var ro = Array.isArray(run.objects) ? run.objects : [];
 h += '<div class="objnote">🔒 진행 중인 런에는 <b>런을 시작할 때 켜 둔 오브젝트</b>만 적용돼요. 여기서 사거나 켜고 꺼도 <b>다음 런부터</b> 적용돼요.<br>이번 런 적용 중: ' +
@@ -2411,8 +2715,8 @@ h += '<div class="obj' + (owned ? (enabled ? ' on' : ' off') : '') + '">' +
 (owned
 ? '<span class="obj-own">' + (enabled ? '✅ 적용 중' : '⏸ 꺼 둠') + '</span>' +
 '<button type="button" class="btn ' + (enabled ? 'ghost' : 'primary') + ' small" data-act="toggleobj" data-id="' + o.id + '">' + (enabled ? '끄기' : '켜기') + '</button>'
-: '<span class="obj-cost mono">' + o.cost + ' RP</span>' +
-'<button type="button" class="btn primary small" data-act="buy" data-id="' + o.id + '"' + (can ? '' : ' disabled') + '>' + (can ? '구매' : 'RP 부족') + '</button>') +
+: '<span class="obj-cost mono">' + o.cost + ' 명성</span>' +
+'<button type="button" class="btn primary small" data-act="buy" data-id="' + o.id + '"' + (can ? '' : ' disabled') + '>' + (can ? '구매' : '명성 부족') + '</button>') +
 '</div></div>';
 });
 h += '</div>';
@@ -2456,13 +2760,13 @@ h += '<div class="cl-card cat-' + card.cat + '"><i class="cband" aria-hidden="tr
 }
 });
 h += '</div>';
-h += '<div class="resetbox"><p class="sub">카드 해금을 처음부터 다시 체험하고 싶다면 초기 12장 상태로 되돌릴 수 있어요. (RP·오브젝트·콤보 도감·전적은 유지)</p>' +
+h += '<div class="resetbox"><p class="sub">카드 해금을 처음부터 다시 체험하고 싶다면 초기 12장 상태로 되돌릴 수 있어요. (명성 포인트·오브젝트·시너지 도감·전적은 유지)</p>' +
 '<button type="button" class="btn ghost small block" data-act="resetunlock">초기 12장 해금부터 새로 시작</button></div>';
 return h;
 }
 function resetUnlockHtml(){
 return '<div class="modal-card"><div class="c-name" style="font-family:var(--sign);font-size:22px">초기 12장 해금부터 새로 시작할까요?</div>' +
-'<p class="c-desc" style="margin-top:8px">카드 컬렉션과 해금 조건 진행도가 <b>초기 12장</b> 상태로 돌아가고, 진행 중인 런은 끝나요.<br>RP·오브젝트·콤보 도감·전적은 그대로 남아요.</p>' +
+'<p class="c-desc" style="margin-top:8px">카드 컬렉션과 해금 조건 진행도가 <b>초기 12장</b> 상태로 돌아가고, 진행 중인 런은 끝나요.<br>명성 포인트·오브젝트·시너지 도감·전적은 그대로 남아요.</p>' +
 '<div class="offer-actions" style="margin-top:14px"><button type="button" class="btn ghost" style="flex:1" data-act="closemodal">취소</button>' +
 '<button type="button" class="btn primary" style="flex:1" data-act="confirmreset">초기화</button></div></div>';
 }
@@ -2514,13 +2818,13 @@ return '<div class="dx-item unknown"><div class="dx-top"><span class="dx-badge '
 }
 function codexHtml(){
 var total = dexTotal(), foundN = dex.found.length;
-var h = '<div class="ov-head"><h2 class="page">📖 콤보 도감<small>발견 ' + foundN + ' / ' + total + '</small></h2><button type="button" class="btn ghost small" data-act="closeov">닫기 ✕</button></div>';
+var h = '<div class="ov-head"><h2 class="page">📖 시너지 도감<small>발견 ' + foundN + ' / ' + total + '</small></h2><button type="button" class="btn ghost small" data-act="closeov">닫기 ✕</button></div>';
 h += '<div class="meter" style="margin-top:6px"><i style="width:' + (total ? foundN / total * 100 : 0).toFixed(1) + '%"></i></div>';
-h += '<p class="sub" style="margin-top:6px">한 번이라도 발동한 콤보·상충은 여기에 「발견!」으로 등록돼요. 미발견 항목은 힌트만 보여요.</p>';
+h += '<p class="sub" style="margin-top:6px">한 번이라도 발동한 시너지·상충은 여기에 「발견!」으로 등록돼요. 미발견 항목은 힌트만 보여요.</p>';
 var groups = [
-{title:'🔖 태그 콤보', sub:'같은 태그 2장 이상 · 자주 터짐', list: DATA.combos.filter(function(c){ return c.kind === 'tag'; })},
-{title:'✦ 시그니처 콤보', sub:'특정 카드 짝 · 강조 팝업', list: DATA.combos.filter(function(c){ return c.kind === 'sig'; })},
-{title:'⚠ 부정 상충', sub:'안 맞는 조합 · 피해야 할 조합', list: DATA.combos.filter(function(c){ return c.kind === 'neg'; })}
+{title:'🔖 태그 시너지', sub:'같은 태그 2장 이상 · 자주 터짐', list: DATA.combos.filter(function(c){ return c.kind === 'tag'; })},
+{title:'✦ 시그니처 시너지', sub:'특정 카드 짝 · 강조 팝업', list: DATA.combos.filter(function(c){ return c.kind === 'sig'; })},
+{title:'⚠ 부정 상충', sub:'안 맞는 카드끼리 묶이면 손해', list: DATA.combos.filter(function(c){ return c.kind === 'neg'; })}
 ];
 groups.forEach(function(g){
 var fc = g.list.filter(function(c){ return dexHas(c.id); }).length;
@@ -2560,7 +2864,7 @@ h += '<h4 class="dsec">확률 효과</h4><div class="c-gam"><span class="gd-txt"
 h += '<p class="c-desc" style="margin-top:8px">' + card.desc + '</p>';
 var kn = knownCombosFor(card.id);
 if(kn.length){
-h += '<h4 class="dsec">도감에 발견된 조합</h4><div class="kclist">';
+h += '<h4 class="dsec">도감에 발견된 시너지</h4><div class="kclist">';
 kn.forEach(function(k){
 var cb = k.cb, eff = comboEffText(cb);
 h += '<div class="kcl"><span class="kc-b ' + (cb.pos ? 'syn' : 'neg') + '">' + (cb.pos ? '🔗 시너지' : '⚠ 상충') + '</span><b>' + cb.name + '</b><span class="kc-comp">' + k.comp + '</span><span class="ef ' + (cb.pos ? 'plus' : 'minus') + '">' + eff + '</span></div>';
@@ -2597,29 +2901,123 @@ function comboUnkModalHtml(){
 var line = run ? (run.phase === 'mid' ? midLineup() : run.dayState.deploy) : [];
 var act = run ? activeCombos(line) : [];
 var unk = act.filter(function(cb){ return !dexHas(cb.id); }).length;
-return '<div class="modal-card"><div class="c-name" style="font-family:var(--sign);font-size:22px">❓ 미발견 콤보 ' + unk + '개</div>' +
-'<p class="c-desc" style="margin-top:8px">지금 배치에 아직 도감에 없는 조합이 ' + unk + '개 걸려 있어요. 장사를 시작하면 발동하면서 도감에 등록되고, 다음 런부터 카드를 탭할 때 짝 카드에 배지가 보여요.</p>' +
+return '<div class="modal-card"><div class="c-name" style="font-family:var(--sign);font-size:22px">❓ 미발견 시너지 ' + unk + '개</div>' +
+'<p class="c-desc" style="margin-top:8px">지금 배치에 아직 도감에 없는 시너지이 ' + unk + '개 걸려 있어요. 장사를 시작하면 발동하면서 도감에 등록되고, 다음 런부터 카드를 탭할 때 짝 카드에 배지가 보여요.</p>' +
 '<button type="button" class="btn ghost block" style="margin-top:12px" data-act="closemodal">확인</button></div>';
 }
 function confirmAbandonHtml(){
 var days = run ? run.history.length : 0;
 var rp = calcRP(run ? run.cum : 0, days, true);
 return '<div class="modal-card"><div class="c-name" style="font-family:var(--sign);font-size:22px">정말 가게를 접을까요?</div>' +
-'<p class="c-desc" style="margin-top:8px">지금까지 ' + days + '일 영업 · 누적 ' + WON(run ? run.cum : 0) + '. 접으면 <b>+' + rp + ' RP</b>(기본 RP만, 클리어·대박 보너스 없음)를 받고 이번 판이 끝나요.</p>' +
+'<p class="c-desc" style="margin-top:8px">지금까지 ' + days + '일 영업 · 누적 ' + WON(run ? run.cum : 0) + '. 접으면 <b>+' + rp + ' 명성 포인트</b>(기본 명성만, 클리어·대박 보너스 없음)를 받고 이번 판이 끝나요.</p>' +
 '<div class="offer-actions" style="margin-top:14px"><button type="button" class="btn ghost" style="flex:1" data-act="closemodal">계속하기</button>' +
 '<button type="button" class="btn primary" style="flex:1" data-act="confirmabandon">접기</button></div></div>';
+}
+var TUT_N = 5;
+var TUT = [
+{ k:'목표', t:'7일 안에 4,300만 원 벌기!',
+b:'매출은 <b>손님 수 × 1인당 결제액</b>으로 계산돼요. 목표(4,300만 원)를 넘으면 성공, <b>1.5배(6,450만 원)</b>을 넘으면 <b>대박 성공</b>이라 <b>명성 포인트</b>를 훨씬 많이 받아요!' },
+{ k:'준비하기', t:'카드 6장 골라 넣기',
+b:'내 카드 10장 중 <b>오늘 쓸 6장</b>을 고르세요. <b>파랑</b>은 손님 수, <b>노랑</b>은 결제액을 올려줘요.' },
+{ k:'장사 시작 &amp; 시너지', t:'버튼 눌러서 장사 시작!',
+b:'손님이 들어오고 직원이 서빙해요. 날씨와 운은 매일 달라지고, 잘 어울리는 카드끼리 넣으면 <b>‘시너지’</b>가 터져 매출이 확 올라가요! (안 맞는 카드는 손해를 볼 수도 있어요.) 한 번 터진 시너지는 <b>도감</b>에 기록돼요!' },
+{ k:'교체 &amp; 가게 성장', t:'오브젝트 사서 가게 키우기',
+b:'저녁엔 점심 결과를 보고 카드를 최대 3장 바꿀 수 있어요. 7일이 끝나면 모은 <b>명성 포인트</b>로 <b>오브젝트(가게 업그레이드 10종)</b>를 살 수 있어요. <b>한 번 사면 다음 판부터 계속 적용</b>돼서 점점 쉽게 클리어할 수 있어요!' },
+{ k:'카드 도감', t:'잠긴 카드 24장 다 모아 보세요!',
+b:'처음엔 12장으로 시작해요. 게임을 하며 <b>특정한 조건을 채우면 새 카드가 하나씩 열려요.</b> 24장을 전부 모아 보세요!' }
+];
+function tutArt(i){
+if(i === 0) return shopArtHtml('day', true) +
+'<div class="tut-row"><span class="axb c">손님 수</span><b class="tut-op">×</b><span class="axb a">1인당 결제액</span><b class="tut-op">=</b><span class="axb eq">매출</span></div>';
+if(i === 1) return '<div class="tut-row">' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="m_gukbap"></canvas></span>' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="s_hall"></canvas></span>' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="p_flyer"></canvas></span>' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="e_oven"></canvas></span></div>' +
+'<div class="tut-row" style="margin-top:6px"><span class="axb c">손님 +14명</span><span class="axb a">객단가 +₩1,800</span></div>';
+if(i === 2) return '<div class="tut-row">' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="m_gukbap"></canvas></span>' +
+'<b class="tut-op">+</b>' +
+'<span class="tut-ic"><canvas class="c-card" data-icon="p_flyer"></canvas></span>' +
+'<b class="tut-op">→</b>' +
+'<canvas class="c-spr" data-spr="fxSpark" data-scale="3"></canvas>' +
+'<b class="tut-syn">시너지!</b></div>';
+if(i === 3) return '<div class="tut-row">' +
+'<canvas class="c-spr" data-spr="e_oven" data-scale="2"></canvas>' +
+'<canvas class="c-spr" data-spr="e_fridge" data-scale="2"></canvas>' +
+'<canvas class="c-spr" data-spr="d_lamp" data-scale="2"></canvas></div>';
+return '<div class="tut-row">' +
+'<span class="tut-ic sil"><canvas class="c-card" data-icon="m_nakbal" data-sil="1"></canvas></span>' +
+'<span class="tut-ic sil"><canvas class="c-card" data-icon="o_course" data-sil="1"></canvas></span>' +
+'<b class="tut-q">?</b></div>';
+}
+function tutorialHtml(step){
+step = Math.max(0, Math.min(TUT_N - 1, step || 0));
+var h = '<div class="tut" role="dialog" aria-label="게임 안내">' +
+'<div class="tut-top"><span class="tut-step" id="tutStep">' + (step + 1) + ' / ' + TUT_N + '</span>' +
+'<button type="button" class="tut-skip" data-act="tutskip">건너뛰기</button></div>' +
+'<div class="tut-track" id="tutTrack">';
+for(var i = 0; i < TUT_N; i++){
+h += '<section class="tut-slide"><div class="tut-art">' + tutArt(i) + '</div>' +
+'<div class="tut-k">' + TUT[i].k + '</div><h3 class="tut-t">' + TUT[i].t + '</h3><p class="tut-b">' + TUT[i].b + '</p></section>';
+}
+h += '</div><div class="tut-dots" id="tutDots">';
+for(i = 0; i < TUT_N; i++) h += '<i class="tut-dot' + (i === step ? ' on' : '') + '"></i>';
+h += '</div><div class="tut-nav"><button type="button" class="btn ghost" id="tutPrev" data-act="tutprev"' + (step === 0 ? ' disabled' : '') + '>이전</button>' +
+'<button type="button" class="btn primary" id="tutNext" data-act="tutnext">' + (step === TUT_N - 1 ? '시작하기' : '다음') + '</button></div>' +
+'<div class="tut-foot"><button type="button" class="tut-rules" data-act="tutrules">📖 자세한 규칙 보기</button></div></div>';
+return h;
+}
+function tutSync(){
+if(!modal || modal.type !== 'tutorial') return;
+var s = modal.step || 0;
+var t = document.getElementById('tutStep'), d = document.getElementById('tutDots'),
+p = document.getElementById('tutPrev'), n = document.getElementById('tutNext');
+if(t) t.textContent = (s + 1) + ' / ' + TUT_N;
+if(d){ for(var i = 0; i < d.children.length; i++) d.children[i].className = 'tut-dot' + (i === s ? ' on' : ''); }
+if(p) p.disabled = s === 0;
+if(n) n.textContent = s === TUT_N - 1 ? '시작하기' : '다음';
+}
+function tutGo(i, smooth){
+var tr = document.getElementById('tutTrack'); if(!tr || !modal) return;
+i = Math.max(0, Math.min(TUT_N - 1, i));
+modal.step = i; tutSync();
+var left = i * tr.clientWidth;
+try{ tr.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'auto' }); }
+catch(e){ tr.scrollLeft = left; }
+}
+function bindTutorial(){
+var tr = document.getElementById('tutTrack'); if(!tr) return;
+if(tr.clientWidth) tr.scrollLeft = Math.round((modal.step || 0) * tr.clientWidth);
+var raf = 0;
+tr.addEventListener('scroll', function(){
+if(!modal || modal.type !== 'tutorial' || raf) return;
+raf = (window.requestAnimationFrame || function(f){ return setTimeout(f, 30); })(function(){
+raf = 0;
+var w = tr.clientWidth || 1;
+var i = Math.max(0, Math.min(TUT_N - 1, Math.round(tr.scrollLeft / w)));
+if(i !== modal.step){ modal.step = i; tutSync(); }
+});
+}, { passive: true });
+}
+function tutFinish(){
+try{ localStorage.setItem(LS.tut, '1'); }catch(e){}
+tutDone = true;
+modal = null; renderModal();
 }
 function renderModal(){
 if(!modalEl) return;
 if(!modal){ modalEl.classList.remove('show'); modalEl.innerHTML = ''; return; }
 if(modal.type === 'detail') modalEl.innerHTML = detailHtml(C[modal.id]);
 else if(modal.type === 'rules') modalEl.innerHTML = rulesHtml();
+else if(modal.type === 'tutorial') modalEl.innerHTML = tutorialHtml(modal.step || 0);
 else if(modal.type === 'ctx') modalEl.innerHTML = ctxHtml(run.dayState);
 else if(modal.type === 'combo') modalEl.innerHTML = comboModalHtml(CB[modal.id]);
 else if(modal.type === 'cbunk') modalEl.innerHTML = comboUnkModalHtml();
 else if(modal.type === 'confirmAbandon') modalEl.innerHTML = confirmAbandonHtml();
 else if(modal.type === 'resetUnlock') modalEl.innerHTML = resetUnlockHtml();
 modalEl.classList.add('show');
+if(modal.type === 'tutorial') bindTutorial();
 paintDots();
 }
 function render(){
@@ -2652,7 +3050,7 @@ return null;
 function buyObject(id){
 var o = OBJ[id]; if(!o) return;
 if(Object.prototype.hasOwnProperty.call(meta.objects, id)) return;
-if(meta.rp < o.cost){ flashToast('RP가 부족해요.'); return; }
+if(meta.rp < o.cost){ flashToast('명성 포인트가 부족해요.'); return; }
 meta.rp -= o.cost;
 meta.objects[id] = true;
 saveMeta();
@@ -2674,7 +3072,7 @@ document.addEventListener('click', function(e){
 var popEl = document.getElementById('popup');
 if(popEl && popEl.classList.contains('show') && e.target && e.target.closest && e.target.closest('#popup')){ nextPopup(); return; }
 if(e.target && e.target.id === 'ov'){ ov = null; renderOverlay(); return; }
-if(e.target && e.target.id === 'modal'){ modal = null; renderModal(); return; }
+if(e.target && e.target.id === 'modal'){ if(modal && modal.type === 'tutorial'){ tutFinish(); return; } modal = null; renderModal(); return; }
 var el = findAct(e.target);
 if(!el) return;
 var act = el.dataset.act, id = el.dataset.id;
@@ -2685,7 +3083,11 @@ case 'start': if(titleSel.length === PICK_N){ var sel = titleSel.slice(); titleS
 case 'pick': toggleDeploy(id); break;
 case 'detail': modal = {type:'detail', id:id}; renderModal(); break;
 case 'closemodal': modal = null; renderModal(); break;
-case 'rules': modal = {type:'rules'}; renderModal(); break;
+case 'rules': modal = {type:'tutorial', step:0}; renderModal(); break;
+case 'tutprev': if(modal && modal.step > 0) tutGo(modal.step - 1, true); break;
+case 'tutnext': if(modal && modal.step >= TUT_N - 1) tutFinish(); else if(modal) tutGo(modal.step + 1, true); break;
+case 'tutskip': tutFinish(); break;
+case 'tutrules': modal = {type:'rules'}; renderModal(); break;
 case 'ctx': modal = {type:'ctx'}; renderModal(); break;
 case 'cb': modal = {type:'combo', id:id}; renderModal(); break;
 case 'cbunk': modal = {type:'cbunk'}; renderModal(); break;
@@ -2726,6 +3128,7 @@ ensureTitleSel();
 }
 render();
 if(run && run.phase === 'reward' && !run.offers){ run.offers = makeOffers(); saveRun(); render(); }
+if(!tutDone && !hasOldProgress()){ modal = {type:'tutorial', step:0}; renderModal(); }
 window.RR = {
 APP_VERSION: APP_VERSION,
 DATA:DATA, C:C, CONDS:CONDS, BIGS:BIGS, OBJ:OBJ, CB:CB, EV:EV, BASE:BASE, LIM:LIM, GOAL:GOAL, GRAND:GRAND,
@@ -2745,7 +3148,12 @@ pairBadgeMap:pairBadgeMap, midLineup:midLineup, activeCombosHtml:activeCombosHtm
 cardFixedBadges:cardFixedBadges, buildObjPopups:buildObjPopups, getPopQ:function(){ return popQ; },
 getArt:function(){ return ART; }, paintDots:paintDots, shopScale:shopScale, iconGrid:iconGrid, shopGrid:shopGrid,
 comboSubjectChips:comboSubjectChips, buildCondCardPopups:buildCondCardPopups,
-replayPop:function(){ if(!run || (run.phase !== 'lunch' && run.phase !== 'eve')) return; var res = run.phase === 'lunch' ? run.dayState.res1 : run.dayState.res2; presentCombos(res, run.phase === 'lunch' ? run.dayState.deploy : run.dayState.deploy2); }
+replayPop:function(){ if(!run || (run.phase !== 'lunch' && run.phase !== 'eve')) return; var res = run.phase === 'lunch' ? run.dayState.res1 : run.dayState.res2; presentCombos(res, run.phase === 'lunch' ? run.dayState.deploy : run.dayState.deploy2); },
+getScene:function(){ return { key:SC.key, tick:SC.tick, dur:SC.dur, reduced:SC.reduced, timer:!!SC.timer, paused:SC.paused, data:SC.data }; },
+scenePause:function(v){ SC.paused = !!v; },
+sceneTick:function(n){ SC.tick = n; var c = document.querySelector('canvas.c-scene'); if(c) drawSceneNow(c); },
+sceneSample:function(t){ return SC.data ? sampleScene(SC.data, t) : null; },
+getTut:function(){ return { done:tutDone, n:TUT_N, modal:modal }; }, tutorialHtml:tutorialHtml, imgOf:imgOf
 };
 })();
 </script>
