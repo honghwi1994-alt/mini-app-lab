@@ -1,0 +1,333 @@
+{
+  "name": "tycoon-40",
+  "size": 40,
+  "source": "prototypes/restaurant-roguelike/art-gpt/interior-day.png (40색, 원본 인덱스 순서)",
+  "modification": "원본에서 거의 같은 색 18개를 합치고, 역할 색 14개를 빈자리에 추가 (잉크·짙은 나무·흰색·벽/바닥 구분)",
+  "colors": [
+    {
+      "i": 0,
+      "hex": "F9EAC7"
+    },
+    {
+      "i": 1,
+      "hex": "FDE2AF"
+    },
+    {
+      "i": 2,
+      "hex": "E5DAD4"
+    },
+    {
+      "i": 3,
+      "hex": "F8D2A5"
+    },
+    {
+      "i": 4,
+      "hex": "DDCFCC"
+    },
+    {
+      "i": 5,
+      "hex": "93DDE2"
+    },
+    {
+      "i": 6,
+      "hex": "E5C8B3"
+    },
+    {
+      "i": 7,
+      "hex": "F9C070"
+    },
+    {
+      "i": 8,
+      "hex": "F0B278"
+    },
+    {
+      "i": 9,
+      "hex": "FBB34C"
+    },
+    {
+      "i": 10,
+      "hex": "C6C2C2"
+    },
+    {
+      "i": 11,
+      "hex": "C6B6A9"
+    },
+    {
+      "i": 12,
+      "hex": "B5B4B3"
+    },
+    {
+      "i": 13,
+      "hex": "85B25F"
+    },
+    {
+      "i": 14,
+      "hex": "EF9256"
+    },
+    {
+      "i": 15,
+      "hex": "E37C35"
+    },
+    {
+      "i": 16,
+      "hex": "C78355"
+    },
+    {
+      "i": 17,
+      "hex": "7A8E6C"
+    },
+    {
+      "i": 18,
+      "hex": "D3692A"
+    },
+    {
+      "i": 19,
+      "hex": "E1512C"
+    },
+    {
+      "i": 20,
+      "hex": "B24F40"
+    },
+    {
+      "i": 21,
+      "hex": "86574F"
+    },
+    {
+      "i": 22,
+      "hex": "2A1F1A"
+    },
+    {
+      "i": 23,
+      "hex": "6B4A2F"
+    },
+    {
+      "i": 24,
+      "hex": "A87846"
+    },
+    {
+      "i": 25,
+      "hex": "D9A866"
+    },
+    {
+      "i": 26,
+      "hex": "EADBC0"
+    },
+    {
+      "i": 27,
+      "hex": "C8B69A"
+    },
+    {
+      "i": 28,
+      "hex": "D8C7A6"
+    },
+    {
+      "i": 29,
+      "hex": "B8A185"
+    },
+    {
+      "i": 30,
+      "hex": "6F6F72"
+    },
+    {
+      "i": 31,
+      "hex": "5A9FA8"
+    },
+    {
+      "i": 32,
+      "hex": "4F7A3A"
+    },
+    {
+      "i": 33,
+      "hex": "3F6FB0"
+    },
+    {
+      "i": 34,
+      "hex": "3A2A22"
+    },
+    {
+      "i": 35,
+      "hex": "FFFFFF"
+    },
+    {
+      "i": 36,
+      "hex": "F7E2C4"
+    },
+    {
+      "i": 37,
+      "hex": "E6D5CA"
+    },
+    {
+      "i": 38,
+      "hex": "E1D6D1"
+    },
+    {
+      "i": 39,
+      "hex": "D1D5CC"
+    }
+  ],
+  "roles": {
+    "ink": {
+      "index": 22,
+      "hex": "2A1F1A"
+    },
+    "wood_dark": {
+      "index": 23,
+      "hex": "6B4A2F"
+    },
+    "wood_mid": {
+      "index": 24,
+      "hex": "A87846"
+    },
+    "wood_light": {
+      "index": 25,
+      "hex": "D9A866"
+    },
+    "wall": {
+      "index": 26,
+      "hex": "EADBC0"
+    },
+    "wall_shade": {
+      "index": 27,
+      "hex": "C8B69A"
+    },
+    "floor_a": {
+      "index": 28,
+      "hex": "D8C7A6"
+    },
+    "floor_b": {
+      "index": 29,
+      "hex": "B8A185"
+    },
+    "metal_light": {
+      "index": 10,
+      "hex": "C6C2C2"
+    },
+    "metal_dark": {
+      "index": 30,
+      "hex": "6F6F72"
+    },
+    "glass": {
+      "index": 5,
+      "hex": "93DDE2"
+    },
+    "glass_dark": {
+      "index": 31,
+      "hex": "5A9FA8"
+    },
+    "plant": {
+      "index": 13,
+      "hex": "85B25F"
+    },
+    "plant_dark": {
+      "index": 32,
+      "hex": "4F7A3A"
+    },
+    "food_red": {
+      "index": 20,
+      "hex": "B24F40"
+    },
+    "food_orange": {
+      "index": 14,
+      "hex": "EF9256"
+    },
+    "food_yellow": {
+      "index": 7,
+      "hex": "F9C070"
+    },
+    "skin": {
+      "index": 6,
+      "hex": "E5C8B3"
+    },
+    "shirt_blue": {
+      "index": 33,
+      "hex": "3F6FB0"
+    },
+    "shirt_red": {
+      "index": 20,
+      "hex": "B24F40"
+    },
+    "apron": {
+      "index": 0,
+      "hex": "F9EAC7"
+    },
+    "hair": {
+      "index": 34,
+      "hex": "3A2A22"
+    },
+    "cream": {
+      "index": 1,
+      "hex": "FDE2AF"
+    },
+    "fx": {
+      "index": 9,
+      "hex": "FBB34C"
+    },
+    "white": {
+      "index": 35,
+      "hex": "FFFFFF"
+    },
+    "bun": {
+      "index": 16,
+      "hex": "C78355"
+    },
+    "patty": {
+      "index": 21,
+      "hex": "86574F"
+    },
+    "cola": {
+      "index": 22,
+      "hex": "2A1F1A"
+    },
+    "fries": {
+      "index": 7,
+      "hex": "F9C070"
+    }
+  },
+  "role_aliases_note": "일부 역할은 같은 색을 공유한다(예: shirt_red=food_red, hair=cola=ink 계열). 새 역할을 만들기 전 기존 색을 재사용한다.",
+  "night": {
+    "rule": "night = round(c*0.55 + NAVY*0.45), NAVY=(27,33,64). 런타임 치환 또는 저녁 PNG 생성 시 동일 식 사용.",
+    "colors": [
+      "958F8A",
+      "978B7D",
+      "8A8691",
+      "948277",
+      "85808D",
+      "5D8899",
+      "8A7C7F",
+      "95785A",
+      "90705E",
+      "967146",
+      "797987",
+      "797279",
+      "6F717F",
+      "557051",
+      "8F5F4C",
+      "895339",
+      "79564B",
+      "4F5C58",
+      "804833",
+      "873B35",
+      "6E3A40",
+      "553E48",
+      "231F2B",
+      "473736",
+      "685043",
+      "836B54",
+      "8C8786",
+      "7A7271",
+      "827C78",
+      "716765",
+      "494B5B",
+      "3D6679",
+      "37513C",
+      "2E4B7D",
+      "2C252F",
+      "989BA9",
+      "948B88",
+      "8A848B",
+      "87848F",
+      "7F848D"
+    ]
+  },
+  "transparent_index": 255
+}

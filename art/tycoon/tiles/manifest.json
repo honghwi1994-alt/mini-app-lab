@@ -1,0 +1,76 @@
+{
+  "kind": "tiles",
+  "palette": "palette.json",
+  "status": "done",
+  "notes": "낮 기준. 저녁은 palette.night 치환. floor_a/floor_b는 체크 패턴, wall_b는 창문 포함.",
+  "items": [
+    {
+      "file": "tiles/floor_a.png",
+      "size": [
+        32,
+        16
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": [
+        16,
+        15
+      ],
+      "frames": 1,
+      "note": "바닥은 마름모 32×16, 벽은 32×24(마름모 위 벽면)"
+    },
+    {
+      "file": "tiles/floor_b.png",
+      "size": [
+        32,
+        16
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": [
+        16,
+        15
+      ],
+      "frames": 1,
+      "note": "바닥은 마름모 32×16, 벽은 32×24(마름모 위 벽면)"
+    },
+    {
+      "file": "tiles/wall_a.png",
+      "size": [
+        32,
+        24
+      ],
+      "footprint": [
+        1,
+        0
+      ],
+      "anchor": [
+        16,
+        24
+      ],
+      "frames": 1,
+      "note": "바닥은 마름모 32×16, 벽은 32×24(마름모 위 벽면)"
+    },
+    {
+      "file": "tiles/wall_b.png",
+      "size": [
+        32,
+        24
+      ],
+      "footprint": [
+        1,
+        0
+      ],
+      "anchor": [
+        16,
+        24
+      ],
+      "frames": 1,
+      "note": "바닥은 마름모 32×16, 벽은 32×24(마름모 위 벽면)"
+    }
+  ]
+}
