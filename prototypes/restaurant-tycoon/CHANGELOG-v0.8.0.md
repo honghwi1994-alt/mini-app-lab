@@ -4,10 +4,11 @@
 
 v0.7.3(`7700ec4`)에서 `APP_VERSION = "0.8.0"`으로 올렸다. 저장 스키마 `rt-v02`·`rt_*` 6키·26색 `Vintage Diner 26` 팔레트·`11×9` 3구역 디오라마·48×48 스프라이트 규격은 그대로다. v0.7.3 저장값은 자동 마이그레이션된다(`meta.theme`·`meta.facilities`·`meta.facImage`·`meta.stoveFrac`·`today.growth/tip/missRecovered` 기본값 채움, 특별 레시피 미보유 시 초기 직원 1명에게 부여).
 
-> 파일: `index.html` — **787,772 bytes** (단일 HTML, 외부 URL 0) · sha256 `189d729aedfe8712a397fac76f9869925029af84338ab4cbbe7e95af153da7a5`
+> 파일: `index.html` — **797,487 bytes** (단일 HTML, 외부 URL 0) · sha256 `52f9ef12b601ccb2052ccc9d142c3cf9d60450d11a4af8739f45650f2a470bd6`
+> (v0.8.0 최초 배포 787,772 B · `189d729a…` → 2026-12-28 스토어 스크린샷 미리보기 추가 후 797,487 B · `52f9ef12…`)
 > 26색 팔레트 감사: `CLEAN: True` (CSS/인라인/JS hex 0 · rgba/rgb 0 · 내장 PNG 0 outside — `ASSET_B64` 16 테마맵 + 기존 3맵, `SPR_B64` 11종, `ICON_B64` 12종, `FAC_B64` 8종)
-> 검증: Playwright 390×844 **143/143 PASS**, console/page error 0, 390px 가로 넘침 0, v0.7.3 저장 마이그레이션 PASS
-> 스크린샷: `tmp/restaurant-tycoon/v080/01~08*.png`
+> 검증: Playwright 390×844 **143/143 PASS** (v0.8.0 회귀) + 스토어 미리보기 **43/43 PASS**, console/page error 0, 390px 가로 넘침 0, v0.7.3 저장 마이그레이션 PASS
+> 스크린샷: `tmp/restaurant-tycoon/v080/01~08*.png` · 스토어 카드 3장 `tmp/restaurant-tycoon/store-shots/01~03-promo*.png`
 
 ### 1. 최우선 — `0. 망한 가게 → ①/②/③` 홀·외관 인테리어 자동 변신
 - `11×9` 홀·외관 테마맵 16장(0/F/L/P × 홀/외관 × 낮/밤, 268×308, 팔레트 인덱스 PNG-8)을 `ASSET_B64`에 내장 — `art/tycoon/v0.8-themes/` 원본 보관.
@@ -48,3 +49,9 @@ v0.7.3(`7700ec4`)에서 `APP_VERSION = "0.8.0"`으로 올렸다. 저장 스키�
 ### 4. 도파민 축하 연출 (26색 픽셀, 블러/외부 에셋 0, 게임 흐름 비차단)
 - 테마 변신 모달(위) · 시설 설치/`Lv3 마스터` 토스트+버스트 · 특별 레시피 발견 모달(64×64 아이콘+8줄기 금빛 광선) · 고급 메뉴 잠금 해제 토스트+스킬트리 반짝임 · 등급 승급 골드 컨페티+팡파르+배지 팝 · 첫 단골 탄생 하트 버스트.
 - `#fxLayer` 픽셀 컨페티 · `#fxFlash` 플래시 · `#stage.fx-shake` 스텝 셰이크 · `#celebToast` · 차임 확장(`facility/fanfare/morph/celebrate`).
+
+### 5. 스토어 스크린샷 3장용 읽기 전용 미리보기 (2026-12-28 추가)
+- `⚙` 설정 탭 맨 위에 **`가게 3가지 모습 보기`** · **`메뉴 개발 연출 보기`** 버튼 2개(`data-store-preview="themes" | "menu-success"`, 44px) 추가. `openStorePreview(kind)`는 열려 있는 관리/튜토리얼 팝업을 닫고 `storePreview` 모달만 띄운다 — `S`(저장값)·돈·메뉴·튜토리얼은 전혀 바꾸지 않는 읽기 전용(로컬스토리지 바이트 동일 확인).
+- `themes`: 프랜차이즈 / 동네 맛집 / 고급 레스토랑 3줄 요약 — 내장 테마맵(`hall_fr/co/pr_day`·`ext_fr/co/pr_day`) 홀+외관 썸네일 + 한 줄 특징(`체리 레드·머스터드 · 빠른 회전` / `청록·우드·고등어 · 단골 중심` / `월넛·황동 · 프리미엄 객단가`).
+- `menu-success`: 실제 `메뉴 개발 성공!` 팝업 UI 재사용 — 아보카도 버거(cheeseburger 아이콘 32×32) + 8줄기 빛살·스파클 4 + `개발 성공!` 리본 + `고급` 배지 + 품질 62 · 인기 8 · 가격 ₩7,500 + 한 줄 설명 + `메뉴 25종 · 특별 레시피 6종`.
+- 스토어 초안 카드 3장(`store-promo-screens.json`): ① `#popClose` → 1일차 망한 가게 홀(튜토리얼 안내바 포함, 튜토리얼 로직 무변경) ② `#popClose`→`#btnMenu`→`#popGear`→`[data-store-preview="themes"]` ③ 같은 경로 → `[data-store-preview="menu-success"]`. `example_content`는 `{}` 유지(`store-example-content.json`) — 새 유저는 1일차 망한 가게에서 깨끗하게 출발한다.

@@ -1022,6 +1022,43 @@ img.mi{ image-rendering:pixelated; display:inline-block; vertical-align:middle; 
 #celebToast{ position:absolute; left:50%; top:calc(128px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:96; pointer-events:none; max-width:calc(100% - 20px); padding:8px 12px 7px; font-family:var(--pixel); font-size:12px; line-height:1.35; color:#332923; background:#E8C36D; border:3px solid #332923; box-shadow:3px 3px 0 #332923, inset 0 0 0 2px #F5EBDD; text-align:center; }
 #celebToast.in{ animation:celebIn .34s var(--ease-acc); }
 @keyframes celebIn{ 0%{ transform:translateX(-50%) scale(.6); opacity:0; } 60%{ transform:translateX(-50%) scale(1.08); opacity:1; } 100%{ transform:translateX(-50%) scale(1); } }
+
+/* ================= v0.8.0 STORE PREVIEW (읽기 전용 미리보기) ================= */
+.spv-btns{ display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+.spv-btn{ appearance:none; display:flex; align-items:center; gap:7px; width:100%; min-height:44px; padding:0 10px; background:#F5EBDD; border:2px solid #332923; box-shadow:0 2px 0 #332923; color:#332923; font:800 12.5px/1.2 var(--sans); text-align:left; cursor:pointer; }
+.spv-btn:active{ transform:translateY(2px); box-shadow:none; }
+.spv-btn .pxi{ flex-shrink:0; }
+.spv-btn .spv-arr{ margin-left:auto; font-family:var(--pixel); font-size:9px; color:#60443D; }
+.spv-sheet{ background:#E8D7B5; }
+.spv-body{ display:flex; flex-direction:column; gap:6px; }
+.spv-intro{ background:#F5EBDD; border:2px solid #332923; box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:5px 8px 6px; text-align:center; }
+.spv-intro-t{ font-family:var(--pixel); font-size:12px; line-height:1.3; color:#873B35; }
+.spv-intro-s{ font-size:10.5px; font-weight:700; line-height:1.35; color:#60443D; margin-top:2px; }
+.spv-themes{ display:flex; flex-direction:column; gap:6px; }
+.spv-theme{ border:2px solid #332923; box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:5px 6px 6px; display:flex; flex-direction:column; gap:4px; }
+.spv-theme-head{ display:flex; align-items:center; gap:6px; min-width:0; }
+.spv-theme-feat{ flex:1; min-width:0; font-size:11.5px; font-weight:800; color:#332923; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.spv-theme-imgs{ display:flex; gap:5px; }
+.spv-thumb{ position:relative; flex:1; min-width:0; border:2px solid #332923; background:#F5EBDD; box-shadow:2px 2px 0 rgba(51,41,35,0.45); line-height:0; }
+.spv-thumb img{ width:100%; height:auto; display:block; image-rendering:pixelated; }
+.spv-cap{ position:absolute; left:0; top:0; font-family:var(--pixel); font-size:8.5px; line-height:1.25; color:#F5EBDD; background:#332923; padding:2px 5px 1px; }
+.spv-ms{ display:flex; flex-direction:column; align-items:stretch; gap:7px; text-align:center; }
+.spv-ms-stage{ position:relative; height:216px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#493329; border:2px solid #332923; box-shadow:2px 2px 0 rgba(51,41,35,0.45); }
+.spv-ms-stage .sig-rays i{ width:9px; height:100px; margin-left:-4px; margin-top:-100px; }
+.spv-ms-hero{ width:116px; height:116px; box-shadow:4px 4px 0 #332923; border-width:3px; }
+.spv-ms-hero img.mi{ width:90px; height:90px; display:block; }
+.spv-ms-sp{ position:absolute; display:block; line-height:0; z-index:1; }
+.spv-ms-sp.s1{ left:42px; top:30px; } .spv-ms-sp.s2{ right:48px; top:42px; }
+.spv-ms-sp.s3{ left:64px; bottom:34px; } .spv-ms-sp.s4{ right:70px; bottom:28px; }
+.spv-ms-ribbon{ align-self:center; display:inline-flex; align-items:center; gap:5px; font-family:var(--pixel); font-size:14px; line-height:1.2; color:#F5EBDD; background:#B7473D; border:2px solid #332923; box-shadow:0 2px 0 #873B35; padding:4px 14px 3px; margin-top:-17px; position:relative; z-index:2; }
+.spv-ms-name{ font-family:var(--pixel); font-size:23px; line-height:1.2; color:#332923; text-shadow:2px 2px 0 #E8C36D; margin-top:2px; }
+.spv-ms-chips{ justify-content:center; }
+.spv-ms-stats{ display:flex; gap:5px; }
+.spv-stat{ flex:1; min-width:0; background:#F5EBDD; border:2px solid #332923; box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:5px 4px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.spv-stat span{ font-size:10.5px; font-weight:800; color:#60443D; }
+.spv-stat b{ font-family:var(--mono); font-size:18px; line-height:1.1; color:#332923; white-space:nowrap; }
+.spv-ms-desc{ background:#F5EBDD; border:2px dashed #B58A68; padding:6px 8px; font-size:12px; line-height:1.45; color:#332923; font-weight:700; }
+.spv-ms-foot{ font-size:10.5px; font-weight:800; color:#60443D; }
 </style>
 </head>
 <body>
@@ -5530,7 +5567,12 @@ function ledgerHtml(){
 // ---------- SETTINGS ----------
 function settingsHtml(){
   const snd=S.settings.sound;
-  return '<div class="card"><div class="pop-hint" style="margin-bottom:6px">설정 · 기록</div>'+
+  return '<div class="card spv-card"><div class="pop-hint" style="margin-bottom:6px"><span>'+pxSvg('sparkle',12,12,IPAL3)+'</span><span><b>미리보기</b> — 실제 화면을 읽기 전용으로 미리 봐요. 플레이 저장값은 그대로예요.</span></div>'+
+    '<div class="spv-btns">'+
+      '<button type="button" class="spv-btn" data-store-preview="themes">'+pxSvg('crown',14,14,IPAL3)+'<span>가게 3가지 모습 보기</span><span class="spv-arr">▶</span></button>'+
+      '<button type="button" class="spv-btn" data-store-preview="menu-success">'+pxSvg('star',14,14,IPAL3)+'<span>메뉴 개발 연출 보기</span><span class="spv-arr">▶</span></button>'+
+    '</div></div>'+
+    '<div class="card"><div class="pop-hint" style="margin-bottom:6px">설정 · 기록</div>'+
     '<div class="settings-row"><span class="s-lab">효과음 (간단한 차임)</span><button type="button" class="toggle'+(snd?' on':'')+'" data-act="toggle-sound" aria-label="효과음 켜기/끄기" aria-pressed="'+(snd?'true':'false')+'"></button></div>'+
     '<div class="settings-row"><span class="s-lab">빠른 가이드 (4장)</span><button type="button" class="btn-mini" data-act="open-guide">가이드 보기</button></div>'+
     '<div class="settings-row"><span class="s-lab">전체 이벤트 기록</span><button type="button" class="btn-mini" data-act="open-log">기록 보기</button></div>'+
@@ -5576,6 +5618,7 @@ function renderModal(){
   else if (UI.modal==='repInfo') renderRepInfoModal(root);
   else if (UI.modal==='celebrate') renderCelebrateModal(root);
   else if (UI.modal==='devHelp') renderDevHelpModal(root);
+  else if (UI.modal==='storePreview') renderStorePreviewModal(root);
   else root.innerHTML='';
   requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
 }
@@ -5959,6 +6002,69 @@ function renderCelebrateModal(root){
     '<div class="sheet-body">'+body+'</div></div></div></div></div>';
   if (UI.celeTimer) clearTimeout(UI.celeTimer);
   UI.celeTimer=setTimeout(()=>{ if (UI.modal==='celebrate') closeModal(); }, 7500);
+}
+// ============================================================
+//  v0.8.0 STORE PREVIEW — 설정의 '가게 3가지 모습 보기' · '메뉴 개발 연출 보기'
+//  읽기 전용: S(저장값)·돈·메뉴를 전혀 바꾸지 않고 화면만 보여 준다.
+// ============================================================
+const SPV_THEME_FEAT={ F:'체리 레드·머스터드 · 빠른 회전', L:'청록·우드·고등어 · 단골 중심', P:'월넛·황동 · 프리미엄 객단가' };
+function spvThemeImg(code, kind){ return 'data:image/png;base64,'+(ASSET_B64[kind+'_'+code+'_day']||''); }
+function spvThemesHtml(){
+  let h='<div class="spv-intro"><div class="spv-intro-t">평판이 쌓이면 가게가 통째로 변신!</div>'+
+    '<div class="spv-intro-s">망한 가게에서 출발 → 운영 방향에 따라 홀과 외관이 바뀝니다</div></div>'+
+    '<div class="spv-themes">';
+  for (const k of BRANCH_KEYS){
+    const b=BRANCHES[k], code=themeCode(k);
+    h+='<div class="spv-theme" data-spv-theme="'+k+'" style="background:'+b.bg+'">'+
+      '<div class="spv-theme-head"><span class="branch-tag" style="background:'+b.color+'">'+esc(THEME_LABEL[k])+'</span><span class="spv-theme-feat">'+esc(SPV_THEME_FEAT[k])+'</span></div>'+
+      '<div class="spv-theme-imgs">'+
+        '<div class="spv-thumb"><img src="'+spvThemeImg(code,'hall')+'" alt="'+esc(THEME_LABEL[k])+' 홀"><span class="spv-cap">홀</span></div>'+
+        '<div class="spv-thumb"><img src="'+spvThemeImg(code,'ext')+'" alt="'+esc(THEME_LABEL[k])+' 외관"><span class="spv-cap">외관</span></div>'+
+      '</div></div>';
+  }
+  return h+'</div>';
+}
+function spvMenuSuccessHtml(){
+  const def=menuDefById('brie')||{ name:'아보카도 버거', desc:'부드러운 아보카도와 수제 패티가 어우러진 고급 버거.', attr:'P', tier:1, quality:50, pop:8, base:7500 };
+  const b=BRANCHES[def.attr]||BRANCHES.P;
+  const q=Math.min(100,(def.quality||50)+12), pop=def.pop||8, price=def.base||7500;
+  const rays='<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
+  const starPal={ M:'#F5EBDD', m:'#E8C36D', k:'#332923' };
+  return '<div class="spv-ms" data-spv-kind="menu-success">'+
+    '<div class="spv-ms-stage"><div class="sig-rays" aria-hidden="true">'+rays+'</div>'+
+      '<span class="spv-ms-sp s1">'+pxSvg('sparkle',16,16,IPAL3)+'</span><span class="spv-ms-sp s2">'+pxSvg('sparkle',12,12,IPAL3)+'</span>'+
+      '<span class="spv-ms-sp s3">'+pxSvg('sparkle',13,13,IPAL3)+'</span><span class="spv-ms-sp s4">'+pxSvg('sparkle',10,10,IPAL3)+'</span>'+
+      '<div class="cele-sig-hero spv-ms-hero">'+menuIconHtml({ id:'brie' },88)+'</div>'+  
+    '</div>'+
+    '<div class="spv-ms-ribbon">'+pxSvg('star',10,10,starPal)+'<span>개발 성공!</span>'+pxSvg('star',10,10,starPal)+'</div>'+
+    '<div class="spv-ms-name">'+esc(def.name)+'</div>'+
+    '<div class="devres-chips spv-ms-chips"><span class="branch-tag" style="background:'+b.color+'">'+esc(b.name)+'</span><span class="kind-chip">기본 메뉴</span><span class="kind-chip">★</span></div>'+
+    '<div class="spv-ms-stats">'+
+      '<div class="spv-stat"><span>품질</span><b>'+q+'</b></div>'+
+      '<div class="spv-stat"><span>인기</span><b>'+pop+'</b></div>'+
+      '<div class="spv-stat"><span>가격</span><b>'+esc(won(price))+'</b></div>'+
+    '</div>'+
+    '<div class="spv-ms-desc">'+esc(def.desc||'')+'</div>'+
+    '<div class="devres-ok">새 메뉴가 메뉴판에 올라왔어요!</div>'+
+    '<div class="spv-ms-foot">메뉴 25종 · 특별 레시피 6종 — 다음엔 어떤 메뉴가 해금될까?</div>'+
+    '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
+  '</div>';
+}
+function openStorePreview(kind){
+  if (kind!=='themes' && kind!=='menu-success') return;
+  if (UI.tapSel) closeTapCard(true);
+  if (UI.popupOpen) closePopup();   // 튜토리얼·관리 팝업이 열려 있으면 닫고 모달만 띄운다
+  openModal('storePreview', { kind:kind });
+}
+function renderStorePreviewModal(root){
+  const d=UI.modalData||{}; const kind=(d.kind==='menu-success')?'menu-success':'themes';
+  const isM=(kind==='menu-success');
+  const title=isM?'메뉴 개발 성공!':'3가지 가게의 미래';
+  const icon=isM?'star':'crown';
+  const body=isM?spvMenuSuccessHtml():spvThemesHtml();
+  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet spv-sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'" data-store-preview-open="'+kind+'">'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg(icon,12,12,IPAL3)+' '+esc(title)+'</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
+    '<div class="sheet-body"><div class="spv-body">'+body+'</div></div></div></div></div></div>';
 }
 function renderRepInfoModal(root){
   const rep=reputation(); const M=S.meta; const factors=repFactors();
@@ -6375,6 +6481,7 @@ function onDocClick(ev){
   const ztEl=t.closest('.ztab'); if (ztEl){ setZone(ztEl.dataset.zone); return; }
   if (t.closest('#hudRep')){ openModal('repInfo'); return; }   // v0.8.0: 상단 평판 배지 → 등급 정보
   if (t.closest('#popGear')){ openPopup('settings'); return; }
+  { const _spv=t.closest('[data-store-preview]'); if (_spv){ openStorePreview(_spv.dataset.storePreview); return; } }
   if (t.closest('#summaryBar')){ openPopup('ledger'); return; }
   if (t.closest('#btnMenu')){ openPopup(); return; }
   if (t.closest('#btnLog')){ openModal('log'); return; }
@@ -6499,6 +6606,7 @@ window.__rt = {
       floats:(RT.floatGeo||[]).map(f=>Object.assign({},f)),
       hallAlert:(function(){ const el=$('#hallAlert'); return el?{hidden:el.classList.contains('hidden'), pe:getComputedStyle(el).pointerEvents, anim:getComputedStyle(el).animationName}:null; })(),
       popGearOn:!!($('#popGear')&&$('#popGear').classList.contains('on')),
+      storePreview:(UI.modal==='storePreview'&&UI.modalData)?UI.modalData.kind:null,
       celeToast:(($('#celebToast')&&!$('#celebToast').classList.contains('hidden'))?$('#celebToast').textContent:''),
       served:T.served, revenue:T.revenue, miss:T.miss, orders:T.orders, avgSpend:T.served?Math.round(T.revenue/T.served):0, genDueFirst:(T.genDue||[])[0]||null, genDueN:(T.genDue||[]).length, regDueN:(T.regDue||[]).length,
       todaySat:T.satN?T.satAvg:null, recentSat:Math.round(recentSat()), burgers:burgersSoldTotal(),
@@ -6644,6 +6752,7 @@ window.__rt = {
     toggleMenuActive(id){ return toggleMenuActive(id); },
     buyFacility(slot, id){ return buyFacility(slot, id); },
     openModal(n, d){ openModal(n, d); return true; },
+    openStorePreview(k){ openStorePreview(k); return UI.modal; },
     effCookOf(id){ const m=menuById(id); return m?effCook(m):null; },
     effCostOf(id){ const m=menuById(id); return m?effCost(m):null; },
     facLvOf(slot, id){ return facLvOf(slot, id); },

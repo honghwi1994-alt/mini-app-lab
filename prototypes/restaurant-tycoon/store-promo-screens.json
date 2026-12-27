@@ -1,0 +1,32 @@
+[
+  {
+    "kicker": "망한 가게의 재도전",
+    "title": "텅 빈 식당에서 시작해, 줄 서는 맛집까지",
+    "body": "낡은 가게를 하나씩 고치고 손님을 모아보세요. 당신의 선택이 10년 뒤 가게의 모습을 바꿉니다.",
+    "offset": 0,
+    "show": {
+      "tap": ["#popClose"],
+      "scroll": 0
+    }
+  },
+  {
+    "kicker": "3가지 가게의 미래",
+    "title": "같은 가게인데, 완전히 다른 가게가 된다!",
+    "body": "프랜차이즈, 동네 맛집, 고급 레스토랑. 같은 식당에서 출발해도 운영 방향에 따라 인테리어와 외관이 완전히 달라집니다.",
+    "offset": 0,
+    "show": {
+      "tap": ["#popClose", "#btnMenu", "#popGear", "[data-store-preview=\"themes\"]"],
+      "scroll": 0
+    }
+  },
+  {
+    "kicker": "25종의 메뉴와 특별 레시피",
+    "title": "다음엔 어떤 메뉴가 해금될까?",
+    "body": "새로운 메뉴를 연구하고 직원만의 특별 레시피를 발견하세요. 메뉴를 하나씩 열어가는 재미를 느껴보세요.",
+    "offset": 0,
+    "show": {
+      "tap": ["#popClose", "#btnMenu", "#popGear", "[data-store-preview=\"menu-success\"]"],
+      "scroll": 0
+    }
+  }
+]
