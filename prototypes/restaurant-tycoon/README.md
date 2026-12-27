@@ -105,3 +105,10 @@
 - `CHANGELOG-v0.3.md`, `mockup-v03/` — v0.3 이력 (참고용)
 - `CHANGELOG-v0.2.md`, `mockup-fullscreen/` — v0.2 이력 (참고용)
 - 생성 소스: `tmp/restaurant-tycoon/diorama-v031/_src/gen_hall9.py`(홀 9×7 배경), `tmp/restaurant-tycoon/diorama-v03/_src/gen.py`(주방/외부 7×6), `tmp/restaurant-tycoon/v031/verify_v031.py`·`sim_v031.py`(검증·시뮬)
+
+
+## 다음 기획: v0.5 메뉴·손님·평판 시스템
+- 최신 기획 합의안: [plans/restaurant-tycoon-v05-design.md](../../plans/restaurant-tycoon-v05-design.md)
+- GPT 리뷰: [reviews/restaurant-tycoon-v05-gpt-review.md](../../reviews/restaurant-tycoon-v05-gpt-review.md)
+- 핵심 방향: 손님별 고정 희망 메뉴, 하루 1회 확률형 메뉴 개발, 중복 합성 및 고비용 직접 강화, 프랜차이즈/지역 특산물 기반 동네 맛집/고급 성향, 신규 손님 NEW 표시와 드문 취향 힌트 말풍선.
+- 주의: 위 문서는 다음 버전의 기획이며, 현재 프로토타입 구현 완료를 의미하지 않는다.
