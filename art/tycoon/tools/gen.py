@@ -3,6 +3,7 @@ import json, os, math
 from PIL import Image, ImageDraw
 ROOT = '/home/claude/push/art/tycoon'
 
+PALETTE_NAMES = ["ink","shadow","wood_dark","wood_mid","wood_light","wall_shade","wall","floor_a","floor_b","cream","red_dark","red","blue_gray","mustard_dark","mustard","glass_sage","green_dark","green","shadow_mid","skin"]
 PALETTE_HEX = ["332923","493329","6B4A3A","8B6550","B58A68","C8B69A","E8D7B5","D9C6A1","B8A185","F5EBDD","873B35","B7473D","527C91","A87932","D5A447","C5D4D0","394B38","526B50","76594D","E5C8B3"]
 PAL = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4)) for h in PALETTE_HEX]
 ROLE = {"ink":0,"wood_dark":2,"wood_mid":3,"wood_light":4,"wall":6,"wall_shade":5,"floor_a":7,"floor_b":8,"metal_light":9,"metal_dark":1,"glass":15,"glass_dark":5,"plant":17,"plant_dark":16,"food_red":11,"food_orange":13,"food_yellow":14,"skin":19,"shirt_blue":12,"shirt_red":11,"apron":17,"hair":0,"cream":9,"fx":14,"white":9,"bun":4,"patty":10,"cola":0,"fries":14}
