@@ -1,12 +1,12 @@
-# 타이쿤 도트 생성기 — GPT 빈티지 아메리칸 다이너 20색 팔레트
+# 타이쿤 도트 생성기 — GPT 빈티지 아메리칸 다이너 26색 팔레트
 import json, os, math
 from PIL import Image, ImageDraw
 ROOT = '/home/claude/push/art/tycoon'
 
-PALETTE_NAMES = ["ink","shadow","wood_dark","wood_mid","wood_light","wall_shade","wall","floor_a","floor_b","cream","red_dark","red","blue_gray","mustard_dark","mustard","glass_sage","green_dark","green","shadow_mid","skin"]
-PALETTE_HEX = ["332923","493329","6B4A3A","8B6550","B58A68","C8B69A","E8D7B5","D9C6A1","B8A185","F5EBDD","873B35","B7473D","527C91","A87932","D5A447","C5D4D0","394B38","526B50","76594D","E5C8B3"]
+PALETTE_NAMES = ["ink","shadow","wood_dark","wood_mid","wood_light","wall_shade","wall","floor_a","floor_b","cream","red_dark","red","blue_gray","mustard_dark","mustard","glass_sage","green_dark","green","shadow_mid","skin","metal_gray","coral_orange","mustard_light","apron_ivory","skin_shadow","teal"]
+PALETTE_HEX = ["332923","493329","6B4A3A","8B6550","B58A68","C8B69A","E8D7B5","D9C6A1","B8A185","F5EBDD","873B35","B7473D","527C91","A87932","D5A447","C5D4D0","394B38","526B50","60443D","E5C8B3","A9A69A","D56A5C","E8C36D","D9C8AA","C58F78","648C87"]
 PAL = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4)) for h in PALETTE_HEX]
-ROLE = {"ink":0,"wood_dark":2,"wood_mid":3,"wood_light":4,"wall":6,"wall_shade":5,"floor_a":7,"floor_b":8,"metal_light":9,"metal_dark":1,"glass":15,"glass_dark":5,"plant":17,"plant_dark":16,"food_red":11,"food_orange":13,"food_yellow":14,"skin":19,"shirt_blue":12,"shirt_red":11,"apron":17,"hair":0,"cream":9,"fx":14,"white":9,"bun":4,"patty":10,"cola":0,"fries":14}
+ROLE = {"ink":0,"wood_dark":2,"wood_mid":3,"wood_light":4,"wall":6,"wall_shade":5,"floor_a":7,"floor_b":8,"metal_light":20,"metal_dark":1,"glass":15,"glass_dark":5,"plant":17,"plant_dark":16,"food_red":11,"food_orange":21,"food_yellow":22,"skin":19,"skin_shadow":24,"shirt_blue":12,"shirt_teal":25,"shirt_red":11,"apron":23,"hair":0,"cream":9,"fx":14,"white":9,"bun":4,"patty":10,"cola":0,"fries":22}
 HEX = PALETTE_HEX
 INK = ROLE['ink']
 TRANSP = 255
@@ -119,6 +119,7 @@ def person(shirt, apron=False, tray=False, frame='stand'):
     d.ellipse([4, 2, 11, 9], fill=ROLE['skin'], outline=ROLE['ink'])
     d.rectangle([4, 2, 11, 4], fill=ROLE['hair'])           # 머리카락
     d.point([(9, 6)], fill=ROLE['ink'])                     # 눈 (오른쪽 바라봄)
+    d.point([(5, 8)], fill=ROLE['skin_shadow'])            # 얼굴 음영                     # 눈 (오른쪽 바라봄)
     # 몸통
     d.rectangle([4, 10, 11, 20], fill=shirt, outline=ROLE['ink'])
     if apron:
