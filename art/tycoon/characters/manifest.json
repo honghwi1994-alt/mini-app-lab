@@ -1,0 +1,398 @@
+{
+  "kind": "characters",
+  "palette": "palette.json",
+  "status": "done",
+  "notes": "16×32, 2방향(R 원본, L 반전), 정지/걷기1/걷기2. 발 위치 (8,31). 직원 쟁반 포즈 포함. 얼굴 디테일은 최소.",
+  "items": [
+    {
+      "file": "characters/staff_stand_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_stand_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_walk1_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_walk1_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_walk2_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_walk2_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_stand_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_stand_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_walk1_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_walk1_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_walk2_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_a_walk2_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_stand_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_stand_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_walk1_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_walk1_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_walk2_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_b_walk2_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_stand_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_stand_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "stand",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_walk1_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_walk1_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk1",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_walk2_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/customer_c_walk2_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "walk2",
+      "note": "L은 R의 좌우 반전(2방향 규칙)"
+    },
+    {
+      "file": "characters/staff_tray_R.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "R",
+      "frame": "tray",
+      "note": "쟁반 서빙 포즈"
+    },
+    {
+      "file": "characters/staff_tray_L.png",
+      "size": [
+        16,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        8,
+        31
+      ],
+      "direction": "L",
+      "frame": "tray",
+      "note": "쟁반 서빙 포즈"
+    }
+  ]
+}
