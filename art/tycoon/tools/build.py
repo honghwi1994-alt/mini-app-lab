@@ -11,7 +11,7 @@ pj = {
  'name': 'tycoon-vintage-diner-20', 'size': len(PAL),
  'source': 'GPT Vintage American Diner palette v1.1 — 3-color role rebalance',
  'modification': '기존 롤그라이트 기반 40색 팔레트를 폐기하고 빈티지 아메리칸 다이너 20색으로 교체',
- 'colors': [{'i': i, 'hex': HEX[i]} for i in range(len(PAL))],
+ 'colors': [{'i': i, 'name': PALETTE_NAMES[i], 'hex': HEX[i]} for i in range(len(PAL))],
  'roles': {k: {'index': v, 'hex': HEX[v]} for k, v in ROLE.items()},
  'role_aliases_note': '20색 제한을 위해 역할색을 공유한다. 새 역할을 만들기 전 기존 색을 재사용한다.',
  'night': {'rule': 'night = round(c*0.55 + NAVY*0.45), NAVY=(27,33,64). 런타임 치환 또는 저녁 PNG 생성 시 동일 식 사용.', 'colors': ['%02X%02X%02X' % night(c) for c in PAL]},
