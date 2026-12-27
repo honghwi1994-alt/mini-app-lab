@@ -106,6 +106,7 @@ v0.3.0(`7×6` 홀 · 240×240 베이스 · `APP_VERSION = "0.3.0"`)에서 `APP_V
   - OS 이모지 0: 말풍선/팝업 아이콘 이름, 토스트, 직원 탭, 메뉴·단골·장부·설정 탭, 면담 모달, 영수증.
   - v0.3.0 저장값(`rt-v02`) 호환 로드 + 신규 필드 마이그레이션.
 - **배포**: 미니앱 `3ffabea1-a126-4308-8977-16af76dd7f6d` `mini-app update` → `mini-app pull` **바이트 일치** (`aff0c932443320917d03a142ceb03344231830aad83118bc6b9789486a9b604d`, 303,864 bytes). 저장값 6개 유지.
+- **GitHub**: `honghwi1994-alt/mini-app-lab` `origin/main` — 스펙 기록 `c5237bf`, 구현·문서·스크린샷 `c01dd87` `prototypes/restaurant-tycoon/{index.html, CHANGELOG-v0.3.1.md, README.md, mockup-v031/}`.
 - **스크린샷** (`tmp/restaurant-tycoon/v031/` → `mockup-v031/`): `01-hall-9x7-390.png`, `02-exterior-queue-390.png`, `03-staff-portraits-scroll-390.png`, `04-hire-channels-390.png` (+ `shot-stack-badge-390`, `shot-stack-burst-390`, `shot-receipt-390`, `shot-d7-hud-rep-390`).
 
 ### 차기 방향 (v0.4, 미착수 — 스펙 메모)
