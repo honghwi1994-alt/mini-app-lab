@@ -682,6 +682,89 @@ html,body{ background:#C5D4D0; }
 .ending-actions{ display:flex; gap:6px; width:100%; margin-top:4px; }
 .ending-actions .btn{ flex:1; }
 
+/* ================= v0.7.1 additions (palette 26 only) ================= */
+#hudClock{ font-family:var(--pixel); font-size:8.5px; line-height:1; color:#E8C36D; text-shadow:1px 1px 0 #332923; white-space:nowrap; }
+@media (max-width:430px){ #hudDay, #hudCash{ font-size:9.5px; } #hudClock{ display:none; } #hud .hud-rep-badge{ font-size:8px; padding:3px 4px 2px; } #hud .spd{ width:23px; } }
+@media (max-width:369px){ #hudDay, #hudCash{ font-size:8.5px; } #hud .spd{ width:21px; } }
+/* duty 4-button row */
+.stf-btns-row .px-btn.talk-btn{ flex:0 0 auto; }
+.duty-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:4px; }
+.duty-btn{ min-height:38px; padding:4px 1px 3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:#F5EBDD; color:#60443D; border:2px solid var(--line-d); font-family:var(--sans); font-weight:800; font-size:10.5px; line-height:1.05; white-space:nowrap; cursor:pointer; }
+.duty-btn .db-sub{ font-family:var(--pixel); font-size:7.5px; font-weight:400; line-height:1; color:#8B6550; }
+.duty-btn.on{ background:var(--dc,#B7473D); color:#F5EBDD; border-color:var(--walnut-dd); box-shadow:0 2px 0 var(--walnut-dd); }
+.duty-btn.on .db-sub{ color:#F5EBDD; }
+.duty-btn:active{ transform:translateY(1px); box-shadow:none; }
+.reserve-line{ display:flex; align-items:center; gap:4px; margin-top:4px; font-size:10px; color:var(--ink2); }
+.reserve-line .chip-d{ font-size:9.5px; padding:1px 4px 0; }
+/* level-up emphasis */
+.stf.lvup{ border-color:#A87932; animation:lvCard 1.15s ease-out 3; }
+.lvup-badge{ display:inline-flex; align-items:center; font-family:var(--pixel); font-size:8.5px; line-height:1; padding:3px 5px 2px; background:#E8C36D; color:#332923; border:1.5px solid #A87932; box-shadow:1px 1px 0 #332923; animation:lvBadge .55s ease-in-out infinite alternate; }
+.lvup-badge .pxi{ width:8px; height:8px; margin-right:2px; }
+@keyframes lvCard{ 0%{ box-shadow:2px 2px 0 rgba(73,51,41,0.47); } 45%{ box-shadow:0 0 0 4px #E8C36D, 4px 4px 0 #A87932; } 100%{ box-shadow:2px 2px 0 rgba(73,51,41,0.47); } }
+@keyframes lvBadge{ from{ transform:scale(1); } to{ transform:scale(1.1); } }
+/* hire 3 applicants */
+.hire-ch .hire-open-btn{ width:100%; margin-top:5px; padding:7px 6px 6px; font-size:11px; }
+.hire-apps{ display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+.hire-card{ background:#F5EBDD; border:2px solid var(--walnut-d); box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:6px 7px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.hire-card .hire-app-info{ flex:1; min-width:120px; }
+.hire-card .px-btn{ flex-shrink:0; }
+.hire-app-name{ flex-wrap:wrap; }
+.hire-app-name b{ white-space:nowrap; font-weight:800; }
+.hire-back{ margin-top:4px; }
+.hire-slot{ font-family:var(--pixel); font-size:8px; line-height:1; padding:2px 4px 1px; background:#60443D; color:#F5EBDD; border:1.5px solid #332923; }
+/* skill tree */
+.sk-wrap{ display:flex; flex-direction:column; gap:6px; margin:0 0 7px; }
+.sk-row{ background:#E8D7B5; border:2px solid var(--walnut-d); box-shadow:2px 2px 0 rgba(73,51,41,0.45); padding:5px 5px 6px; min-width:0; }
+.sk-head{ display:flex; align-items:center; gap:4px; margin-bottom:4px; flex-wrap:wrap; }
+.sk-btag{ font-family:var(--pixel); font-size:9px; color:#F5EBDD; padding:3px 5px 2px; border:1.5px solid #332923; white-space:nowrap; }
+.sk-bname{ font-size:10.5px; font-weight:800; color:var(--walnut-d); white-space:nowrap; }
+.sk-brep{ margin-left:auto; font-family:var(--mono); font-size:9px; color:#60443D; white-space:nowrap; }
+.sk-labels{ display:grid; grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr); gap:2px; margin-bottom:2px; font-family:var(--pixel); font-size:8px; color:#60443D; text-align:center; }
+.sk-line{ display:grid; grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr); align-items:stretch; gap:2px; }
+.sk-group{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; min-width:0; align-content:start; }
+.sk-arrow{ display:flex; align-items:center; justify-content:center; font-family:var(--pixel); font-size:10px; color:#60443D; }
+.sk-node{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; min-width:0; min-height:64px; padding:3px 1px 3px; background:#F5EBDD; border:2px solid var(--line-d); color:#332923; text-align:center; cursor:pointer; }
+.sk-node .sn-ic{ width:20px; height:20px; display:flex; align-items:center; justify-content:center; }
+.sk-node .sn-nm{ font-size:8.5px; font-weight:800; line-height:1.12; word-break:keep-all; overflow-wrap:anywhere; }
+.sk-node .sn-stars{ font-family:var(--pixel); font-size:8px; letter-spacing:-1px; color:#A87932; line-height:1; }
+.sk-node .sn-meta{ font-family:var(--mono); font-size:7.5px; line-height:1.1; color:#60443D; white-space:nowrap; }
+.sk-node.owned{ border-color:var(--walnut-d); box-shadow:1px 1px 0 rgba(51,41,35,0.4); }
+.sk-node.owned.sel{ background:#E8C36D; border-color:#332923; box-shadow:0 0 0 2px #332923; }
+.sk-node.locked,.sk-node.t2locked{ background:#D9C8AA; border-style:dashed; border-color:#B58A68; color:#60443D; }
+.sk-node.locked .sn-meta,.sk-node.t2locked .sn-meta{ font-family:var(--sans); font-size:7.5px; font-weight:700; }
+.sk-lockband{ grid-column:1 / -1; margin-top:2px; font-size:8.5px; font-weight:800; line-height:1.2; text-align:center; background:#60443D; color:#F5EBDD; padding:2px 3px 1px; }
+.sk-band-open{ background:#526B50; }
+/* menu analytics */
+.ma-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin-top:6px; }
+.ma-cell{ background:#F5EBDD; border:1.5px solid var(--line); padding:4px 5px; display:flex; flex-direction:column; gap:1px; min-width:0; }
+.ma-cell.span2{ grid-column:1 / -1; }
+.ma-l{ font-size:9px; font-weight:700; color:var(--ink2); white-space:nowrap; }
+.ma-v{ font-family:var(--mono); font-size:11.5px; font-weight:800; color:#332923; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ma-sub{ font-size:8.5px; color:#60443D; line-height:1.25; }
+.ma-trend{ display:flex; align-items:center; gap:5px; }
+.ma-trend .spark{ height:20px; flex:1; min-width:30px; }
+.ma-trend.up .ma-v{ color:#394B38; } .ma-trend.down .ma-v{ color:#873B35; } .ma-trend.flat .ma-v{ color:#60443D; }
+/* dev result modal */
+.devres-wrap{ display:flex; flex-direction:column; gap:6px; }
+.devres-hero{ display:flex; align-items:center; gap:8px; padding:7px 8px; background:#F5EBDD; border:2px solid var(--walnut-d); box-shadow:2px 2px 0 rgba(73,51,41,0.45); }
+.devres-img{ width:68px; height:68px; display:flex; align-items:center; justify-content:center; background:#E8D7B5; border:2px solid #332923; box-shadow:2px 2px 0 #332923; flex-shrink:0; }
+.devres-meta{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.devres-name{ font-family:var(--pixel); font-size:14px; line-height:1.15; color:#332923; }
+.devres-chips{ display:flex; flex-wrap:wrap; gap:3px; }
+.devres-box{ background:#F5EBDD; border:2px solid var(--walnut-d); padding:6px 8px; font-size:11px; line-height:1.45; color:#332923; }
+.devres-box.warn{ background:#E8C36D; border-color:#A87932; font-weight:700; }
+.devres-box.dupe{ background:#E8D7B5; border-color:#B58A68; }
+.devres-quote{ background:#E8D7B5; border:2px dashed #60443D; padding:6px 8px; font-size:11px; line-height:1.45; color:#493329; }
+.devres-quote b{ font-family:var(--pixel); font-size:9.5px; }
+.devres-list{ display:flex; flex-direction:column; gap:3px; }
+.devres-line{ display:flex; align-items:center; gap:4px; font-size:11px; }
+.devres-line b{ font-family:var(--mono); }
+.devres-ok{ background:#526B50; color:#F5EBDD; border:2px solid #332923; padding:4px 7px; font-weight:800; font-size:11px; text-align:center; }
+/* log diet */
+.log-item{ grid-template-columns:88px minmax(0,1fr); }
+.log-item .lt{ font-size:9.5px; white-space:normal; line-height:1.25; }
+.log-diet-note{ font-size:10.5px; color:#60443D; background:#F5EBDD; border:1.5px dashed #B58A68; padding:5px 7px; margin-bottom:6px; line-height:1.4; }
+
 </style>
 </head>
 <body>
@@ -692,7 +775,7 @@ html,body{ background:#C5D4D0; }
   <div id="hud">
     <div class="hud-plaque">
       <span class="riv tl"></span><span class="riv tr"></span><span class="riv bl"></span><span class="riv br"></span>
-      <div class="hud-seg"><span id="icSun" class="hud-ic"></span><span id="hudDay">D1 봄 · 10:00</span></div>
+      <div class="hud-seg"><span id="icSun" class="hud-ic"></span><span id="hudDay">1년차 봄 · 1일차</span><span id="hudClock">10:00</span></div>
       <span class="hud-div"></span>
       <div class="hud-seg"><span id="icCoin" class="hud-ic"></span><span id="hudCash">₩350,000</span></div>
       <span class="hud-div g"></span>
@@ -730,7 +813,7 @@ html,body{ background:#C5D4D0; }
     <button class="ztab on" type="button" data-zone="hall" aria-label="홀 보기"><span class="zt-ic" id="icZoneHall"></span><span class="zt-lb">홀</span></button>
     <button class="ztab" type="button" data-zone="kitchen" aria-label="주방 보기"><span class="zt-ic" id="icZoneKitchen"></span><span class="zt-lb">주방</span></button>
     <button class="ztab" type="button" data-zone="exterior" aria-label="외부 보기"><span class="zt-ic" id="icZoneExt"></span><span class="zt-lb">외부</span></button>
-    <button id="btnMenu" type="button" aria-label="메뉴"><span class="mb-in"><span id="icMenu" class="mb-ic"></span><span class="mb-lb">메뉴</span></span></button>
+    <button id="btnMenu" type="button" aria-label="가게 관리"><span class="mb-in"><span id="icMenu" class="mb-ic"></span><span class="mb-lb">관리</span></span></button>
   </div>
 
   <div id="dim" class="hidden"></div>
@@ -760,10 +843,10 @@ html,body{ background:#C5D4D0; }
 'use strict';
 (function(){
 // ============================================================
-//  CONSTANTS & DATA  (v0.7.0)
+//  CONSTANTS & DATA  (v0.7.1)
 // ============================================================
 const SAVE_VER='rt-v02';
-const APP_VERSION='0.7.0';
+const APP_VERSION='0.7.1';
 const OPEN_MIN=600, CLOSE_MIN=1260, GPM=6, DAYS_PER_SEASON=3, MAX_LOG=140;
 const SEASONS=['봄','여름','가을','겨울'];
 const SEASON_ICON=['','','',''];
@@ -775,13 +858,16 @@ const ROLES={
   register:{name:'계산', color:'#D5A447', bg:'#E8C36D', dark:'#A87932', icon:'receipt', cls:'r'},
 };
 const SHOP_TIERS=[
-  { tier:1, label:'1층', floors:1, staffCap:{kitchen:1, hall:1, register:1}, staffTotal:3, reserveCap:3, reserveWageRate:0.5, maxStaff:6,
+  { tier:1, label:'1층', floors:1, staffCap:{kitchen:1, hall:1, register:1, research:1}, staffTotal:4, floorCap:3, researchCap:1, reserveCap:3, reserveWageRate:0.5, maxStaff:7,
     hallQueue:3, outQueue:6, maxCustomers:16, seats:8, rent:15000, wage:15000 },
 ];
 function tierDef(){ const t=(S&&S.meta&&S.meta.shopTier)?S.meta.shopTier:1; return SHOP_TIERS[clamp(t,1,SHOP_TIERS.length)-1]; }
-function onFloor(st){ return !!st && st.assignedFloor!==0; }
+function isRd(st){ return !!(st && S && S.meta && S.meta.rdStaffId && S.meta.rdStaffId===st.id); }
+function onFloor(st){ return !!st && st.assignedFloor!==0 && !isRd(st); }
+function deployedStaff(){ return (S&&S.staff?S.staff:[]).filter(st=>st.assignedFloor!==0); }
+function dutyOf(st){ if (isRd(st)) return 'research'; if (!st || st.assignedFloor===0) return 'reserve'; return st.role; }
 function assignedStaff(){ return (S&&S.staff?S.staff:[]).filter(onFloor); }
-function reserveStaff(){ return (S&&S.staff?S.staff:[]).filter(st=>!onFloor(st)); }
+function reserveStaff(){ return (S&&S.staff?S.staff:[]).filter(st=>st.assignedFloor===0 && !isRd(st)); }
 function reserveCapOf(){ const t=tierDef(); return (t.reserveCap!=null)?t.reserveCap:3; }
 function staffCapTotal(){ const t=tierDef(); return t.staffTotal + reserveCapOf(); }
 function reserveWagePer(){ const t=tierDef(); return Math.round(t.wage*(t.reserveWageRate!=null?t.reserveWageRate:0.5)); }
@@ -806,10 +892,11 @@ function sv(st, key){ return ((st&&st.stats?st.stats[key]:0)||0)/100; }
 function statAdd(st, key, amt){ st.stats[key]=Math.min(STAT_CAP, Math.round((st.stats[key]||0)+amt)); }
 // v0.7 채용 3채널 — 하루 통틀어 1회, 다음 날 10:00 초기화 · 채널별 출발 현재 능력치(1~1000)
 const HIRE_CHANNELS=[
-  { id:'friend', name:'지인 소개', cost:50000, p3:0.05, p2:0.35, hint:'★~★★ 위주', desc:'아는 사람 소개로 들어온 지원자', statMin:150, statMax:350 },
-  { id:'job', name:'구직 사이트', cost:120000, p3:0.20, p2:0.55, hint:'★★ 안정', desc:'공고를 보고 지원한 구직자', statMin:250, statMax:480 },
-  { id:'headhunt', name:'전문가 헤드헌팅', cost:250000, p3:0.50, p2:0.50, guarantee2:true, hint:'★★ 이상 보장', desc:'헤드헌터가 데려온 경력자', statMin:380, statMax:600 },
+  { id:'friend', name:'지인 소개', cost:50000, p3:0.05, p2:0.35, pSpecial:0.15, hint:'★~★★ 위주', desc:'아는 사람 소개로 들어온 지원자', statMin:150, statMax:350 },
+  { id:'job', name:'구직 사이트', cost:120000, p3:0.20, p2:0.55, pSpecial:0.25, hint:'★★ 안정', desc:'공고를 보고 지원한 구직자', statMin:250, statMax:480 },
+  { id:'headhunt', name:'전문가 헤드헌팅', cost:250000, p3:0.50, p2:0.50, guarantee2:true, pSpecial:0.40, hint:'★★ 이상 보장', desc:'헤드헌터가 데려온 경력자', statMin:380, statMax:600 },
 ];
+const HIRE_BATCH=3;
 const APPLICANT_NAMES=['강하늘','서지우','임태현','오세린','조민재','윤가은','장도윤','신유나','권현우','홍채원','배시우','문하은','노지호','송아린','구건우','진수빈','유하람','백소은'];
 const APPLICANT_BIOS=[
   '아침형 인간이라고 스스로를 소개한다.',
@@ -839,7 +926,7 @@ const REP_GRADES=[
 ];
 const LS={meta:'rt_meta', staff:'rt_staff', menu:'rt_menu', regulars:'rt_regulars', log:'rt_log', settings:'rt_settings'};
 
-// ---- 3갈래 × 2단 메뉴 (일반 18종) + 히든 시그니처 6종 ----
+// ---- 3사업 방향 × 기본/고급 메뉴 (일반 18종) + 특별 레시피 6종 ----
 const BRANCHES={
   F:{ key:'F', name:'프랜차이즈', short:'프차', color:'#B7473D', bg:'#E5C8B3', dark:'#873B35', desc:'대중적 메뉴 · 표준 조리 · 지점 확장' },
   L:{ key:'L', name:'동네 맛집', short:'동네', color:'#526B50', bg:'#C5D4D0', dark:'#394B38', desc:'해안 지역 · 고등어 로컬 메뉴 · 단골과 입소문' },
@@ -847,38 +934,38 @@ const BRANCHES={
 };
 const BRANCH_KEYS=['F','L','P'];
 const MENU_DEFS=[
-  // 프랜차이즈 (F) 1단
-  { id:'basic',  name:'기본 버거', kind:'burger', attr:'F', tier:1, base:3500, cost:1100, cookTime:12, pop:30, quality:50, desc:'망한 가게의 마지막 자존심. 기본 중의 기본.' },
-  { id:'cheese', name:'치즈버거',  kind:'burger', attr:'F', tier:1, base:4500, cost:1500, cookTime:13, pop:22, quality:50, desc:'반쯤 녹은 체다 치즈 한 장.' },
-  { id:'fries',  name:'감자튀김',  kind:'side',   attr:'F', tier:1, base:2000, cost:600,  cookTime:8,  pop:26, quality:50, desc:'바삭함과 눅눅함 사이, 타이밍 싸움.' },
-  // 프랜차이즈 (F) 2단
-  { id:'double',  name:'더블버거', kind:'burger', attr:'F', tier:2, base:6500, cost:2600, cookTime:17, pop:12, quality:50, desc:'패티 두 장. 든든함으로 승부.' },
-  { id:'chicken', name:'치킨버거', kind:'burger', attr:'F', tier:2, base:5200, cost:1900, cookTime:14, pop:16, quality:50, desc:'바삭한 치킨 패티를 통째로.' },
-  { id:'cola',    name:'콜라',     kind:'drink',  attr:'F', tier:2, base:1500, cost:350,  cookTime:2,  pop:24, quality:50, desc:'얼음 동동. 여름엔 필수.' },
-  // 동네 맛집 · 해안 고등어 (L) 1단
-  { id:'mackerel', name:'고등어 버거',   kind:'burger', attr:'L', tier:1, base:5500, cost:2000, cookTime:15, pop:14, quality:50, desc:'해안 마을에서 갓 올라온 고등어를 통째로 구워 올린다.' },
-  { id:'barley',   name:'보리 크로켓버거', kind:'burger', attr:'L', tier:1, base:5200, cost:1800, cookTime:15, pop:12, quality:50, desc:'해안가 논밭의 보리로 만든 바삭한 크로켓을 품었다.' },
-  { id:'plum',     name:'매실 에이드',   kind:'drink',  attr:'L', tier:1, base:2200, cost:500,  cookTime:3,  pop:20, quality:50, desc:'집 앞 매실나무 열매로 담근 새콤한 에이드.' },
-  // 동네 맛집 · 해안 고등어 (L) 2단
-  { id:'macktartar', name:'구운 고등어 타르타르버거', kind:'burger', attr:'L', tier:2, base:5800, cost:2100, cookTime:16, pop:10, quality:50, desc:'겉바속촉 구운 고등어에 직접 만든 타르타르 소스.' },
-  { id:'mackcroq',   name:'고등어 크로켓버거',       kind:'burger', attr:'L', tier:2, base:6000, cost:2200, cookTime:16, pop:9,  quality:50, desc:'고등어 살을 듬뿍 채운 해안 마을 별미 크로켓 버거.' },
-  { id:'perilla',    name:'들깨 감자튀김',           kind:'side',   attr:'L', tier:2, base:2500, cost:750,  cookTime:8,  pop:18, quality:50, desc:'고소한 들깨가루를 듬뿍 뿌린 감자튀김.' },
-  // 고급 (P) 1단
-  { id:'brie',     name:'브리 치즈버거', kind:'burger', attr:'P', tier:1, base:7500, cost:3000, cookTime:20, pop:8,  quality:50, desc:'부드러운 브리 치즈와 수제 패티.' },
-  { id:'truffle',  name:'트러플 버거',   kind:'burger', attr:'P', tier:1, base:8500, cost:3400, cookTime:22, pop:6,  quality:60, desc:'스모크 향과 트러플의 조합. 가게의 간판이 될 수 있을까?' },
-  { id:'lemonade', name:'수제 레몬에이드', kind:'drink', attr:'P', tier:1, base:2800, cost:650, cookTime:4,  pop:16, quality:50, desc:'생레몬을 직접 착즙한 청량음료.' },
-  // 고급 (P) 2단
-  { id:'steak',        name:'숯불 스테이크버거', kind:'burger', attr:'P', tier:2, base:9800, cost:4050, cookTime:24, pop:5,  quality:50, desc:'참숯에 구운 두툼한 스테이크 패티.' },
-  { id:'trufflefries', name:'트러플 감자튀김',   kind:'side',   attr:'P', tier:2, base:3500, cost:1200, cookTime:10, pop:12, quality:50, desc:'트러플 오일 향을 입힌 얇은 감자튀김.' },
-  { id:'wagyu',        name:'와규 스테이크버거', kind:'burger', attr:'P', tier:2, base:11000, cost:4700, cookTime:26, pop:4, quality:55, desc:'와규 패티와 트러플 소스의 최상급 버거.' },
+  // 프랜차이즈 (F) 기본 메뉴
+  { id:'basic',  name:'기본 버거', short:'기본버거', kind:'burger', attr:'F', tier:1, base:3500, cost:1100, cookTime:12, pop:30, quality:50, desc:'망한 가게의 마지막 자존심. 기본 중의 기본.' },
+  { id:'cheese', name:'치즈버거', short:'치즈버거',  kind:'burger', attr:'F', tier:1, base:4500, cost:1500, cookTime:13, pop:22, quality:50, desc:'반쯤 녹은 체다 치즈 한 장.' },
+  { id:'fries',  name:'감자튀김', short:'감자튀김',  kind:'side',   attr:'F', tier:1, base:2000, cost:600,  cookTime:8,  pop:26, quality:50, desc:'바삭함과 눅눅함 사이, 타이밍 싸움.' },
+  // 프랜차이즈 (F) 고급 메뉴
+  { id:'double',  name:'더블버거', short:'더블버거', kind:'burger', attr:'F', tier:2, base:6500, cost:2600, cookTime:17, pop:12, quality:50, desc:'패티 두 장. 든든함으로 승부.' },
+  { id:'chicken', name:'치킨버거', short:'치킨버거', kind:'burger', attr:'F', tier:2, base:5200, cost:1900, cookTime:14, pop:16, quality:50, desc:'바삭한 치킨 패티를 통째로.' },
+  { id:'cola',    name:'콜라', short:'콜라',     kind:'drink',  attr:'F', tier:2, base:1500, cost:350,  cookTime:2,  pop:24, quality:50, desc:'얼음 동동. 여름엔 필수.' },
+  // 동네 맛집 · 해안 고등어 (L) 기본 메뉴
+  { id:'mackerel', name:'고등어 버거', short:'고등어버거',   kind:'burger', attr:'L', tier:1, base:5500, cost:2000, cookTime:15, pop:14, quality:50, desc:'해안 마을에서 갓 올라온 고등어를 통째로 구워 올린다.' },
+  { id:'barley',   name:'보리 크로켓버거', short:'보리크로켓', kind:'burger', attr:'L', tier:1, base:5200, cost:1800, cookTime:15, pop:12, quality:50, desc:'해안가 논밭의 보리로 만든 바삭한 크로켓을 품었다.' },
+  { id:'plum',     name:'매실 에이드', short:'매실에이드',   kind:'drink',  attr:'L', tier:1, base:2200, cost:500,  cookTime:3,  pop:20, quality:50, desc:'집 앞 매실나무 열매로 담근 새콤한 에이드.' },
+  // 동네 맛집 · 해안 고등어 (L) 고급 메뉴
+  { id:'macktartar', name:'구운 고등어 타르타르버거', short:'고등어타르타', kind:'burger', attr:'L', tier:2, base:5800, cost:2100, cookTime:16, pop:10, quality:50, desc:'겉바속촉 구운 고등어에 직접 만든 타르타르 소스.' },
+  { id:'mackcroq',   name:'고등어 크로켓버거', short:'고등어크로켓',       kind:'burger', attr:'L', tier:2, base:6000, cost:2200, cookTime:16, pop:9,  quality:50, desc:'고등어 살을 듬뿍 채운 해안 마을 별미 크로켓 버거.' },
+  { id:'perilla',    name:'들깨 감자튀김', short:'들깨감자',           kind:'side',   attr:'L', tier:2, base:2500, cost:750,  cookTime:8,  pop:18, quality:50, desc:'고소한 들깨가루를 듬뿍 뿌린 감자튀김.' },
+  // 고급 (P) 기본 메뉴
+  { id:'brie',     name:'브리 치즈버거', short:'브리치즈', kind:'burger', attr:'P', tier:1, base:7500, cost:3000, cookTime:20, pop:8,  quality:50, desc:'부드러운 브리 치즈와 수제 패티.' },
+  { id:'truffle',  name:'트러플 버거', short:'트러플버거',   kind:'burger', attr:'P', tier:1, base:8500, cost:3400, cookTime:22, pop:6,  quality:60, desc:'스모크 향과 트러플의 조합. 가게의 간판이 될 수 있을까?' },
+  { id:'lemonade', name:'수제 레몬에이드', short:'레몬에이드', kind:'drink', attr:'P', tier:1, base:2800, cost:650, cookTime:4,  pop:16, quality:50, desc:'생레몬을 직접 착즙한 청량음료.' },
+  // 고급 (P) 고급 메뉴
+  { id:'steak',        name:'숯불 스테이크버거', short:'숯불스테이크', kind:'burger', attr:'P', tier:2, base:9800, cost:4050, cookTime:24, pop:5,  quality:50, desc:'참숯에 구운 두툼한 스테이크 패티.' },
+  { id:'trufflefries', name:'트러플 감자튀김', short:'트러플감자',   kind:'side',   attr:'P', tier:2, base:3500, cost:1200, cookTime:10, pop:12, quality:50, desc:'트러플 오일 향을 입힌 얇은 감자튀김.' },
+  { id:'wagyu',        name:'와규 스테이크버거', short:'와규스테이크', kind:'burger', attr:'P', tier:2, base:11000, cost:4700, cookTime:26, pop:4, quality:55, desc:'와규 패티와 트러플 소스의 최상급 버거.' },
 ];
 const HIDDEN_DEFS=[
-  { id:'sig_doyun',   name:'도윤의 직화버거',       kind:'burger', attr:'F', tier:0, hidden:true, owner:'s1', base:7000,  cost:2200, cookTime:13, pop:8, quality:62, desc:'김도윤만의 직화 불맛이 살아 있는 특별 레시피.' },
-  { id:'sig_haeun',   name:'하은의 치킨텐더버거',   kind:'burger', attr:'F', tier:0, hidden:true, owner:'s4', base:6800,  cost:2300, cookTime:14, pop:8, quality:62, desc:'최하은만의 바삭한 치킨텐더 특별 레시피.' },
-  { id:'sig_seoyeon', name:'서연의 곤드레 크림버거', kind:'burger', attr:'L', tier:0, hidden:true, owner:'s2', base:6400,  cost:2100, cookTime:16, pop:9, quality:62, desc:'이서연만의 곤드레 나물 크림 특별 레시피.' },
-  { id:'sig_siu',     name:'시우의 표고 크림버거',   kind:'burger', attr:'L', tier:0, hidden:true, owner:'s5', base:6600,  cost:2200, cookTime:16, pop:9, quality:62, desc:'정시우만의 표고버섯 크림 특별 레시피.' },
-  { id:'sig_junho',   name:'준호의 캐비어 크림버거', kind:'burger', attr:'P', tier:0, hidden:true, owner:'s3', base:11500, cost:4500, cookTime:22, pop:5, quality:68, desc:'박준호만의 캐비어 크림 특별 레시피.' },
-  { id:'sig_yerin',   name:'예린의 랍스터 버터버거', kind:'burger', attr:'P', tier:0, hidden:true, owner:'s6', base:12000, cost:4800, cookTime:24, pop:4, quality:68, desc:'강예린만의 랍스터 버터 특별 레시피.' },
+  { id:'sig_doyun',   name:'도윤의 직화버거', short:'도윤직화',       kind:'burger', attr:'F', tier:0, hidden:true, owner:'s1', base:7000,  cost:2200, cookTime:13, pop:8, quality:62, desc:'김도윤만의 직화 불맛이 살아 있는 특별 레시피.' },
+  { id:'sig_haeun',   name:'하은의 치킨텐더버거', short:'하은텐더',   kind:'burger', attr:'F', tier:0, hidden:true, owner:'s4', base:6800,  cost:2300, cookTime:14, pop:8, quality:62, desc:'최하은만의 바삭한 치킨텐더 특별 레시피.' },
+  { id:'sig_seoyeon', name:'서연의 곤드레 크림버거', short:'서연곤드레', kind:'burger', attr:'L', tier:0, hidden:true, owner:'s2', base:6400,  cost:2100, cookTime:16, pop:9, quality:62, desc:'이서연만의 곤드레 나물 크림 특별 레시피.' },
+  { id:'sig_siu',     name:'시우의 표고 크림버거', short:'시우표고',   kind:'burger', attr:'L', tier:0, hidden:true, owner:'s5', base:6600,  cost:2200, cookTime:16, pop:9, quality:62, desc:'정시우만의 표고버섯 크림 특별 레시피.' },
+  { id:'sig_junho',   name:'준호의 캐비어 크림버거', short:'준호캐비어', kind:'burger', attr:'P', tier:0, hidden:true, owner:'s3', base:11500, cost:4500, cookTime:22, pop:5, quality:68, desc:'박준호만의 캐비어 크림 특별 레시피.' },
+  { id:'sig_yerin',   name:'예린의 랍스터 버터버거', short:'예린랍스터', kind:'burger', attr:'P', tier:0, hidden:true, owner:'s6', base:12000, cost:4800, cookTime:24, pop:4, quality:68, desc:'강예린만의 랍스터 버터 특별 레시피.' },
 ];
 const ALL_MENU_DEFS=MENU_DEFS.concat(HIDDEN_DEFS);
 function menuDefById(id){ return ALL_MENU_DEFS.find(d=>d.id===id)||null; }
@@ -896,7 +983,7 @@ const STAFF_DEFS=[
     look:{ skin:'#C58F78', hair:'#332923', hairStyle:'cap', shirt:'#E8D7B5' }, stats:{ stamina:350, speed:400, sense:550, charm:350 },
     apt:{ kitchen:0.35, hall:0.50, register:0.88 } },
 ];
-// 특별 레시피(히든 시그니처) 보유 채용 후보 3명 — 채널별로 낮은 확률로 등장(2일차까지 보장)
+// 특별 레시피 보유 채용 후보 3명 — 채널별 지원자 3명 묶음에서 낮은 확률(지인 15%·구직 25%·헤드헌팅 40%)로만 등장
 const SPECIAL_HIRES=[
   { id:'s4', name:'최하은', bio:'손이 빠른 주방 보조. 뭔가 특별한 레시피를 품고 있다는 소문.', role:'kitchen', attr:'F', sig:'sig_haeun', channel:'friend', grade:2, prof:{kitchen:8},
     look:{ skin:'#E5C8B3', hair:'#60443D', hairStyle:'pony', shirt:'#F5EBDD' }, stats:{ stamina:300, speed:280, sense:260, charm:220 },
@@ -985,26 +1072,26 @@ const CRISIS_DEFS=[
   { id:'competitor', name:'옆 가게 신규 오픈', icon:'guest', notice:'맞은편 매장 공사 중 — 3일 뒤 오픈 예정이에요.',
     choices:[
       { key:'F', label:'할인·세트 프로모션으로 회전율 방어', cost:40000, rep:8, desc:'홍보비 ₩40,000 · 5일간 판매가 −10% (수요↑·객단가↓) · 프랜차이즈 평판 +8', effects:[{kind:'priceMult', value:0.90, days:5}] },
-      { key:'L', label:'단골 대상 감사·소통으로 이탈 방어', cost:30000, rep:8, desc:'감사 쿠폰 ₩30,000 · 4일간 일반 유입 −15% (단골 방문 유지) · 동네 맛집 평판 +8', effects:[{kind:'inflowMult', value:0.85, days:4}] },
-      { key:'P', label:'시그니처 품질·분위기 차별화 집중', cost:25000, rep:8, desc:'연출비 ₩25,000 · 5일간 일반 유입 −20% · 만족도 +3 · 고급 평판 +8', effects:[{kind:'inflowMult', value:0.80, days:5},{kind:'satMod', value:3, days:5}] },
+      { key:'L', label:'단골 대상 감사·소통으로 이탈 방어', cost:30000, rep:8, desc:'감사 쿠폰 ₩30,000 · 4일간 일반 손님 방문 −15% (단골 방문 유지) · 동네 맛집 평판 +8', effects:[{kind:'inflowMult', value:0.85, days:4}] },
+      { key:'P', label:'시그니처 품질·분위기 차별화 집중', cost:25000, rep:8, desc:'연출비 ₩25,000 · 5일간 일반 손님 방문 −20% · 만족도 +3 · 고급 평판 +8', effects:[{kind:'inflowMult', value:0.80, days:5},{kind:'satMod', value:3, days:5}] },
     ] },
   { id:'hygiene', name:'위생 점검·악성 리뷰', icon:'angry', notice:'최근 위생·대기 관련 불만 조짐이 보여요.',
     choices:[
       { key:'F', label:'매뉴얼 정비·표준화 체크리스트 도입', cost:50000, rep:8, desc:'정비 비용 ₩50,000 · 페널티 없음 · 프랜차이즈 평판 +8' },
       { key:'L', label:'솔직한 사과·단골 보상 쿠폰', cost:30000, rep:8, desc:'보상 쿠폰 ₩30,000 · 2일간 만족도 −3 · 동네 맛집 평판 +8', effects:[{kind:'satMod', value:-3, days:2}] },
-      { key:'P', label:'하루 휴업·프리미엄 품질/서비스 대개편', cost:40000, rep:10, desc:'개편비 ₩40,000 · 3일간 만족도 +3 · 오늘 일반 유입 −50% · 고급 평판 +10', effects:[{kind:'satMod', value:3, days:3},{kind:'inflowMult', value:0.50, days:1}] },
+      { key:'P', label:'하루 휴업·프리미엄 품질/서비스 대개편', cost:40000, rep:10, desc:'개편비 ₩40,000 · 3일간 만족도 +3 · 오늘 일반 손님 방문 −50% · 고급 평판 +10', effects:[{kind:'satMod', value:3, days:3},{kind:'inflowMult', value:0.50, days:1}] },
     ] },
   { id:'staff', name:'핵심 직원 결원', icon:'staff', notice:'직원 피로도가 쌓였어요 — 곧 결원이 생길 것 같아요.',
     choices:[
-      { key:'F', label:'표준 매뉴얼로 단기 대타 투입', cost:45000, rep:8, desc:'대타 인건비 ₩45,000 · 결원 없음 · 프랜차이즈 평판 +8' },
+      { key:'F', label:'표준 매뉴얼로 단기 대타 투입', cost:45000, rep:8, desc:'대타 직원 급여 ₩45,000 · 결원 없음 · 프랜차이즈 평판 +8' },
       { key:'L', label:'남은 팀원·예비 인력과 탄력 교대', cost:0, rep:8, desc:'1일간 1층 직원 1명 결원 · 팀워크로 버팀 · 동네 맛집 평판 +8', effects:[{kind:'absentRandom', days:1}] },
       { key:'P', label:'영업 축소·소수 정예 예약제 운영', cost:0, rep:8, desc:'2일간 주방·홀 처리 −15% · 만족도 +3 · 고급 평판 +8', effects:[{kind:'throughput', value:0.85, days:2},{kind:'satMod', value:3, days:2}] },
     ] },
   { id:'weather', name:'장마·한파(비수기)', icon:'clock', notice:'다음 계절 악천후 예보 — 비수기가 다가와요.',
     choices:[
-      { key:'F', label:'비수기 세트·가성비 프로모션', cost:0, rep:8, desc:'5일간 판매가 −10% · 일반 유입 −10% · 프랜차이즈 평판 +8', effects:[{kind:'priceMult', value:0.90, days:5},{kind:'inflowMult', value:0.90, days:5}] },
-      { key:'L', label:'따뜻한 로컬·계절 메뉴와 단골 방문 유지', cost:0, rep:8, desc:'5일간 일반 유입 −20% · 단골 방문·구매 유지 · 동네 맛집 평판 +8', effects:[{kind:'inflowMult', value:0.80, days:5}] },
-      { key:'P', label:'메뉴 개발(R&D)·내실 강화 집중', cost:0, rep:8, desc:'5일간 일반 유입 −30% · 오늘 메뉴 개발 1회 무료(성공률 +10%p) · 고급 평판 +8', effects:[{kind:'inflowMult', value:0.70, days:5},{kind:'freeDev', days:1}] },
+      { key:'F', label:'비수기 세트·가성비 프로모션', cost:0, rep:8, desc:'5일간 판매가 −10% · 일반 손님 방문 −10% · 프랜차이즈 평판 +8', effects:[{kind:'priceMult', value:0.90, days:5},{kind:'inflowMult', value:0.90, days:5}] },
+      { key:'L', label:'따뜻한 로컬·계절 메뉴와 단골 방문 유지', cost:0, rep:8, desc:'5일간 일반 손님 방문 −20% · 단골 방문·구매 유지 · 동네 맛집 평판 +8', effects:[{kind:'inflowMult', value:0.80, days:5}] },
+      { key:'P', label:'메뉴 개발·내실 강화 집중', cost:0, rep:8, desc:'5일간 일반 손님 방문 −30% · 오늘 메뉴 개발 1회 무료(성공률 +10%p) · 고급 평판 +8', effects:[{kind:'inflowMult', value:0.70, days:5},{kind:'freeDev', days:1}] },
     ] },
 ];
 const ENDING_DEFS={
@@ -1087,7 +1174,8 @@ function pick(arr){ return arr[Math.floor(rnd()*arr.length)%arr.length]; }
 // ============================================================
 let S=null;   // {meta, staff, menu, regulars, log, settings}
 let UI={ popupOpen:false, popupTab:'staff', openStaff:null, modal:null, modalData:null, tapSel:null, resetArmed:false, zone:'hall',
-  logUnread:0, docHidden:false, lastToast:null, toastUntil:0, bannerUntil:0, repPopUntil:0, modalSeq:0 };
+  logUnread:0, docHidden:false, lastToast:null, toastUntil:0, bannerUntil:0, repPopUntil:0, modalSeq:0,
+  menuSel:null, hireChannelOpen:null, hireBatch:null, lvUp:null };
 let RT={};    // runtime actors / particles / popups (not persisted)
 
 function mkMenu(def, unlocked){
@@ -1139,9 +1227,12 @@ function newGame(){
 // ---- selectors
 function seasonInfo(day){
   const d=(day-1)%(DAYS_PER_SEASON*4); const season=Math.floor(d/DAYS_PER_SEASON); const y=Math.floor((day-1)/(DAYS_PER_SEASON*4))+1;
-  return { season, dayInSeason:d%DAYS_PER_SEASON+1, year:y, seasonIcon:SEASON_ICON[season], seasonName:SEASONS[season],
-    label:y+'년 '+SEASONS[season], short:y+'년 '+SEASONS[season]+' '+((d%DAYS_PER_SEASON)+1)+'일차' };
+  const dis=d%DAYS_PER_SEASON+1;
+  const full=y+'년차 '+SEASONS[season]+' · '+dis+'일차';
+  return { season, dayInSeason:dis, year:y, seasonIcon:SEASON_ICON[season], seasonName:SEASONS[season],
+    label:y+'년차 '+SEASONS[season], short:full, full };
 }
+function fmtDay(day){ return seasonInfo(day||((S&&S.meta)?S.meta.day:1)).full; }
 function menuById(id){ return S.menu.find(m=>m.id===id); }
 function staffById(id){ return S.staff.find(s=>s.id===id); }
 function regDef(id){ return REGULAR_DEFS.find(r=>r.id===id); }
@@ -1177,11 +1268,15 @@ function wordOfMouthValue(){ let w=0; for (let i=0;i<S.regulars.list.length;i++)
 function stageFor(r){ if (!r.met) return -1; if (r.converted) return (r.purchases>=10?3:2); return (r.visits>=2?1:0); }
 function activeRegulars(){ return S.regulars.list.filter(r=>r.converted).length; }
 
-// ---- log
-function addLog(text, kind){
-  const M=S.meta; S.log.unshift({ d:M.day, t:Math.round(M.clock), text:stripEmoji(text), kind:kind||'info' });
+// ---- log (v0.7.1 일지 다이어트: 주요 사건만 기록)
+const LOG_CATS={ newguest:1, develop:1, levelup:1, crisis:1, branch:1, rescue:1, ending:1 };
+const LOG_CLASS={ newguest:'reg', develop:'grow', levelup:'grow', crisis:'warn', branch:'grow', rescue:'warn', ending:'day' };
+function addLog(text, cat){
+  if (!LOG_CATS[cat]) return false;   // 자잘한 일상 로그는 기록하지 않는다
+  const M=S.meta; S.log.unshift({ d:M.day, t:Math.round(M.clock), text:stripEmoji(text), kind:LOG_CLASS[cat]||'info', cat });
   if(S.log.length>MAX_LOG) S.log.length=MAX_LOG;
   if (UI.modal!=='log') UI.logUnread=Math.min(99, (UI.logUnread||0)+1);
+  return true;
 }
 function stripEmoji(s){ return String(s).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2607-\u27BF\uFE0F\u2B00-\u2BFF\u23E9-\u23FA\u231A-\u23FF]/gu,'').replace(/\s{2,}/g,' ').trim(); }
 const REC_ICON={'⭐':'star','📈':'sparkle','💬':'chat','🤝':'staff','👑':'crown','🧾':'receipt','💛':'heart'};
@@ -1244,6 +1339,8 @@ function migrateLoaded(meta, staff, menu, regulars){
     if (st.channel==null) st.channel='legacy';
     if (st.lastTalkDay==null) st.lastTalkDay=0;
     if (st.assignedFloor==null) st.assignedFloor=1;
+    if (st.lastLvDay==null) st.lastLvDay=0;
+    if (meta.rdStaffId && meta.rdStaffId===st.id) st.assignedFloor=1;
     if (st.tenureDays==null) st.tenureDays=0;
     if (st.workCount==null) st.workCount=0;
     if (st.tenureSteps==null) st.tenureSteps=0;
@@ -1371,12 +1468,33 @@ function actorOf(st){ return RT.st[st.id]; }
 //  FX HELPERS  (popups / speech = wall-clock seconds)
 // ============================================================
 // v0.3.1: 팝업 = Galmuri11 + Vintage Diner 26 색 + 1px #332923 픽셀 외곽선 (+ 픽셀 아이콘).
-// 가까이 동시에 뜨면 drawFloaters가 하나의 스택(×N 배지)으로 묶고, 탭하면 위로 팡! 퍼진다.
-function spawnPopup(gx, gy, text, color, life, kind, zone, icon){
-  RT.popups.push({ id:++RT.popSeq, gx, gy, text, color:color||'#F5EBDD', t:0, life:life||2.6, kind:kind||'text', zone:zone||'hall', icon:icon||null });
-  if (RT.popups.length>30) RT.popups.shift();
+// v0.7.1: 금액(+₩) 팝업은 ×N 스택 대신 가까운 금액 팝업에 즉시 합산한다. 일반 말풍선은 같은 대상(ref)·같은 위치·같은 시간에
+// 정말 겹칠 때만 스택(×N 배지)으로 묶고, 탭하면 위로 팡! 퍼진다.
+function moneyAmountOf(text){ const m=/^\+₩([\d,]+)$/.exec(String(text||'')); return m?parseInt(m[1].replace(/,/g,''),10):null; }
+function popupScreenDist(ax,ay,bx,by){
+  try{ const a=isoPx(ax,ay,0), b=isoPx(bx,by,0); const sa=worldToScreen(a[0],a[1]), sb=worldToScreen(b[0],b[1]); return Math.hypot(sa.x-sb.x, sa.y-sb.y); }catch(e){ return 999; }
 }
-function spawnPopupActor(st, text, color, icon){ const a=RT.st[st.id]; if(a) spawnPopup(a.x, a.y, text, color, null, null, staffZone(st), icon); }
+function spawnPopup(gx, gy, text, color, life, kind, zone, icon, ref){
+  kind=kind||'text'; zone=zone||'hall';
+  const amt=moneyAmountOf(text);
+  if (kind==='money' && amt!=null){
+    for (let i=RT.popups.length-1;i>=0;i--){
+      const p=RT.popups[i];
+      if (p.kind!=='money' || (p.zone||'hall')!==zone || p.amount==null) continue;
+      if (popupScreenDist(p.gx,p.gy,gx,gy) <= 60){
+        p.amount += amt;
+        p.text = '+₩' + p.amount.toLocaleString('ko-KR');
+        p.t = Math.min(p.t, p.life*0.25);
+        return p;
+      }
+    }
+  }
+  const p={ id:++RT.popSeq, gx, gy, text, color:color||'#F5EBDD', t:0, life:life||2.6, kind, zone, icon:icon||null, ref:ref||null, amount: amt!=null?amt:null, at:performance.now()/1000 };
+  RT.popups.push(p);
+  if (RT.popups.length>30) RT.popups.shift();
+  return p;
+}
+function spawnPopupActor(st, text, color, icon){ const a=RT.st[st.id]; if(a) spawnPopup(a.x, a.y, text, color, null, null, staffZone(st), icon, 's'+st.id); }
 function speak(ref, gx, gy, text, life){
   if (!RT.speech) RT.speech=[];
   if (RT.speech.length>=2) return false;                    // max 2 dialogue bubbles at once
@@ -1385,7 +1503,7 @@ function speak(ref, gx, gy, text, life){
   const z = ref.charAt(0)==='s' ? (function(){ const s=staffById(ref.slice(1)); return s?staffZone(s):'hall'; })() : 'hall';
   // stagger a second simultaneous bubble so two lines never sit on top of each other
   const second = RT.speech.length===1;
-  RT.speech.push({ ref, x:p[0]+(second?24:0), y:p[1]-26-(second?22:0), text, t:0, life:life||2.8, zone:z });
+  RT.speech.push({ ref, x:p[0]+(second?24:0), y:p[1]-26-(second?22:0), text, t:0, life:life||2.8, zone:z, at:performance.now()/1000 });
   return true;
 }
 function emitSteam(gx, gy, n, zone){
@@ -1448,8 +1566,12 @@ function awardTask(st, role, baseXp){
   st.xp += gain;
   while (st.xp>=st.xpNext){
     st.xp -= st.xpNext; st.level++; st.xpNext=Math.round(st.xpNext*1.5+10); levelUpStat(st, role);
+    st.lastLvDay=S.meta.day; st.lastLvRole=role;
+    UI.lvUp={ id:st.id, level:st.level, until:performance.now()+14000 };
     spawnPopupActor(st, 'LV UP!', '#E8C36D', 'sparkle');
-    addLog(`⭐ ${st.name} Lv.${st.level} 달성! (${ROLES[role].name} 숙련 ${Math.round(st.prof[role])})`, 'grow');
+    if (UI.popupOpen && UI.popupTab==='staff') renderPopup();
+    addLog(`⭐ 레벨 업! ${st.name} Lv.${st.level} 달성 (${ROLES[role].name} 숙련 ${Math.round(st.prof[role])})`, 'levelup');
+    showBanner('⭐ 레벨 업! '+st.name+' Lv.'+st.level+' 달성', 4200);
     addHighlight(`${st.name} Lv.${st.level} 달성`);
     addRecord(st, '⭐', `Lv.${st.level} 달성 — ${ROLES[role].name} 경험이 쌓였다`);
     chime('lv');
@@ -1601,7 +1723,7 @@ function promoteQueue(){
   }
 }
 function warnOnce(key, text){
-  const T=S.meta.today; if (T.warns[key]) return; T.warns[key]=1; addLog(text, 'warn');
+  const T=S.meta.today; if (T.warns[key]) return; T.warns[key]=1; showBanner(text, 2600);
 }
 function hallStaffFor(){ return assignedStaff().find(s=>s.role==='hall' && !isAbsent(s)); }
 function regStaff(){ return assignedStaff().find(s=>s.role==='register' && !isAbsent(s)); }
@@ -1660,7 +1782,7 @@ function touchMajorMiss(c){
   if (!pot || pot.left) return;
   if (!pot.met){
     pot.met=true; pot.discoveredDay=M.day; pot.clue1Day=M.day; pot.isNew=true;
-    addLog(`NEW ${def.name} 님 발견 — "${def.intro}"`, 'reg'); addHighlight(`${def.name} 첫 발견`);
+    addLog(`NEW 손님 — ${def.name} · "${def.intro}"`, 'newguest'); addHighlight(`${def.name} 첫 발견`);
     pot.stage=stageFor(pot);
   }
   if (pot.clue1Day && !pot.clue2Day && M.day>pot.clue1Day && rnd()<POT_HINT2_PROB){
@@ -1759,7 +1881,7 @@ function recordSale(m, sat, c, isFav){
   let lv=false;
   while (m.xp>=m.xpNext){ m.xp-=m.xpNext; m.level++; m.xpNext=Math.round(m.xpNext*1.35+6); m.pop=clamp(m.pop+3,0,100); lv=true; }
   if (lv){
-    if (c) spawnPopup(c.x+(rnd()-0.5)*0.4, c.y, `${m.name} Lv.${m.level} · 인기↑`, '#E8C36D', 2.6, 'text', 'hall', 'star');
+    if (c) spawnPopup(c.x+(rnd()-0.5)*0.4, c.y, `${m.name} Lv.${m.level} · 인기↑`, '#E8C36D', 2.6, 'text', 'hall', 'star', 'c'+c.id);
     addLog(`📈 ${m.name} Lv.${m.level} 달성 — 인기↑ (인지도 ${Math.round(m.pop)})`, 'grow');
     addHighlight(`${m.name} Lv.${m.level} · 인기↑`);
     chime('menu');
@@ -1787,10 +1909,10 @@ function updateMajorAfterServe(c, sat){
   pot.met=true;
   if (firstTime){
     pot.discoveredDay=M.day; pot.clue1Day=M.day; pot.isNew=true;
-    addLog(`NEW ${def.name} 님 첫 방문! "${def.intro}"`, 'reg');
+    addLog(`NEW 손님 — ${def.name} 첫 방문! "${def.intro}"`, 'newguest');
     addHighlight(`${def.name} 첫 방문`);
     pushHint(c, def.clue1, 1);
-    spawnPopup(c.x+0.1, c.y-1.2, 'NEW!', '#E8C36D', 3.2, 'text', 'hall', 'star');
+    spawnPopup(c.x+0.1, c.y-1.2, 'NEW!', '#E8C36D', 3.2, 'text', 'hall', 'star', 'c'+c.id);
     chime('reg');
   }
   pot.visits=(pot.visits||0)+1; pot.servedVisits=(pot.servedVisits||0)+1; pot.satN=(pot.satN||0)+1;
@@ -1865,9 +1987,9 @@ function finishMeal(c){
   M.cumul.revenue+=c.total; M.cumul.served++; M.cumul.visits++; M.cumul.satSum+=sat; M.cumul.satN++; M.cumul.satAvg=Math.round(M.cumul.satSum/M.cumul.satN);
   M.cumul.recentSat = (M.cumul.recentSat==null?55:M.cumul.recentSat)*0.86 + sat*0.14;
   if (sat>=68){ c.bubble='happy'; c.bubbleT=2.8; }
-  else if (sat<48){ c.bubble='angry'; c.bubbleT=2.8; spawnPopup(c.x-0.05, c.y-0.9, `불만 ${sat}`, '#D56A5C', 2.2, 'text', 'hall', 'angry'); }
+  else if (sat<48){ c.bubble='angry'; c.bubbleT=2.8; spawnPopup(c.x-0.05, c.y-0.9, `불만 ${sat}`, '#D56A5C', 2.2, 'text', 'hall', 'angry', 'c'+c.id); }
   else { c.bubble=null; c.bubbleT=0; }
-  spawnPopup(c.x+0.15, c.y+0.15, '+'+won(c.total), '#E8C36D', 2.8, 'money', 'hall', 'coin');
+  spawnPopup(c.x+0.15, c.y+0.15, '+'+won(c.total), '#E8C36D', 2.8, 'money', 'hall', 'coin', 'c'+c.id);
   if (sat>=68){
     if (c.potIdx!=null) speak('c'+c.id, c.x, c.y, REG_LINES[c.id%REG_LINES.length]);
     else if (c.id%3===0) speak('c'+c.id, c.x, c.y, THANKS_LINES[c.id%THANKS_LINES.length]);
@@ -1901,7 +2023,7 @@ function updateStaffActors(gdt){
   const hasKitchen=S.staff.some(s=>isWorking(s)&&s.role==='kitchen');
   const hasHall=S.staff.some(s=>isWorking(s)&&s.role==='hall');
   const hasReg=S.staff.some(s=>isWorking(s)&&s.role==='register');
-  if (!hasKitchen && RT.tickets.some(t=>t.state==='queued')) warnOnce('nokitchen', '⚠️ 주방 담당이 없어요! 직원 탭에서 배치를 바꿔 보세요');
+  if (!hasKitchen && RT.tickets.some(t=>t.state==='queued')) warnOnce('nokitchen', '⚠️ 주방 담당이 없어요! 직원 탭에서 담당을 바꿔 보세요');
   if (!hasHall && RT.tickets.some(t=>t.state==='ready')) warnOnce('nohall', '⚠️ 홀 담당이 없어 음식이 서빙되지 않아요!');
   if (!hasReg && RT.queue.length>0) warnOnce('noreg', '⚠️ 계산 담당이 없어 주문이 느려요!');
 
@@ -2019,9 +2141,9 @@ function scheduleCrisisForDay(){
     const pool=CRISIS_DEFS.filter(c=>recent.indexOf(c.id)<0);
     const def=pool[Math.floor(rnd()*pool.length)%pool.length] || CRISIS_DEFS[0];
     M.crisis={ id:def.id, noticeDay:M.day, eventDay:M.crisisNextDay, resolved:false };
-    addLog('위기 예고 — '+def.name+': '+def.notice+' ('+M.crisisNextDay+'일차 발생)', 'warn');
+    addLog('위기 예고 — '+def.name+': '+def.notice+' ('+fmtDay(M.crisisNextDay)+' 발생)', 'crisis');
     addHighlight('위기 예고: '+def.name);
-    showBanner('위기 예고: '+def.name+' — '+M.crisisNextDay+'일차', 4200);
+    showBanner('위기 예고: '+def.name+' — '+fmtDay(M.crisisNextDay), 4200);
     chime('tick');
   }
   if (M.crisis && !M.crisis.resolved && M.day >= M.crisis.eventDay){
@@ -2043,8 +2165,8 @@ function startDay(){
     rd.rndDays=(rd.rndDays||0)+1;
     if (rd.rndDays % RND_SENSE_GROW_DAYS === 0 && rd.stats.sense<STAT_CAP){
       statAdd(rd, 'sense', RND_SENSE_GAIN);
-      addLog('🌱 '+rd.name+' R&D 근무 '+rd.rndDays+'일 — 센스 +'+RND_SENSE_GAIN+' ('+rd.stats.sense+')', 'grow');
-      addRecord(rd, '📈', 'R&D 누적 '+rd.rndDays+'일 — 센스 +'+RND_SENSE_GAIN+' ('+rd.stats.sense+')');
+      addLog('🌱 '+rd.name+' 연구 담당 근무 '+rd.rndDays+'일 — 센스 +'+RND_SENSE_GAIN+' ('+rd.stats.sense+')', 'grow');
+      addRecord(rd, '📈', '연구 담당 누적 '+rd.rndDays+'일 — 센스 +'+RND_SENSE_GAIN+' ('+rd.stats.sense+')');
     }
     if (rd.sig){
       const sm=menuById(rd.sig);
@@ -2243,7 +2365,7 @@ function fuseMenu(id){
   if (m.stars===2){ m.dupes-=3; m.stars=3; } else { m.dupes-=1; m.stars=2; }
   m.total = (m.stars>=3?5:m.stars>=2?2:1)+m.dupes;
   pauseForUI('중복 합성');
-  addLog(`✨ ${m.name} 합성 (${won(FUSION_COST)}) — ${'★'.repeat(m.stars)} 달성!${m.stars===2?' (1단 ★★ → 해당 갈래 2단 오픈!)':''}`, 'grow');
+  addLog(`✨ ${m.name} 합성 (${won(FUSION_COST)}) — ${'★'.repeat(m.stars)} 달성!${m.stars===2?' (기본 메뉴 ★★ → 같은 사업 방향 고급 메뉴 연구 가능!)':''}`, 'grow');
   addHighlight(`${m.name} ${'★'.repeat(m.stars)} 합성!`);
   chime('lv');
   saveAll(); refreshUI();
@@ -2257,13 +2379,13 @@ function directStrengthen(id){
   m.stars += 1;
   m.total = (m.stars>=3?5:m.stars>=2?2:1)+m.dupes;
   pauseForUI('직접 강화');
-  addLog(`⚒ ${m.name} 직접 강화 (${won(DIRECT_COST)}) — ${'★'.repeat(m.stars)} 달성!${m.stars===2?' (1단 ★★ → 해당 갈래 2단 오픈!)':''}`, 'grow');
+  addLog(`⚒ ${m.name} 직접 강화 (${won(DIRECT_COST)}) — ${'★'.repeat(m.stars)} 달성!${m.stars===2?' (기본 메뉴 ★★ → 같은 사업 방향 고급 메뉴 연구 가능!)':''}`, 'grow');
   addHighlight(`${m.name} ${'★'.repeat(m.stars)} 직접 강화!`);
   chime('lv');
   saveAll(); refreshUI();
   return true;
 }
-// ---- 3갈래 × 2단 개발 계통 ----
+// ---- 3사업 방향 × 기본/고급 메뉴 개발 계통 ----
 function branchTierMenus(attr, tier){ return MENU_DEFS.filter(d=>d.attr===attr && d.tier===tier); }
 function branchTier2Open(attr){
   return MENU_DEFS.some(d=>d.attr===attr && d.tier===1 && (menuById(d.id)||{}).unlocked && (menuById(d.id)||{stars:1}).stars>=2);
@@ -2271,22 +2393,50 @@ function branchTier2Open(attr){
 function branchTier1Stars2Count(attr){
   return MENU_DEFS.filter(d=>d.attr===attr && d.tier===1 && (menuById(d.id)||{}).unlocked && (menuById(d.id)||{stars:1}).stars>=2).length;
 }
+function ownedNormalCount(){ return S.menu.filter(m=>m.unlocked && !m.hidden).length; }
+// v0.7.1 단계별 성공률 곡선 — 보유 일반 메뉴 수 1~4: 85% → 5~9: 75% → 10~14: 65% → 15+: 55%
+function devBaseSuccess(n){ return n<=4?0.85 : n<=9?0.75 : n<=14?0.65 : 0.55; }
 // 확률표 (UI와 개발 굴림이 같은 함수를 쓴다)
 function devRates(){
   const rd=rdStaff();
   const sense=rd ? (rd.stats.sense||0) : 0;
   const senseV=sense/100;
-  const success = rd ? Math.min(0.98, 0.90 + 0.012*senseV) : 0.70;
-  const tgt=META_TARGET();
+  const ownN=ownedNormalCount();
+  const base=devBaseSuccess(ownN);
+  const senseBonus = rd ? (sense/1000)*0.15 : 0;                       // 연구 담당: +(센스/1000)×15%p (상한 95%)
+  const success = rd ? Math.min(0.95, base + senseBonus) : Math.max(0.40, base - 0.15);  // 미배치: −15%p (하한 40%)
+  const tgt=rd ? META_TARGET() : null;
   const bp={F:100/3, L:100/3, P:100/3};
   if (rd && tgt){
     const p=Math.min(45, 33.3 + (sense/1000)*12);
     bp[tgt]=p; const rest=(100-p)/2; for (const k of BRANCH_KEYS) if (k!==tgt) bp[k]=rest;
   }
   const pTier2 = rd ? Math.min(40, 30 + (sense/1000)*10) : 30;
-  return { hasRd:!!rd, rd, sense, success, bp, pTier2, tgt, hiddenBoost: rd ? (0.005+0.0045*senseV+0.003*Math.max(0,(rd.rndDays||0)-14)) : 0 };
+  return { hasRd:!!rd, rd, sense, success, base, ownN, senseBonus, pTier2, bp, tgt, hiddenBoost: rd ? (0.005+0.0045*senseV+0.003*Math.max(0,(rd.rndDays||0)-14)) : 0 };
 }
 function META_TARGET(){ return (S&&S.meta&&S.meta.rdTarget)||null; }
+function menuFeatureNotes(m, prevOwned){
+  const notes=[];
+  const q=Math.round(effQuality(m)), pop=Math.round(m.pop), margin=effPrice(m)-effCost(m);
+  if (!prevOwned || !prevOwned.length){ notes.push('가게의 첫 메뉴예요 — 대표 메뉴로 자리 잡아요'); return notes; }
+  const bestQ=Math.max.apply(null, prevOwned.map(x=>Math.round(effQuality(x))));
+  const bestPop=Math.max.apply(null, prevOwned.map(x=>Math.round(x.pop)));
+  const bestMargin=Math.max.apply(null, prevOwned.map(x=>effPrice(x)-effCost(x)));
+  const minCook=Math.min.apply(null, prevOwned.map(x=>effCook(x)));
+  if (q>bestQ) notes.push('기존 최고 품질 '+bestQ+'보다 +'+(q-bestQ));
+  if (pop>bestPop) notes.push('기존 최고 인기 '+bestPop+'보다 +'+(pop-bestPop));
+  if (margin>bestMargin) notes.push('메뉴당 수익 '+won(margin)+' — 기존 최고 '+won(bestMargin)+'보다 +'+won(margin-bestMargin));
+  if (effCook(m)<minCook) notes.push('조리 '+effCook(m)+'분 — 기존 최단 '+minCook+'분보다 빠름');
+  if (!notes.length){
+    const aq=Math.round(mean(prevOwned.map(x=>Math.round(effQuality(x)))));
+    const ap=Math.round(mean(prevOwned.map(x=>Math.round(x.pop))));
+    notes.push('기존 평균(품질 '+aq+' · 인기 '+ap+') 대비 품질 '+q+' · 인기 '+pop);
+  }
+  if (m.attr==='F') notes.push('프랜차이즈 — 지점 확장에 힘이 돼요');
+  else if (m.attr==='L') notes.push('동네 맛집 — 단골과 입소문에 강해요');
+  else notes.push('고급 — 높은 객단가로 고급 평판을 쌓아요');
+  return notes;
+}
 function developMenu(){
   const M=S.meta;
   if (M.devDay===M.day){ showBanner('오늘은 이미 메뉴를 개발했어요 — 내일 다시', 2600); return { ok:false, reason:'done' }; }
@@ -2298,70 +2448,58 @@ function developMenu(){
   const rates=devRates();
   const T=M.today;
   const bonus = (T.devBonus||0);
-  const pSucc = clamp(rates.success + bonus, 0, 0.98);
+  const pSucc = Math.min(0.95, rates.success + bonus);
   const roll = rnd();
   pauseForUI('메뉴 개발');
   if (roll >= pSucc){
-    addLog(`🧑‍🍳 메뉴 개발 실패 (${won(cost)}) — 오늘은 새로운 맛을 찾지 못했어요`, 'info');
     addHighlight('메뉴 개발 실패');
     chime('tick'); saveAll(); refreshUI();
-    return { ok:false, reason:'fail' };
+    return { ok:false, reason:'fail', pSucc, roll, ownN:rates.ownN, base:rates.base, hasRd:rates.hasRd, rdName:rates.rd?rates.rd.name:null, rdSense:rates.sense, success:rates.success, free, cost };
   }
-  // 1) 갈래 선택 (목표 갈래 약한 보정)
+  // 1) 사업 방향 선택 (집중할 사업 방향 약한 상승)
   const rr=rnd()*100; let attr=BRANCH_KEYS[2];
   let acc=0; for (const k of BRANCH_KEYS){ acc+=rates.bp[k]; if (rr<acc){ attr=k; break; } }
-  // 2) 단 선택: 2단이 열린 갈래면 1단 70~60% / 2단 30~40% (센스 보정)
+  // 2) 기본/고급 메뉴 선택: 고급 메뉴가 열린 사업 방향이면 기본 60~70% / 고급 30~40% (센스 보정)
   const open=branchTier2Open(attr);
   const tier = (open && rnd()*100 < rates.pTier2) ? 2 : 1;
   const pool=branchTierMenus(attr, tier);
   const def=pool[Math.floor(rnd()*pool.length)%pool.length];
   const m=menuById(def.id);
+  const prevOwned=S.menu.filter(x=>x.unlocked && !x.hidden && x.id!==m.id);
   let res={ ok:true, fail:false, menu:def.id, name:def.name, attr, tier, isNew:false, dupes:0 };
   if (!m.unlocked){
     m.unlocked=true; m.stars=1; m.dupes=0; m.total=1; m.isNew=true;
     const qb = rates.hasRd ? Math.round(0.5*(rates.sense/100)) : 0;
     m.quality=Math.min(100, def.quality + qb);
     m.pop=def.pop;
-    res.isNew=true;
-    addLog(`✨ 신메뉴 개발 성공! ${m.name} (${BRANCHES[attr].name} ${tier}단)${qb?` — 품질 +${qb}`:''}${free?' · 비수기 무료 개발':''}`, 'grow');
+    res={ ok:true, isNew:true, menu:def.id, name:m.name, attr, tier, quality:Math.round(effQuality(m)), pop:Math.round(m.pop), price:effPrice(m), cost:effCost(m), qb, free,
+      features:menuFeatureNotes(m, prevOwned) };
+    addLog(`✨ 신메뉴 개발 성공! ${m.name} (${BRANCHES[attr].name} · ${tier===2?'고급 메뉴':'기본 메뉴'})${qb?` — 품질 +${qb}`:''}${free?' · 비수기 무료 개발':''}`, 'develop');
     addHighlight(`신메뉴: ${m.name}!`);
     chime('lv');
   } else {
     m.dupes=(m.dupes||0)+1; m.total=(m.total||1)+1;
-    res.dupes=m.dupes;
-    addLog(`🧑‍🍳 메뉴 개발 — ${m.name} 중복 획득 (보유 ${m.total}개 · 합성 재료 +1)`, 'grow');
+    const need=nextStarNeed(m);
+    res={ ok:true, isNew:false, menu:def.id, name:m.name, attr, tier, dupes:m.dupes, total:m.total, stars:m.stars,
+      need:need.need, nextLabel:(m.stars>=3?'★★★ MAX':(m.stars===1?'★★':'★★★')), max:!!need.max && need.need===0 };
     addHighlight(`${m.name} 중복 +1 (보유 ${m.total}개)`);
     chime('buy');
   }
   saveAll(); refreshUI();
   return res;
 }
-// ---- 히든 시그니처 해금 ----
+// ---- 특별 레시피 발견 ----
 function unlockHiddenSig(st, sm){
   const def=menuDefById(sm.id)||{};
   sm.unlocked=true; sm.stars=1; sm.dupes=0; sm.total=1; sm.isNew=true;
   const sv0=(st.stats.sense||0)/100;
   sm.quality=Math.min(90, (def.quality||50) + Math.round(sv0));
   sm.pop=def.pop||4;
-  addLog(`✨ 특별 레시피 해금! ${st.name} 님의 '${sm.name}' — ??? 가 공개됐어요!`, 'grow');
-  addHighlight(`특별 레시피 해금: ${sm.name}`);
-  showBanner(`✨ 특별 레시피 해금! ${sm.name}`, 4200);
+  addLog(`✨ 특별 레시피 발견! ${st.name} 님의 '${sm.name}' — 새 메뉴가 메뉴판에 올라왔어요!`, 'develop');
+  addHighlight(`특별 레시피 발견: ${sm.name}`);
+  showBanner(`✨ 특별 레시피 발견! ${sm.name}`, 4200);
   chime('lv'); saveAll();
   return sm;
-}
-function toggleRd(staffId){
-  const M=S.meta;
-  if (M.rdStaffId===staffId){
-    const st=staffById(staffId); M.rdStaffId=null;
-    addLog(`(R&D) ${st?st.name:''} 님을 개발실에서 뺐어요 — 누적 R&D 근무일은 그대로 보존돼요`, 'info');
-    chime('tick'); saveAll(); refreshUI(); return true;
-  }
-  if (S.staff.length < 4){ showBanner('R&D(개발실)는 직원이 4명 이상일 때 열려요', 2800); chime('tick'); return false; }
-  const st=staffById(staffId); if (!st) return false;
-  const prev=staffById(M.rdStaffId);
-  M.rdStaffId=staffId;
-  addLog(`🧪 ${st.name} 님을 R&D에 배치 — 센스 ${st.stats.sense} · 누적 R&D ${(st.rndDays||0)}일${prev?` (${prev.name} 님 누적 ${prev.rndDays||0}일 보존)`:''}`, 'info');
-  chime('tick'); saveAll(); refreshUI(); return true;
 }
 function setRdTarget(key){
   const M=S.meta;
@@ -2369,7 +2507,70 @@ function setRdTarget(key){
   chime('tick'); saveAll(); refreshUI();
 }
 
-// ---- 채용 (3채널 · 채널별 출발 스탯 1~1000 · ★ 잠재 적성과 독립 롤) ----
+// ---- v0.7.1 직원 배치: 홀 / 주방 / 계산 / 연구 담당 4버튼 한 줄 전담 (1층 3칸 + 연구실 1칸 = 배치 4명 + 예비 슬롯) ----
+function toReserve(staffId){
+  const st=staffById(staffId); if (!st) return false;
+  if (st.assignedFloor===0 && !isRd(st)) return false;
+  if (!isRd(st) && reserveStaff().length >= reserveCapOf()){ showBanner('예비 자리가 가득 찼어요 (예비 '+reserveStaff().length+'/'+reserveCapOf()+')', 2800); chime('tick'); return false; }
+  if (isRd(st)){
+    if (reserveStaff().length >= reserveCapOf()){ showBanner('예비 자리가 가득 찼어요 (예비 '+reserveStaff().length+'/'+reserveCapOf()+')', 2800); chime('tick'); return false; }
+    S.meta.rdStaffId=null;
+  }
+  cancelStaffJob(st);
+  st.assignedFloor=0;
+  const a=RT.st[st.id]; if (a){ a.job=null; a.carry=false; a.state='rest'; }
+  pauseForUI('배치 변경');
+  showBanner(st.name+' 님을 예비로 — 연구 담당 누적 '+(st.rndDays||0)+'일은 그대로 남아요', 2400);
+  chime('tick'); saveAll(); refreshUI(); return true;
+}
+function setDuty(staffId, duty){
+  const st=staffById(staffId); if (!st) return false;
+  const M=S.meta, t=tierDef();
+  if (duty==='reserve') return toReserve(staffId);
+  if (duty==='research'){
+    if (isRd(st)) return toReserve(staffId);
+    const prev=rdStaff();
+    if (prev && prev.id!==st.id){
+      if (reserveStaff().filter(x=>x.id!==st.id).length >= reserveCapOf()){ showBanner('예비 자리가 가득 찼어요 — '+prev.name+' 님이 예비로 갈 자리가 없어요', 2800); chime('tick'); return false; }
+      cancelStaffJob(prev); prev.assignedFloor=0;
+      const pa=RT.st[prev.id]; if (pa){ pa.job=null; pa.carry=false; pa.state='rest'; }
+    }
+    cancelStaffJob(st);
+    st.assignedFloor=1;
+    M.rdStaffId=st.id;
+    const a=RT.st[st.id]; if (a){ a.job=null; a.carry=false; a.state='rest'; }
+    pauseForUI('배치 변경');
+    showBanner(st.name+' 님을 연구 담당으로 지정'+(prev&&prev.id!==st.id?' — '+prev.name+' 님은 예비로':''), 2600);
+    chime('tick'); saveAll(); refreshUI(); return true;
+  }
+  if (ROLE_KEYS.indexOf(duty)<0) return false;
+  const cur=dutyOf(st);
+  if (cur===duty) return toReserve(staffId);        // 같은 버튼을 다시 누르면 예비
+  const cap=(t.staffCap&&t.staffCap[duty])||1;
+  const same=assignedStaff().filter(s=>s.role===duty && s.id!==st.id);
+  let out=null;
+  if (same.length>=cap){
+    if (reserveStaff().filter(x=>x.id!==st.id).length >= reserveCapOf()){ showBanner(ROLES[duty].name+' 담당은 '+cap+'명 · 예비 자리가 가득 찼어요', 2600); chime('tick'); return false; }
+    out=same[same.length-1];
+    cancelStaffJob(out); out.assignedFloor=0;
+    const oa=RT.st[out.id]; if (oa){ oa.job=null; oa.carry=false; oa.state='rest'; }
+  }
+  if (isRd(st)) M.rdStaffId=null;                   // 연구 담당에서 내려와 1층으로 (연구 누적일은 보존)
+  cancelStaffJob(st);
+  st.role=duty;
+  st.assignedFloor=1;
+  const h=defaultSpotFor(st); const a=RT.st[st.id];
+  if (!a){ RT.st[st.id]={ x:h.x, y:h.y, tx:h.x, ty:h.y, state:'idle', job:null, walkT:0, phase:0, carry:false }; }
+  else { a.x=h.x; a.y=h.y; a.tx=h.x; a.ty=h.y; a.state='idle'; a.job=null; a.carry=false; }
+  pauseForUI('배치 변경');
+  showBanner(st.name+' 님을 '+ROLES[duty].name+' 담당으로 지정'+(out?' — '+out.name+' 님은 예비로':''), 2400);
+  chime('tick'); saveAll(); refreshUI(); return true;
+}
+function setRole(staffId, role){ return setDuty(staffId, role); }
+function toggleRd(staffId){ const st=staffById(staffId); if (!st) return false; return setDuty(staffId, isRd(st)?'reserve':'research'); }
+function toggleReserve(staffId){ const st=staffById(staffId); if (!st) return false; return st.assignedFloor===0 ? setDuty(staffId, st.role) : toReserve(staffId); }
+
+// ---- 채용 (3채널 × 랜덤 지원자 3명 · 채널별 출발 스탯 1~1000 · ★ 잠재 적성과 독립 롤 · 특별 레시피 희소) ----
 function hashRnd(seed){ let t=(seed>>>0)+0x9E3779B9; t=Math.imul(t^(t>>>16),0x85ebca6b); t=Math.imul(t^(t>>>13),0xc2b2ae35); t^=t>>>16; return (t>>>0)/4294967296; }
 function pickFrom(arr, v){ return arr[Math.floor(v*arr.length)%arr.length]; }
 function starOf(apt){ return apt>=0.88 ? 3 : apt>=0.60 ? 2 : 1; }
@@ -2385,49 +2586,52 @@ function pickUnusedName(r1, used){
 function specialTaken(){
   const set={}; for (const s of S.staff){ if (s.sig) set[s.sig]=true; } return set;
 }
-function applicantsForDay(day){
+// 채널 하나를 누르면 그 채널에서 랜덤 지원자 3명(HIRE_BATCH)이 나온다.
+// 특별 레시피 보유자는 채널당 지원자 묶음에서 pSpecial(지인 15% · 구직 25% · 헤드헌팅 40%) 확률로 최대 1명.
+function applicantsForChannel(chId, day, salt){
+  const ch=HIRE_CHANNELS.find(c=>c.id===chId); if (!ch) return [];
+  const ci=HIRE_CHANNELS.indexOf(ch);
   const used=new Set(); for (const s of S.staff) used.add(s.name);
-  for (const sp of SPECIAL_HIRES) if (specialTaken()[sp.sig]) used.add(sp.name);
+  const taken=specialTaken();
+  const base=(((day|0)*7919 + ci*104729 + (salt|0)*15485863 + 17)>>>0);
+  const r=(k)=>hashRnd((base + k*2654435761)>>>0);
+  const sp=SPECIAL_HIRES.find(x=>x.channel===ch.id && !taken[x.sig]);
+  const hitSpecial = !!(sp && !used.has(sp.name) && r(58) < (ch.pSpecial||0.25));
+  const spSlot = hitSpecial ? (Math.floor(r(59)*HIRE_BATCH)%HIRE_BATCH) : -1;
   const out=[];
-  HIRE_CHANNELS.forEach((ch, ci)=>{
-    const base=((day|0)*7919 + ci*104729 + 17)>>>0;
-    const r=(k)=>hashRnd((base + k*2654435761)>>>0);
-    const sp=SPECIAL_HIRES.find(x=>x.channel===ch.id && !specialTaken()[x.sig]);
-    let cand=null;
-    if (sp && (day<=2 || r(58)<0.40) && !used.has(sp.name)){
-      cand={ channel:ch.id, name:sp.name, bio:sp.bio, grade:sp.grade, best:sp.role, role:sp.role, attr:sp.attr, sig:sp.sig,
+  for (let k=0;k<HIRE_BATCH;k++){
+    const K=k*100;
+    if (hitSpecial && k===spSlot){
+      const cand={ channel:ch.id, name:sp.name, bio:sp.bio, grade:sp.grade, best:sp.role, role:sp.role, attr:sp.attr, sig:sp.sig,
         apt:Object.assign({},sp.apt), stats:Object.assign({},sp.stats), look:Object.assign({},sp.look), stars:staffStars({apt:sp.apt}), special:true };
-    } else {
-      const name=pickUnusedName(r(1), used);
-      const bio=pickFrom(APPLICANT_BIOS, r(2));
-      const cr=HIRE_CHANNELS[ci]; const rr=r(3);
-      let grade = rr < cr.p3 ? 3 : rr < cr.p3+cr.p2 ? 2 : 1;
-      if (cr.guarantee2 && grade<2) grade=2;
-      const best=ROLE_KEYS[Math.floor(r(4)*3)%3];
-      const apt={};
-      ROLE_KEYS.forEach((role, ri)=>{
-        if (role===best){
-          apt[role] = grade===3 ? 0.89 + r(5)*0.09 : grade===2 ? 0.64 + r(6)*0.17 : 0.40 + r(7)*0.15;
-        } else {
-          apt[role] = 0.30 + r(8+ri)*0.23;
-          if (grade===3 && r(20+ri)<0.25) apt[role]=0.64 + r(30+ri)*0.15;
-        }
-      });
-      // ★ 잠재 적성과 독립 — 현재 능력치(1~1000)는 채널 대역에서 굴린다
-      const chRange=[0,0,0,0].map((_,i)=>Math.round(cr.statMin + r(40+i)*(cr.statMax-cr.statMin)));
-      const stats={ stamina:chRange[0], speed:chRange[1], sense:chRange[2], charm:chRange[3] };
-      const look={ skin:pickFrom(SKIN_TONES,r(50)), hair:pickFrom(HAIR_COLORS,r(51)), hairStyle:pickFrom(HAIR_STYLES,r(52)), shirt:'#F5EBDD' };
-      cand={ channel:ch.id, name, bio, grade, best, role:best, attr:(best==='kitchen'?'F':best==='hall'?'L':'P'), sig:null, apt, stats, look, stars:staffStars({apt}), special:false };
+      used.add(cand.name); out.push(cand); continue;
     }
-    used.add(cand.name);
-    out.push(cand);
-  });
+    const name=pickUnusedName(r(1+K), used);
+    const bio=pickFrom(APPLICANT_BIOS, r(2+K));
+    const rr=r(3+K);
+    let grade = rr < ch.p3 ? 3 : rr < ch.p3+ch.p2 ? 2 : 1;
+    if (ch.guarantee2 && grade<2) grade=2;
+    const best=ROLE_KEYS[Math.floor(r(4+K)*3)%3];
+    const apt={};
+    ROLE_KEYS.forEach((role, ri)=>{
+      if (role===best){
+        apt[role] = grade===3 ? 0.89 + r(5+K)*0.09 : grade===2 ? 0.64 + r(6+K)*0.17 : 0.40 + r(7+K)*0.15;
+      } else {
+        apt[role] = 0.30 + r(8+ri+K)*0.23;
+        if (grade===3 && r(20+ri+K)<0.25) apt[role]=0.64 + r(30+ri+K)*0.15;
+      }
+    });
+    // ★ 잠재 적성과 독립 — 현재 능력치(1~1000)는 채널 대역에서 굴린다
+    const chRange=[0,0,0,0].map((_,i)=>Math.round(ch.statMin + r(40+i+K)*(ch.statMax-ch.statMin)));
+    const stats={ stamina:chRange[0], speed:chRange[1], sense:chRange[2], charm:chRange[3] };
+    const look={ skin:pickFrom(SKIN_TONES,r(50+K)), hair:pickFrom(HAIR_COLORS,r(51+K)), hairStyle:pickFrom(HAIR_STYLES,r(52+K)), shirt:'#F5EBDD' };
+    const cand={ channel:ch.id, name, bio, grade, best, role:best, attr:(best==='kitchen'?'F':best==='hall'?'L':'P'), sig:null, apt, stats, look, stars:staffStars({apt}), special:false };
+    used.add(cand.name); out.push(cand);
+  }
   return out;
 }
-function applicantFor(ch, day){
-  const ci=HIRE_CHANNELS.findIndex(c=>c.id===ch); if (ci<0) return null;
-  return applicantsForDay(day)[ci];
-}
+function applicantsForDay(day){ return HIRE_CHANNELS.map(ch=>applicantsForChannel(ch.id, day, 0)); }
+function applicantFor(ch, day){ const ci=HIRE_CHANNELS.findIndex(c=>c.id===ch); if (ci<0) return null; return applicantsForDay(day)[ci][0]; }
 function roleVacancy(){
   const cap=tierDef().staffCap;
   for (const r of ROLE_KEYS){ const n=assignedStaff().filter(s=>s.role===r).length; if (n < (cap[r]||1)) return r; }
@@ -2442,32 +2646,47 @@ function cancelStaffJob(st){
     a.job=null; a.carry=false;
   }
 }
-function hireChannel(ch){
+function openHireChannel(ch){
+  if (S.meta.hireDay===S.meta.day){ showBanner('오늘은 이미 채용했어요 — 내일 10:00에 다시', 3000); return false; }
+  if (S.staff.length >= staffCapTotal()){ const t=tierDef(); showBanner(t.label+' 정원 '+staffCapTotal()+'명(배치 '+t.staffTotal+' + 예비 '+reserveCapOf()+')이 가득 찼어요 — 한 명 해고한 뒤 채용하세요', 3400); return false; }
+  const cr=HIRE_CHANNELS.find(c=>c.id===ch); if (!cr) return false;
+  if (S.meta.cash < cr.cost){ showBanner('현금이 부족해요 — '+won(cr.cost)+' 필요', 2600); return false; }
+  UI.hireChannelOpen=ch;
+  UI.hireBatch=applicantsForChannel(ch, S.meta.day, 0);
+  renderPopup();
+  return true;
+}
+function closeHireChannel(){ UI.hireChannelOpen=null; UI.hireBatch=null; renderPopup(); }
+function hireCandidate(ch, idx){
   const cr=HIRE_CHANNELS.find(c=>c.id===ch); if (!cr) return false;
   if (S.meta.hireDay===S.meta.day){ showBanner('오늘은 이미 채용했어요 — 내일 10:00에 다시', 3000); return false; }
-  const t=tierDef();
-  const capTotal=staffCapTotal();
-  if (S.staff.length >= capTotal){ showBanner(t.label+' 정원 '+capTotal+'명(배치 '+t.staffTotal+' + 예비 '+reserveCapOf()+')이 가득 찼어요 — 한 명 해고한 뒤 채용하세요', 3400); return false; }
+  const t=tierDef(); const capTotal=staffCapTotal();
+  if (S.staff.length >= capTotal){ showBanner(t.label+' 정원 '+capTotal+'명(1층·연구 담당 '+t.staffTotal+' + 예비 '+reserveCapOf()+')이 가득 찼어요 — 한 명 해고한 뒤 채용하세요', 3400); return false; }
   if (S.meta.cash < cr.cost){ showBanner('현금이 부족해요 — '+won(cr.cost)+' 필요', 2600); return false; }
+  if (UI.hireChannelOpen!==ch || !UI.hireBatch) return false;
+  const cand=UI.hireBatch[idx]; if (!cand) return false;
   const role=roleVacancy();
-  const isReserve = !role;
-  if (isReserve && reserveStaff().length >= reserveCapOf()){ showBanner('예비 슬롯이 가득 찼어요 (예비 '+reserveCapOf()+'/'+reserveCapOf()+')', 3000); return false; }
-  const cand=applicantFor(ch, S.meta.day); if (!cand) return false;
+  const toResearch = !role && !rdStaff();
+  const isReserve = !role && !toResearch;
+  if (isReserve && reserveStaff().length >= reserveCapOf()){ showBanner('예비 자리가 가득 찼어요 (예비 '+reserveCapOf()+'/'+reserveCapOf()+')', 3000); return false; }
   const hireRole = role || cand.best || 'hall';
   S.meta.cash -= cr.cost; S.meta.hireDay=S.meta.day; S.meta.hireSeq=(S.meta.hireSeq||0)+1;
   const st=mkStaff({ id:'h'+(S.meta.hireSeq), name:cand.name, bio:cand.bio, role:hireRole, channel:cr.id, attr:cand.attr, sig:cand.sig, prof:cand.role===hireRole? (SPECIAL_HIRES.find(x=>x.sig===cand.sig)||{}).prof : undefined, look:cand.look, stats:cand.stats, apt:cand.apt, assignedFloor:isReserve?0:1 });
-  st.record.push({ d:S.meta.day, icon:'staff', text:S.meta.day+'일차 입사 ('+cr.name+') — '+(isReserve?'예비 대기':ROLES[hireRole].name+' 배치')+(cand.sig?' · 특별 레시피 보유':'') });
+  const dutyLabel = toResearch ? '연구 담당' : (isReserve?'예비 대기':ROLES[hireRole].name+' 담당');
+  st.record.push({ d:S.meta.day, icon:'staff', text:fmtDay(S.meta.day)+' 입사 ('+cr.name+') — '+dutyLabel+(cand.sig?' · 특별 레시피 보유':'') });
   S.staff.push(st);
+  if (toResearch) S.meta.rdStaffId=st.id;
   const h=defaultSpotFor(st);
-  RT.st[st.id]={ x:h.x, y:h.y, tx:h.x, ty:h.y, state:isReserve?'rest':'idle', job:null, walkT:0, phase:0, carry:false };
-  const ss=staffStars(st);
+  RT.st[st.id]={ x:h.x, y:h.y, tx:h.x, ty:h.y, state:(isReserve||toResearch)?'rest':'idle', job:null, walkT:0, phase:0, carry:false };
   pauseForUI('직원 채용');
-  addLog(st.name+' 님 채용 ('+cr.name+' '+won(cr.cost)+') — '+(isReserve?('예비 슬롯 배치 · 하루 인건비 '+won(reserveWagePer())):(ROLES[hireRole].name+' 배치'))+' · 적성 주방 '+starStars(ss.kitchen)+' · 홀 '+starStars(ss.hall)+' · 계산 '+starStars(ss.register)+(cand.sig?' · 특별 레시피 보유':''), 'grow');
-  showBanner('채용 완료! '+st.name+(isReserve?' — 예비 대기':' — '+ROLES[hireRole].name+' 배치')+(cand.sig?' · 특별 레시피 보유':''), 4200);
+  showBanner('채용 완료! '+st.name+' — '+dutyLabel+' · '+cr.name+' '+won(cr.cost)+(cand.sig?' · 특별 레시피 보유':''), 4200);
   chime('buy');
-  UI.openStaff=st.id; UI.fireArmed=null;
+  UI.openStaff=st.id; UI.fireArmed=null; UI.hireChannelOpen=null; UI.hireBatch=null;
   saveAll(); refreshUI();
   return true;
+}
+function hireChannel(ch){ // (구버전 호환: 채널 열기 → 첫 지원자 자동 채용 아님, 채널 열기만)
+  return openHireChannel(ch);
 }
 function fireStaff(staffId){
   if (S.staff.length<=1){ showBanner('마지막 1명은 해고할 수 없어요', 2600); return false; }
@@ -2482,55 +2701,12 @@ function fireStaff(staffId){
   if (UI.openStaff===staffId) UI.openStaff=null;
   UI.fireArmed=null;
   pauseForUI('직원 해고');
-  addLog(st.name+' 님 해고 — 퇴직금 '+won(sev)+' 지급 (Lv.'+st.level+') · 하루 인건비 '+won(wageOf(st))+' 절약'+(st.sig?' · 미해금 특별 레시피도 함께 제외':'')+'', 'info');
+  showBanner(st.name+' 님 해고 — 퇴직금 '+won(sev)+' 지급 (Lv.'+st.level+') · 하루 직원 급여 '+won(wageOf(st))+' 절약', 3200);
   chime('tick');
   saveAll(); refreshUI(); updatePaused();
   return true;
 }
-function setRole(staffId, role){
-  const st=staffById(staffId); if (!st || st.role===role || !ROLES[role]) return;
-  const oldName=ROLES[st.role].name;
-  if (!onFloor(st)){
-    st.role=role;
-    pauseForUI('배치 변경');
-    addLog(st.name+' 예비 직무 변경: '+oldName+' → '+ROLES[role].name, 'info');
-    chime('tick'); saveAll(); refreshUI(); return;
-  }
-  const cap=tierDef().staffCap[role]||1;
-  const n=assignedStaff().filter(s=>s.role===role && s.id!==staffId).length;
-  if (n>=cap){ showBanner(ROLES[role].name+' 담당은 '+cap+'명까지 배치할 수 있어요 (1층 · 홀1·주방1·계산1)', 3200); chime('tick'); return; }
-  cancelStaffJob(st);
-  const a=RT.st[st.id]; if (a) a.state='idle';
-  st.role=role;
-  pauseForUI('배치 변경');
-  addLog(`🔄 ${st.name} 배치 변경: ${oldName} → ${ROLES[role].name} (무료)`, 'info');
-  chime('tick');
-  saveAll(); refreshUI();
-}
-function toggleReserve(staffId){
-  const st=staffById(staffId); if (!st) return false;
-  const t=tierDef();
-  if (onFloor(st)){
-    if (reserveStaff().length >= reserveCapOf()){ showBanner('예비 슬롯이 가득 찼어요 (예비 '+reserveStaff().length+'/'+reserveCapOf()+')', 2800); chime('tick'); return false; }
-    cancelStaffJob(st);
-    st.assignedFloor=0;
-    const a=RT.st[st.id]; if (a){ a.job=null; a.carry=false; a.state='rest'; }
-    pauseForUI('배치 변경');
-    addLog(st.name+' 님을 예비로 내렸어요 — 1층 '+ROLES[st.role].name+' 자리가 비었어요 (예비 인건비 '+won(reserveWagePer())+'/일)', 'info');
-    chime('tick'); saveAll(); refreshUI(); return true;
-  }
-  const cap=t.staffCap[st.role]||1;
-  const sameRole=assignedStaff().filter(s=>s.role===st.role);
-  const out=(sameRole.length>=cap)? sameRole[sameRole.length-1] : null;
-  if (out){ cancelStaffJob(out); out.assignedFloor=0; const oa=RT.st[out.id]; if (oa){ oa.job=null; oa.carry=false; oa.state='rest'; } }
-  st.assignedFloor=1;
-  const h=defaultSpotFor(st); const a=RT.st[st.id];
-  if (!a){ RT.st[st.id]={ x:h.x, y:h.y, tx:h.x, ty:h.y, state:'idle', job:null, walkT:0, phase:0, carry:false }; }
-  else { a.x=h.x; a.y=h.y; a.tx=h.x; a.ty=h.y; a.state='idle'; a.job=null; a.carry=false; }
-  pauseForUI('배치 변경');
-  addLog(st.name+' 님을 1층 '+ROLES[st.role].name+'에 투입'+(out?' — '+out.name+' 님은 예비 대기로 교대':''), 'info');
-  chime('tick'); saveAll(); refreshUI(); return true;
-}
+
 
 // ---- 프랜차이즈 지점 ----
 function branchUnit(){
@@ -2561,7 +2737,7 @@ function branchEligible(idx){
   const nF=S.menu.filter(m=>m.unlocked && m.attr==='F').length;
   const hasFB=S.menu.some(m=>m.unlocked && m.attr==='F' && m.kind==='burger');
   const reasons=[];
-  if (M.day < BRANCH_FROM_DAY[idx]) reasons.push('D'+BRANCH_FROM_DAY[idx]+' 이후');
+  if (M.day < BRANCH_FROM_DAY[idx]) reasons.push(fmtDay(BRANCH_FROM_DAY[idx])+' 이후');
   if (!hasFB || nF < BRANCH_MIN_MENUS[idx]) reasons.push('F 메뉴 '+BRANCH_MIN_MENUS[idx]+'종 보유 ('+nF+'/'+BRANCH_MIN_MENUS[idx]+')');
   const need=BRANCH_COSTS[idx]+BRANCH_RESERVE;
   if ((M.cash||0) < need) reasons.push('여유 현금 '+won(need)+' 이상');
@@ -2573,7 +2749,7 @@ function openBranch(idx){
   M.cash -= BRANCH_COSTS[idx];
   M.branches.push({ index:idx, day:M.day, openCost:BRANCH_COSTS[idx] });
   pauseForUI('지점 개설');
-  addLog(`🏪 프랜차이즈 ${idx+2}호점 개설! (${won(BRANCH_COSTS[idx])}) — 관리비 ${won(BRANCH_MGMT_FEE)} + 점장 ${won(BRANCH_MGR_WAGE)}/일`, 'grow');
+  addLog(`🏪 프랜차이즈 ${idx+2}호점 개설! (${won(BRANCH_COSTS[idx])}) — 관리비 ${won(BRANCH_MGMT_FEE)} + 점장 ${won(BRANCH_MGR_WAGE)}/일`, 'branch');
   addHighlight(`${idx+2}호점 개설!`);
   showBanner(`프랜차이즈 ${idx+2}호점 개설!`, 3800);
   chime('lv'); saveAll(); refreshUI();
@@ -2621,7 +2797,7 @@ function chooseCrisis(key){
   }
   M.crisis.resolved=true; M.crisis.choice=key;
   M.crisisHistory.push(M.crisis.id);
-  addLog(`🛡 위기 대응 — ${def.name}: '${ch.label}' 선택 (${BRANCHES[key].name} 평판 +${ch.rep||8}${ch.cost?' · ₩'+Math.round(ch.cost).toLocaleString('ko-KR'):''})`, 'grow');
+  addLog(`🛡 위기 대응 — ${def.name}: '${ch.label}' 선택 (${BRANCHES[key].name} 평판 +${ch.rep||8}${ch.cost?' · ₩'+Math.round(ch.cost).toLocaleString('ko-KR'):''})`, 'crisis');
   addHighlight(`위기 대응: ${BRANCHES[key].name} 평판 +${ch.rep||8}`);
   showBanner(`위기 대응 완료 — ${BRANCHES[key].name} 평판 +${ch.rep||8}`, 3600);
   M.crisis=null;
@@ -2715,7 +2891,7 @@ function closeDay(){
   if (M.cash < 0){
     if (!M.rescueUsed){
       M.rescueUsed=true; M.graceUntil=M.day+7; M.cash += 300000; rescue=true;
-      addLog('🆘 1차 경고 — 현금 바닥! 긴급 유예 대출 ₩300,000 지급 (7일 안에 회복하세요)', 'warn');
+      addLog('🆘 1차 경고 — 현금 바닥! 긴급 유예 대출 ₩300,000 지급 (7일 안에 회복하세요)', 'rescue');
       showBanner('긴급 유예 — ₩300,000 대출 지급 · 7일 안에 회복하세요', 4600);
     } else {
       M.ending={ kind:'bankrupt', day:M.day, final:activeRegulars(), peak:M.peakRegulars||0 };
@@ -2724,13 +2900,14 @@ function closeDay(){
   if (!M.ending && M.day>=120){
     M.ending={ kind:classifyIdleEnding(), day:M.day, final:activeRegulars(), peak:M.peakRegulars||0 };
   }
+  if (M.ending){ const ed=ENDING_DEFS[M.ending.kind]||{}; addLog('🏁 엔딩 — '+(ed.title||M.ending.kind)+': '+(ed.sub||''), 'ending'); }
   const ident=identity(); const rep=repFromIdentity(ident);
   if (lapsesToday) addHighlight('단골 이탈 '+lapsesToday+'명');
   const highlights=T.highlights.slice(0,8);
   if (!highlights.length) highlights.push('오늘은 조용히 지나간 하루였다');
   const summary={ day:M.day, year:info.year, season:info.season, seasonName:info.seasonName, seasonIcon:info.seasonIcon, dayInSeason:info.dayInSeason,
     revenue, cost, wage, rent, branchProfit, fixed:rent, profit, served, missed, orders:T.orders, avgSpend, avgSat, satN:T.satN, tier:td.tier, tierLabel:td.label, wagePer:td.wage,
-    wageAssigned:wageFloor, wageReserve:wageRes, wageRd:wageRd, wageReservePer:reserveWagePer(), placedN:assignedStaff().length, reserveN:reserveStaff().length,
+    wageAssigned:wageFloor, wageReserve:wageRes, wageRd:wageRd, wageReservePer:reserveWagePer(), placedN:assignedStaff().length, researchN:rd?1:0, reserveN:reserveStaff().length,
     rdName:rd?rd.name:null, branches:M.branches.length, rescue,
     menuSold:Object.assign({},T.menuSold), menuRevenue:Object.assign({},T.menuRevenue),
     highlights, identity:ident, line:rep.line, rep:Object.assign({},rep), formula:T.formula, cashAfter:M.cash,
@@ -3240,8 +3417,9 @@ function drawFloaters(){
     const iw=p.icon?iconW(p.icon)*PX_SCALE:0, tw=p.text?p.text.length*7:0;
     const w=Math.max(24, iw+8+tw);
     const x=clamp(sp.x, w/2+5, VIEW_W-w/2-5);
-    items.push({ src:'popup', ref:'p'+p.id, icon:p.icon||null, text:p.text, color:p.color, kind:p.kind, x, y:floatY, alpha, w:tw+iw+8, h:18, order:0 });
+    items.push({ src:'popup', ref:p.ref||('p'+p.id), icon:p.icon||null, text:p.text, color:p.color, kind:p.kind, x, y:floatY, alpha, w:tw+iw+8, h:18, order:0, at:p.at||0 });
   }
+  const nowSec=performance.now()/1000;
   const used=new Set(RT.speech.map(s=>s.ref));
   for (const b of pendingBubbles){
     if (used.has(b.ref)) continue;
@@ -3249,7 +3427,7 @@ function drawFloaters(){
     const iw=iconW(b.icon)*PX_SCALE, ih=iconH(b.icon)*PX_SCALE;
     const w=Math.max(21, iw+8), h=Math.max(19, ih+7);
     const cx=clamp(sb.x, w/2+4, VIEW_W-w/2-4), cy=sb.y - h/2 + 3;
-    items.push({ src:'bubble', ref:b.ref, icon:b.icon, x:cx, y:cy, alpha:1, w, h, order:1 });
+    items.push({ src:'bubble', ref:b.ref, icon:b.icon, x:cx, y:cy, alpha:1, w, h, order:1, at:nowSec });
   }
   for (const s of RT.speech){
     if ((s.zone||'hall')!==zone) continue;
@@ -3262,13 +3440,28 @@ function drawFloaters(){
     const w=Math.max(32, tw+12), h=19;
     const cx=clamp(sb.x, w/2+6, VIEW_W-w/2-6);
     const cy=sb.y - h/2 - 2 - k*5;
-    items.push({ src:'speech', ref:s.ref, text:s.text, x:cx, y:cy, alpha, w, h, order:2 });
+    items.push({ src:'speech', ref:s.ref, text:s.text, x:cx, y:cy, alpha, w, h, order:2, at:s.at||0 });
   }
-  // 24px 반경 클러스터링
+  // v0.7.1 좁힌 클러스터링 — 같은 대상(ref) · 같은 종류 · 같은 위치(≤8px) · 같은 시간 창(1초 이내)에서만 묶는다.
+  // 금액(+₩) 팝업은 절대 스택 배지를 달지 않는다(이미 spawnPopup에서 인접 금액에 즉시 합산).
+  function canStack(a, b){
+    if (a.kind==='money' || b.kind==='money') return false;
+    if (a.src!==b.src) return false;
+    if (a.src==='popup'){
+      if (a.kind!==b.kind) return false;
+      if (!a.ref || a.ref!==b.ref) return false;
+      if (a.text!==b.text || a.icon!==b.icon) return false;
+    } else if (a.src==='bubble' || a.src==='speech'){
+      if (!a.ref || a.ref!==b.ref) return false;
+    } else return false;
+    if (Math.hypot(a.x-b.x, a.y-b.y) > 8) return false;
+    if (Math.abs((a.at||0)-(b.at||0)) > 1.0) return false;
+    return true;
+  }
   const clusters=[];
   for (const it of items){
     let c=null;
-    for (const cl of clusters){ if (Math.hypot(it.x-cl.ax, it.y-cl.ay)<=24){ c=cl; break; } }
+    for (const cl of clusters){ if (canStack(cl.items[0], it)){ c=cl; break; } }
     if (!c){ c={ ax:it.x, ay:it.y, items:[] }; clusters.push(c); }
     c.items.push(it);
   }
@@ -3328,7 +3521,7 @@ function paintAvatars(){
     let name=null;
     if (key.indexOf('staff:')===0){ const st=staffById(key.slice(6)); if (!st) return; name = st.role==='hall' ? 'staff2' : 'staff1'; }
     else if (key.indexOf('reg:')===0){ name = REG_SPR[key.slice(4)] || 'A'; }
-    else if (key.indexOf('cand:')===0){ name = (parseInt(key.slice(5),10)%2===0) ? 'staff2' : 'staff1'; }
+    else if (key.indexOf('cand:')===0){ const parts=key.split(':'); const si=parseInt(parts[2]||'0',10)||0; const ch=parts[1]||''; const salt=ch.length + si; name = (salt%2===0) ? 'staff2' : 'staff1'; }
     const spr = name ? spriteCv[name] : null;
     if (!spr){ c.dataset.spr = name||''; return; }
     // v0.3.1 fix: 초상화 버퍼를 고정 정사각형(48×48)으로 맞추고, 스프라이트는 원본 종횡비 그대로(scale=min) 가로 중앙·발바닥 하단 정렬 → 짜부 ZERO
@@ -3461,7 +3654,8 @@ function onSpeedBtn(n){
 function renderTop(){
   if (!S) return;
   const M=S.meta, T=M.today, info=seasonInfo(M.day);
-  const dayEl=$('#hudDay'); if (dayEl) dayEl.textContent='D'+M.day+' '+info.seasonName+' · '+fmtHour(M.clock);
+  const dayEl=$('#hudDay'); if (dayEl) dayEl.textContent=fmtDay(M.day);
+  const clkEl=$('#hudClock'); if (clkEl) clkEl.textContent=fmtHour(M.clock);
   const cashEl=$('#hudCash'); if (cashEl){ cashEl.textContent=wonSign(M.cash); cashEl.style.color = M.cash<0 ? '#D56A5C' : '#E8C36D'; }
   const gEl=$('#hudGuests'); if (gEl) gEl.textContent='손님 '+T.served;
   for (const b of $$('#hudSpeed .spd')){
@@ -3548,7 +3742,7 @@ function openPopup(tab){
 }
 function closePopup(){
   if (!UI.popupOpen) return;
-  UI.popupOpen=false;
+  UI.popupOpen=false; UI.hireChannelOpen=null; UI.hireBatch=null;
   $('#menuPopup').classList.remove('open');
   $('#dim').classList.add('hidden');
   updatePaused(); renderTop();
@@ -3560,7 +3754,7 @@ function renderPopup(){
   const meta={ staff:{ title:'직원 관리', icon:'staff', count:S.staff.length+'/'+staffCapTotal() },
     menu:{ title:'메뉴 관리', icon:'burger', count:unlockedMenus().length+'/'+S.menu.length },
     regulars:{ title:'단골', icon:'heart', count:S.regulars.list.filter(r=>r.met).length+'/'+S.regulars.list.length },
-    ledger:{ title:'장부', icon:'receipt', count:'D'+S.meta.day },
+    ledger:{ title:'장부', icon:'receipt', count:fmtDay(S.meta.day) },
     settings:{ title:'설정', icon:'gear', count:'' } }[tab] || { title:'메뉴', icon:'menu', count:'' };
   $('#popIcon').innerHTML=pxSvg(meta.icon,14,14);
   $('#popTitle').textContent=meta.title;
@@ -3598,7 +3792,7 @@ function sigBadgeHtml(st){
   if (!st.sig) return '';
   const sm=menuById(st.sig);
   const unl=!!(sm && sm.unlocked);
-  if (unl) return '<span class="sig-badge unlocked" data-sig="unlocked">✓ 특별 레시피 해금됨</span>';
+  if (unl) return '<span class="sig-badge unlocked" data-sig="unlocked">✓ 특별 레시피 발견</span>';
   return '<span class="sig-badge locked" data-sig="locked">✦ 특별 레시피 보유</span>';
 }
 function sigBadgeCandHtml(sig){
@@ -3613,35 +3807,66 @@ function statChipsHtml(stats){
     '<span class="chip-d">매력 <b>'+stats.charm+'</b></span>'+
   '</div>';
 }
+const DUTY_DEFS=[
+  { id:'hall', name:'홀', sub:'1층', color:'#526B50' },
+  { id:'kitchen', name:'주방', sub:'1층', color:'#B7473D' },
+  { id:'register', name:'계산', sub:'1층', color:'#D5A447' },
+  { id:'research', name:'연구 담당', sub:'연구실', color:'#648C87' },
+];
+function dutyRowHtml(st){
+  const cur=dutyOf(st);
+  return '<div class="duty-row" role="group" aria-label="담당 선택 (1층 3칸 + 연구실 1칸)">'+DUTY_DEFS.map(d=>{
+    const on=cur===d.id;
+    const reg=d.id==='register';
+    const sub = on ? (d.id==='research'?('누적 '+(st.rndDays||0)+'일'):'담당 중') : d.sub;
+    const style='--dc:'+d.color+';'+(reg?('color:'+(on?'#332923':'#60443D')+';'):'');
+    return '<button type="button" class="duty-btn'+(on?' on':'')+'" style="'+style+'" data-act="set-duty" data-id="'+st.id+'" data-duty="'+d.id+'" aria-pressed="'+(on?'true':'false')+'" title="'+(on?'다시 누르면 예비':'')+'">'+
+      '<span>'+d.name+'</span><span class="db-sub">'+sub+'</span></button>';
+  }).join('')+'</div>';
+}
 function hireHtmlBlock(){
   const td=tierDef();
   const total=td.staffTotal, resCap=reserveCapOf(), capTotal=staffCapTotal();
-  const nA=assignedStaff().length, nR=reserveStaff().length;
-  let html='<div class="hire-head"><span class="hh-ic">'+pxSvg('staff',11,11)+'</span><span class="hh-t">직원 채용</span><span class="ln"></span><small>정원 '+S.staff.length+' / '+capTotal+'명 · 배치 '+nA+'/'+total+' · 예비 '+nR+'/'+resCap+' · 1인 '+won(td.wage)+' (예비 '+won(reserveWagePer())+')/일</small></div>';
+  const nFloor=assignedStaff().length, rd=rdStaff(), nRes=reserveStaff().length;
+  let html='<div class="hire-head"><span class="hh-ic">'+pxSvg('staff',11,11)+'</span><span class="hh-t">직원 채용</span><span class="ln"></span><small>정원 '+S.staff.length+'/'+capTotal+' · 1층 '+nFloor+'/'+td.floorCap+' · 연구 '+(rd?1:0)+'/'+td.researchCap+' · 예비 '+nRes+'/'+resCap+' · 급여 '+won(td.wage)+'(예비 '+won(reserveWagePer())+')/일</small></div>';
   if (S.staff.length>=capTotal){
-    html+='<div class="pop-end">'+td.label+' 정원 '+capTotal+'명(배치 '+total+' + 예비 '+resCap+')이 가득 찼어요 — 한 명 해고한 뒤 채용하세요 (주방1·홀1·계산1)</div>';
+    html+='<div class="pop-end">'+td.label+' 정원 '+capTotal+'명(1층·연구 담당 '+total+' + 예비 '+resCap+')이 가득 찼어요 — 한 명 해고한 뒤 채용하세요 (홀·주방·계산·연구 담당 각 1칸)</div>';
     return html;
   }
-  const nextReserve = !roleVacancy();
-  html+='<div class="pop-hint" style="margin-bottom:5px">'+pxSvg('staff',11,11)+'<div>'+(nextReserve?('지금은 배치 자리가 다 찼어요 — 채용하면 <b>예비 슬롯</b>에 들어가 하루 인건비 50%('+won(reserveWagePer())+')만 나가요. 4명째부터는 <b>R&D(개발실)</b> 1칸도 열려요.'):('빈 배치 자리('+roleVacancy()+' '+ROLES[roleVacancy()].name+')에 바로 투입돼요.'))+' · 현재 능력치(1~1000)는 채널별 출발 대역에서 굴리고, ★ 잠재 적성과 독립이에요.</div></div>';
+  const vac=roleVacancy();
+  const dest = vac ? ('빈 자리(<b>'+ROLES[vac].name+' 담당</b>)에 바로 투입돼요.')
+    : (!rd ? ('1층이 다 찼으니 채용하면 <b>연구 담당</b>으로 합류해요.')
+    : ('배치 자리가 다 찼어요 — 채용하면 <b>예비 슬롯</b>에 들어가 하루 직원 급여 50%('+won(reserveWagePer())+')만 나가요.'));
+  html+='<div class="pop-hint" style="margin-bottom:5px">'+pxSvg('staff',11,11)+'<div>'+dest+' 채널을 누르면 <b>지원자 3명</b>이 나오고, 그중 1명을 골라 채용해요. 특별 레시피 보유자는 드물어요(지인 15% · 구직 25% · 헤드헌팅 40%). 현재 능력치(1~1000)는 채널 대역에서 굴리고 ★ 잠재 적성과 독립이에요.</div></div>';
   const done = S.meta.hireDay===S.meta.day;
   if (done) html+='<div class="hire-done">'+pxSvg('star',10,10,IPAL3)+'<span>오늘은 이미 채용했어요 — 다음 날 10:00에 다시 열려요</span></div>';
-  const cands=applicantsForDay(S.meta.day);
-  HIRE_CHANNELS.forEach((ch, ci)=>{
-    const cand=cands[ci];
-    const afford=S.meta.cash>=ch.cost;
-    const dis = done || !afford;
-    html+='<div class="hire-ch'+(dis?' muted':'')+'" data-ch="'+ch.id+'">'+
+  const openCh=UI.hireChannelOpen;
+  if (openCh && UI.hireBatch && UI.hireBatch.length){
+    const ch=HIRE_CHANNELS.find(c=>c.id===openCh);
+    const afford=S.meta.cash>=ch.cost; const dis=done || !afford;
+    html+='<div class="hire-ch'+(dis?' muted':'')+'" data-ch="'+ch.id+'" data-open="1">'+
       '<div class="hire-ch-top"><span class="hire-ch-name">'+esc(ch.name)+'</span><span class="hire-ch-hint">'+ch.hint+'</span><span class="hire-ch-cost">'+won(ch.cost)+'</span></div>'+
-      '<div class="hire-ch-desc">'+esc(ch.desc)+' · 출발 능력치 '+ch.statMin+'~'+ch.statMax+'</div>'+
-      '<div class="hire-app"><canvas class="hire-av" data-av="cand:'+ci+'" width="48" height="48" role="img" aria-label="'+esc(cand.name)+' 지원자"></canvas>'+
-        '<div class="hire-app-info"><div class="hire-app-name">'+esc(cand.name)+' <small>적성 비공개</small>'+sigBadgeCandHtml(cand.sig)+'</div>'+
-        '<div class="hire-app-bio">“'+esc(cand.bio)+'”</div>'+
-        statChipsHtml(cand.stats)+
-        '</div>'+
-        '<button type="button" class="px-btn amber'+(dis?' off':'')+'" data-act="hire-ch" data-id="'+ch.id+'"'+(dis?' disabled':'')+'>채용 '+won(ch.cost)+'</button>'+
-      '</div></div>';
-  });
+      '<div class="hire-ch-desc">'+esc(ch.desc)+' · 출발 능력치 '+ch.statMin+'~'+ch.statMax+' · 지원자 '+UI.hireBatch.length+'명</div>'+
+      '<div class="hire-apps">'+UI.hireBatch.map((cand,i)=>{
+        return '<div class="hire-card" data-app="'+i+'" data-special="'+(cand.sig?'1':'0')+'">'+
+          '<canvas class="hire-av" data-av="cand:'+ch.id+':'+i+'" width="48" height="48" role="img" aria-label="'+esc(cand.name)+' 지원자"></canvas>'+
+          '<div class="hire-app-info"><div class="hire-app-name"><span class="hire-slot">지원자 '+(i+1)+'</span><b>'+esc(cand.name)+'</b><small>적성 비공개</small>'+sigBadgeCandHtml(cand.sig)+'</div>'+
+          '<div class="hire-app-bio">“'+esc(cand.bio)+'”</div>'+statChipsHtml(cand.stats)+'</div>'+
+          '<button type="button" class="px-btn amber'+(dis?' off':'')+'" data-act="hire-app" data-id="'+ch.id+'" data-idx="'+i+'"'+(dis?' disabled':'')+'>채용 '+won(ch.cost)+'</button>'+
+        '</div>';
+      }).join('')+'</div>'+
+      '<button type="button" class="px-btn ghost hire-back" data-act="hire-close">← 다른 채널 보기</button>'+
+    '</div>';
+  } else {
+    HIRE_CHANNELS.forEach(ch=>{
+      const afford=S.meta.cash>=ch.cost; const dis=done||!afford;
+      html+='<div class="hire-ch'+(dis?' muted':'')+'" data-ch="'+ch.id+'">'+
+        '<div class="hire-ch-top"><span class="hire-ch-name">'+esc(ch.name)+'</span><span class="hire-ch-hint">'+ch.hint+'</span><span class="hire-ch-cost">'+won(ch.cost)+'</span></div>'+
+        '<div class="hire-ch-desc">'+esc(ch.desc)+' · 출발 능력치 '+ch.statMin+'~'+ch.statMax+' · 특별 레시피 '+Math.round((ch.pSpecial||0)*100)+'%</div>'+
+        '<button type="button" class="px-btn amber hire-open-btn'+(dis?' off':'')+'" data-act="hire-open" data-id="'+ch.id+'"'+(dis?' disabled':'')+'>지원자 3명 보기</button>'+
+      '</div>';
+    });
+  }
   html+='<div class="pop-end">— 채용은 하루 1회 · 다음 날 10:00 초기화 · ★ 잠재 적성은 채용 즉시 공개(고정) —</div>';
   return html;
 }
@@ -3649,16 +3874,18 @@ function staffHtml(){
   const open=UI.openStaff;
   const td=tierDef();
   const rd=rdStaff();
-  const canRd=S.staff.length>=4;
-  let html='<div class="pop-hint">'+pxSvg('staff',12,12)+'<div><b>현재 능력치(1~1000)</b>는 채널 대역(지인 150~350 · 구직 250~480 · 헤드헌팅 380~600)에서 출발해 근속·육성으로 느리게 오르고 상한은 1000이에요. <b>★ 잠재 적성</b>은 채용 순간 고정. 1층 배치 '+assignedStaff().length+'/'+td.staffTotal+' · 예비 '+reserveStaff().length+'/'+reserveCapOf()+' · R&D 1칸(직원 4명 이상).</div></div>';
+  let html='<div class="pop-hint">'+pxSvg('staff',12,12)+'<div><b>현재 능력치(1~1000)</b>는 채널 대역(지인 150~350 · 구직 250~480 · 헤드헌팅 380~600)에서 출발해 근속·육성으로 느리게 오르고 상한은 1000이에요. <b>★ 잠재 적성</b>은 채용 순간 고정. 1층 '+assignedStaff().length+'/'+td.floorCap+' · 연구 담당 '+(rd?1:0)+'/'+td.researchCap+' · 예비 '+reserveStaff().length+'/'+reserveCapOf()+' · 홀 / 주방 / 계산 / 연구 담당 버튼으로 한 번에 바꿔요.</div></div>';
   for (const st of S.staff){
     const rl=ROLES[st.role], isOpen=open===st.id;
     const xpPct=Math.round(clamp(st.xp/st.xpNext,0,1)*100);
     const talked=!canTalk(st);
     const stars=staffStars(st);
     const isFloor=onFloor(st);
-    const isRd=!!(rd && rd.id===st.id);
+    const isResearch=isRd(st);
+    const isReserve=(st.assignedFloor===0);
+    const duty=dutyOf(st);
     const absent=isAbsent(st);
+    const lvHot=(UI.lvUp && UI.lvUp.id===st.id && performance.now()<UI.lvUp.until) || st.lastLvDay===S.meta.day;
     const stats='<div class="stat4" data-stats-scale="1-1000">'+
       '<div class="st"><span>체력</span><b>'+st.stats.stamina+'</b></div>'+
       '<div class="st"><span>속도</span><b>'+st.stats.speed+'</b></div>'+
@@ -3666,7 +3893,7 @@ function staffHtml(){
       '<div class="st"><span>매력</span><b>'+st.stats.charm+'</b></div></div>';
     const prof=ROLE_KEYS.map(r=>{
       return '<div class="prow"><span class="pr-tag pr-'+ROLES[r].cls+'">'+ROLES[r].name+'</span><div class="pbar" style="--rc:'+ROLES[r].color+'"><i style="width:'+Math.round(st.prof[r])+'%"></i></div><span class="pv">'+Math.round(st.prof[r])+'</span>'+starChipHtml(stars[r], ROLES[r].name)+'</div>'; }).join('');
-    const recs=st.record.length ? st.record.slice(0,4).map(r=>'<li><span class="rd">'+r.d+'일차</span><span class="rec-ic">'+pxSvg(recIconName(r.icon),11,11,IPAL3)+'</span>'+esc(r.text)+'</li>').join('') : '<li>아직 기록이 없어요 — 일을 하거나 대화를 나눠 보세요.</li>';
+    const recs=st.record.length ? st.record.slice(0,4).map(r=>'<li><span class="rd">'+esc(fmtDay(r.d))+'</span><span class="rec-ic">'+pxSvg(recIconName(r.icon),11,11,IPAL3)+'</span>'+esc(r.text)+'</li>').join('') : '<li>아직 기록이 없어요 — 일을 하거나 대화를 나눠 보세요.</li>';
     const sev=severanceOf(st), canSev=S.meta.cash>=sev;
     const fireRow = (S.staff.length<=1)
       ? '<div class="fire-row"><span class="fire-note">마지막 1명은 해고할 수 없어요</span></div>'
@@ -3675,35 +3902,35 @@ function staffHtml(){
         : '<div class="fire-row"><span class="fire-pay">퇴직금 '+won(sev)+'</span><button type="button" class="px-btn ghost fire-btn" data-act="fire" data-id="'+st.id+'">해고</button></div>');
     const tb=tenureBonusOf(st), tbKey=tenureStatKey(st), tbLab=tenureStatLabel(st);
     const tenureChip='<span class="tenure-chip">근속 '+(st.tenureDays||0)+'일 · '+tbLab+' 보너스 +'+tb+'</span>';
-    const rdChip=isRd ? '<span class="rd-chip on" data-rd="1">R&D · 누적 '+(st.rndDays||0)+'일</span>' : '';
+    const rdChip=isResearch ? '<span class="rd-chip on" data-rd="1">연구 담당 · 누적 '+(st.rndDays||0)+'일</span>' : '';
     const absChip=absent ? '<span class="abs-chip">결원</span>' : '';
-    html+='<div class="stf'+(isOpen?' open':'')+(isFloor?'':' reserve')+'" data-staff="'+st.id+'" data-floor="'+(isFloor?'1':'0')+'" data-rd="'+(isRd?'1':'0')+'">'+
+    const dutyChip = isResearch ? '<span class="role-chip" style="--rc:#648C87">연구 담당</span>' : '<span class="role-chip" style="--rc:'+rl.color+'">'+rl.name+'</span>';
+    const resLabel = isResearch ? '연구 담당' : (isFloor ? '배치 중' : '예비 대기');
+    const resCls = (isResearch || isFloor) ? 'on' : 'off';
+    const lvBadge = lvHot ? '<span class="lvup-badge" data-lvup="1">'+pxSvg('sparkle',8,8,IPAL3)+'LV UP!</span>' : '';
+    const todayLine = isResearch ? ('연구 담당 — 연구 누적 '+(st.rndDays||0)+'일 · 센스 '+st.stats.sense+' · 직원 급여 '+won(td.wage)) : (isFloor ? ('오늘 · 조리 '+st.today.cook+' · 서빙 '+st.today.serve+' · 주문 '+st.today.order+' · 정리 '+st.today.clean) : ('예비 대기 — 쉬는 중 · 직원 급여 '+won(reserveWagePer())));
+    html+='<div class="stf'+(isOpen?' open':'')+(isFloor?'':' reserve')+(lvHot?' lvup':'')+'" data-staff="'+st.id+'" data-floor="'+(isFloor?'1':'0')+'" data-rd="'+(isResearch?'1':'0')+'" data-duty="'+duty+'">'+
       '<div class="stf-head" data-act="toggle-staff" data-id="'+st.id+'" role="button" tabindex="0" aria-expanded="'+(isOpen?'true':'false')+'">'+
         '<canvas class="stf-av" data-av="staff:'+st.id+'" width="48" height="48" role="img" aria-label="'+esc(st.name)+' 픽셀 아바타"></canvas>'+
         '<div class="stf-main">'+
           '<div class="stf-row"><span class="stf-name">'+esc(st.name)+'</span>'+
-            '<span class="role-chip" style="--rc:'+rl.color+'">'+rl.name+'</span><span class="lv-chip">Lv.'+st.level+'</span>'+
-            '<span class="res-badge '+(isFloor?'on':'off')+'">'+(isFloor?'배치 중':'예비 대기')+'</span>'+rdChip+absChip+
+            dutyChip+'<span class="lv-chip">Lv.'+st.level+'</span>'+lvBadge+
+            '<span class="res-badge '+resCls+'">'+resLabel+'</span>'+rdChip+absChip+
           '</div>'+
-          '<div class="stf-row2">'+sigBadgeHtml(st)+'<span class="tenure-chip">근속 '+(st.tenureDays||0)+'일</span><span class="tenure-chip">R&D 누적 '+(st.rndDays||0)+'일</span></div>'+
+          '<div class="stf-row2">'+sigBadgeHtml(st)+'<span class="tenure-chip">근속 '+(st.tenureDays||0)+'일</span><span class="tenure-chip">연구 누적 '+(st.rndDays||0)+'일</span></div>'+
           '<div class="stf-btns-row">'+
-            '<button type="button" class="px-btn brick'+(talked?' off':'')+'" data-act="talk" data-id="'+st.id+'"'+(talked?' disabled':'')+'>'+(talked?'오늘 면담 완료':pxSvg('chat',10,10,IPAL3)+' 대화')+'</button>'+
-            '<button type="button" class="px-btn '+(isRd?'amber':'ghost')+' rd-toggle'+(canRd?'':' off')+'" data-act="toggle-rd" data-id="'+st.id+'"'+(canRd?'':' disabled')+' title="'+(canRd?'':'"직원 4명 이상부터 R&D 가능"')+'">'+(isRd?'R&D 해제':'R&D 배치')+'</button>'+
-            '<button type="button" class="px-btn '+(isFloor?'ghost':'amber')+' res-toggle" data-act="toggle-reserve" data-id="'+st.id+'">'+(isFloor?'예비로 내리기':'1층 투입')+'</button>'+
-            '<button type="button" class="px-btn amber" data-act="toggle-staff" data-id="'+st.id+'">배치</button>'+
+            '<button type="button" class="px-btn brick talk-btn'+(talked?' off':'')+'" data-act="talk" data-id="'+st.id+'"'+(talked?' disabled':'')+'>'+(talked?'오늘 면담 완료':pxSvg('chat',10,10,IPAL3)+' 대화')+'</button>'+
           '</div>'+
+          dutyRowHtml(st)+
           '<div class="xp-line"><span class="xp-tag">XP</span><div class="pbar"><i style="width:'+xpPct+'%"></i></div><span class="xp-num">'+st.xp+' / '+st.xpNext+'</span></div>'+
-          '<div class="stf-today">'+(isFloor?('오늘 · 조리 '+st.today.cook+' · 서빙 '+st.today.serve+' · 주문 '+st.today.order+' · 정리 '+st.today.clean):('예비 대기 — 1층에서 쉬는 중 · 하루 인건비 '+won(reserveWagePer()))) + ' · '+tenureChip+'</div>'+
+          '<div class="stf-today">'+todayLine+' · '+tenureChip+'</div>'+
         '</div>'+
       '</div>'+
       '<div class="acc stf-acc'+(isOpen?' open':'')+'"><div class="acc-in"><div class="stf-det">'+
         stats+
-        (isRd?('<div class="rd-info">R&D 근무 중 · 센스 <b>'+st.stats.sense+'</b> (÷100 = '+(st.stats.sense/100).toFixed(1)+') · 누적 <b>'+(st.rndDays||0)+'일</b> — '+(st.sig?(menuById(st.sig).unlocked?'특별 레시피 해금됨':'특별 레시피 보유 · 미해금'):'특별 레시피 없음')+'</div>'):'')+
+        (isResearch?('<div class="rd-info">연구 담당 근무 중 · 센스 <b>'+st.stats.sense+'</b> (÷100 = '+(st.stats.sense/100).toFixed(1)+') · 연구 누적 <b>'+(st.rndDays||0)+'일</b> — '+(st.sig?(menuById(st.sig).unlocked?'특별 레시피 발견됨':'특별 레시피 보유 · 미발견'):'특별 레시피 없음')+'</div>'):'')+
         '<div class="prof3" data-roles="'+ROLE_KEYS.map(r=>r+':'+st.apt[r]).join(',')+'">'+prof+'</div>'+
-        '<div class="role-pick" role="group" aria-label="업무 배치">'+
-          ROLE_KEYS.map(r=>'<button type="button" class="rp'+(st.role===r?' on':'')+'" style="--rc:'+ROLES[r].color+'" data-act="set-role" data-id="'+st.id+'" data-role="'+r+'">'+ROLES[r].name+'</button>').join('')+
-        '</div>'+
-        (st.sig?('<div class="sig-note">'+(menuById(st.sig).unlocked?('특별 레시피 해금됨 — <b>'+esc(menuById(st.sig).name)+'</b>'):'특별 레시피 보유 — R&D 근무 중 ??? 가 공개돼요')+'</div>'):'')+
+        (st.sig?('<div class="sig-note">'+(menuById(st.sig).unlocked?('특별 레시피 발견됨 — <b>'+esc(menuById(st.sig).name)+'</b>'):'특별 레시피 보유 — 연구 담당으로 일하면 ??? 가 공개돼요')+'</div>'):'')+
         fireRow+
         '<div class="rec-line">성장 기록 · 면담</div>'+
         '<ul class="rec-list">'+recs+'</ul>'+
@@ -3741,6 +3968,24 @@ function sparkSvg(hist){
 }
 function menuIconName(m){ return m.kind==='side'?'fries':m.kind==='drink'?'cola':'burger'; }
 function starsBig(m){ const s=Math.max(1,m.stars||1); return '<span class="stars-big" data-stars="'+s+'">'+'★'.repeat(s)+'<span class="off">'+'★'.repeat(3-s)+'</span></span>'; }
+function menuAnalytics(m){
+  const unlocked=S.menu.filter(x=>x.unlocked);
+  const totalRev=unlocked.reduce((a,x)=>a+(x.revenue||0),0);
+  const share=totalRev>0 ? (m.revenue||0)/totalRev*100 : 0;
+  const price=effPrice(m), cost=effCost(m), margin=price-cost;
+  const rate=price>0 ? Math.round(margin/price*100) : 0;
+  const totalProfit=Math.round((m.revenue||0) - cost*(m.sold||0));
+  const hist=(m.history||[]).slice(-7);
+  let dir='flat';
+  if (hist.length>=2){
+    const n=hist.length; const rec=hist.slice(-Math.min(2,n)); const prev=hist.slice(0, Math.max(1,n-rec.length));
+    const mr=mean(rec), mp=mean(prev); const th=Math.max(0.5, Math.max(mr,mp)*0.12);
+    if (mr-mp>th) dir='up'; else if (mp-mr>th) dir='down'; else dir='flat';
+  }
+  const arrow = dir==='up'?'▲':dir==='down'?'▼':'→';
+  const label = dir==='up'?'상승':dir==='down'?'하락':'보합';
+  return { share, totalRev, margin, rate, totalProfit, dir, arrow, label, hist };
+}
 function devPanelHtml(){
   const M=S.meta;
   const rates=devRates();
@@ -3748,31 +3993,39 @@ function devPanelHtml(){
   const free=M.freeDevDay===M.day;
   const cost=free?0:DEVELOP_COST;
   const canDev=!done && M.cash>=cost;
+  const basePct=Math.round(rates.base*100);
+  const succPct=Math.round(rates.success*100);
+  const bonusPct=Math.round((M.today.devBonus||0)*100);
   let html='<div class="card dev-card">'+
-    '<div class="dev-head"><b>메뉴 개발</b><span class="kind-chip">하루 1회 · '+(free?'오늘 무료':'₩30,000')+'</span></div>';
+    '<div class="dev-head"><b>메뉴 개발</b><span class="kind-chip">하루 1회 · '+(free?'오늘 무료':'₩30,000')+'</span></div>'+
+    '<div class="dev-probs"><span class="chip-d">보유 일반 메뉴 <b>'+rates.ownN+'개</b></span><span class="chip-d">기본 성공률 <b>'+basePct+'%</b></span>'+
+      (rates.hasRd?
+        ('<span class="chip-d">개발 성공률 상승 <b>+'+(rates.senseBonus*100).toFixed(1)+'%p</b></span><span class="chip-d">최종 성공률 <b>'+succPct+'%</b>'+(bonusPct?' +'+bonusPct+'%p':'')) :
+        ('<span class="chip-d">최종 성공률 <b>'+succPct+'%</b> (하한 40% · −15%p)</span>'))+
+    '</div>';
   if (rates.hasRd){
-    const rd=rates.rd;
-    const tgt=M.rdTarget;
+    const rd=rates.rd, tgt=M.rdTarget;
     const tp=Math.min(45, 33.3+(rates.sense/1000)*12);
-    html+='<div class="dev-rd">R&D <b>'+esc(rd.name)+'</b> · 센스 <b>'+rates.sense+'</b> · 누적 '+(rd.rndDays||0)+'일 · 성공률 <b>'+Math.round(rates.success*100)+'%</b>'+(M.today.devBonus?' +'+Math.round(M.today.devBonus*100)+'%p':'')+'</div>'+
-      '<div class="dev-row"><span class="dev-l">목표 갈래</span>'+
+    html+='<div class="dev-rd">연구 담당 <b>'+esc(rd.name)+'</b> · 센스 <b>'+rates.sense+'</b> · 누적 '+(rd.rndDays||0)+'일 · 개발 성공률 <b>'+succPct+'%</b>'+(bonusPct?' +'+bonusPct+'%p':'')+'</div>'+
+      '<div class="dev-row"><span class="dev-l">집중할 사업 방향</span>'+
         BRANCH_KEYS.map(k=>'<button type="button" class="targ-btn'+(tgt===k?' on':'')+'" style="--bc:'+BRANCHES[k].color+'" data-act="set-rd-target" data-id="'+k+'">'+BRANCHES[k].name+' '+rates.bp[k].toFixed(1)+'%</button>').join('')+
       '</div>'+
-      '<div class="dev-probs"><span class="chip-d">목표 갈래 보정 <b>'+(tgt?('+'+Math.max(0,(tp-33.3)).toFixed(1)+'%p'):'없음 (균등)')+'</b></span>'+
-        '<span class="chip-d">2단 확률 <b>'+rates.pTier2.toFixed(0)+'%</b></span>'+
-        '<span class="chip-d">1단 <b>'+(100-rates.pTier2).toFixed(0)+'%</b></span></div>'+
-      '<div class="dev-note">갈래 선택 후, 2단이 열린 갈래는 1단 '+(100-rates.pTier2).toFixed(0)+'% / 2단 '+rates.pTier2.toFixed(0)+'% (센스 보정) · 같은 단 안에서 균등 등장.</div>';
+      '<div class="dev-probs"><span class="chip-d">집중 사업 방향 개발 성공률 상승 <b>'+(tgt?('+'+Math.max(0,(tp-33.3)).toFixed(1)+'%p'):'없음 (균등)')+'</b></span>'+
+        '<span class="chip-d">고급 메뉴 확률 <b>'+rates.pTier2.toFixed(0)+'%</b></span>'+
+        '<span class="chip-d">기본 메뉴 <b>'+(100-rates.pTier2).toFixed(0)+'%</b></span></div>'+
+      '<div class="dev-note">집중할 사업 방향을 고르면 그 방향 확률이 조금 올라요. 고급 메뉴가 열린 방향은 기본 메뉴 '+(100-rates.pTier2).toFixed(0)+'% / 고급 메뉴 '+rates.pTier2.toFixed(0)+'% (센스 상승) · 같은 단계 안에서 균등 등장.</div>';
   } else {
-    html+='<div class="dev-rd warn">R&D 미배치 · 성공률 <b>70%</b> · 보정 없음 · 2단 확률 <b>30%</b> · 히든 시그니처 해금 불가</div>'+
-      '<div class="dev-note">직원 4명 이상 채용 후 직원 탭에서 <b>R&D 배치</b>를 하면 성공률·목표 갈래 보정·2단 확률·특별 레시피 해금이 열려요.</div>';
+    html+='<div class="dev-rd warn">연구 담당 없음 · 개발 성공률 <b>'+succPct+'%</b> (기본 '+basePct+'% − 15%p) · 집중 사업 방향 선택 불가 · 고급 메뉴 확률 <b>30%</b> · 특별 레시피 발견 불가</div>'+
+      '<div class="dev-note">직원 카드에서 <b>연구 담당</b>을 지정하면 개발 성공률 상승·집중할 사업 방향·고급 메뉴 확률·특별 레시피 발견이 열려요. 보유 메뉴가 늘수록 개발 성공률은 조금씩 낮아져요.</div>';
   }
+  html+='<div class="dev-note">성공률 단계 — 보유 일반 메뉴 1~4개 85% · 5~9개 75% · 10~14개 65% · 15개+ 55% · 연구 담당 +(센스/1000)×15%p (상한 95%) · 연구 담당 없음 −15%p (하한 40%)</div>';
   html+='<button type="button" class="btn btn-primary btn-wide dev-btn'+(canDev?'':' disabled')+'" data-act="develop"'+(canDev?'':' disabled')+'>'+(done?'오늘 메뉴 개발 완료':'메뉴 개발 ('+(free?'무료':'₩30,000')+')')+'</button></div>';
   return html;
 }
 function menuLockRow(d, note){
   const b=BRANCHES[d.attr];
   return '<div class="menu-lock" data-lock="'+d.id+'"><span class="ml-ic">'+pxSvg(d.kind==='side'?'fries':d.kind==='drink'?'cola':'burger',16,16,IPAL3)+'</span>'+
-    '<b class="ml-name">'+esc(d.name)+'</b><span class="kind-chip">'+(d.kind==='burger'?'버거':d.kind==='side'?'사이드':'음료')+' · '+d.tier+'단</span>'+
+    '<b class="ml-name">'+esc(d.name)+'</b><span class="kind-chip">'+(d.kind==='burger'?'버거':d.kind==='side'?'사이드':'음료')+' · '+(d.tier===2?'고급 메뉴':'기본 메뉴')+'</span>'+
     '<span class="lock-chip">미발굴</span>'+(note?'<span class="ml-note">'+note+'</span>':'')+'</div>';
 }
 function renderMenuCard(m){
@@ -3784,22 +4037,31 @@ function renderMenuCard(m){
   const canF=canFuse(m) && S.meta.cash>=FUSION_COST;
   const canD=m.stars<3 && S.meta.cash>=DIRECT_COST;
   const b=BRANCHES[m.attr];
+  const a=menuAnalytics(m);
+  const todaySold=(S.meta.today.menuSold && S.meta.today.menuSold[m.id])||0;
   const favBy=[];
   for (let i=0;i<S.regulars.list.length;i++){ if (S.regulars.list[i].converted && REGULAR_DEFS[i].fav===m.id) favBy.push(REGULAR_DEFS[i].name); }
   const nextLabel = m.stars>=3 ? '최고 등급 (★★★)' : (m.stars===1?'★★': '★★★');
   const copyRow = m.stars>=3
     ? '<span class="chip-d">보유 <b>'+m.total+'개</b></span><span class="chip-d">★★★ MAX</span>'
     : '<span class="chip-d">보유 <b>'+m.total+'개</b></span><span class="chip-d">다음 '+nextLabel+'까지 <b>'+need.need+'개</b></span><span class="chip-d">보유 중복 <b>'+(m.dupes||0)+'개</b></span>';
-  return '<div class="card menu-card" data-menu="'+m.id+'" data-attr="'+m.attr+'" data-stars="'+m.stars+'">'+
+  return '<div class="card menu-card" data-menu="'+m.id+'" data-attr="'+m.attr+'" data-stars="'+m.stars+'" data-tier="'+m.tier+'">'+
     '<div class="m-head"><span class="m-emoji">'+pxSvg(menuIconName(m),22,22,IPAL3)+'</span><div class="m-title"><b>'+esc(m.name)+'</b>'+
-      '<span class="kind-chip branch-chip" style="background:'+b.bg+';border-color:'+b.dark+';color:#332923">'+b.name+' · '+m.tier+'단</span>'+
+      '<span class="kind-chip branch-chip" style="background:'+b.bg+';border-color:'+b.dark+';color:#332923">'+b.name+' · '+(m.tier===2?'고급 메뉴':'기본 메뉴')+'</span>'+
       '<span class="kind-chip">'+(m.kind==='burger'?'버거':m.kind==='side'?'사이드':'음료')+'</span>'+
       (m.hidden?'<span class="kind-chip sig-chip">특별 레시피</span>':'')+
       (m.isNew?'<span class="new-chip">NEW</span>':'')+
       (favBy.length?'<span class="kind-chip" style="background:#E5C8B3;border-color:#D56A5C;color:#873B35">'+pxSvg('heart',10,9,IPAL3)+' '+esc(favBy.join('·'))+' 단골</span>':'')+
       '</div>'+starsBig(m)+'<span class="lv-chip">Lv.'+m.level+'</span></div>'+
     '<div class="m-desc">'+esc(m.desc)+'</div>'+
-    '<div class="xp-line"><span class="xp-tag">XP</span><div class="bar"><i style="width:'+pct+'%"></i></div><span class="xp-num">'+m.xp+' / '+m.xpNext+'</span></div>'+
+    '<div class="ma-grid">'+
+      '<div class="ma-cell" data-ma="sold"><span class="ma-l">① 판매량</span><span class="ma-v" data-ma-v="sold">'+m.sold+'개</span><span class="ma-sub">오늘 '+todaySold+'개 · Lv.'+m.level+'</span></div>'+
+      '<div class="ma-cell" data-ma="share"><span class="ma-l">② 매출 기여도</span><span class="ma-v" data-ma-v="share">'+a.share.toFixed(1)+'%</span><span class="ma-sub">누적 매출 '+won(Math.round(m.revenue||0))+'</span></div>'+
+      '<div class="ma-cell" data-ma="sat"><span class="ma-l">③ 고객 만족도</span><span class="ma-v" data-ma-v="sat">'+m.sat+' / 100</span><span class="ma-sub">최근 주문 평균</span></div>'+
+      '<div class="ma-cell" data-ma="profit"><span class="ma-l">④ 재료비 대비 수익</span><span class="ma-v" data-ma-v="profit">'+wonSign(margin)+'</span><span class="ma-sub">마진 '+rate+'% · 총수익 '+wonSign(a.totalProfit)+'</span></div>'+
+      '<div class="ma-cell span2 ma-trend '+a.dir+'" data-ma="trend"><span class="ma-l">⑤ 인기 추세 (최근 7일 판매)</span><div style="display:flex;align-items:center;gap:5px"><span class="ma-v" data-ma-v="trend">'+a.arrow+' '+a.label+'</span>'+sparkSvg(m.history)+'</div></div>'+
+    '</div>'+
+    '<div class="xp-line" style="margin-top:6px"><span class="xp-tag">XP</span><div class="bar"><i style="width:'+pct+'%"></i></div><span class="xp-num">'+m.xp+' / '+m.xpNext+'</span></div>'+
     '<div class="price-row">'+
       '<button type="button" class="step" data-act="price" data-id="'+m.id+'" data-d="-100" aria-label="'+esc(m.name)+' 가격 100원 내리기">−</button>'+
       '<div class="price-val"><span class="mono">'+won(pr)+(priceMultNow()!==1?' <small>(정가 '+won(m.price)+')</small>':'')+'</span><small>원가 '+won(cost)+' · 마진 '+rate+'% ('+wonSign(margin)+')</small></div>'+
@@ -3816,46 +4078,71 @@ function renderMenuCard(m){
         '<button type="button" class="btn-mini'+(canD?'':' disabled')+'" data-act="direct" data-id="'+m.id+'">'+(m.stars>=3?'직접 강화 MAX':'직접 강화 '+won(DIRECT_COST))+'</button>'+
       '</div>'+
       '<div class="star-rule">★ 효과 — ★★ 인기 +20% · 품질 +4 &nbsp;/&nbsp; ★★★ 인기 +40% · 품질 +8</div>'+
-      '<div class="mrow wrap"><span class="chip-d">만족도 <b>'+m.sat+'</b></span><span class="chip-d">누적 판매 <b>'+m.sold+'개</b></span><span class="chip-d">조리 <b>'+effCook(m)+'분</b></span><span class="chip-d">적정가 <b>'+won(Math.round(m.base*(0.85+0.3*effQuality(m)/100)))+'</b></span></div>'+
+      '<div class="mrow wrap"><span class="chip-d">조리 <b>'+effCook(m)+'분</b></span><span class="chip-d">적정가 <b>'+won(Math.round(m.base*(0.85+0.3*effQuality(m)/100)))+'</b></span><span class="chip-d">원가 <b>'+won(cost)+'</b></span></div>'+
     '</div>'+
-    '<div class="spark-row"><span class="spark-l">최근 7일 판매</span>'+sparkSvg(m.history)+'</div>'+
   '</div>';
+}
+function skNodeHtml(d, isT2Locked){
+  const m=menuById(d.id);
+  const owned=!!(m && m.unlocked);
+  const sel=UI.menuSel===d.id;
+  const nm=esc(d.short||d.name);
+  if (!owned){
+    const stCls = isT2Locked ? 't2locked' : 'locked';
+    return '<button type="button" class="sk-node '+stCls+'" data-act="menu-pick" data-id="'+d.id+'" data-sk="'+d.id+'" data-state="'+stCls+'" aria-label="'+esc(d.name)+(isT2Locked?' — 기본 메뉴 1개 ★★ 달성 시 오픈':' 미개발')+'">'+
+      '<span class="sn-ic">'+pxSvg('lock',14,16,IPAL3)+'</span><span class="sn-nm">'+nm+'</span><span class="sn-meta">'+(isT2Locked?'★★ 시 오픈':'미개발')+'</span></button>';
+  }
+  const a=menuAnalytics(m); const s=Math.max(1,m.stars||1);
+  return '<button type="button" class="sk-node owned'+(sel?' sel':'')+'" data-act="menu-pick" data-id="'+d.id+'" data-sk="'+d.id+'" data-state="owned" aria-label="'+esc(m.name)+'">'+
+    '<span class="sn-ic">'+pxSvg(menuIconName(m),20,20,IPAL3)+'</span>'+
+    '<span class="sn-nm">'+nm+'</span>'+
+    '<span class="sn-stars">'+'★'.repeat(s)+'</span>'+
+    '<span class="sn-meta">'+m.sold+'개 '+a.share.toFixed(0)+'% '+a.arrow+'</span></button>';
+}
+function selectMenu(id){
+  const m=menuById(id); if (!m) return;
+  if (!m.unlocked){ showBanner(BRANCHES[m.attr].name+' — 아직 못 만든 메뉴예요 (메뉴 개발로 만나요)', 2200); chime('tick'); return; }
+  UI.menuSel=id; renderPopup();
+  const el=document.getElementById('menuDetail'); if (el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
 }
 function menuHtml(){
   let html=devPanelHtml();
+  const um=unlockedMenus();
+  if (!UI.menuSel || !(menuById(UI.menuSel)||{}).unlocked){ const arr=um.slice().sort((a,b)=>b.sold-a.sold); UI.menuSel=arr[0]?arr[0].id:null; }
+  html+='<div class="branch-head"><span class="branch-tag" style="background:#493329">메뉴 스킬트리</span><span class="branch-desc">3가지 사업 방향 — 기본 메뉴에서 고급 메뉴로 이어져요. 메뉴를 누르면 아래에 판매 데이터와 관리가 열려요.</span></div>';
+  html+='<div class="sk-wrap">';
   BRANCH_KEYS.forEach(k=>{
-    const b=BRANCHES[k];
-    const repV=Math.round(S.meta.rep[k]||0);
-    const t2open=branchTier2Open(k);
-    const stars2=branchTier1Stars2Count(k);
-    html+='<div class="branch-head" data-branch="'+k+'"><span class="branch-tag" style="background:'+b.color+'">'+b.name+'</span>'+
-      '<span class="branch-desc">'+b.desc+'</span><span class="branch-rep">평판 <b>'+(S.meta.rep[k]||0).toFixed(1)+'</b>/100</span></div>';
-    html+='<div class="branch-tier"><div class="tier-label">1단 <span class="kind-chip">기본 3종</span>'+(stars2?'<span class="chip-d ok-chip">★★ 달성 '+stars2+'</span>':'')+'</div>';
-    branchTierMenus(k,1).forEach(d=>{
-      const m=menuById(d.id);
-      html += m.unlocked ? renderMenuCard(m) : menuLockRow(d);
-    });
-    html+='</div>';
-    html+='<div class="branch-tier"><div class="tier-label">2단 <span class="kind-chip">심화 3종</span>'+(t2open?'<span class="chip-d ok-chip">OPEN</span>':'<span class="tier-lock-badge">🔒 1단 메뉴 1개 ★★ 달성 시 오픈</span>')+'</div>';
-    branchTierMenus(k,2).forEach(d=>{
-      const m=menuById(d.id);
-      if (!t2open){ if (m.unlocked) html+=renderMenuCard(m); else html+=menuLockRow(d, '1단 ★★ 달성 시 오픈'); }
-      else html += m.unlocked ? renderMenuCard(m) : menuLockRow(d);
-    });
-    html+='</div>';
+    const b=BRANCHES[k]; const t2open=branchTier2Open(k); const stars2=branchTier1Stars2Count(k);
+    html+='<div class="sk-row" data-branch="'+k+'" data-open="'+(t2open?'1':'0')+'">'+
+      '<div class="sk-head"><span class="sk-btag" style="background:'+b.color+'">'+b.name+'</span>'+
+        (stars2?'<span class="chip-d ok-chip">★★ 달성 '+stars2+'</span>':'')+
+        '<span class="sk-brep">평판 '+(S.meta.rep[k]||0).toFixed(1)+'/100</span></div>'+
+      '<div class="sk-labels"><span>기본 메뉴</span><span></span><span>고급 메뉴</span></div>'+
+      '<div class="sk-line">'+
+        '<div class="sk-group">'+branchTierMenus(k,1).map(d=>skNodeHtml(d,false)).join('')+'</div>'+
+        '<div class="sk-arrow">▶</div>'+
+        '<div class="sk-group">'+branchTierMenus(k,2).map(d=>skNodeHtml(d,!t2open && !((menuById(d.id)||{}).unlocked))).join('')+
+          (t2open ? '' : '<div class="sk-lockband" data-lockmsg="1">기본 메뉴 1개 ★★ 달성 시 오픈</div>')+
+        '</div>'+
+      '</div>'+
+    '</div>';
   });
-  // 히든 시그니처 6종
-  html+='<div class="branch-head sig-head"><span class="branch-tag sig-tag">특별 레시피</span><span class="branch-desc">히든 시그니처 6종 — 일반 개발 풀에 나오지 않고, 특별 레시피 보유 직원이 R&D 근무 중일 때만 ??? 가 공개돼요</span></div>';
+  html+='</div>';
+  const selM=UI.menuSel ? menuById(UI.menuSel) : null;
+  html+='<div id="menuDetail">'+(selM && selM.unlocked ? renderMenuCard(selM) : '<div class="settings-note">메뉴를 선택하면 상세와 판매 데이터가 보여요.</div>')+'</div>';
+  // 특별 레시피 6종
+  html+='<div class="branch-head sig-head"><span class="branch-tag sig-tag">특별 레시피</span><span class="branch-desc">특별 레시피 보유 직원이 연구 담당일 때 가끔 ??? 가 공개돼요 — 일반 개발로는 나오지 않아요</span></div>';
   HIDDEN_DEFS.forEach(d=>{
     const m=menuById(d.id);
     if (m.unlocked) html+=renderMenuCard(m);
     else {
       const owner=S.staff.find(s=>s.sig===d.id);
-      html+='<div class="menu-lock hidden-lock" data-lock="'+d.id+'"><span class="ml-ic">'+pxSvg('lock',14,16,IPAL3)+'</span><b class="ml-name">???</b><span class="kind-chip">특별 레시피 · 히든</span><span class="lock-chip">미해금</span>'+(owner?'<span class="ml-note">'+esc(owner.name)+' · R&D 근무 중 해금</span>':'<span class="ml-note">특별 레시피 보유 직원 없음</span>')+'</div>';
+      html+='<div class="menu-lock hidden-lock" data-lock="'+d.id+'"><span class="ml-ic">'+pxSvg('lock',14,16,IPAL3)+'</span><b class="ml-name">???</b><span class="kind-chip">특별 레시피</span><span class="lock-chip">아직 발견 전</span>'+(owner?'<span class="ml-note">'+esc(owner.name)+' · 연구 담당일 때 발견</span>':'<span class="ml-note">특별 레시피 보유 직원 없음</span>')+'</div>';
     }
   });
   return html;
 }
+
 
 // ---------- REGULARS ----------
 function menuName(id){ const m=menuById(id); return m ? m.name : id; }
@@ -3875,7 +4162,7 @@ function regularsHtml(){
     const p=pots[idx];
     const early=idx<6;
     if (!p.met){
-      const yInfo = early ? ('D'+POT_FIRST_DAYS[idx]+' 첫 방문 예정') : ('Y'+(def.appearYear||2)+' · 최고 평판 '+(def.reqRep||10)+' 이상에서 등장');
+      const yInfo = early ? (fmtDay(POT_FIRST_DAYS[idx])+' 첫 방문 예정') : ((def.appearYear||2)+'년차 · 최고 평판 '+(def.reqRep||10)+' 이상에서 등장');
       html+='<div class="card reg-card unmet" data-reg="'+def.id+'">'+
         '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="48" height="48" style="opacity:.4"></canvas>'+
         '<div class="reg-main"><div class="reg-top"><b>???</b><span class="reg-tag">'+esc(def.tag)+'</span><span class="stage-badge s0">미방문</span></div>'+
@@ -3885,7 +4172,7 @@ function regularsHtml(){
     const stage=Math.max(0, p.stage!=null?p.stage:stageFor(p));
     const c1=p.clue1Day ? def.clue1 : '아직 없음';
     const c2=p.clue2Day ? def.clue2 : '???';
-    const hist=(p.history||[]).slice(0,3).map(h=>'<div>'+h.day+'일차 '+fmtHour(h.t)+' · '+h.items.map(menuName).join(', ')+' · <b>'+h.sat+'</b> '+(h.sat>=68?pxSvg('happy',11,11,IPAL3):h.sat>=48?pxSvg('okface',11,11,IPAL3):pxSvg('angry',11,11,IPAL3))+'</div>').join('') || '<div>아직 방문 기록이 없어요</div>';
+    const hist=(p.history||[]).slice(0,3).map(h=>'<div>'+esc(fmtDay(h.day))+' '+fmtHour(h.t)+' · '+h.items.map(menuName).join(', ')+' · <b>'+h.sat+'</b> '+(h.sat>=68?pxSvg('happy',11,11,IPAL3):h.sat>=48?pxSvg('okface',11,11,IPAL3):pxSvg('angry',11,11,IPAL3))+'</div>').join('') || '<div>아직 방문 기록이 없어요</div>';
     html+='<div class="card reg-card" data-reg="'+def.id+'" data-converted="'+(p.converted?'1':'0')+'">'+
       '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="48" height="48" role="img" aria-label="'+esc(def.name)+' 픽셀 아바타"></canvas>'+
       '<div class="reg-main"><div class="reg-top"><b>'+esc(def.name)+'</b><span class="reg-tag">'+esc(def.tag)+'</span>'+(p.isNew?'<span class="new-chip">NEW</span>':'')+
@@ -3895,8 +4182,8 @@ function regularsHtml(){
         (p.converted?('<span class="chip-d">단골 메뉴 <b>'+esc(menuName(def.fav))+'</b></span><span class="chip-d">구매 <b>'+(p.purchases||0)+'회</b></span>')
           :('<span class="chip-d">희망 메뉴 <b>???</b></span><span class="chip-d">늦은 전환 <b>'+(p.nonwishVisits||0)+'/5</b></span>'))+
       '</div></div></div>'+
-      '<div class="hint-record"><div class="hint-line'+(p.clue1Day?' on':'')+'"><span class="hl-tag">힌트 1</span>'+(p.clue1Day?esc(c1)+' <small>('+p.clue1Day+'일차 기록)</small>':'???')+'</div>'+
-      '<div class="hint-line'+(p.clue2Day?' on':'')+'"><span class="hl-tag">힌트 2</span>'+(p.clue2Day?esc(c2)+' <small>('+p.clue2Day+'일차 기록)</small>':'???')+'</div></div>'+
+      '<div class="hint-record"><div class="hint-line'+(p.clue1Day?' on':'')+'"><span class="hl-tag">힌트 1</span>'+(p.clue1Day?esc(c1)+' <small>('+esc(fmtDay(p.clue1Day))+' 기록)</small>':'???')+'</div>'+
+      '<div class="hint-line'+(p.clue2Day?' on':'')+'"><span class="hl-tag">힌트 2</span>'+(p.clue2Day?esc(c2)+' <small>('+esc(fmtDay(p.clue2Day))+' 기록)</small>':'???')+'</div></div>'+
       (p.left?'<div class="reg-next">떠난 단골 — 메뉴판에 희망 메뉴가 없어 이탈했어요. 다시 오지 않아요.</div>':'')+
       '<div class="reg-hist" style="margin-top:5px">'+hist+'</div>'+
     '</div>';
@@ -3922,7 +4209,7 @@ function branchMgmtHtml(){
     const no=idx+2;
     if (e.owned){
       const br=M.branches.find(b=>b.index===idx);
-      html+='<div class="branch-row owned" data-branch="'+no+'"><span class="br-no">'+no+'호점</span><span class="br-st">운영 중 (D'+br.day+' 개설)</span><span class="br-v">'+won(BRANCH_COSTS[idx])+'</span></div>';
+      html+='<div class="branch-row owned" data-branch="'+no+'"><span class="br-no">'+no+'호점</span><span class="br-st">운영 중 ('+esc(fmtDay(br.day))+' 개설)</span><span class="br-v">'+won(BRANCH_COSTS[idx])+'</span></div>';
     } else {
       html+='<div class="branch-row" data-branch="'+no+'"><span class="br-no">'+no+'호점</span><span class="br-st">'+(e.ok?'개설 가능!':'조건 미충족')+'</span><span class="br-v">'+won(e.cost)+'</span>'+
         '<button type="button" class="px-btn amber'+(e.ok?'':' off')+'" data-act="branch-open" data-idx="'+idx+'"'+(e.ok?'':' disabled')+'>'+(no)+'호점 개설</button>'+
@@ -3936,10 +4223,10 @@ function crisisCardHtml(){
   const M=S.meta;
   const def=crisisNow();
   if (def && !M.crisis.resolved){
-    return '<div class="card crisis-card" id="crisisCard"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">위기 예고</b><span class="kind-chip" style="margin-left:auto">D'+M.crisis.eventDay+' 발생</span></div>'+
-      '<div class="crisis-name">'+pxSvg(def.icon,12,12,IPAL3)+' '+esc(def.name)+'</div><div class="crisis-notice">'+esc(def.notice)+' — '+M.crisis.eventDay+'일차에 3업태 해법을 골라 대응하게 돼요.</div></div>';
+    return '<div class="card crisis-card" id="crisisCard"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">위기 예고</b><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(M.crisis.eventDay))+' 발생</span></div>'+
+      '<div class="crisis-name">'+pxSvg(def.icon,12,12,IPAL3)+' '+esc(def.name)+'</div><div class="crisis-notice">'+esc(def.notice)+' — '+esc(fmtDay(M.crisis.eventDay))+'에 3업태 해법을 골라 대응하게 돼요.</div></div>';
   }
-  return '<div class="card crisis-card" id="crisisCard"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">위기</b><span class="kind-chip" style="margin-left:auto">다음 위기 D'+M.crisisNextDay+'</span></div><div class="settings-note">위기는 3일 전 예고 뒤 3업태(프랜차이즈·동네 맛집·고급) 해법 3지선다로 대응해요. 선택한 쪽 평판 축이 강화돼요.</div></div>';
+  return '<div class="card crisis-card" id="crisisCard"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">위기</b><span class="kind-chip" style="margin-left:auto">다음 위기 '+esc(fmtDay(M.crisisNextDay))+'</span></div><div class="settings-note">위기는 3일 전 예고 뒤 3업태(프랜차이즈·동네 맛집·고급) 해법 3지선다로 대응해요. 선택한 쪽 평판 축이 강화돼요.</div></div>';
 }
 function effectsHtml(){
   const M=S.meta; const ef=(M.effects||[]).filter(e=>e.untilDay>=M.day);
@@ -3949,7 +4236,7 @@ function effectsHtml(){
       const left=e.untilDay-M.day+1;
       const desc = e.kind==='costMult' ? ('재료비 ×'+e.value+' ('+Math.round((e.value-1)*100)+'%)') :
         e.kind==='priceMult' ? ('판매가 ×'+e.value+' ('+Math.round((e.value-1)*100)+'%)') :
-        e.kind==='inflowMult' ? ('일반 유입 ×'+e.value+' ('+Math.round((e.value-1)*100)+'%)') :
+        e.kind==='inflowMult' ? ('일반 손님 방문 ×'+e.value+' ('+Math.round((e.value-1)*100)+'%)') :
         e.kind==='satMod' ? ('만족도 '+(e.value>0?'+':'')+e.value) :
         e.kind==='throughput' ? ('주방·홀 처리 ×'+e.value) :
         e.kind==='absent' ? ('결원: '+(staffById(e.staffId)||{}).name) : e.kind;
@@ -3962,7 +4249,7 @@ function ledgerHtml(){
   let h='<div class="card"><div class="ledger-grid">'+
     kgHtml('누적 매출', won(C.revenue))+kgHtml('누적 손님', C.served+'<small>명</small>')+
     kgHtml('평균 만족도(최근)', Math.round(recentSat()))+kgHtml('누적 영업이익', '<span style="color:'+(C.profit<0?'#873B35':'#394B38')+'">'+wonSign(C.profit)+'</span>')+
-    '</div><div class="settings-note">'+info.year+'년 '+info.seasonIcon+' '+info.seasonName+' '+info.dayInSeason+'일차 · 1년 = 12일(계절당 3일) · 10년(D120) 뒤 엔딩</div></div>';
+    '</div><div class="settings-note">'+info.year+'년차 '+info.seasonName+' · '+info.dayInSeason+'일차 · 1년 = 12일(계절 3일씩) · 10년(120일) 뒤 엔딩</div></div>';
   h+='<div class="card"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">오늘의 영업</b><span class="kind-chip" style="margin-left:auto">'+fmtHour(OPEN_MIN)+' – '+fmtHour(CLOSE_MIN)+'</span></div>'+
     '<div class="kpi-grid">'+kgHtml('응대 고객', T.served+'<small>명</small>')+kgHtml('객단가', won(avgSpend))+kgHtml('평균 만족도', T.satN?String(T.satAvg):'-')+kgHtml('놓친 손님', T.miss+'<small>명</small>')+'</div></div>';
   h+='<div class="card" id="ledgerRepCard"><div class="m-title" style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><b style="font-family:var(--pixel);font-size:12px;color:var(--walnut-d)">가게 평판</b></div>'+
@@ -3979,7 +4266,7 @@ function ledgerHtml(){
   else {
     hh+='<div class="hist-wrap"><table class="hist"><thead><tr><th>일차</th><th>매출</th><th>손님</th><th>객단가</th><th>만족</th><th>이익</th></tr></thead><tbody>';
     for (const s of hist.slice(0,10)){
-      hh+='<tr><td class="seas">'+s.day+'일차 '+SEASON_ICON[s.season]+'</td><td>'+won(s.revenue)+'</td><td>'+s.served+'</td><td>'+won(s.avgSpend)+'</td><td>'+s.avgSat+'</td><td style="color:'+(s.profit<0?'#873B35':'#394B38')+'">'+wonSign(s.profit)+'</td></tr>';
+      hh+='<tr><td class="seas">'+esc(fmtDay(s.day))+' '+SEASON_ICON[s.season]+'</td><td>'+won(s.revenue)+'</td><td>'+s.served+'</td><td>'+won(s.avgSpend)+'</td><td>'+s.avgSat+'</td><td style="color:'+(s.profit<0?'#873B35':'#394B38')+'">'+wonSign(s.profit)+'</td></tr>';
     }
     hh+='</tbody></table></div>';
   }
@@ -3997,7 +4284,7 @@ function settingsHtml(){
     '<div class="settings-row"><span class="s-lab">처음부터 다시 시작</span><button type="button" class="btn-mini" data-act="reset">'+(UI.resetArmed?'한 번 더 누르면 초기화':'초기화')+'</button></div>'+
     '<div class="settings-note">저장은 이 기기의 브라우저 저장소에 슬라이스별(rt_meta·rt_staff·rt_menu·rt_regulars·rt_log·rt_settings)로 이뤄져요.<br>'+
     '화면: 매장을 드래그하면 둘러보고, 핀치(또는 +/−, 두 번 탭)로 확대·축소해요.<br>'+
-    'v0.7.0: 홀·주방·외부 전부 11×9 · 3갈래×2단 메뉴 18종 + 히든 시그니처 6종 · 1~1000 능력치 · R&D · 위기 5종 · 프랜차이즈 지점 · 10년 엔딩(정체/옛 명소/쇠퇴/폐업).</div></div>';
+    'v0.7.1: 홀·주방·외부 전부 11×9 · 3가지 사업 방향 스킬트리(기본→고급 메뉴 18종 + 특별 레시피 6종) · 1~1000 능력치 · 홀/주방/계산/연구 담당 4버튼 배치 · 채용 지원자 3명 중 선택 · 위기 5종 · 프랜차이즈 지점 · 10년 엔딩(정체/옛 명소/쇠퇴/폐업).</div></div>';
 }
 
 // ============================================================
@@ -4019,6 +4306,7 @@ function closeModal(){
   if (acc) acc.classList.remove('open');
   setTimeout(()=>{ if (!UI.modal) root.innerHTML=''; }, 320);
   updatePaused(); renderTop();
+  if (UI.popupOpen) renderPopup();
 }
 function renderModal(){
   const root=$('#modalRoot'); if (!root) return;
@@ -4028,22 +4316,83 @@ function renderModal(){
   else if (UI.modal==='receipt') renderReceiptModal(root);
   else if (UI.modal==='crisis') renderCrisisModal(root);
   else if (UI.modal==='ending') renderEndingModal(root);
+  else if (UI.modal==='devResult') renderDevResultModal(root);
   else root.innerHTML='';
   requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
 }
 function renderLogModal(root){
-  const items=S.log.slice(0,80).map(l=>'<div class="log-item k-'+l.kind+'"><span class="lt">'+l.d+'일차 '+fmtHour(l.t)+'</span><span>'+esc(l.text)+'</span></div>').join('') || '<div class="settings-note">기록이 없어요.</div>';
-  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="전체 이벤트 기록">'+
-    '<div class="sheet-head"><span class="sheet-title">'+pxSvg('log',12,12,IPAL3)+' 전체 기록</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
-    '<div class="sheet-body">'+items+'</div></div></div></div></div>';
+  const items=S.log.slice(0,80).map(l=>'<div class="log-item k-'+l.kind+'"><span class="lt">'+esc(fmtDay(l.d))+' '+fmtHour(l.t)+'</span><span>'+esc(l.text)+'</span></div>').join('')
+    || '<div class="settings-note">아직 주요 사건이 없어요 — 새 손님 · 메뉴 개발 · 레벨업 · 위기 · 지점 소식만 모아 둬요.</div>';
+  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="가게 일지">'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg('log',12,12,IPAL3)+' 가게 일지 — 주요 사건</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
+    '<div class="sheet-body"><div class="log-diet-note">일지를 다이어트했어요 — ① 새 손님 등장 ② 메뉴 개발 완료(신규·특별 레시피) ③ 직원 레벨업 ④ 위기 예고·대응 ⑤ 지점 개설·구제·엔딩만 기록해요.</div>'+
+    '<div id="logList">'+items+'</div></div></div></div></div>';
+}
+function renderDevResultModal(root){
+  const r=UI.modalData; if (!r){ root.innerHTML=''; return; }
+  let title, icon, body='';
+  if (r.ok && r.isNew){
+    const m=menuById(r.menu), b=BRANCHES[r.attr];
+    title='메뉴 개발 성공!'; icon='star';
+    body='<div class="devres-wrap" data-devres="new">'+
+      '<div class="devres-hero"><div class="devres-img">'+pxSvg(menuIconName(m),56,56,IPAL3)+'</div>'+
+        '<div class="devres-meta"><div class="devres-name">'+esc(r.name)+'</div>'+
+          '<div class="devres-chips"><span class="branch-tag" style="background:'+b.color+'">'+b.name+'</span><span class="kind-chip">'+(r.tier===2?'고급 메뉴':'기본 메뉴')+'</span></div>'+
+          '<div class="devres-chips"><span class="chip-d">품질 <b>'+r.quality+'</b></span><span class="chip-d">인기 <b>'+r.pop+'</b></span><span class="chip-d">가격 <b>'+won(r.price)+'</b></span><span class="chip-d">원가 <b>'+won(r.cost)+'</b></span></div>'+
+        '</div></div>'+
+      '<div class="devres-ok">새 메뉴가 메뉴판에 올라왔어요!</div>'+
+      '<div class="devres-box"><div class="rec-line" style="border:0;margin:0 0 3px;padding:0">기존 메뉴 대비 특징</div><div class="devres-list">'+
+        (r.features||[]).map(f=>'<div class="devres-line">'+pxSvg('star',8,8,IPAL3)+' '+esc(f)+'</div>').join('')+
+      '</div></div>'+
+      (r.qb?'<div class="settings-note">연구 담당의 센스로 품질 +'+r.qb+' 보너스'+(r.free?' · 비수기 무료 개발':'')+'</div>':'')+
+      '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
+    '</div>';
+  } else if (r.ok && !r.isNew){
+    const m=menuById(r.menu), b=BRANCHES[r.attr];
+    title='중복 획득'; icon='burger';
+    const nextTxt = r.max ? '★★★ MAX — 최고 등급이에요' : (r.nextLabel+'까지 '+r.need+'개 남음');
+    body='<div class="devres-wrap" data-devres="dupe">'+
+      '<div class="devres-hero"><div class="devres-img">'+pxSvg(menuIconName(m),56,56,IPAL3)+'</div>'+
+        '<div class="devres-meta"><div class="devres-name">'+esc(r.name)+'</div>'+
+          '<div class="devres-chips"><span class="branch-tag" style="background:'+b.color+'">'+b.name+'</span><span class="kind-chip">'+(r.tier===2?'고급 메뉴':'기본 메뉴')+'</span><span class="kind-chip">'+'★'.repeat(Math.max(1,r.stars||1))+'</span></div>'+
+        '</div></div>'+
+      '<div class="devres-box dupe"><div class="devres-line"><b>중복 +1</b> — 같은 메뉴를 하나 더 만들었어요.</div>'+
+        '<div class="devres-line">현재 보유 중복 <b>'+r.dupes+'개</b> · 보유 수량 <b>'+r.total+'개</b></div>'+
+        '<div class="devres-line">'+esc(nextTxt)+'</div></div>'+
+      '<div class="settings-note">중복 메뉴는 합성 재료로 써요'+(r.max?'. ★★★ 최고 등급이에요.' : (r.need===0 ? '. 지금 바로 다음 ★로 합성할 수 있어요 (합성 ₩25,000).' : '. 보유 중복 '+r.need+'개가 더 모이면 다음 ★로 합성할 수 있어요.'))+'</div>'+
+      '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
+    '</div>';
+  } else {
+    title='메뉴 개발 실패'; icon='angry';
+    const pct=Math.round((r.pSucc||0)*100);
+    let reason;
+    if (!r.hasRd) reason='연구 담당 없이 혼자 개발했어요 — 성공률 '+pct+'% (보유 메뉴 '+(r.ownN||0)+'개 · 기본 '+Math.round((r.base||0)*100)+'% − 15%p)';
+    else {
+      const tierTxt=(r.ownN||0)<=4?'보유 일반 메뉴 1~4개':((r.ownN||0)<=9?'5~9개':((r.ownN||0)<=14?'10~14개':'15개+'));
+      reason='성공률 '+pct+'% — 아쉽게 빗나갔어요 ('+tierTxt+' 기본 '+Math.round((r.base||0)*100)+'% + 센스 '+r.rdSense+' 상승)';
+    }
+    const comment = r.hasRd ? (r.rdName+' — 거의 다 됐는데… 내일은 꼭 찾아낼게요!') : '사장 — 연구 담당을 한 명 붙이면 성공률이 훨씬 올라갈 텐데…';
+    body='<div class="devres-wrap" data-devres="fail">'+
+      '<div class="devres-hero"><div class="devres-img">'+pxSvg('angry',40,40,IPAL3)+'</div>'+
+        '<div class="devres-meta"><div class="devres-name">오늘은 새 레시피가 나오지 않았어요</div>'+
+        '<div class="devres-chips"><span class="chip-d">성공률 <b>'+pct+'%</b></span><span class="chip-d">보유 일반 메뉴 <b>'+(r.ownN||0)+'개</b></span><span class="chip-d">'+(r.hasRd?'연구 담당 <b>'+esc(r.rdName||'')+'</b>':'연구 담당 <b>없음</b>')+'</span></div></div></div>'+
+      '<div class="devres-box warn">실패 이유 — '+esc(reason)+'</div>'+
+      '<div class="devres-quote"><b>한마디</b><br>“'+esc(comment)+'”</div>'+
+      '<div class="settings-note">내일 다시 도전하거나 연구 담당의 센스를 올려 보세요. 보유 메뉴가 많아질수록 성공률은 단계별로 낮아져요.</div>'+
+      '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
+    '</div>';
+  }
+  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="메뉴 개발 결과">'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg(icon,12,12,IPAL3)+' '+title+'</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
+    '<div class="sheet-body">'+body+'</div></div></div></div></div>';
 }
 function buildDialogueBlock(st){
   const order=ROLE_KEYS.slice().sort((a,b)=>st.apt[b]-st.apt[a]);
   const top=order[0], second=order[1], cur=st.role, n=st.talkIdx;
   if (n===0) return { role:top, line:APT_TALK[top][0], insight:st.name+'의 말에서 '+ROLES[top].name+' 적성 단서 — '+ROLES[top].name+' 숙련이 빠르게 늘 것 같다', clue:8 };
   if (n===1){
-    if (cur===top) return { role:cur, line:'지금 '+ROLES[cur].name+' 일 말인가요? 잘 맞아요. '+APT_TALK[cur][1], insight:'현재 배치('+ROLES[cur].name+')에 만족 — 적성과 잘 맞아 보인다', clue:5 };
-    return { role:top, line:'솔직히 말하면 '+ROLES[cur].name+' 일은 조금 버거워요. '+APT_TALK[top][1], insight:'현재 '+ROLES[cur].name+' 배치보다 '+ROLES[top].name+' 쪽이 잘 맞는다는 단서', clue:5 };
+    if (cur===top) return { role:cur, line:'지금 '+ROLES[cur].name+' 일 말인가요? 잘 맞아요. '+APT_TALK[cur][1], insight:'현재 담당('+ROLES[cur].name+')에 만족 — 적성과 잘 맞아 보인다', clue:5 };
+    return { role:top, line:'솔직히 말하면 '+ROLES[cur].name+' 일은 조금 버거워요. '+APT_TALK[top][1], insight:'현재 '+ROLES[cur].name+' 담당보다 '+ROLES[top].name+' 쪽이 잘 맞는다는 단서', clue:5 };
   }
   if (n===2) return { role:second, line:APT_TALK[second][2], insight:ROLES[second].name+' 쪽 재능도 있을지 모른다는 단서', clue:5 };
   if (n===3) return { role:null, line:PERSONALITY_LINES[Math.max(0,S.staff.indexOf(st))%PERSONALITY_LINES.length], insight:null, clue:0 };
@@ -4084,12 +4433,12 @@ function renderDialogueModal(root){
   const rl=ROLES[st.role];
   const stStars=staffStars(st);
   const clues=ROLE_KEYS.map(r=>'<span class="chip-d">'+ROLES[r].name+' '+starChipHtml(stStars[r], ROLES[r].name)+'</span>').join('');
-  const hist=(st.talkLog||[]).slice(1,4).map(t=>'<li><span class="rd">'+t.d+'일차</span>'+esc(t.line)+'</li>').join('');
+  const hist=(st.talkLog||[]).slice(1,4).map(t=>'<li><span class="rd">'+esc(fmtDay(t.d))+'</span>'+esc(t.line)+'</li>').join('');
   root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="직원 면담">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg('chat',12,12,IPAL3)+' 직원 면담 — 시간 정지 중</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
     '<div class="sheet-body"><div class="dialog-wrap">'+
       '<div class="dialog-top"><canvas class="stf-av" data-av="staff:'+st.id+'" width="48" height="48"></canvas>'+
-        '<div><div class="dialog-name">'+esc(st.name)+'</div><div class="settings-note" style="margin:0">'+pxSvg(rl.icon,12,12,IPAL3)+' '+rl.name+' · Lv.'+st.level+' · 오늘 배치: '+rl.name+(st.sig?' · '+(menuById(st.sig).unlocked?'특별 레시피 해금됨':'특별 레시피 보유'):'')+'</div></div></div>'+
+        '<div><div class="dialog-name">'+esc(st.name)+'</div><div class="settings-note" style="margin:0">'+pxSvg(rl.icon,12,12,IPAL3)+' '+(isRd(st)?'연구 담당':rl.name)+' · Lv.'+st.level+' · 오늘 담당: '+(isRd(st)?'연구 담당':(st.assignedFloor===0?'예비':rl.name))+(st.sig?' · '+(menuById(st.sig).unlocked?'특별 레시피 발견':'특별 레시피 보유'):'')+'</div></div></div>'+
       '<div class="dialog-speech">“'+esc(d.line)+'”</div>'+
       (d.insight ? '<div class="dialog-insight"><b>'+pxSvg('okface',11,11,IPAL3)+' 기록됨</b> '+esc(d.insight)+'</div>' : '')+
       '<div class="dialog-clues">'+clues+'</div>'+
@@ -4112,17 +4461,17 @@ function renderReceiptModal(root){
   const rateDetail = parts.satRate!=null ? ('만족도 '+fPct(parts.satRate||0)+' · 홀 '+fPct(parts.hallRate||0)+' · 계절 '+fPct(parts.seasonRate||0)+' · 가격 '+fPct(parts.priceRate||0)+' · 입소문 '+fPct(0.20*(parts.lrep||0)) ) : '';
   const hl=(s.highlights||[]).map(t=>'<li>'+esc(t)+'</li>').join('');
   const wagePer = s.wagePer || (s.wageN? Math.round(s.wage/s.wageN) : 15000);
-  const wageDetail = ('배치 '+s.placedN+'명 × '+won(wagePer)+' + 예비 '+s.reserveN+'명 × '+won(s.wageReservePer||7500)+(s.wageRd?' + R&D '+esc(s.rdName||'')+' × '+won(s.wageRd):''));
+  const wageDetail = ('1층 '+s.placedN+'명 × '+won(wagePer)+' + 예비 '+s.reserveN+'명 × '+won(s.wageReservePer||7500)+(s.wageRd?' + 연구 담당 '+esc(s.rdName||'')+' × '+won(s.wageRd):''));
   root.innerHTML='<div class="modal-back receipt-back"'+(live?'':' data-act="modal-back"')+'><div class="sheet-acc receipt-wrap"><div class="acc-in">'+
     '<div class="teeth"></div>'+
     '<div class="receipt">'+
       '<div class="r-center"><div class="r-brand">'+pxSvg('burger',10,10,IPAL3)+' 망한 가게 살리기 · 타이쿤</div><div class="r-h1">일일 정산 영수증</div>'+
-        '<div class="r-sub">'+s.year+'년 '+s.seasonName+' '+s.dayInSeason+'일차 · '+s.day+'일차'+(live?'':'<span class="review-badge">지난 정산</span>')+'</div></div>'+
+        '<div class="r-sub">'+esc(fmtDay(s.day))+(live?'':'<span class="review-badge">지난 정산</span>')+'</div></div>'+
       '<div class="r-hr"></div>'+
       '<div class="r-row big"><span class="l">오늘의 매출</span><span class="v">'+won(s.revenue)+'</span></div>'+
       '<div class="r-row minus"><span class="l">재료비</span><span class="v">-'+won(s.cost)+'</span></div>'+
-      '<div class="r-row minus"><span class="l">인건비 ('+wageDetail+')</span><span class="v">-'+won(s.wage)+'</span></div>'+
-      '<div class="r-row minus"><span class="l">임대료'+(s.rent===0?' (D1~7 면제)':(s.tierLabel?' ('+s.tierLabel+')':''))+'</span><span class="v">-' +won(s.rent)+'</span></div>'+
+      '<div class="r-row minus"><span class="l">직원 급여 ('+wageDetail+')</span><span class="v">-'+won(s.wage)+'</span></div>'+
+      '<div class="r-row minus"><span class="l">임대료'+(s.rent===0?' (첫 7일 면제)':(s.tierLabel?' ('+s.tierLabel+')':''))+'</span><span class="v">-' +won(s.rent)+'</span></div>'+
       (s.branches?'<div class="r-row"><span class="l">프랜차이즈 지점 손익 ('+s.branches+'개)</span><span class="v">'+(s.branchProfit>=0?'+':'')+won(s.branchProfit)+'</span></div>':'')+
       '<div class="r-row profit"><span class="l">영업이익</span><span class="v" style="color:'+(s.profit<0?'#873B35':'#332923')+'">'+wonSign(s.profit)+'</span></div>'+
       '<div class="r-row"><span class="l">현금 잔고</span><span class="v">'+won(s.cashAfter)+'</span></div>'+
@@ -4130,7 +4479,7 @@ function renderReceiptModal(root){
       '<div class="r-hr"></div>'+
       '<div class="r-sec">매출 = 고객 수 × 객단가</div>'+
       '<div class="r-formula"><b>고객 수</b> = (16 + 간판 +'+(parts.sigMenus||0)+') × 55% × '+custRatePct+' = '+(parts.genPlanned!=null?parts.genPlanned:f.custPlanned)+'명 <span class="res">→ 실측 '+s.served+'명</span></div>'+
-      '<div class="r-formula">'+(rateDetail||'')+' · 일반 유입 55% 상시 유지</div>'+
+      '<div class="r-formula">'+(rateDetail||'')+' · 일반 손님 방문 55% 상시 유지</div>'+
       '<div class="r-row"><span class="l">매출 = '+s.served+'명 × '+won(s.avgSpend)+'</span><span class="v">'+won(s.revenue)+'</span></div>'+
       '<div class="r-hr thin"></div>'+
       '<div class="r-row"><span class="l">주문</span><span class="v">'+s.orders+'건 · 응대 '+s.served+'명 · 놓침 '+s.missed+'명</span></div>'+
@@ -4167,7 +4516,7 @@ function renderCrisisModal(root){
     '</div>';
   }).join('');
   root.innerHTML='<div class="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet crisis-sheet" role="dialog" aria-modal="true" aria-label="위기 대응">'+
-    '<div class="sheet-head"><span class="sheet-title">'+pxSvg(def.icon,12,12,IPAL3)+' 위기 — '+esc(def.name)+'</span><span class="kind-chip" style="margin-left:auto">D'+M.day+' · '+won(M.cash)+'</span></div>'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg(def.icon,12,12,IPAL3)+' 위기 — '+esc(def.name)+'</span><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(M.day))+' · '+won(M.cash)+'</span></div>'+
     '<div class="sheet-body"><div class="crisis-wrap">'+
       '<div class="crisis-notice">'+esc(def.notice)+'<br>3업태 해법 중 하나를 고르세요 — 선택한 평판 축이 강화되고, 대가는 서로 달라요.</div>'+
       cards+
@@ -4187,7 +4536,7 @@ function renderEndingModal(root){
       '<div class="ending-sub">'+esc(def.sub)+'</div>'+
       '<div class="ending-desc">'+esc(def.desc)+'</div>'+
       '<div class="ending-stats">'+
-        '<span class="chip-d">최종 D'+e.day+'</span>'+
+        '<span class="chip-d">최종 '+esc(fmtDay(e.day))+'</span>'+
         '<span class="chip-d">단골 <b>'+(e.final!=null?e.final:activeRegulars())+'명</b></span>'+
         '<span class="chip-d">피크 단골 <b>'+(e.peak!=null?e.peak:(S.meta.peakRegulars||0))+'명</b></span>'+
         '<span class="chip-d">현금 <b>'+wonSign(S.meta.cash)+'</b></span>'+
@@ -4228,7 +4577,7 @@ function doReset(){
   UI.modal=null; UI.modalData=null; const root=$('#modalRoot'); if (root) root.innerHTML='';
   UI.popupOpen=false; $('#menuPopup').classList.remove('open'); $('#dim').classList.add('hidden');
   closeTapCard(true);
-  UI.openStaff=null; UI.resetArmed=false; UI.popupTab='staff'; UI.logUnread=0; UI.lastToast=null; UI.fireArmed=null; UI._renderedTab=null; UI.repPopUntil=0;
+  UI.openStaff=null; UI.resetArmed=false; UI.popupTab='staff'; UI.logUnread=0; UI.lastToast=null; UI.fireArmed=null; UI._renderedTab=null; UI.repPopUntil=0; UI.menuSel=null; UI.hireChannelOpen=null; UI.hireBatch=null; UI.lvUp=null;
   UI.bannerUntil=0; UI.toastUntil=0; const _bn=$('#mapBanner'); if (_bn) _bn.classList.add('hidden'); const _ts=$('#toast'); if (_ts) _ts.classList.add('hidden');
   S.meta.repKey=reputation().key;
   updatePaused(); saveAll(); renderTop();
@@ -4453,7 +4802,11 @@ function handleAct(el, ev){
   if (act==='toggle-staff'){ toggleStaffDom(id); return; }
   if (act==='talk'){ openDialogue(id); return; }
   if (act==='set-role'){ setRole(id, el.dataset.role); return; }
-  if (act==='hire-ch'){ hireChannel(id); return; }
+  if (act==='set-duty'){ setDuty(id, el.dataset.duty); return; }
+  if (act==='hire-open'){ openHireChannel(id); return; }
+  if (act==='hire-close'){ closeHireChannel(); return; }
+  if (act==='hire-app'){ hireCandidate(id, parseInt(el.dataset.idx,10)); return; }
+  if (act==='hire-ch'){ openHireChannel(id); return; }
   if (act==='fire'){ UI.fireArmed=id; renderPopup(); return; }
   if (act==='fire-no'){ UI.fireArmed=null; renderPopup(); return; }
   if (act==='fire-yes'){ fireStaff(id); return; }
@@ -4464,15 +4817,12 @@ function handleAct(el, ev){
   if (act==='invest'){ investRecipe(id); return; }
   if (act==='fuse'){ fuseMenu(id); return; }
   if (act==='direct'){ directStrengthen(id); return; }
+  if (act==='menu-pick'){ selectMenu(id); return; }
   if (act==='develop'){
     const res=developMenu();
-    if (res && res.ok && res.isNew){
-      showBanner('신메뉴 개발 성공! '+res.name+' ('+BRANCHES[res.attr].name+' '+res.tier+'단)', 3600);
-    } else if (res && res.ok && res.dupes){
-      showBanner('중복 획득 — '+res.name+' (보유 중복 '+(res.dupes)+'개)', 2800);
-    } else if (res && res.reason==='fail'){
-      showBanner('메뉴 개발 실패 — 다음 날 다시 도전하세요', 2600);
-    }
+    if (res && res.reason==='done') return;
+    if (res && res.reason==='cash') return;
+    openModal('devResult', res);
     return; }
   if (act==='branch-open'){ openBranch(parseInt(el.dataset.idx,10)); return; }
   if (act==='crisis-choose'){ if (chooseCrisis(key||id)){ closeModalSilent(); } return; }
@@ -4612,18 +4962,18 @@ window.__rt = {
       served:T.served, revenue:T.revenue, miss:T.miss, orders:T.orders, avgSpend:T.served?Math.round(T.revenue/T.served):0,
       todaySat:T.satN?T.satAvg:null, recentSat:Math.round(recentSat()), burgers:burgersSoldTotal(),
       hireDay:M.hireDay, hireDone:M.hireDay===M.day, tier:tierDef(), shopTier:M.shopTier,
-      counts:{ placed:assignedStaff().length, reserve:reserveStaff().length, placedCap:tierDef().staffTotal, reserveCap:reserveCapOf(), total:S.staff.length, totalCap:staffCapTotal(), reserveWagePer:reserveWagePer() },
+      counts:{ placed:assignedStaff().length, research:rdStaff()?1:0, deployed:deployedStaff().length, placedCap:tierDef().floorCap, deployedCap:tierDef().staffTotal, reserve:reserveStaff().length, reserveCap:reserveCapOf(), total:S.staff.length, totalCap:staffCapTotal(), reserveWagePer:reserveWagePer() },
       outQueue:RT.outQueue.map(c=>({ id:c.id, outIdx:c.outIdx, state:c.state, exX:round2(c.exX), exY:round2(c.exY) })),
       hallQueueMax:tierDef().hallQueue, ticketsNow:RT.tickets.length,
-      staff:S.staff.map(s=>({ id:s.id, name:s.name, role:s.role, channel:s.channel, attr:s.attr, sig:s.sig, sigUnlocked:!!(s.sig&&menuById(s.sig)&&menuById(s.sig).unlocked),
-        level:s.level, xp:s.xp, xpNext:s.xpNext, rd:(rd&&rd.id===s.id), rndDays:s.rndDays||0,
+      staff:S.staff.map(s=>({ id:s.id, name:s.name, role:s.role, duty:dutyOf(s), research:isRd(s), channel:s.channel, attr:s.attr, sig:s.sig, sigUnlocked:!!(s.sig&&menuById(s.sig)&&menuById(s.sig).unlocked),
+        level:s.level, xp:s.xp, xpNext:s.xpNext, lastLvDay:s.lastLvDay||0, rd:(rd&&rd.id===s.id), rndDays:s.rndDays||0,
         assignedFloor:s.assignedFloor, assigned:onFloor(s), absent:isAbsent(s), working:isWorking(s), tenureDays:s.tenureDays||0, workCount:s.workCount||0, tenureSteps:s.tenureSteps||0, tenureBonus:tenureBonusOf(s), severance:severanceOf(s),
         apt:Object.assign({},s.apt), stars:staffStars(s),
         prof:Object.assign({},s.prof), clues:Object.assign({},s.clues), talkDays:JSON.parse(JSON.stringify(s.talkDays||{})), lastTalkDay:s.lastTalkDay, canTalk:canTalk(s), talkIdx:s.talkIdx,
         clueInfo:{ kitchen:clueInfo(s,'kitchen'), hall:clueInfo(s,'hall'), register:clueInfo(s,'register') },
         stats:Object.assign({},s.stats), today:Object.assign({},s.today), recordN:s.record.length })),
-      menus:S.menu.map(m=>({ id:m.id, name:m.name, attr:m.attr, tier:m.tier, hidden:m.hidden, owner:m.owner, price:m.price, effPrice:effPrice(m), cost:effCost(m), quality:m.quality, effQuality:effQuality(m), pop:Math.round(m.pop), sat:m.sat, level:m.level,
-        xp:m.xp, xpNext:m.xpNext, sold:m.sold, unlocked:m.unlocked, stars:m.stars, dupes:m.dupes, total:m.total, isNew:m.isNew, inv:m.inv, demand:round2(priceDemand(m)), r:round2(priceRatio(m)), history:m.history.slice() })),
+      menus:S.menu.map(m=>{ const a=menuAnalytics(m); return { id:m.id, name:m.name, short:(menuDefById(m.id)||{}).short||m.name, attr:m.attr, tier:m.tier, hidden:m.hidden, owner:m.owner, price:m.price, effPrice:effPrice(m), cost:effCost(m), quality:m.quality, effQuality:effQuality(m), pop:Math.round(m.pop), sat:m.sat, level:m.level,
+        xp:m.xp, xpNext:m.xpNext, sold:m.sold, revenue:Math.round(m.revenue||0), share:round1(a.share), trend:a.dir, trendArrow:a.arrow, margin:a.margin, rate:a.rate, totalProfit:a.totalProfit, unlocked:m.unlocked, stars:m.stars, dupes:m.dupes, total:m.total, isNew:m.isNew, inv:m.inv, demand:round2(priceDemand(m)), r:round2(priceRatio(m)), history:m.history.slice() }; }),
       crowd:Object.assign({},C), identity:id, reputation:{ key:rep.key, grade:rep.grade, badge:rep.badge, line:rep.line, score:rep.score, F:rep.F, L:rep.L, P:rep.P }, line:rep.line, cumul:Object.assign({}, M.cumul),
       repAxes:Object.assign({}, M.rep),
       regulars:S.regulars.list.map((r,i)=>({ id:r.id, name:REGULAR_DEFS[i].name, fav:REGULAR_DEFS[i].fav, met:r.met, visits:r.visits, converted:r.converted, convKind:r.convKind, left:r.left, isNew:r.isNew,
@@ -4636,13 +4986,16 @@ window.__rt = {
       customers:RT.customers.length, queue:RT.queue.length, tickets:RT.tickets.map(t=>({ id:t.id, state:t.state, chef:t.chefId, hall:t.hallId })),
       actors:RT.customers.slice(0,16).map(c=>({ id:c.id, kind:c.kind, potIdx:c.potIdx, x:round2(c.x), y:round2(c.y), state:c.state, name:c.name, bubble:c.bubble, outIdx:c.outIdx, extLeave:!!c.extLeave })),
       staffPos:S.staff.map(s=>{ const a=RT.st[s.id]; return a ? { id:s.id, x:round2(a.x), y:round2(a.y), state:a.state, carry:a.carry } : null; }),
-      popups:RT.popups.map(p=>{ const w=g2s(p.gx,p.gy); const s=worldToScreen(w[0], w[1]); return { id:p.id, text:p.text, t:round2(p.t), life:p.life, kind:p.kind, icon:p.icon, color:p.color, zone:p.zone, sx:Math.round(s.x), sy:Math.round(s.y) }; }),
+      popups:RT.popups.map(p=>{ const w=g2s(p.gx,p.gy); const s=worldToScreen(w[0], w[1]); return { id:p.id, text:p.text, t:round2(p.t), life:p.life, kind:p.kind, icon:p.icon, color:p.color, zone:p.zone, ref:p.ref||null, amount:p.amount!=null?p.amount:null, at:p.at||0, sx:Math.round(s.x), sy:Math.round(s.y) }; }),
       speech:RT.speech.map(s=>({ ref:s.ref, text:s.text, hint:!!s.hint, t:round2(s.t), life:s.life })),
       pendingHints:RT.pendingHints.length,
       bubbles:pendingBubbles.map(b=>({ ref:b.ref, icon:b.icon })),
       stacks:RT.stackHits.map(h=>({ key:h.key, n:h.items.length, x0:Math.round(h.x0), y0:Math.round(h.y0), x1:Math.round(h.x1), y1:Math.round(h.y1), x:Math.round(h.x), y:Math.round(h.y), items:h.items.map(i=>({src:i.src, ref:i.ref, icon:i.icon||null, text:i.text||null})) })),
       burst:RT.burst ? { t:round2(RT.burst.t), life:RT.burst.life, n:RT.burst.items.length, x:Math.round(RT.burst.x), y:Math.round(RT.burst.y) } : null,
-      hud:{ day:($('#hudDay')||{}).textContent, cash:($('#hudCash')||{}).textContent, guests:($('#hudGuests')||{}).textContent, rep:($('#hudRep')||{}).textContent, repCls:($('#hudRep')||{}).className },
+      hud:{ day:($('#hudDay')||{}).textContent, clock:($('#hudClock')||{}).textContent, cash:($('#hudCash')||{}).textContent, guests:($('#hudGuests')||{}).textContent, rep:($('#hudRep')||{}).textContent, repCls:($('#hudRep')||{}).className },
+      btnMenu: (document.querySelector('#btnMenu .mb-lb')||{}).textContent, menuSel:UI.menuSel, lvUp:UI.lvUp?{id:UI.lvUp.id, level:UI.lvUp.level}:null,
+      hire:{ open:UI.hireChannelOpen, batchN:UI.hireBatch?UI.hireBatch.length:0, batch:UI.hireBatch?UI.hireBatch.map(c=>({name:c.name,sig:c.sig,special:!!c.special,stats:c.stats})):[] },
+      logCats:S.log.map(l=>l.cat), logN:S.log.length,
       repBadge:{ text:($('#repBadge')||{}).textContent, cls:($('#repBadge')||{}).className },
       summary:{ text:($('#sbText')||{}).textContent, zone:UI.zone },
       lastSummary:M.lastSummary ? Object.keys(M.lastSummary).length : 0,
@@ -4657,6 +5010,15 @@ window.__rt = {
     develop(){ return developMenu(); },
     setRdTarget(k){ setRdTarget(k); },
     toggleRd(id){ return toggleRd(id); },
+    setDuty(id, duty){ return setDuty(id, duty); },
+    openHireChannel(ch){ return openHireChannel(ch); },
+    closeHireChannel(){ closeHireChannel(); },
+    hireCandidate(ch, idx){ return hireCandidate(ch, idx); },
+    applicantsForChannel(ch, day, salt){ return applicantsForChannel(ch, day||S.meta.day, salt||0); },
+    selectMenu(id){ selectMenu(id); },
+    menuAnalytics(id){ const m=menuById(id); return m?Object.assign({}, menuAnalytics(m)):null; },
+    openLog(){ openModal('log'); },
+    closeLog(){ closeModal(); },
     setRole(id, role){ setRole(id, role); },
     toggleReserve(id){ return toggleReserve(id); },
     severance(id){ const st=staffById(id); return st?severanceOf(st):null; },
@@ -4696,8 +5058,8 @@ window.__rt = {
       openModal('crisis'); return true;
     },
     fireCrisisDue(){ S.meta.crisisNextDay=S.meta.day+3; saveAll(); return S.meta.crisisNextDay; },
-    spawnTestPopups(gx, gy, n, text, icon, color){
-      for (let i=0;i<(n||3);i++) spawnPopup(gx+ (i%2)*0.03, gy, text||('+₩'+(1000+i*500)), color||'#E8C36D', 3.0, 'money', UI.zone||'hall', icon||'coin');
+    spawnTestPopups(gx, gy, n, text, icon, color, ref, kind){
+      for (let i=0;i<(n||3);i++) spawnPopup(gx+ (i%2)*0.03, gy, text||('+₩'+(1000+i*500)), color||'#E8C36D', 3.0, kind||'money', UI.zone||'hall', icon||'coin', ref||null);
       return RT.popups.length;
     },
     spawnCustomers(n){ for (let i=0;i<(n||3);i++) spawnCustomer('general'); return RT.customers.length; },
