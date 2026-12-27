@@ -9,7 +9,7 @@ def night(c):
 os.makedirs(os.path.join(ROOT, 'palette'), exist_ok=True)
 pj = {
  'name': 'tycoon-vintage-diner-20', 'size': len(PAL),
- 'source': 'GPT vintage American diner palette v1.0',
+ 'source': 'GPT Vintage American Diner palette v1.1 — 3-color role rebalance',
  'modification': '기존 롤그라이트 기반 40색 팔레트를 폐기하고 빈티지 아메리칸 다이너 20색으로 교체',
  'colors': [{'i': i, 'hex': HEX[i]} for i in range(len(PAL))],
  'roles': {k: {'index': v, 'hex': HEX[v]} for k, v in ROLE.items()},
@@ -48,8 +48,8 @@ ch_items = []; ents = []
 people = {
  'staff':       dict(shirt=ROLE['shirt_blue'], apron=True),
  'customer_a':  dict(shirt=ROLE['shirt_red']),
- 'customer_b':  dict(shirt=ROLE['glass_dark']),
- 'customer_c':  dict(shirt=ROLE['food_yellow']),
+ 'customer_b':  dict(shirt=ROLE['green']),
+ 'customer_c':  dict(shirt=ROLE['mustard']),
 }
 for pname, opt in people.items():
     for frame in ['stand', 'walk1', 'walk2']:
