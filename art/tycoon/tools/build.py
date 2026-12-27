@@ -1,5 +1,5 @@
+import os, json, shutil
 exec(open(os.path.join(os.path.dirname(__file__), 'gen.py'), encoding='utf-8').read())
-import json, os, shutil
 def night(c):
     # 저녁 치환: 남색 쪽으로 기울이고 밝기를 낮춘다(런타임에 같은 식으로 계산 가능)
     NAVY = (27, 33, 64)
