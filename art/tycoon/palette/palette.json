@@ -1,8 +1,8 @@
 {
-  "name": "tycoon-vintage-diner-20",
-  "size": 20,
-  "source": "GPT Vintage American Diner palette v1.1 — 3-color role rebalance",
-  "philosophy": "따뜻한 크림 벽 + 월넛 우드 + 체리 레드 + 머스터드 + 딥 그린에 블루그레이 유니폼, 세이지 유리, 중간 그림자 단계를 더한 20색 고정 팔레트.",
+  "name": "tycoon-vintage-diner-26",
+  "size": 26,
+  "source": "GPT Vintage American Diner palette v1.2 — material and character expansion",
+  "philosophy": "빈티지 아메리칸 다이너의 크림·월넛·체리 레드·머스터드 기반에 금속 회색, 코랄 오렌지, 앞치마 아이보리, 피부 음영, 청록 의상색을 분리한 26색 팔레트.",
   "colors": [
     {
       "i": 0,
@@ -97,12 +97,42 @@
     {
       "i": 18,
       "name": "shadow_mid",
-      "hex": "76594D"
+      "hex": "60443D"
     },
     {
       "i": 19,
       "name": "skin",
       "hex": "E5C8B3"
+    },
+    {
+      "i": 20,
+      "name": "metal_gray",
+      "hex": "A9A69A"
+    },
+    {
+      "i": 21,
+      "name": "coral_orange",
+      "hex": "D56A5C"
+    },
+    {
+      "i": 22,
+      "name": "mustard_light",
+      "hex": "E8C36D"
+    },
+    {
+      "i": 23,
+      "name": "apron_ivory",
+      "hex": "D9C8AA"
+    },
+    {
+      "i": 24,
+      "name": "skin_shadow",
+      "hex": "C58F78"
+    },
+    {
+      "i": 25,
+      "name": "teal",
+      "hex": "648C87"
     }
   ],
   "roles": {
@@ -139,8 +169,8 @@
       "hex": "B8A185"
     },
     "metal_light": {
-      "index": 9,
-      "hex": "F5EBDD"
+      "index": 20,
+      "hex": "A9A69A"
     },
     "metal_dark": {
       "index": 1,
@@ -167,28 +197,36 @@
       "hex": "B7473D"
     },
     "food_orange": {
-      "index": 13,
-      "hex": "A87932"
+      "index": 21,
+      "hex": "D56A5C"
     },
     "food_yellow": {
-      "index": 14,
-      "hex": "D5A447"
+      "index": 22,
+      "hex": "E8C36D"
     },
     "skin": {
       "index": 19,
       "hex": "E5C8B3"
     },
+    "skin_shadow": {
+      "index": 24,
+      "hex": "C58F78"
+    },
     "shirt_blue": {
       "index": 12,
       "hex": "527C91"
+    },
+    "shirt_teal": {
+      "index": 25,
+      "hex": "648C87"
     },
     "shirt_red": {
       "index": 11,
       "hex": "B7473D"
     },
     "apron": {
-      "index": 17,
-      "hex": "526B50"
+      "index": 23,
+      "hex": "D9C8AA"
     },
     "hair": {
       "index": 0,
@@ -219,11 +257,11 @@
       "hex": "332923"
     },
     "fries": {
-      "index": 14,
-      "hex": "D5A447"
+      "index": 22,
+      "hex": "E8C36D"
     }
   },
-  "role_aliases_note": "20색 제한을 유지한다. 블루그레이는 유니폼, 세이지는 유리, 그린은 앞치마·식물, 크림은 밝은 하이라이트에 사용한다. 기존 팔레트에서 유사 역할을 합쳤다.",
+  "role_aliases_note": "재질별 색상 구분을 우선한다. 금속은 회색, 유리는 세이지, 앞치마는 아이보리, 식물은 그린, 음식 오렌지는 코랄로 분리한다. shadow_mid는 wood_mid보다 어둡게 조정했다.",
   "night": {
     "rule": "night = floor(c*0.55 + NAVY*0.45), NAVY=(27,33,64).",
     "colors": [
@@ -245,8 +283,14 @@
       "78838F",
       "2B383B",
       "394948",
-      "4D3F47",
-      "8A7C7F"
+      "40343E",
+      "8A7C7F",
+      "696A71",
+      "81494F",
+      "8B7A58",
+      "837C7A",
+      "785D5E",
+      "435B67"
     ]
   },
   "transparent_index": 255
