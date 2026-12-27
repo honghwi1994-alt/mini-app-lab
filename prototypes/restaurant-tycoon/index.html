@@ -1030,6 +1030,7 @@ img.mi{ image-rendering:pixelated; display:inline-block; vertical-align:middle; 
 .spv-btn .pxi{ flex-shrink:0; }
 .spv-btn .spv-arr{ margin-left:auto; font-family:var(--pixel); font-size:9px; color:#60443D; }
 .spv-sheet{ background:#E8D7B5; }
+.sheet-acc.spv-acc.open{ transition:none; }
 .spv-body{ display:flex; flex-direction:column; gap:6px; }
 .spv-intro{ background:#F5EBDD; border:2px solid #332923; box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:5px 8px 6px; text-align:center; }
 .spv-intro-t{ font-family:var(--pixel); font-size:12px; line-height:1.3; color:#873B35; }
@@ -6062,9 +6063,10 @@ function renderStorePreviewModal(root){
   const title=isM?'메뉴 개발 성공!':'3가지 가게의 미래';
   const icon=isM?'star':'crown';
   const body=isM?spvMenuSuccessHtml():spvThemesHtml();
-  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet spv-sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'" data-store-preview-open="'+kind+'">'+
+  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc spv-acc"><div class="acc-in"><div class="sheet spv-sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'" data-store-preview-open="'+kind+'">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg(icon,12,12,IPAL3)+' '+esc(title)+'</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
     '<div class="sheet-body"><div class="spv-body">'+body+'</div></div></div></div></div></div>';
+  { const _acc=root.querySelector('.sheet-acc'); if (_acc) _acc.classList.add('open'); }   // 스토어 캡처가 클릭 직후 찍어도 바로 펼쳐진 상태
 }
 function renderRepInfoModal(root){
   const rep=reputation(); const M=S.meta; const factors=repFactors();
