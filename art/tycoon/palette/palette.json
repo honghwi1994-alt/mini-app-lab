@@ -1,8 +1,8 @@
 {
   "name": "tycoon-vintage-diner-20",
   "size": 20,
-  "source": "GPT vintage American diner palette v1.0",
-  "philosophy": "따뜻한 크림 벽 + 월넛 우드 + 체리 레드 부스 + 머스터드 조명 + 딥 그린 포인트. 대표색을 명암·재질 표현을 위해 20색으로 확장.",
+  "source": "GPT Vintage American Diner palette v1.1 — 3-color role rebalance",
+  "philosophy": "따뜻한 크림 벽 + 월넛 우드 + 체리 레드 + 머스터드 + 딥 그린에 블루그레이 유니폼, 세이지 유리, 중간 그림자 단계를 더한 20색 고정 팔레트.",
   "colors": [
     {
       "i": 0,
@@ -66,8 +66,8 @@
     },
     {
       "i": 12,
-      "name": "red_light",
-      "hex": "D56A5C"
+      "name": "blue_gray",
+      "hex": "527C91"
     },
     {
       "i": 13,
@@ -81,8 +81,8 @@
     },
     {
       "i": 15,
-      "name": "mustard_light",
-      "hex": "E8C36D"
+      "name": "glass_sage",
+      "hex": "C5D4D0"
     },
     {
       "i": 16,
@@ -96,8 +96,8 @@
     },
     {
       "i": 18,
-      "name": "metal",
-      "hex": "A9A69A"
+      "name": "shadow_mid",
+      "hex": "76594D"
     },
     {
       "i": 19,
@@ -139,16 +139,16 @@
       "hex": "B8A185"
     },
     "metal_light": {
-      "index": 18,
-      "hex": "A9A69A"
+      "index": 9,
+      "hex": "F5EBDD"
     },
     "metal_dark": {
       "index": 1,
       "hex": "493329"
     },
     "glass": {
-      "index": 9,
-      "hex": "F5EBDD"
+      "index": 15,
+      "hex": "C5D4D0"
     },
     "glass_dark": {
       "index": 5,
@@ -167,28 +167,28 @@
       "hex": "B7473D"
     },
     "food_orange": {
-      "index": 12,
-      "hex": "D56A5C"
+      "index": 13,
+      "hex": "A87932"
     },
     "food_yellow": {
-      "index": 15,
-      "hex": "E8C36D"
+      "index": 14,
+      "hex": "D5A447"
     },
     "skin": {
       "index": 19,
       "hex": "E5C8B3"
     },
     "shirt_blue": {
-      "index": 16,
-      "hex": "394B38"
+      "index": 12,
+      "hex": "527C91"
     },
     "shirt_red": {
       "index": 11,
       "hex": "B7473D"
     },
     "apron": {
-      "index": 9,
-      "hex": "F5EBDD"
+      "index": 17,
+      "hex": "526B50"
     },
     "hair": {
       "index": 0,
@@ -219,34 +219,34 @@
       "hex": "332923"
     },
     "fries": {
-      "index": 15,
-      "hex": "E8C36D"
+      "index": 14,
+      "hex": "D5A447"
     }
   },
-  "role_aliases_note": "20색 제한을 위해 역할색을 공유한다. 새 색을 추가하기 전 이 팔레트 내 기존 색을 우선 재사용한다.",
+  "role_aliases_note": "20색 제한을 유지한다. 블루그레이는 유니폼, 세이지는 유리, 그린은 앞치마·식물, 크림은 밝은 하이라이트에 사용한다. 기존 팔레트에서 유사 역할을 합쳤다.",
   "night": {
-    "rule": "night = round(c*0.55 + NAVY*0.45), NAVY=(27,33,64).",
+    "rule": "night = floor(c*0.55 + NAVY*0.45), NAVY=(27,33,64).",
     "colors": [
       "282530",
-      "342B33",
-      "47383D",
-      "594649",
-      "705B56",
-      "7A7372",
-      "8C8580",
-      "847C75",
-      "716766",
-      "939096",
-      "562F3A",
-      "71363E",
-      "81494F",
-      "695138",
-      "816944",
-      "8C7A59",
-      "2C383C",
-      "394A49",
-      "696A72",
-      "8A7D7F"
+      "342A33",
+      "47373C",
+      "584648",
+      "6F5A56",
+      "7A7271",
+      "8B8580",
+      "837B75",
+      "716765",
+      "929096",
+      "562F39",
+      "70353E",
+      "39536C",
+      "685138",
+      "816943",
+      "78838F",
+      "2B383B",
+      "394948",
+      "4D3F47",
+      "8A7C7F"
     ]
   },
   "transparent_index": 255
