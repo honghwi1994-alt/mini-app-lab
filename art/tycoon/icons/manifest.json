@@ -1,0 +1,73 @@
+{
+  "kind": "icons",
+  "palette": "palette.json",
+  "status": "done",
+  "notes": "32×32 정면 아이콘. 맵 위 말풍선과 메뉴 UI에 사용. 정수 배율 확대만.",
+  "items": [
+    {
+      "file": "icons/burger.png",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "note": "정면 32×32 아이콘(메뉴·말풍선·이펙트)"
+    },
+    {
+      "file": "icons/fries.png",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "note": "정면 32×32 아이콘(메뉴·말풍선·이펙트)"
+    },
+    {
+      "file": "icons/cola.png",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "note": "정면 32×32 아이콘(메뉴·말풍선·이펙트)"
+    },
+    {
+      "file": "icons/bubble_order.png",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "note": "정면 32×32 아이콘(메뉴·말풍선·이펙트)"
+    },
+    {
+      "file": "icons/heart.png",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "note": "정면 32×32 아이콘(메뉴·말풍선·이펙트)"
+    }
+  ]
+}
