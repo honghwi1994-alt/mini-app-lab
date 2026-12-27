@@ -117,7 +117,8 @@ h1,h2,h3,h4,p{margin:0;}
   border-right:3px solid var(--walnut-dd); border-bottom:3px solid var(--walnut-dd); transform:rotate(45deg);}
 #tapCard.below::after{bottom:auto; top:-9.5px; border-right:0; border-bottom:0; border-left:3px solid var(--walnut-dd); border-top:3px solid var(--walnut-dd);}
 .tc-top{display:flex; align-items:center; gap:7px;}
-.tc-av{height:44px; width:auto; max-width:44px; image-rendering:pixelated; object-fit:contain; background:#F3E6CF; border:1.5px solid var(--walnut-d); padding:0; flex-shrink:0; box-shadow:1px 1px 0 rgba(62,40,29,.35);}
+/* v0.3.1 fix: 직접 탭 초상화도 고정 44×44 정사각형 액자 */
+.tc-av{width:44px; height:44px; flex-shrink:0; display:block; image-rendering:pixelated; object-fit:contain; background:#F3E6CF; border:1.5px solid var(--walnut-d); padding:0; box-shadow:1px 1px 0 rgba(62,40,29,.35);}
 .tc-id{flex:1; min-width:0;}
 .tc-name-row{display:flex; align-items:center; gap:4px;}
 .tc-name-row b{font-size:14px; font-weight:800; line-height:1.1; white-space:nowrap;}
@@ -226,8 +227,8 @@ h1,h2,h3,h4,p{margin:0;}
 .stf{background:#FFF9EC; border:2px solid var(--walnut-d); box-shadow:2px 2px 0 rgba(62,40,29,.42); margin-bottom:6px;}
 .stf.open{box-shadow:3px 3px 0 var(--walnut-d);}
 .stf-head{display:flex; align-items:center; gap:6px; padding:5px 6px; cursor:pointer;}
-/* v0.3.1: 초상화는 캔버스 버퍼 비율 그대로(종횡비 유지) — 좌우 짜부 금지 */
-.stf-av{height:46px; width:auto; max-width:44px; flex-shrink:0; image-rendering:pixelated; object-fit:contain; background:#F3E6CF; border:1.5px solid var(--walnut-d); padding:0; box-shadow:1px 1px 0 rgba(62,40,29,.35);}
+/* v0.3.1 fix: 캐릭터 초상화 액자 — 직원·단골·면담·채용 전부 고정 48×48 정사각형 통일 (스프라이트는 정사각형 안에서 종횡비 유지·중앙/하단 정렬) */
+.stf-av, .hire-av{width:48px; height:48px; flex-shrink:0; display:block; image-rendering:pixelated; object-fit:contain; background:#F3E6CF; border:1.5px solid var(--walnut-d); padding:0; box-shadow:1px 1px 0 rgba(62,40,29,.35);}
 .stf-main{flex:1; min-width:0;}
 .stf-row{display:flex; align-items:center; gap:4px; min-width:0;}
 .stf-name{font-weight:800; font-size:13px; line-height:1.1; white-space:nowrap;}
@@ -569,7 +570,6 @@ html,body{ background:#C5D4D0; }
 .hire-ch-cost{ margin-left:auto; font-family:var(--pixel); font-size:10px; color:#873B35; white-space:nowrap; }
 .hire-ch-desc{ font-size:10px; color:var(--ink2); margin-top:2px; }
 .hire-app{ display:flex; align-items:center; gap:6px; margin-top:5px; padding-top:5px; border-top:1px dotted var(--line-d); }
-.hire-app canvas{ height:34px; width:auto; max-width:36px; image-rendering:pixelated; background:#F3E6CF; border:1.5px solid var(--walnut-d); }
 .hire-app-info{ flex:1; min-width:0; }
 .hire-app-name{ font-weight:800; font-size:11.5px; display:flex; align-items:center; gap:4px; }
 .hire-app-name small{ font-weight:600; font-size:9.5px; color:var(--ink2); }
@@ -2429,12 +2429,18 @@ function paintAvatars(){
     else if (key.indexOf('cand:')===0){ name = (parseInt(key.slice(5),10)%2===0) ? 'staff2' : 'staff1'; }
     const spr = name ? spriteCv[name] : null;
     if (!spr){ c.dataset.spr = name||''; return; }
-    // v0.3.1: 캔버스 버퍼도 스프라이트 원본 크기 그대로 → CSS height에 종횡비 유지(좌우 짜부 없음)
-    if (c.width!==spr.width || c.height!==spr.height){ c.width=spr.width; c.height=spr.height; }
+    // v0.3.1 fix: 초상화 버퍼를 고정 정사각형(48×48)으로 맞추고, 스프라이트는 원본 종횡비 그대로(scale=min) 가로 중앙·발바닥 하단 정렬 → 짜부 ZERO
+    const AV=48, PAD=2;
+    if (c.width!==AV || c.height!==AV){ c.width=AV; c.height=AV; }
     const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
-    g.clearRect(0,0,c.width,c.height);
-    g.drawImage(spr, 0, 0);
-    c.dataset.sprw=spr.width; c.dataset.sprh=spr.height;
+    g.clearRect(0,0,AV,AV);
+    const sw=spr.width, sh=spr.height;
+    const scale=Math.min((AV-PAD*2)/sw, (AV-PAD*2)/sh);
+    const dw=Math.round(sw*scale), dh=Math.round(sh*scale);
+    const dx=Math.round((AV-dw)/2), dy=AV-PAD-dh;
+    g.drawImage(spr, dx, dy, dw, dh);
+    c.dataset.sprw=sw; c.dataset.sprh=sh;
+    c.dataset.avw=AV; c.dataset.avh=AV; c.dataset.draw=dx+','+dy+','+dw+','+dh;
   });
 }
 
@@ -2697,7 +2703,7 @@ function hireHtmlBlock(){
     html+='<div class="hire-ch'+(dis?' muted':'')+'" data-ch="'+ch.id+'">'+
       '<div class="hire-ch-top"><span class="hire-ch-name">'+esc(ch.name)+'</span><span class="hire-ch-hint">'+ch.hint+'</span><span class="hire-ch-cost">'+won(ch.cost)+'</span></div>'+
       '<div class="hire-ch-desc">'+esc(ch.desc)+'</div>'+
-      '<div class="hire-app"><canvas data-av="cand:'+ci+'" width="16" height="32" role="img" aria-label="'+esc(cand.name)+' 지원자"></canvas>'+
+      '<div class="hire-app"><canvas class="hire-av" data-av="cand:'+ci+'" width="48" height="48" role="img" aria-label="'+esc(cand.name)+' 지원자"></canvas>'+
         '<div class="hire-app-info"><div class="hire-app-name">'+esc(cand.name)+' <small>적성 비공개</small></div>'+
         '<div class="hire-app-bio">“'+esc(cand.bio)+'”</div></div>'+
         '<button type="button" class="px-btn amber'+(dis?' off':'')+'" data-act="hire-ch" data-id="'+ch.id+'"'+(dis?' disabled':'')+'>채용 '+won(ch.cost)+'</button>'+
@@ -2730,7 +2736,7 @@ function staffHtml(){
         : '<div class="fire-row"><button type="button" class="px-btn ghost fire-btn" data-act="fire" data-id="'+st.id+'">해고</button></div>');
     html+='<div class="stf'+(isOpen?' open':'')+'" data-staff="'+st.id+'">'+
       '<div class="stf-head" data-act="toggle-staff" data-id="'+st.id+'" role="button" tabindex="0" aria-expanded="'+(isOpen?'true':'false')+'">'+
-        '<canvas class="stf-av" data-av="staff:'+st.id+'" width="16" height="32" role="img" aria-label="'+esc(st.name)+' 픽셀 아바타"></canvas>'+
+        '<canvas class="stf-av" data-av="staff:'+st.id+'" width="48" height="48" role="img" aria-label="'+esc(st.name)+' 픽셀 아바타"></canvas>'+
         '<div class="stf-main">'+
           '<div class="stf-row"><span class="stf-name">'+esc(st.name)+'</span>'+
             '<span class="role-chip" style="--rc:'+rl.color+'">'+rl.name+'</span><span class="lv-chip">Lv.'+st.level+'</span>'+
@@ -2850,7 +2856,7 @@ function regularsHtml(){
     if (!r.met){
       const locked = def.fav==='smoke' && !S.meta.unlock.smoke;
       html+='<div class="card reg-card unmet" data-reg="'+def.id+'">'+
-        '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="16" height="32" style="opacity:.4"></canvas>'+
+        '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="48" height="48" style="opacity:.4"></canvas>'+
         '<div class="reg-main"><div class="reg-top"><b>???</b><span class="reg-tag">'+esc(def.tag)+'</span><span class="stage-badge s0">미방문</span></div>'+
         '<div class="reg-sub">'+(locked ? '새로운 메뉴가 나오면 찾아온다는 소문이 도는 동네 미식 블로거. <b>스모크 트러플 버거</b>를 출시하면 만나요.' : '아직 가게에 들르지 않은 대표 단골 후보 — '+esc(def.intro))+'</div>'+
         '<div class="reg-chips"><span class="chip-d">선호 <b>'+(locked ? '???' : esc(fav?fav.name:'-'))+'</b></span></div></div></div></div>';
@@ -2863,7 +2869,7 @@ function regularsHtml(){
       : '재방문까지: 호감 22 ('+aff+') · 방문 2 ('+r.visits+')';
     const hist=(r.history||[]).slice(0,3).map(h=>'<div>'+h.day+'일차 '+fmtHour(h.t)+' · '+h.items.map(menuName).join(', ')+' · <b>'+h.sat+'</b> '+(h.sat>=68?pxSvg('happy',11,11,IPAL3):h.sat>=48?pxSvg('okface',11,11,IPAL3):pxSvg('angry',11,11,IPAL3))+'</div>').join('') || '<div>아직 방문 기록이 없어요</div>';
     html+='<div class="card reg-card" data-reg="'+def.id+'">'+
-      '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="16" height="32" role="img" aria-label="'+esc(def.name)+' 픽셀 아바타"></canvas>'+
+      '<div class="reg-head"><canvas class="stf-av" data-av="reg:'+def.id+'" width="48" height="48" role="img" aria-label="'+esc(def.name)+' 픽셀 아바타"></canvas>'+
       '<div class="reg-main"><div class="reg-top"><b>'+esc(def.name)+'</b><span class="reg-tag">'+esc(def.tag)+'</span><span class="stage-badge s'+stage+'">'+STAGE_NAMES[stage]+'</span></div>'+
       '<div class="reg-sub">'+esc(def.intro)+'</div>'+
       '<div class="reg-chips"><span class="chip-d">선호 <b>'+esc(fav?fav.name:'-')+'</b></span><span class="chip-d">방문 <b>'+r.visits+'회</b></span><span class="chip-d">만족도 <b>'+r.sat+'</b></span></div></div></div>'+
@@ -3006,7 +3012,7 @@ function renderDialogueModal(root){
   root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="직원 면담">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg('chat',12,12,IPAL3)+' 직원 면담 — 시간 정지 중</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
     '<div class="sheet-body"><div class="dialog-wrap">'+
-      '<div class="dialog-top"><canvas class="stf-av" data-av="staff:'+st.id+'" width="16" height="32"></canvas>'+
+      '<div class="dialog-top"><canvas class="stf-av" data-av="staff:'+st.id+'" width="48" height="48"></canvas>'+
         '<div><div class="dialog-name">'+esc(st.name)+'</div><div class="settings-note" style="margin:0">'+pxSvg(rl.icon,12,12,IPAL3)+' '+rl.name+' · Lv.'+st.level+' · 오늘 배치: '+rl.name+'</div></div></div>'+
       '<div class="dialog-speech">“'+esc(d.line)+'”</div>'+
       (d.insight ? '<div class="dialog-insight"><b>'+pxSvg('okface',11,11,IPAL3)+' 기록됨</b> '+esc(d.insight)+(d.changed ? '<br><span style="font-size:11.5px">→ '+ROLES[d.changed.role].name+' 적성 단서: '+d.changed.before+' → <b>'+d.changed.after+'</b></span>' : '')+'</div>' : '')+
@@ -3130,7 +3136,7 @@ function renderTapCard(){
     const st=staffById(sel.id); if (!st){ closeTapCard(); return; }
     const rl=ROLES[st.role]; const stars=staffStars(st);
     const talked=!canTalk(st);
-    card.innerHTML='<div class="tc-top"><canvas class="tc-av" data-av="staff:'+st.id+'" width="16" height="32"></canvas>'+
+    card.innerHTML='<div class="tc-top"><canvas class="tc-av" data-av="staff:'+st.id+'" width="48" height="48"></canvas>'+
       '<div class="tc-id"><div class="tc-name-row"><b>'+esc(st.name)+'</b><span class="role-chip" style="--rc:'+rl.color+'">'+rl.name+'</span><span class="lv-chip">Lv.'+st.level+'</span></div>'+
       '<div class="tc-sub">숙련 <b>'+Math.round(st.prof[st.role])+'</b><span class="tc-bar"><i style="width:'+Math.round(st.prof[st.role])+'%"></i></span>'+starChipHtml(stars[st.role], rl.name)+'</div></div></div>'+
       '<div class="tc-btns"><button type="button" class="px-btn brick'+(talked?' off':'')+'" data-act="tap-talk" data-id="'+st.id+'"'+(talked?' disabled':'')+'>'+(talked?'오늘 면담 완료':pxSvg('chat',10,10,IPAL3)+' 대화하기')+'</button>'+
@@ -3140,7 +3146,7 @@ function renderTapCard(){
     const c=RT.customers.find(x=>x.id===sel.id); if (!c){ closeTapCard(); return; }
     const def=regDef(c.regId), r=regState(c.regId); const stage=Math.max(0, r.stage);
     const fav=menuById(def.fav);
-    card.innerHTML='<div class="tc-top"><canvas class="tc-av" data-av="reg:'+def.id+'" width="16" height="32"></canvas>'+
+    card.innerHTML='<div class="tc-top"><canvas class="tc-av" data-av="reg:'+def.id+'" width="48" height="48"></canvas>'+
       '<div class="tc-id"><div class="tc-name-row"><b>'+esc(def.name)+'</b><span class="role-chip" style="--rc:#B7473D">'+esc(def.tag)+'</span><span class="lv-chip">'+STAGE_NAMES[stage]+'</span></div>'+
       '<div class="tc-sub">선호 <b>'+esc(fav?fav.name:'-')+'</b><span class="tc-bar"><i style="width:'+Math.round(r.affinity)+'%"></i></span>호감 '+Math.round(r.affinity)+'</div></div></div>'+
       '<div class="tc-btns"><button type="button" class="px-btn brick" data-act="tap-reg" data-id="'+def.id+'">'+pxSvg('heart',10,9,IPAL3)+' 단골 보기</button><button type="button" class="px-btn ghost" data-act="tap-close">닫기</button></div>';
