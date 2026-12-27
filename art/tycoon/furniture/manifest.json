@@ -1,0 +1,93 @@
+{
+  "kind": "furniture",
+  "palette": "palette.json",
+  "status": "done",
+  "notes": "2:1 등각. 발 위치는 바닥 마름모 아래 꼭짓점(anchor). 높이 8px 단위가 아니라 칸 수와 독립적으로 높이를 둔다.",
+  "items": [
+    {
+      "file": "furniture/table.png",
+      "size": [
+        32,
+        26
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": [
+        16,
+        26
+      ],
+      "frames": 1,
+      "note": "차지 1x1칸, 높이 10px"
+    },
+    {
+      "file": "furniture/counter.png",
+      "size": [
+        48,
+        38
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "anchor": [
+        32,
+        38
+      ],
+      "frames": 1,
+      "note": "차지 2x1칸, 높이 14px"
+    },
+    {
+      "file": "furniture/oven.png",
+      "size": [
+        32,
+        34
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": [
+        16,
+        34
+      ],
+      "frames": 1,
+      "note": "차지 1x1칸, 높이 18px"
+    },
+    {
+      "file": "furniture/fridge.png",
+      "size": [
+        48,
+        52
+      ],
+      "footprint": [
+        1,
+        2
+      ],
+      "anchor": [
+        16,
+        52
+      ],
+      "frames": 1,
+      "note": "차지 1x2칸, 높이 28px"
+    },
+    {
+      "file": "furniture/register.png",
+      "size": [
+        32,
+        28
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": [
+        16,
+        28
+      ],
+      "frames": 1,
+      "note": "차지 1x1칸, 높이 12px"
+    }
+  ]
+}
