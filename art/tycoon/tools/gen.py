@@ -1,63 +1,21 @@
-# 타이쿤 도트 생성기 — 40색 공용 팔레트(롤그라이트 v0.7 실내 팔레트에서 추출)
+# 타이쿤 도트 생성기 — GPT 빈티지 아메리칸 다이너 20색 팔레트
 import json, os, math
 from PIL import Image, ImageDraw
 ROOT = '/home/claude/push/art/tycoon'
-SRC = '/home/claude/push/prototypes/restaurant-roguelike/art-gpt/interior-day.png'
-os.makedirs(ROOT, exist_ok=True)
 
-src = Image.open(SRC)
-raw = src.getpalette()[:40*3]
-SRC_PAL = [tuple(raw[i:i+3]) for i in range(0, 120, 3)]
-
-ROLE_TARGET = {
- 'ink':'2A1F1A','wood_dark':'6B4A2F','wood_mid':'A87846','wood_light':'D9A866',
- 'wall':'EADBC0','wall_shade':'C8B69A','floor_a':'D8C7A6','floor_b':'B8A185',
- 'metal_light':'C6C2C2','metal_dark':'6F6F72','glass':'93DDE2','glass_dark':'5A9FA8',
- 'plant':'85B25F','plant_dark':'4F7A3A','food_red':'B24F40','food_orange':'EF9256',
- 'food_yellow':'F9C070','skin':'E5C8B3','shirt_blue':'3F6FB0','shirt_red':'B24F40',
- 'apron':'F9EAC7','hair':'3A2A22','cream':'FDE2AF','fx':'FBB34C','white':'FFFFFF',
- 'bun':'C78355','patty':'86574F','cola':'2A1F1A','fries':'F9C070'}
-
-def _dist(a, b): return sum((x-y)**2 for x, y in zip(a, b)) ** 0.5
-
-def build_palette():
-    # 1) 원본 40색에서 거의 같은 색(거리 < 14)을 합친다 → 빈 자리 확보
-    keep = []
-    for c in SRC_PAL:
-        if all(_dist(c, k) >= 14 for k in keep): keep.append(c)
-    removed = [c for c in SRC_PAL if c not in keep]
-    # 2) 역할 목표색 중 기존 팔레트와 떨어진(거리 >= 30) 색만, 중복 없이 추가
-    pal = list(keep)
-    added = []
-    for role, hx in ROLE_TARGET.items():
-        t = tuple(int(hx[i:i+2], 16) for i in (0, 2, 4))
-        if len(pal) >= 40: break
-        if all(_dist(t, k) >= 12 for k in pal):
-            pal.append(t); added.append(role)
-    # 3) 남은 자리는 제거됐던 원본 색으로 채운다(중복 없이)
-    for c in removed:
-        if len(pal) >= 40: break
-        if all(_dist(c, k) >= 6 for k in pal): pal.append(c)
-    while len(pal) < 40: pal.append((128, 128, 128))
-    return pal[:40], added, len(removed)
-
-PAL, _ADDED, _REMOVED = build_palette()
-HEX = ['%02X%02X%02X' % c for c in PAL]
-
-def snap(hexv):
-    t = tuple(int(hexv[i:i+2], 16) for i in (0, 2, 4))
-    return min(range(40), key=lambda i: _dist(PAL[i], t))
-ROLE = {k: snap(v) for k, v in ROLE_TARGET.items()}
+PALETTE_HEX = ["332923","493329","6B4A3A","8B6550","B58A68","C8B69A","E8D7B5","D9C6A1","B8A185","F5EBDD","873B35","B7473D","D56A5C","A87932","D5A447","E8C36D","394B38","526B50","A9A69A","E5C8B3"]
+PAL = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4)) for h in PALETTE_HEX]
+ROLE = {"ink":0,"wood_dark":2,"wood_mid":3,"wood_light":4,"wall":6,"wall_shade":5,"floor_a":7,"floor_b":8,"metal_light":18,"metal_dark":1,"glass":9,"glass_dark":5,"plant":17,"plant_dark":16,"food_red":11,"food_orange":12,"food_yellow":15,"skin":19,"shirt_blue":16,"shirt_red":11,"apron":9,"hair":0,"cream":9,"fx":14,"white":9,"bun":4,"patty":10,"cola":0,"fries":15}
+HEX = PALETTE_HEX
 INK = ROLE['ink']
 TRANSP = 255
-
 
 def new(w, h, bg=TRANSP):
     im = Image.new('P', (w, h), bg)
     im.info['transparency'] = TRANSP
     pal = []
     for c in PAL: pal += list(c)
-    pal += [0,0,0]*(256-40)
+    pal += [0,0,0]*(256-len(PAL))
     im.putpalette(pal)
     return im
 
