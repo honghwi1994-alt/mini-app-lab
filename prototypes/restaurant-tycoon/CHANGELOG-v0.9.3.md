@@ -43,7 +43,7 @@
 - **중복 장식 구분선 주석 68줄 제거 (−4,391 B)**: `// ============…` 한 줄짜리 구분선만 제거, 섹션 제목 주석은 유지. 난독화·과격한 minify 없음(가독성 유지).
 
 ## 검증 · 산출물
-- 26색 감사: `tmp/restaurant-tycoon/v093/audit_v092.py`(동일 스크립트) `--html .../index-v093.html` → `audit-v093.json` · `CLEAN: True`
+- 26색 감사: `tmp/restaurant-tycoon/v093/audit_v093.py` → `audit-v093.json` · `CLEAN: True`
 - Playwright: `tmp/restaurant-tycoon/v093/verify_v093.py` · `verify_v093.log` · `verify_v093_result.json` (**220 PASS / 0 FAIL**, 에러 0)
   - v0.9.2 스위트 207개 + v0.9.3 신규 13개(버전·3/6 여유 패딩 2·6/6 말풍선 2·다이어트 8): 페이지 <800KB · 구키 제거 · 폴백 교체 · 57장 전부 indexed · 무손실 픽셀 동일 · 주방 4장 생성 아트와 픽셀 동일 · 빗자루 bbox 노란 픽셀 0 · 브라우저 57장 로드.
   - v0.9.2의 `gacha cutin` data URL 길이 하한(>5000)은 무손실 리압축으로 8,940→3,060이 된 것에 맞춰 >2000으로 조정(이미지 144×48·`쾅!` 동일).
