@@ -3963,16 +3963,15 @@ function dailyFixedCosts(){
   const rent = (M.day<=7) ? 0 : td.rent;
   return { wage, wageFloor, wageRes, wageRd, rent, total: wage + rent };
 }
-// v0.9.4: 왼쪽 상단 자금 경고 배지 상태 — 현금 < 오늘 고정비(임대료 + 급여) 또는 긴급 유예 기간이면 표시
+// v0.9.4 hotfix: 왼쪽 상단 자금 경고 배지 — 현금 < 오늘 고정비(임대료 + 급여)일 때만 '자금 부족' 표시 (실제 규칙은 1회 대출 후 다시 0원 미만이 되면 즉시 폐업)
 function fundsBadgeState(){
   if (!S || !S.meta || !S.meta.today || UI.title) return null;
   const M=S.meta; const fc=dailyFixedCosts();
   const short=M.cash < fc.total;
-  const inGrace=(M.graceUntil||0)>=M.day;
-  if (!short && !inGrace) return null;
-  return { short, inGrace, cash:M.cash, fixed:fc.total, wage:fc.wage, rent:fc.rent,
-    shortfall:short ? Math.max(0, Math.round(fc.total - M.cash)) : 0,
-    graceLeft: inGrace ? Math.max(0, (M.graceUntil||0) - M.day) : 0 };
+  if (!short) return null;
+  return { short, cash:M.cash, fixed:fc.total, wage:fc.wage, rent:fc.rent,
+    shortfall:Math.max(0, Math.round(fc.total - M.cash)),
+    rescueUsed:!!M.rescueUsed };
 }
 function openFundsFromHud(){
   const fs=fundsBadgeState(); if (!fs) return;
@@ -4140,8 +4139,8 @@ function closeDay(){
   if (M.cash < 0){
     if (!M.rescueUsed){
       M.rescueUsed=true; M.graceUntil=M.day+7; M.cash += RESCUE_AMOUNT; rescue=true;
-      addLog('🆘 1차 경고 — 현금 바닥! 긴급 유예 대출 '+won(RESCUE_AMOUNT)+' 지급 (7일 안에 회복하세요)', 'rescue');
-      showBanner('긴급 유예 — '+won(RESCUE_AMOUNT)+' 대출 지급 · 7일 안에 회복하세요', 4600);
+      addLog('🆘 1차 경고 — 현금 바닥! 긴급 대출 '+won(RESCUE_AMOUNT)+' 지급 · 다음에 현금이 다시 바닥나면 폐업해요.', 'rescue');
+      showBanner('긴급 대출 지급 · 다음에 현금이 다시 바닥나면 폐업해요.', 4600);
     } else {
       M.ending={ kind:'bankrupt', day:M.day, final:activeRegulars(), peak:M.peakRegulars||0 };
     }
@@ -5287,14 +5286,13 @@ function renderTop(){
   renderLogBadge(); renderToast(); renderBanner(); renderTutBar();
   if (typeof scheduleTutSpotlight==='function') scheduleTutSpotlight();
   const hcb=$('#hudCrisis'); if (hcb){ const cb=crisisBadgeState(); hcb.classList.toggle('hidden', !cb); if (cb){ hcb.classList.toggle('due', !!cb.due); hcb.setAttribute('aria-label', '위기 — '+crisisName(cb.def)+(cb.due?' 발생':' 예고')); } }
-  // v0.9.4: 왼쪽 상단 자금 부족·유예 배지 (위기 배지와 같은 스택 안에서 세로로 겹침 없이)
+  // v0.9.4 hotfix: 왼쪽 상단 자금 부족 배지 — 현금 < 고정비일 때만 '자금 부족' (위기 배지와 같은 스택 안에서 세로로 겹침 없이)
   const hfb=$('#hudFunds'); if (hfb){
     const fs=fundsBadgeState(); hfb.classList.toggle('hidden', !fs);
     if (fs){
-      const ftxt = fs.short ? (fs.inGrace ? ('자금 부족 · 유예 D-'+fs.graceLeft) : '자금 부족') : ('유예 D-'+fs.graceLeft);
-      const fkey = ftxt+'|'+(fs.inGrace?1:0);
-      if (hfb.dataset.k!==fkey){ hfb.dataset.k=fkey; const te=$('#hudFundsTxt'); if (te) te.textContent=ftxt; }
-      hfb.classList.toggle('grace', !!fs.inGrace);
+      const ftxt = '자금 부족';
+      if (hfb.dataset.k!==ftxt){ hfb.dataset.k=ftxt; const te=$('#hudFundsTxt'); if (te) te.textContent=ftxt; }
+      hfb.classList.remove('grace');
       hfb.setAttribute('aria-label', '자금 경고 — '+ftxt);
     }
   }
@@ -6394,7 +6392,7 @@ function renderReceiptModal(root){
       (s.branches?'<div class="r-row"><span class="l">프랜차이즈 지점 손익 ('+s.branches+'개)</span><span class="v">'+(s.branchProfit>=0?'+':'')+won(s.branchProfit)+'</span></div>':'')+
       '<div class="r-row profit"><span class="l">영업이익</span><span class="v" style="color:'+(s.profit<0?'#873B35':'#332923')+'">'+wonSign(s.profit)+'</span></div>'+
       '<div class="r-row"><span class="l">현금 잔고</span><span class="v">'+won(s.cashAfter)+'</span></div>'+
-      (s.rescue?'<div class="r-rescue-warn" data-receipt-rescue="1"><span class="rrw-ic">'+pxSvg('warn',14,13,IPAL3)+'</span><div class="rrw-tx"><b>긴급 유예 D-'+Math.max(0,(s.graceUntil!=null?s.graceUntil:(s.day+7))-s.day)+' · +'+won(RESCUE_AMOUNT)+' (1회 한도)</b><span>7일 안에 회복하지 못하면 폐업합니다!</span></div></div>':'')+
+      (s.rescue?'<div class="r-rescue-warn" data-receipt-rescue="1"><span class="rrw-ic">'+pxSvg('warn',14,13,IPAL3)+'</span><div class="rrw-tx"><b>긴급 대출 지급 · +'+won(RESCUE_AMOUNT)+' (1회 한도)</b><span>다음에 현금이 다시 바닥나면 바로 폐업합니다!</span></div></div>':'')+
       '<div class="r-hr"></div>'+
       '<div class="r-row" data-receipt-repaxes="1"><span class="l">가게 이미지</span><span class="v">프랜차이즈 '+Math.round((s.repAxes&&s.repAxes.F)||0)+' · 동네 맛집 '+Math.round((s.repAxes&&s.repAxes.L)||0)+' · 고급 '+Math.round((s.repAxes&&s.repAxes.P)||0)+'</span></div>'+
       '<div class="r-hr thin"></div>'+
@@ -6421,7 +6419,9 @@ function renderReceiptModal(root){
 }
 function renderRescueGraceModal(root){
   const d=UI.modalData||{}; const s=d.summary||S.meta.lastSummary||{};
-  const M=S.meta; const dLeft=Math.max(0, ((M.graceUntil||(M.day+7)) - M.day));
+  const M=S.meta;
+  // v0.9.4 hotfix: 경고 팝업 위로 축포 조각(#fxLayer .fx-px)이나 섬광이 남지 않게 정리 (bpopConfetti 는 이 팝업에 원래 없음)
+  { const fxL=$('#fxLayer'); if (fxL) fxL.innerHTML=''; const fxF=$('#fxFlash'); if (fxF){ fxF.classList.add('hidden'); fxF.style.animation=''; } }
   root.innerHTML='<div class="modal-back rescue-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet rescue-sheet" role="dialog" aria-modal="true" aria-label="1차 경고 · 긴급 유예">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg('warn',12,12,IPAL3)+'<span class="st-txt">1차 경고 · 긴급 유예</span></span><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(M.day))+' · '+won(M.cash)+'</span></div>'+
     '<div class="sheet-body"><div class="rescue-wrap" data-rescue-modal="1">'+
@@ -6429,7 +6429,7 @@ function renderRescueGraceModal(root){
         '<div class="rescue-h1">현금이 바닥났어요!</div>'+
         '<div class="rescue-sub">'+esc(fmtDay(M.day))+' 영업 종료 · 현금 잔고 '+wonSign(s.cashAfter!=null?s.cashAfter:M.cash)+'</div></div>'+
       '<div class="rescue-amount"><div class="rescue-amt-label">긴급 유예 대출<span class="rescue-once">1회 한도</span></div><div class="rescue-amt">+'+won(RESCUE_AMOUNT)+'</div></div>'+
-      '<div class="rescue-deadline"><b>7일 안에 회복하지 못하면 폐업합니다!</b><span>긴급 유예 D-'+dLeft+' · 현금이 다시 바닥나면 그대로 폐업이에요.</span></div>'+
+      '<div class="rescue-deadline"><b>다음에 현금이 다시 바닥나면 바로 폐업합니다!</b><span>긴급 대출은 1회뿐이에요. 이제 적자를 조심하세요!</span></div>'+
       '<button type="button" class="btn btn-primary" data-act="rescue-ack">알겠어요 — 가게 살리기</button>'+
     '</div></div></div></div></div></div>';
   requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
@@ -6437,7 +6437,7 @@ function renderRescueGraceModal(root){
 function renderFundsModal(root){
   const d=UI.modalData||{}; const fs=d&&d.fs;
   if (!fs){ root.innerHTML=''; return; }
-  const title=fs.inGrace ? ('긴급 유예 D-'+fs.graceLeft+(fs.short?' · 자금 부족':'')) : '자금 부족 경고';
+  const title='자금 부족 경고';
   const rentSub='임대료 '+won(fs.rent)+(S.meta.day<=7?' (첫 7일 면제)':'')+' · 급여 '+won(fs.wage);
   root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet funds-sheet" role="dialog" aria-modal="true" aria-label="자금 부족 경고">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg('warn',12,12,IPAL3)+'<span class="st-txt">'+esc(title)+'</span></span><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(S.meta.day))+'</span></div>'+
@@ -6448,7 +6448,7 @@ function renderFundsModal(root){
         '<div class="funds-sub" data-funds-detail="1">'+esc(rentSub)+'</div>'+
         '<div class="funds-row'+(fs.short?' short':'')+'"><span class="l">부족액</span><span class="v" data-funds-shortfall="1">'+won(fs.shortfall)+'</span></div>'+
       '</div>'+
-      (fs.inGrace ? '<div class="funds-grace" data-funds-grace="1">긴급 유예 D-'+fs.graceLeft+' — 회복하지 못하면 폐업합니다!</div>' : '')+
+      (fs.rescueUsed ? '<div class="funds-grace" data-funds-rescue-used="1">긴급 대출 1회 사용 완료 — 다시 0원 미만이 되면 폐업</div>' : '')+
       '<div class="funds-tip">오늘 매출로 메우지 못하면 자금이 바닥나요. 개발·시설 구매를 잠시 미루세요.</div>'+
       '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
     '</div></div></div></div></div></div>';
@@ -6573,6 +6573,7 @@ function renderEndingModal(root){
 }
 //  v0.8.0 CELEBRATION JUICE — 26색 픽셀 컨페티 · 플래시 · 셰이크 · 팡파르 · 축하 모달
 function fxConfetti(cx, cy, opts){
+  if (UI.modal==='rescueGrace') return;   // v0.9.4 hotfix: 긴급 대출 경고 팝업 위로는 축포를 틔우지 않는다
   opts=opts||{};
   const layer=$('#fxLayer'); if (!layer) return;
   const n=opts.n||26;
