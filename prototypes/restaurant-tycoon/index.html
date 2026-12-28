@@ -659,7 +659,6 @@ html,body{ background:#C5D4D0; }
 /* log diet */
 .log-item{ grid-template-columns:88px minmax(0,1fr); }
 .log-item .lt{ font-size:9.5px; white-space:normal; line-height:1.25; }
-.log-diet-note{ font-size:10.5px; color:#60443D; background:#F5EBDD; border:1.5px dashed #B58A68; padding:5px 7px; margin-bottom:6px; line-height:1.4; }
 
 
 /* ================= v0.7.2 additions (palette 26 only) ================= */
@@ -697,8 +696,10 @@ html,body{ background:#C5D4D0; }
 }
 @media (max-width:369px){ #hudDay, #hudCash, #hudClock{ font-size:8.2px; } }
 
-/* #8 HUD 위기 배지 (예고·발생 중에만 표시) */
-.hud-crisis{ position:absolute; left:2px; right:auto; top:calc(100% + 6px); z-index:24; display:inline-flex; align-items:center; gap:3px;
+/* #8 HUD 위기 배지 (예고·발생 중에만 표시) — v0.9.4: 왼쪽 상단 경고 스택(#hudAlerts) 안에서 위기·자금 경고가 세로로 겹침 없이 쌓인다 */
+.hud-alerts{ position:absolute; left:2px; top:calc(100% + 6px); z-index:24; display:flex; flex-direction:column; align-items:flex-start; gap:4px; pointer-events:none; }
+.hud-alerts > button{ pointer-events:auto; }
+.hud-crisis{ position:relative; display:inline-flex; align-items:center; gap:3px;
   height:26px; padding:0 8px 0 6px; background:#B7473D; color:#F5EBDD; border:2px solid #332923;
   font-family:var(--pixel); font-size:9.5px; letter-spacing:0; cursor:pointer;
   box-shadow: inset 0 2px 0 #D56A5C, inset 0 -2px 0 #873B35, 2px 2px 0 #332923;
@@ -707,6 +708,14 @@ html,body{ background:#C5D4D0; }
 .hud-crisis.hidden{ display:none; }
 @keyframes crisisPulse{ from{ transform:translateY(0); box-shadow: inset 0 2px 0 #D56A5C, inset 0 -2px 0 #873B35, 2px 2px 0 #332923; }
   to{ transform:translateY(-1px); box-shadow: 0 0 0 2px #E8C36D, inset 0 2px 0 #D56A5C, inset 0 -2px 0 #873B35, 2px 2px 0 #332923; } }
+.hud-funds{ position:relative; display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 8px 0 6px; background:#D5A447; color:#332923; border:2px solid #332923;
+  font-family:var(--pixel); font-size:9.5px; letter-spacing:0; cursor:pointer;
+  box-shadow: inset 0 2px 0 #E8C36D, inset 0 -2px 0 #A87932, 2px 2px 0 #332923;
+  animation: fundsPulse .9s ease-in-out infinite alternate; }
+.hud-funds .hf-gl{ font-size:11px; line-height:1; }
+.hud-funds.grace{ background:#B7473D; color:#F5EBDD; box-shadow: inset 0 2px 0 #D56A5C, inset 0 -2px 0 #873B35, 2px 2px 0 #332923; animation: crisisPulse .85s ease-in-out infinite alternate; }
+.hud-funds.hidden{ display:none; }
+@keyframes fundsPulse{ from{ transform:translateY(0); } to{ transform:translateY(-1px); box-shadow: 0 0 0 2px #F5EBDD, inset 0 2px 0 #E8C36D, inset 0 -2px 0 #A87932, 2px 2px 0 #332923; } }
 
 /* #5 튜토리얼 카드·하이라이트·상단 바 */
 #tutBar{ position:absolute; left:8px; right:8px; top:calc(60px + env(safe-area-inset-top)); z-index:62; display:flex; align-items:center; gap:6px;
@@ -1297,6 +1306,43 @@ body.tut-spot #tutBar{ display:none!important; }
 .gc-quote-hit{ border-color:#E8C36D !important; box-shadow: 0 0 0 2px #E8C36D, 3px 3px 0 rgba(73,51,41,0.45) !important; }
 .gc-ribbon-2{ left:8px; top:8px; }
 
+/* ================= v0.9.4 ADDITIONS (palette 26 only) ================= */
+/* 긴급 유예 경고 모달 */
+.rescue-wrap{ display:flex; flex-direction:column; gap:8px; }
+.rescue-hero{ display:flex; flex-direction:column; align-items:center; gap:4px; background:#B7473D; color:#F5EBDD; border:3px solid #332923; box-shadow: inset 0 0 0 2px #873B35, 3px 3px 0 #332923; padding:10px 8px 9px; text-align:center; }
+.rescue-emblem{ width:46px; height:46px; display:flex; align-items:center; justify-content:center; background:#F5EBDD; border:2px solid #332923; box-shadow: 2px 2px 0 #332923; }
+.rescue-emblem .pxi{ width:30px; height:28px; }
+.rescue-h1{ font-family:var(--pixel); font-size:15px; letter-spacing:0; text-shadow:2px 2px 0 #873B35; line-height:1.25; }
+.rescue-sub{ font-size:10.5px; font-weight:700; color:#F5EBDD; }
+.rescue-amount{ display:flex; align-items:center; justify-content:space-between; gap:6px; background:#F5EBDD; border:2px solid #332923; box-shadow: 2px 2px 0 #332923; padding:7px 9px; }
+.rescue-amt-label{ font-size:11.5px; font-weight:800; color:#493329; }
+.rescue-once{ display:inline-block; font-family:var(--pixel); font-size:8.5px; background:#B7473D; color:#F5EBDD; padding:2px 4px 1px; margin-left:3px; vertical-align:1px; }
+.rescue-amt{ font-family:var(--mono); font-size:16px; font-weight:800; color:#873B35; white-space:nowrap; }
+.rescue-deadline{ background:#E8C36D; border:2px solid #A87932; padding:7px 9px; text-align:center; }
+.rescue-deadline b{ display:block; font-size:12.5px; font-weight:800; color:#873B35; line-height:1.35; }
+.rescue-deadline span{ display:block; font-size:10px; font-weight:700; color:#493329; margin-top:2px; line-height:1.4; }
+.rescue-wrap .btn{ width:100%; min-height:46px; font-size:14px; }
+/* 영수증 긴급 유예 경고 박스 */
+.r-rescue-warn{ display:flex; align-items:center; gap:6px; margin:4px 0; padding:6px 7px; background:#F5EBDD; border:2px solid #B7473D; box-shadow: inset 0 0 0 1px #D56A5C, 2px 2px 0 rgba(51,41,35,0.45); }
+.r-rescue-warn .rrw-ic{ flex:0 0 auto; width:22px; height:22px; display:flex; align-items:center; justify-content:center; background:#E8C36D; border:2px solid #332923; }
+.r-rescue-warn .rrw-ic .pxi{ width:14px; height:13px; }
+.r-rescue-warn .rrw-tx{ min-width:0; }
+.r-rescue-warn b{ display:block; font-size:11.5px; font-weight:800; color:#873B35; line-height:1.3; }
+.r-rescue-warn span{ display:block; font-size:9.5px; font-weight:700; color:#60443D; line-height:1.35; }
+/* 자금 부족 경고 팝오버(모달) */
+.funds-wrap{ display:flex; flex-direction:column; gap:7px; }
+.funds-rows{ background:#F5EBDD; border:2px solid var(--walnut-dd); box-shadow:2px 2px 0 rgba(51,41,35,0.45); padding:7px 9px; display:flex; flex-direction:column; gap:4px; }
+.funds-row{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; }
+.funds-row .l{ color:#60443D; font-weight:700; }
+.funds-row .l small{ font-size:9px; font-weight:700; color:#8B6550; }
+.funds-row .v{ font-family:var(--mono); font-weight:800; color:#332923; white-space:nowrap; }
+.funds-row.short{ border-top:1.5px dashed #B58A68; padding-top:4px; }
+.funds-row.short .l{ color:#873B35; }
+.funds-row.short .v{ color:#B7473D; }
+.funds-sub{ font-size:9.5px; font-weight:700; color:#8B6550; text-align:right; margin-top:-2px; }
+.funds-grace{ background:#B7473D; color:#F5EBDD; border:2px solid #332923; padding:6px 8px; font-size:11px; font-weight:800; line-height:1.4; text-align:center; }
+.funds-tip{ background:#E8C36D; border:2px solid #A87932; padding:7px 9px; font-size:11px; font-weight:700; color:#332923; line-height:1.45; }
+
 </style>
 </head>
 <body>
@@ -1319,7 +1365,10 @@ body.tut-spot #tutBar{ display:none!important; }
         <button class="spd" type="button" data-spd="2" aria-label="2배속 재생">2×</button>
         <button class="spd" type="button" data-spd="3" aria-label="3배속 재생">3×</button>
       </div>
-      <button id="hudCrisis" class="hud-crisis hidden" type="button" data-act="open-crisis" aria-label="위기 확인"><span class="hc-gl">⚠️</span><span>위기</span></button>
+      <div id="hudAlerts" class="hud-alerts">
+        <button id="hudCrisis" class="hud-crisis hidden" type="button" data-act="open-crisis" aria-label="위기 확인"><span class="hc-gl">⚠️</span><span>위기</span></button>
+        <button id="hudFunds" class="hud-funds hidden" type="button" data-act="open-funds" aria-label="자금 부족 경고"><span class="hf-gl">⚠️</span><span id="hudFundsTxt">자금 부족</span></button>
+      </div>
     </div>
   </div>
 
@@ -1419,7 +1468,7 @@ body.tut-spot #tutBar{ display:none!important; }
 (function(){
 //  CONSTANTS & DATA  (v0.8.0)
 const SAVE_VER='rt-v02';
-const APP_VERSION='0.9.3';
+const APP_VERSION='0.9.4';
 const OPEN_MIN=600, CLOSE_MIN=1260, GPM=6, DAYS_PER_SEASON=3, MAX_LOG=140;
 const END_DAY=60;   // v0.9.1: 5년(60일) 엔딩
 const SEASONS=['봄','여름','가을','겨울'];
@@ -2315,7 +2364,7 @@ function defaultSpotFor(st){
 
 function initRuntime(){
   RT={ customers:[], queue:[], outQueue:[], tickets:[], seats:[], st:{}, particles:[], popups:[], speech:[], pendingHints:[], regBusy:null, custSeq:0, ticketSeq:0, popSeq:0,
-      stackHits:[], hintBubbles:[], wishBubbles:[], bubbleHits:[], burst:null, fx:{ doorSwing:0, doorVel:0, doorKick:0, sizzle:0 }, streamT:0,
+      stackHits:[], hintBubbles:[], wishBubbles:[], bubbleHits:[], greetHits:[], burst:null, fx:{ doorSwing:0, doorVel:0, doorKick:0, sizzle:0 }, streamT:0,
       statPopQ:[], statPopAt:0, installFx:null, cleanBars:[], gacha:null };
   let si=0;
   TABLE_SPOTS.forEach((t, ti)=>{
@@ -2327,7 +2376,7 @@ function initRuntime(){
   }
 }
 function resetDayRuntime(){
-  RT.customers.length=0; RT.queue.length=0; RT.outQueue.length=0; RT.tickets.length=0; RT.regBusy=null; RT.popups.length=0; RT.particles.length=0; RT.speech.length=0; RT.pendingHints.length=0; RT.stackHits.length=0; RT.hintBubbles.length=0; RT.wishBubbles.length=0; RT.bubbleHits.length=0; RT.burst=null;
+  RT.customers.length=0; RT.queue.length=0; RT.outQueue.length=0; RT.tickets.length=0; RT.regBusy=null; RT.popups.length=0; RT.particles.length=0; RT.speech.length=0; RT.pendingHints.length=0; RT.stackHits.length=0; RT.hintBubbles.length=0; RT.wishBubbles.length=0; RT.bubbleHits.length=0; RT.greetHits.length=0; RT.burst=null;
   RT.seats.forEach(s=>{ s.custId=null; s.dirty=false; });
   resetStaffJobs();
   for (const st of S.staff){
@@ -2783,19 +2832,22 @@ function updatePeakRegulars(){
   const cur=activeRegulars();
   if (cur > (S.meta.peakRegulars||0)) S.meta.peakRegulars=cur;
 }
+// v0.9.4: 첫 방문 인사(도감 등록 + 첫 방문 팝업) — 첫 서빙 때와 '첫 방문 · 터치!' 배지 탭 때 공통 사용
+function greetFirstVisit(potIdx, c){
+  const M=S.meta, pot=S.regulars.list[potIdx], def=REGULAR_DEFS[potIdx];
+  if (!pot || pot.met) return false;
+  pot.met=true; pot.discoveredDay=M.day; pot.isNew=true; pot.stage=stageFor(pot);
+  addLog(`NEW 손님 — ${def.name} 첫 방문! "${def.intro}"`, 'newguest');
+  addHighlight(`${def.name} 첫 방문`);
+  if (c) spawnPopup(c.x+0.1, c.y-1.2, 'NEW!', '#E8C36D', 3.2, 'text', 'hall', 'star', 'c'+c.id);
+  chime('reg');
+  queueModal('firstVisit', { potIdx });   // v0.9.0: 첫 방문 큰 팝업
+  return true;
+}
 function updateMajorAfterServe(c, sat){
   const M=S.meta, pot=S.regulars.list[c.potIdx], def=REGULAR_DEFS[c.potIdx];
   if (!pot || pot.left) return;
-  const firstTime=!pot.met;
-  pot.met=true;
-  if (firstTime){
-    pot.discoveredDay=M.day; pot.isNew=true;
-    addLog(`NEW 손님 — ${def.name} 첫 방문! "${def.intro}"`, 'newguest');
-    addHighlight(`${def.name} 첫 방문`);
-    spawnPopup(c.x+0.1, c.y-1.2, 'NEW!', '#E8C36D', 3.2, 'text', 'hall', 'star', 'c'+c.id);
-    chime('reg');
-    queueModal('firstVisit', { potIdx:c.potIdx });   // v0.9.0: 첫 방문 큰 팝업
-  }
+  if (!pot.met) greetFirstVisit(c.potIdx, c);   // v0.9.4: 첫 방문 인사는 greetFirstVisit 하나로 통일 (배지 탭과 중복 방지)
   pot.visits=(pot.visits||0)+1; pot.servedVisits=(pot.servedVisits||0)+1; pot.satN=(pot.satN||0)+1;
   pot.sat=Math.round((pot.sat==null?sat:pot.sat)*0.7 + sat*0.3);
   if (!pot.converted){
@@ -2886,7 +2938,6 @@ function serveWishDirect(c){
   if (c.kind==='regular' && !c.tipGiven){
     const tip=Math.round(c.total*0.05); c.tip=(c.tip||0)+tip; c.tipGiven=true;
     spawnPopup(c.x+0.15, c.y-0.35, '팁 +'+won(tip)+' (5%)', '#E8C36D', 2.6, 'text', 'hall', 'coin', 'c'+c.id);
-    addHighlight(REGULAR_DEFS[c.potIdx].name+' 팁 +'+won(tip));
     chime('pay');
   }
   const hs=hallStaffFor(); if (hs){ hs.today.serve++; awardTask(hs, 'hall', 2); }
@@ -2947,7 +2998,7 @@ function finishMeal(c){
     const gain=0.08*(sat-55)/10;   // v0.7.3 #27: 판매당 평판 증가 0.25 → 0.08 (120일 기준 완만한 성장)
     M.rep[mainMenu.attr]=Math.min(100, (M.rep[mainMenu.attr]||0)+gain);
   }
-  { const tb=facPinTipBonus(); if (tb>0 && c.potIdx!=null){ const _p=S.regulars.list[c.potIdx]; if (_p && _p.converted){ const t2=Math.round(c.total*tb); if (t2>0){ c.tip=(c.tip||0)+t2; addHighlight(REGULAR_DEFS[c.potIdx].name+' 게시판 팁 +'+won(t2)); } } } }   // v0.9.1 게시판 Lv2: 단골 방문 팁 +8%
+  { const tb=facPinTipBonus(); if (tb>0 && c.potIdx!=null){ const _p=S.regulars.list[c.potIdx]; if (_p && _p.converted){ const t2=Math.round(c.total*tb); if (t2>0){ c.tip=(c.tip||0)+t2; } } } }   // v0.9.1 게시판 Lv2: 단골 방문 팁 +8% (v0.9.4: 영수증 합산 팁 1줄로 통일 — 사람별 팁 줄 제거)
   const _tip=c.tip||0; if (_tip) T.tip=(T.tip||0)+_tip;
   M.cash += c.total + _tip; T.revenue += c.total + _tip; T.served++; T.satSum += sat; T.satN++; T.satAvg=Math.round(T.satSum/T.satN); T.ingredients += c.cost;
   if (c.potIdx!=null){ T.servedReg++; M.cumul.regularVisits++; T.potSat[c.potIdx]=sat; updateMajorAfterServe(c, sat); }
@@ -3900,6 +3951,35 @@ function openCrisisFromHud(){
   if (UI.popupOpen) closePopup();
   openModal('crisis', cb.due ? null : { preview:true });
 }
+// v0.9.4: 오늘 나갈 고정비(임대료 + 직원 급여) — closeDay 정산과 자금 부족 배지가 같은 함수를 쓴다
+function dailyFixedCosts(){
+  const M=S.meta, td=tierDef(), rd=rdStaff();
+  let wage=0, wageFloor=0, wageRes=0, wageRd=0;
+  for (const st of S.staff){
+    if (rd && st.id===rd.id){ wage+=td.wage; wageRd+=td.wage; }
+    else if (onFloor(st)){ wage+=td.wage; wageFloor+=td.wage; }
+    else { wage+=reserveWagePer(); wageRes+=reserveWagePer(); }
+  }
+  const rent = (M.day<=7) ? 0 : td.rent;
+  return { wage, wageFloor, wageRes, wageRd, rent, total: wage + rent };
+}
+// v0.9.4: 왼쪽 상단 자금 경고 배지 상태 — 현금 < 오늘 고정비(임대료 + 급여) 또는 긴급 유예 기간이면 표시
+function fundsBadgeState(){
+  if (!S || !S.meta || !S.meta.today || UI.title) return null;
+  const M=S.meta; const fc=dailyFixedCosts();
+  const short=M.cash < fc.total;
+  const inGrace=(M.graceUntil||0)>=M.day;
+  if (!short && !inGrace) return null;
+  return { short, inGrace, cash:M.cash, fixed:fc.total, wage:fc.wage, rent:fc.rent,
+    shortfall:short ? Math.max(0, Math.round(fc.total - M.cash)) : 0,
+    graceLeft: inGrace ? Math.max(0, (M.graceUntil||0) - M.day) : 0 };
+}
+function openFundsFromHud(){
+  const fs=fundsBadgeState(); if (!fs) return;
+  if (UI.tapSel) closeTapCard(true);
+  if (UI.popupOpen) closePopup();
+  openModal('fundsInfo', { fs });
+}
 function crisisChoiceAllowed(def, ch){
   const M=S.meta; if (!def || !ch) return false;
   if (M.cash >= ch.cost) return true;
@@ -3984,18 +4064,14 @@ function closeDay(){
     addLog('⏰ 영업 종료 — 아직 응대 중이던 손님 '+leftOver+'명은 오늘 안에 못 내드렸어요', 'warn');
     for (const c of RT.customers){ if (!c.paid && c.state!=='leaveAngry') touchMajorMiss(c); }
   }
-  RT.customers.length=0; RT.queue.length=0; RT.tickets.length=0; RT.regBusy=null; RT.popups.length=0; RT.particles.length=0; RT.speech.length=0; RT.pendingHints.length=0; RT.hintBubbles.length=0; RT.wishBubbles.length=0; RT.bubbleHits.length=0;
+  RT.customers.length=0; RT.queue.length=0; RT.tickets.length=0; RT.regBusy=null; RT.popups.length=0; RT.particles.length=0; RT.speech.length=0; RT.pendingHints.length=0; RT.hintBubbles.length=0; RT.wishBubbles.length=0; RT.bubbleHits.length=0; RT.greetHits.length=0;
   resetStaffJobs();
   RT.seats.forEach(s=>{ s.custId=null; s.dirty=false; });
   const td=tierDef();
   const rd=rdStaff();
-  let wage=0, wageFloor=0, wageRes=0, wageRd=0;
-  for (const st of S.staff){
-    if (rd && st.id===rd.id){ wage+=td.wage; wageRd+=td.wage; }
-    else if (onFloor(st)){ wage+=td.wage; wageFloor+=td.wage; }
-    else { wage+=reserveWagePer(); wageRes+=reserveWagePer(); }
-  }
-  const rent = (M.day<=7) ? 0 : td.rent;
+  const fc=dailyFixedCosts();
+  const wage=fc.wage, wageFloor=fc.wageFloor, wageRes=fc.wageRes, wageRd=fc.wageRd;
+  const rent = fc.rent;
   const maint = facMaintTotal();   // v0.8.0 시설 유지비
   const cost=Math.round(T.ingredients), revenue=T.revenue;
   const branchProfit=branchDailyProfit();
@@ -4106,7 +4182,7 @@ function closeDay(){
     revenue, cost, wage, rent, maint, branchProfit, fixed:rent, profit, served, missed, orders:T.orders, avgSpend, avgSat, satN:T.satN, tier:td.tier, tierLabel:td.label, wagePer:td.wage,
     tip:T.tip||0, missRecovered:T.missRecovered||0, reasonChips, growth,
     wageAssigned:wageFloor, wageReserve:wageRes, wageRd:wageRd, wageReservePer:reserveWagePer(), placedN:assignedStaff().length, researchN:rd?1:0, reserveN:reserveStaff().length,
-    rdName:rd?rd.name:null, branches:M.branches.length, rescue,
+    rdName:rd?rd.name:null, branches:M.branches.length, rescue, graceUntil:M.graceUntil,
     menuSold:Object.assign({},T.menuSold), menuRevenue:Object.assign({},T.menuRevenue),
     highlights, identity:ident, line:rep.line, rep:Object.assign({},rep), formula:T.formula, cashAfter:M.cash,
     repAxes:Object.assign({},M.rep), cumSat:recentSat(), ending:ending?Object.assign({},ending):null };
@@ -4126,6 +4202,8 @@ function closeDay(){
   saveAll();
   if (M.ending && M.ending.kind==='bankrupt'){
     openModal('ending', { ending:M.ending, summary });
+  } else if (rescue){
+    openModal('rescueGrace', { live:true, summary });   // v0.9.4: 긴급 유예 전용 경고 팝업 → 확인 후 영수증
   } else {
     openModal('receipt', { live:true, summary });
   }
@@ -4920,6 +4998,39 @@ function drawFloaters(){
     const placed=placeL1(s.ref, w, h, headTop);
     items.push({ src:'speech', ref:s.ref, text:s.text, x:cx, y:placed.cy - k*2, alpha, w, h, order:2, at:s.at||0 });
   }
+  // ---------- 1층+: 첫 방문 단골 배지 — 머리 위 황금 미니 말풍선 (대사/말풍선 스택 위에 겹침 없이) ----------
+  const gh=[];
+  if (zone==='hall'){
+    const GTXT='첫 방문 · 터치!';
+    ctx.save(); ctx.font='800 10.5px "Pretendard", -apple-system, "Noto Sans CJK KR", sans-serif';
+    const gtw=Math.ceil(ctx.measureText(GTXT).width); ctx.restore();
+    const gw=Math.max(58, gtw+18), gbh=19, gtail=6, gbounceH=3, ghH=gbh+gtail+gbounceH;
+    for (const c of RT.customers){
+      if (c.potIdx==null || c.kind!=='potential') continue;
+      const pot=S.regulars.list[c.potIdx]; if (!pot || pot.left || pot.met) continue;   // 인사 완료/이탈 시 즉시 사라짐
+      if (c.state==='outQueue' || c.extLeave || c.state==='leaving' || c.state==='leaveAngry') continue;
+      if (c.state==='enter' && c.x<0.02) continue;
+      const p=isoPx(c.x, c.y, 0); const sp=worldToScreen(p[0], p[1]);
+      const cx=clamp(sp.x, gw/2+4, VIEW_W-gw/2-4);
+      const headTop=sp.y - actorHeadH('c'+c.id)*sc;
+      const placed=placeL1('c'+c.id, gw, ghH, headTop);        // 아래층 말풍선·대사와 3px 간격으로 위에 쌓임
+      const bounce=Math.round(Math.abs(Math.sin(nowSec*4.2 + (c.phase||0)))*gbounceH);
+      const bx=Math.round(cx-gw/2), by=Math.round(placed.bottom - (gbh+gtail) - bounce);
+      ctx.save();
+      ctx.fillStyle='rgba(51,41,35,0.30)'; ctx.fillRect(bx+2, by+2, gw, gbh);
+      ctx.fillStyle=C.ink; ctx.beginPath(); ctx.moveTo(cx-5, by+gbh-1); ctx.lineTo(cx+5, by+gbh-1); ctx.lineTo(cx, by+gbh+gtail); ctx.closePath(); ctx.fill();
+      ctx.fillStyle=C.mustard_light; ctx.beginPath(); ctx.moveTo(cx-3, by+gbh-1.2); ctx.lineTo(cx+3, by+gbh-1.2); ctx.lineTo(cx, by+gbh+gtail-2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle=C.mustard_light; ctx.fillRect(bx, by, gw, gbh);
+      ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.strokeRect(bx+1, by+1, gw-2, gbh-2);
+      ctx.strokeStyle=C.cream; ctx.lineWidth=1.5; ctx.strokeRect(bx+3.5, by+3.5, gw-7, gbh-7);
+      ctx.fillStyle=C.ink; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='800 10.5px "Pretendard", -apple-system, "Noto Sans CJK KR", sans-serif';
+      ctx.fillText(GTXT, bx+gw/2, by+gbh/2+0.5);
+      ctx.restore(); ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      gh.push({ kind:'firstvisit', id:c.potIdx, potIdx:c.potIdx, custId:c.id, text:GTXT, x0:bx, y0:by, x1:bx+gw, y1:by+gbh+gtail });
+    }
+  }
+  RT.greetHits=gh;
   // ---------- 2층: 금액/능력치 팝업 — 말풍선 바로 위 (말풍선 없으면 머리 위) ----------
   for (const p of RT.popups){
     if ((p.zone||'hall')!==zone) continue;
@@ -5116,6 +5227,7 @@ const ICONS = {
   fries: [".M.M.M.M",".M.M.M.M",".M.M.M.M","kMMMMMMk",".kkkkkk.",".krrrrk.",".krwwrk.",".krrrrk.",".kRrrRk.","..kkkk.."],
   cola: ["...kk...","..kwk...","..krk...",".kkkkkk.","krrrrrrk","krwwwwrk","krwrrwrk","krwrrwrk","krwwwwrk",".krrrrk.","..kkkk.."],
   lock: ["..kkk..",".k...k.",".k...k.","kkkkkkk","kMMMMMk","kMmkMmk","kMykyMk","kMMMMMk","kkkkkkk"],
+  warn: [".....k.....","....kMk....","...kMMMk...","...kMrMk...","..kMMrMMk..","..kMMrMMk..",".kMMMrMMMk.",".kMMMMMMMk.","kMMMMrMMMMk","kkkkkkkkkkk"],
   close: ["kk.....kk","kkk...kkk",".kkk.kkk.","..kkkkk..","...kkk...","..kkkkk..",".kkk.kkk.","kkk...kkk","kk.....kk"]
 };
 function pxSvg(name, w, h, pal){
@@ -5175,6 +5287,17 @@ function renderTop(){
   renderLogBadge(); renderToast(); renderBanner(); renderTutBar();
   if (typeof scheduleTutSpotlight==='function') scheduleTutSpotlight();
   const hcb=$('#hudCrisis'); if (hcb){ const cb=crisisBadgeState(); hcb.classList.toggle('hidden', !cb); if (cb){ hcb.classList.toggle('due', !!cb.due); hcb.setAttribute('aria-label', '위기 — '+crisisName(cb.def)+(cb.due?' 발생':' 예고')); } }
+  // v0.9.4: 왼쪽 상단 자금 부족·유예 배지 (위기 배지와 같은 스택 안에서 세로로 겹침 없이)
+  const hfb=$('#hudFunds'); if (hfb){
+    const fs=fundsBadgeState(); hfb.classList.toggle('hidden', !fs);
+    if (fs){
+      const ftxt = fs.short ? (fs.inGrace ? ('자금 부족 · 유예 D-'+fs.graceLeft) : '자금 부족') : ('유예 D-'+fs.graceLeft);
+      const fkey = ftxt+'|'+(fs.inGrace?1:0);
+      if (hfb.dataset.k!==fkey){ hfb.dataset.k=fkey; const te=$('#hudFundsTxt'); if (te) te.textContent=ftxt; }
+      hfb.classList.toggle('grace', !!fs.inGrace);
+      hfb.setAttribute('aria-label', '자금 경고 — '+ftxt);
+    }
+  }
   if (UI.tapSel){ updateSelRing(); }
   // v0.3.1: 상단 HUD 평판 명판 (등급 바뀔 때만 다시 그침)
   const rep=reputation(); const hr=$('#hudRep');
@@ -6073,6 +6196,7 @@ function closeModal(){
   if (UI.modal==='receipt' && UI.modalData && UI.modalData.live) return;
   if (UI.modal==='crisis' && !(UI.modalData && UI.modalData.preview)) return;
   if (UI.modal==='ending') return;
+  if (UI.modal==='rescueGrace') return;   // v0.9.4: 긴급 유예 경고는 반드시 버튼으로만 넘어간다
   const root=$('#modalRoot');
   const back=root.querySelector('.modal-back'); const acc=root.querySelector('.sheet-acc');
   if (UI.modal==='celebrate' && UI.celeTimer){ clearTimeout(UI.celeTimer); UI.celeTimer=null; }
@@ -6104,16 +6228,17 @@ function renderModal(){
   else if (UI.modal==='regularFirst') renderRegularFirstModal(root);
   else if (UI.modal==='floorUnlock') renderFloorUnlockModal(root);
   else if (UI.modal==='tabHelp') renderTabHelpModal(root);
+  else if (UI.modal==='rescueGrace') renderRescueGraceModal(root);
+  else if (UI.modal==='fundsInfo') renderFundsModal(root);
   else root.innerHTML='';
   requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
 }
 function renderLogModal(root){
   const items=S.log.slice(0,80).map(l=>'<div class="log-item k-'+l.kind+'"><span class="lt">'+esc(fmtDay(l.d))+' '+fmtHour(l.t)+'</span><span>'+esc(l.text)+'</span></div>').join('')
-    || '<div class="settings-note">아직 주요 사건이 없어요 — 새 손님 · 메뉴 개발 · 레벨업 · 위기 · 지점 소식만 모아 둬요.</div>';
+    || '<div class="settings-note">아직 기록된 주요 사건이 없어요.</div>';
   root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet" role="dialog" aria-modal="true" aria-label="가게 일지">'+
     '<div class="sheet-head"><span class="sheet-title">'+pxSvg('log',12,12,IPAL3)+' 가게 일지 — 주요 사건</span><button type="button" class="sheet-close" data-act="close-modal">닫기</button></div>'+
-    '<div class="sheet-body"><div class="log-diet-note">일지를 다이어트했어요 — ① 새 손님 등장 ② 메뉴 개발 완료(신규·특별 레시피) ③ 직원 레벨업 ④ 위기 예고·대응 ⑤ 지점 개설·구제·엔딩만 기록해요.</div>'+
-    '<div id="logList">'+items+'</div></div></div></div></div>';
+    '<div class="sheet-body"><div id="logList">'+items+'</div></div></div></div></div>';
 }
 function renderDevResultModal(root){
   const r=UI.modalData; if (!r){ root.innerHTML=''; return; }
@@ -6269,7 +6394,7 @@ function renderReceiptModal(root){
       (s.branches?'<div class="r-row"><span class="l">프랜차이즈 지점 손익 ('+s.branches+'개)</span><span class="v">'+(s.branchProfit>=0?'+':'')+won(s.branchProfit)+'</span></div>':'')+
       '<div class="r-row profit"><span class="l">영업이익</span><span class="v" style="color:'+(s.profit<0?'#873B35':'#332923')+'">'+wonSign(s.profit)+'</span></div>'+
       '<div class="r-row"><span class="l">현금 잔고</span><span class="v">'+won(s.cashAfter)+'</span></div>'+
-      (s.rescue?'<div class="r-row"><span class="l">긴급 유예 대출</span><span class="v">+'+won(RESCUE_AMOUNT)+'</span></div>':'')+
+      (s.rescue?'<div class="r-rescue-warn" data-receipt-rescue="1"><span class="rrw-ic">'+pxSvg('warn',14,13,IPAL3)+'</span><div class="rrw-tx"><b>긴급 유예 D-'+Math.max(0,(s.graceUntil!=null?s.graceUntil:(s.day+7))-s.day)+' · +'+won(RESCUE_AMOUNT)+' (1회 한도)</b><span>7일 안에 회복하지 못하면 폐업합니다!</span></div></div>':'')+
       '<div class="r-hr"></div>'+
       '<div class="r-row" data-receipt-repaxes="1"><span class="l">가게 이미지</span><span class="v">프랜차이즈 '+Math.round((s.repAxes&&s.repAxes.F)||0)+' · 동네 맛집 '+Math.round((s.repAxes&&s.repAxes.L)||0)+' · 고급 '+Math.round((s.repAxes&&s.repAxes.P)||0)+'</span></div>'+
       '<div class="r-hr thin"></div>'+
@@ -6293,6 +6418,41 @@ function renderReceiptModal(root){
     '<div class="teeth bot"></div>'+
   '</div></div></div>';
   paintAvatars();
+}
+function renderRescueGraceModal(root){
+  const d=UI.modalData||{}; const s=d.summary||S.meta.lastSummary||{};
+  const M=S.meta; const dLeft=Math.max(0, ((M.graceUntil||(M.day+7)) - M.day));
+  root.innerHTML='<div class="modal-back rescue-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet rescue-sheet" role="dialog" aria-modal="true" aria-label="1차 경고 · 긴급 유예">'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg('warn',12,12,IPAL3)+'<span class="st-txt">1차 경고 · 긴급 유예</span></span><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(M.day))+' · '+won(M.cash)+'</span></div>'+
+    '<div class="sheet-body"><div class="rescue-wrap" data-rescue-modal="1">'+
+      '<div class="rescue-hero"><div class="rescue-emblem">'+pxSvg('warn',30,28,IPAL3)+'</div>'+
+        '<div class="rescue-h1">현금이 바닥났어요!</div>'+
+        '<div class="rescue-sub">'+esc(fmtDay(M.day))+' 영업 종료 · 현금 잔고 '+wonSign(s.cashAfter!=null?s.cashAfter:M.cash)+'</div></div>'+
+      '<div class="rescue-amount"><div class="rescue-amt-label">긴급 유예 대출<span class="rescue-once">1회 한도</span></div><div class="rescue-amt">+'+won(RESCUE_AMOUNT)+'</div></div>'+
+      '<div class="rescue-deadline"><b>7일 안에 회복하지 못하면 폐업합니다!</b><span>긴급 유예 D-'+dLeft+' · 현금이 다시 바닥나면 그대로 폐업이에요.</span></div>'+
+      '<button type="button" class="btn btn-primary" data-act="rescue-ack">알겠어요 — 가게 살리기</button>'+
+    '</div></div></div></div></div></div>';
+  requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
+}
+function renderFundsModal(root){
+  const d=UI.modalData||{}; const fs=d&&d.fs;
+  if (!fs){ root.innerHTML=''; return; }
+  const title=fs.inGrace ? ('긴급 유예 D-'+fs.graceLeft+(fs.short?' · 자금 부족':'')) : '자금 부족 경고';
+  const rentSub='임대료 '+won(fs.rent)+(S.meta.day<=7?' (첫 7일 면제)':'')+' · 급여 '+won(fs.wage);
+  root.innerHTML='<div class="modal-back" data-act="modal-back"><div class="sheet-acc"><div class="acc-in"><div class="sheet funds-sheet" role="dialog" aria-modal="true" aria-label="자금 부족 경고">'+
+    '<div class="sheet-head"><span class="sheet-title">'+pxSvg('warn',12,12,IPAL3)+'<span class="st-txt">'+esc(title)+'</span></span><span class="kind-chip" style="margin-left:auto">'+esc(fmtDay(S.meta.day))+'</span></div>'+
+    '<div class="sheet-body"><div class="funds-wrap" data-funds-modal="1">'+
+      '<div class="funds-rows">'+
+        '<div class="funds-row"><span class="l">현재 현금</span><span class="v" data-funds-cash="1">'+wonSign(fs.cash)+'</span></div>'+
+        '<div class="funds-row"><span class="l">오늘 예상 고정비 <small>(임대료 + 급여)</small></span><span class="v" data-funds-fixed="1">'+won(fs.fixed)+'</span></div>'+
+        '<div class="funds-sub" data-funds-detail="1">'+esc(rentSub)+'</div>'+
+        '<div class="funds-row'+(fs.short?' short':'')+'"><span class="l">부족액</span><span class="v" data-funds-shortfall="1">'+won(fs.shortfall)+'</span></div>'+
+      '</div>'+
+      (fs.inGrace ? '<div class="funds-grace" data-funds-grace="1">긴급 유예 D-'+fs.graceLeft+' — 회복하지 못하면 폐업합니다!</div>' : '')+
+      '<div class="funds-tip">오늘 매출로 메우지 못하면 자금이 바닥나요. 개발·시설 구매를 잠시 미루세요.</div>'+
+      '<button type="button" class="btn btn-primary" data-act="close-modal">확인</button>'+
+    '</div></div></div></div></div></div>';
+  requestAnimationFrame(()=>{ const acc=root.querySelector('.sheet-acc'); if (acc) acc.classList.add('open'); });
 }
 function renderCrisisModal(root){
   const def=crisisNow();
@@ -6877,6 +7037,19 @@ function onPtrUp(e){
     if (wasTap && e.type==='pointerup') handleMapTap(e.clientX, e.clientY);
   }
 }
+function tapGreetBadge(hit){
+  const c=RT.customers.find(x=>x.id===hit.custId); if (!c || c.potIdx==null) return false;
+  const pot=S.regulars.list[c.potIdx]; if (!pot || pot.left || pot.met) return false;
+  return greetFirstVisit(c.potIdx, c);   // 기존 첫 방문 인사 팝업(firstVisit) 열림 + 도감 등록
+}
+function checkGreetTap(x, y){
+  const hits=RT.greetHits||[];
+  for (let i=hits.length-1;i>=0;i--){
+    const h=hits[i];
+    if (x>=h.x0 && x<=h.x1 && y>=h.y0 && y<=h.y1) return tapGreetBadge(h);
+  }
+  return false;
+}
 function checkBubbleTap(x, y){
   const hits=RT.bubbleHits||[];
   for (let i=hits.length-1;i>=0;i--){
@@ -6902,6 +7075,7 @@ function checkStackTap(x, y){
   return false;
 }
 function handleMapTap(x, y){
+  if (checkGreetTap(x, y)) return;           // v0.9.4: 첫 방문 · 터치! 배지 탭 → 첫 방문 인사 팝업
   if (checkBubbleTap(x, y)) return;           // v0.7.2: 힌트/희망 메뉴 말풍선 탭 → 도감 기록 / 직접 서빙
   if (checkStackTap(x, y)) return;            // v0.3.1: 스택 말풍선·팝업 탭 → 위로 팡!
   const now=performance.now();
@@ -6979,6 +7153,8 @@ function handleAct(el, ev){
   if (act==='branch-open'){ openBranch(parseInt(el.dataset.idx,10)); return; }
   if (act==='crisis-choose'){ if (chooseCrisis(key||id)){ closeModalSilent(); } return; }
   if (act==='open-crisis'){ openCrisisFromHud(); return; }
+  if (act==='open-funds'){ openFundsFromHud(); return; }
+  if (act==='rescue-ack'){ const s=(UI.modalData&&UI.modalData.summary)||S.meta.lastSummary||{}; openModal('receipt', { live:true, summary:s }); return; }   // v0.9.4: 긴급 유예 확인 → 영수증
   if (act==='ending-retry'){ S.meta.endingShown=true; doReset(); return; }
   if (act==='ending-continue'){ S.meta.endingShown=true; nextDay(); return; }
   if (act==='open-log'){ openModal('log'); return; }
@@ -7151,6 +7327,8 @@ window.__rt = {
       hintBubbles:(RT.hintBubbles||[]).map(b=>({ id:b.id, custId:b.custId, potIdx:b.potIdx, level:b.level, text:b.text, t:round2(b.t), life:b.life })),
       wishBubbles:(RT.wishBubbles||[]).map(b=>({ id:b.id, custId:b.custId, menuId:b.menuId, name:b.name, t:round2(b.t), life:b.life })),
       bubbleHits:(RT.bubbleHits||[]).map(h=>({ kind:h.kind, id:h.id, custId:h.custId, level:h.level, x0:Math.round(h.x0), y0:Math.round(h.y0), x1:Math.round(h.x1), y1:Math.round(h.y1) })),
+      greetHits:(RT.greetHits||[]).map(h=>({ kind:h.kind, id:h.id, potIdx:h.potIdx, custId:h.custId, text:h.text, x0:Math.round(h.x0), y0:Math.round(h.y0), x1:Math.round(h.x1), y1:Math.round(h.y1) })),
+      funds:(function(){ const fb=$('#hudFunds'); const st=fundsBadgeState(); return { visible: !!(fb && !fb.classList.contains('hidden')), text: (fb?fb.textContent:''), cls: (fb?fb.className:''), state: st }; })(),
       staffPos:S.staff.map(s=>{ const a=RT.st[s.id]; return a ? { id:s.id, x:round2(a.x), y:round2(a.y), state:a.state, carry:a.carry } : null; }),
       popups:RT.popups.map(p=>{ const w=g2s(p.gx,p.gy); const s=worldToScreen(w[0], w[1]); return { id:p.id, text:p.text, t:round2(p.t), life:p.life, kind:p.kind, icon:p.icon, color:p.color, zone:p.zone, ref:p.ref||null, amount:p.amount!=null?p.amount:null, at:p.at||0, sx:Math.round(s.x), sy:Math.round(s.y) }; }),
       speech:RT.speech.map(s=>({ ref:s.ref, text:s.text, hint:!!s.hint, t:round2(s.t), life:s.life })),
@@ -7233,7 +7411,7 @@ window.__rt = {
     tapStackAt(x,y){ return checkStackTap(x,y); },
     runFastDay(){
       let guard=0;
-      while (!(UI.modal==='receipt' && UI.modalData && UI.modalData.live) && UI.modal!=='ending' && guard<60000){ updateSim(0.4); updateFx(0.05, 0.05); guard++; }
+      while (!(UI.modal==='receipt' && UI.modalData && UI.modalData.live) && UI.modal!=='ending' && UI.modal!=='rescueGrace' && guard<60000){ updateSim(0.4); updateFx(0.05, 0.05); guard++; }
       return S.meta.lastSummary ? JSON.parse(JSON.stringify(S.meta.lastSummary)) : null;
     },
     nextDay(){ nextDay(); },
