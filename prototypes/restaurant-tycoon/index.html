@@ -1307,7 +1307,7 @@ body.tut-spot #tutBar{ display:none!important; }
 .gc-ribbon-2{ left:8px; top:8px; }
 
 /* ================= v0.9.4 ADDITIONS (palette 26 only) ================= */
-/* 긴급 유예 경고 모달 */
+/* 긴급 대출 경고 모달 */
 .rescue-wrap{ display:flex; flex-direction:column; gap:8px; }
 .rescue-hero{ display:flex; flex-direction:column; align-items:center; gap:4px; background:#B7473D; color:#F5EBDD; border:3px solid #332923; box-shadow: inset 0 0 0 2px #873B35, 3px 3px 0 #332923; padding:10px 8px 9px; text-align:center; }
 .rescue-emblem{ width:46px; height:46px; display:flex; align-items:center; justify-content:center; background:#F5EBDD; border:2px solid #332923; box-shadow: 2px 2px 0 #332923; }
@@ -1322,7 +1322,7 @@ body.tut-spot #tutBar{ display:none!important; }
 .rescue-deadline b{ display:block; font-size:12.5px; font-weight:800; color:#873B35; line-height:1.35; }
 .rescue-deadline span{ display:block; font-size:10px; font-weight:700; color:#493329; margin-top:2px; line-height:1.4; }
 .rescue-wrap .btn{ width:100%; min-height:46px; font-size:14px; }
-/* 영수증 긴급 유예 경고 박스 */
+/* 영수증 긴급 대출 경고 박스 */
 .r-rescue-warn{ display:flex; align-items:center; gap:6px; margin:4px 0; padding:6px 7px; background:#F5EBDD; border:2px solid #B7473D; box-shadow: inset 0 0 0 1px #D56A5C, 2px 2px 0 rgba(51,41,35,0.45); }
 .r-rescue-warn .rrw-ic{ flex:0 0 auto; width:22px; height:22px; display:flex; align-items:center; justify-content:center; background:#E8C36D; border:2px solid #332923; }
 .r-rescue-warn .rrw-ic .pxi{ width:14px; height:13px; }
@@ -1492,7 +1492,7 @@ body.tut-spot #tutBar{ display:none!important; }
 (function(){
 //  CONSTANTS & DATA  (v0.8.0)
 const SAVE_VER='rt-v02';
-const APP_VERSION='0.9.5';
+const APP_VERSION='0.9.6';
 const OPEN_MIN=600, CLOSE_MIN=1260, GPM=6, DAYS_PER_SEASON=3, MAX_LOG=140;
 const END_DAY=60;   // v0.9.1: 5년(60일) 엔딩
 const SEASONS=['봄','여름','가을','겨울'];
@@ -1647,7 +1647,7 @@ const BRANCH_PASSIVE_LINE={ F:'빠른 회전 · 2호점 수익', L:'단골 재�
 function themeCode(t){ return THEME_CODE[t||'0']||'rd'; }
 function currentTheme(){ return (S && S.meta && S.meta.theme) || '0'; }
 function themeOfRep(){ const r=(S&&S.meta&&S.meta.rep)||{F:0,L:0,P:0}; let best='F', bv=-1; for (const k of BRANCH_KEYS){ const v=r[k]||0; if (v>bv){ bv=v; best=k; } } return { key:best, val:bv }; }
-function computeThemeStart(rep){ const r=rep||{F:0,L:0,P:0}; let best='F', bv=-1; for (const k of BRANCH_KEYS){ const v=r[k]||0; if (v>bv){ bv=v; best=k; } } return bv>=15 ? best : '0'; }
+function computeThemeStart(rep, meta, menu){ const r=rep||{F:0,L:0,P:0}; let best='F', bv=-1; for (const k of BRANCH_KEYS){ const v=r[k]||0; if (v>bv){ bv=v; best=k; } } const devN=(menu||[]).filter(m=>m.unlocked && !m.starter).length; return (meta && (meta.repGrade||0)>=1 && devN>=2) ? best : '0'; }
 // 공용(스타터) 메뉴 — 3갈래 스킬트리·개발 풀에서 완전히 제외. 새 게임부터 보유(저장값 승계).
 const STARTER_DEFS=[
   { id:'basic',  name:'기본 버거', short:'기본버거', kind:'burger', attr:'F', tier:0, starter:true, base:3500, cost:1100, cookTime:12, pop:30, quality:50, desc:'망한 가게의 마지막 자존심. 기본 중의 기본 — 3갈래 메뉴와 별개인 기본 제공 메뉴.' },
@@ -1722,7 +1722,7 @@ const FACILITY_DEFS=[
     effect:'경쟁 위기 방어 · 동네 맛집 이미지 +4 / +8 / +12 · 단골 이탈률 −20% / −35% / −50%', tradeoff:'', vals:[4,8,12], vals2:[0.20,0.35,0.50], vals3:[0.20,0.35,0.50] },
   { id:'pinboard', slot:'service', no:'09', name:'단골 사진·메모 게시판', branch:'L', sprite:'09',
     levels:[ {cost:120000, maint:600}, {cost:210000, maint:1000}, {cost:330000, maint:1500} ],
-    effect:'Lv1 단골 방문 확률 +6% · Lv2 단골 방문 팁 +8% · Lv3 신규 단골 전환 +25% · 단골 이탈률 −35%', tradeoff:'', vals:[0.06,0,0], vals2:[0,0.08,0], vals3:[0,0,0.25], vals4:[0,0,0.35] },
+    effect:'Lv1 단골 방문 확률 +4% · Lv2 단골 방문 확률 +3% 추가 · 단골 방문 팁 +8% · Lv3 신규 단골 전환 +25% · 단골 이탈률 −35%', tradeoff:'', vals:[0.04,0.07,0.07], vals2:[0,0.08,0], vals3:[0,0,0.25], vals4:[0,0,0.35] },
 ];
 function facDef(id){ return FACILITY_DEFS.find(d=>d.id===id)||null; }
 function facSlotDef(slot){ return FAC_SLOTS.find(s=>s.id===slot)||null; }
@@ -1732,9 +1732,9 @@ function facInstalledCount(){ let n=0; for (const s of FAC_SLOTS) if (facState(s
 function facMaintTotal(){ let t=0; for (const s of FAC_SLOTS){ const f=facState(s.id); if (!f) continue; const d=facDef(f.id); if (d && d.levels[f.lv-1]) t += d.levels[f.lv-1].maint; } return Math.round(t); }
 function facSignDefense(){ let best=0; for (const id of ['brandsign','mackerel']){ const lv=facLvOf('sign',id); if (lv) best=Math.max(best, facDef(id).vals2[lv-1]); } return best; }
 function facMackerelLapseCut(){ const lv=facLvOf('sign','mackerel'); return lv ? facDef('mackerel').vals3[lv-1] : 0; }
-// v0.9.1 09 단골 게시판 — Lv1 방문 +6% / Lv2 팁 +8% / Lv3 신규 단골 전환 +25% + 이탈 −35%
+// v0.9.6 09 단골 게시판 — Lv1 방문 +4% / Lv2 방문 +3% 추가(누적 +7%) + 팁 +8% / Lv3 신규 단골 전환 +25% + 이탈 −35%
 function facPinLv(){ return facLvOf('service','pinboard')|0; }
-function facPinVisitBoost(){ return facPinLv()>=1 ? facDef('pinboard').vals[0] : 0; }
+function facPinVisitBoost(){ const lv=facPinLv(); return lv>=1 ? facDef('pinboard').vals[lv-1] : 0; }
 function facPinTipBonus(){ return facPinLv()>=2 ? facDef('pinboard').vals2[1] : 0; }
 function facPinConvBonus(){ return facPinLv()>=3 ? facDef('pinboard').vals3[2] : 0; }
 function facPinLapseCut(){ return facPinLv()>=3 ? facDef('pinboard').vals4[2] : 0; }
@@ -1778,7 +1778,7 @@ function checkRepFloating(){ if (typeof checkRepChange==='function') checkRepCha
 
 const DEVELOP_COST=15000, FUSION_COST=12000, DIRECT_COST=90000, RECIPE_BASE=15000, RECIPE_GAIN=12, DEV_INIT_OWNED=['basic'];
 const RESCUE_AMOUNT=200000;   // v0.7.3: 구제 대출 ₩150,000 → ₩200,000 (1회 한도)
-const BRANCH_COSTS=[500000,1600000], BRANCH_MIN_MENUS=[3,5], BRANCH_FROM_DAY=[24,60], BRANCH_MGMT_FEE=50000, BRANCH_MGR_WAGE=18000, BRANCH_RESERVE=100000;
+const BRANCH_COSTS=[350000,1600000], BRANCH_MIN_MENUS=[3,5], BRANCH_FROM_DAY=[20,60], BRANCH_MGMT_FEE=50000, BRANCH_MGR_WAGE=18000, BRANCH_RESERVES=[50000,100000];   // v0.9.6: 2호점 ₩350,000 + 예비 ₩50,000 (총 ₩400,000) · 20일차부터
 
 const STAFF_DEFS=[
   { id:'s1', name:'김도윤', bio:'주방 경력 3년, 말보다 손이 빠르다.', role:'kitchen', gender:'m', attr:'F', sig:null, prof:{kitchen:12},
@@ -1950,7 +1950,7 @@ const ENDING_DEFS={
   stagnant:{ title:'정체된 동네 가게', sub:'5년이 지났지만 그대로다', desc:'문을 닫진 않았지만 크게 달라진 것도 없다. 늘 그 자리에서 그 손님들을 맞이하는, 조용히 자리 잡은 동네 가게로 남았다.' },
   old_spot:{ title:'옛 명소', sub:'한때는 줄 서던 집이었다', desc:'한때 단골이 줄을 이었지만 지금은 그 시절의 이름만 남았다. 그래도 그때의 추억은 동네에 오래 남는다.' },
   decline:{ title:'쇠퇴', sub:'손님이 거의 다 떠났다', desc:'한때 단골이던 얼굴들도 이제 보이지 않는다. 사람이 빠져나간 자리에 간판만 희미하게 남았다.' },
-  bankrupt:{ title:'폐업(파산)', sub:'가게 문을 닫았다', desc:'현금이 바닥났고, 끝내 긴급 유예도 버티지 못했다. 다음에는 더 잘할 수 있을지도 모른다.' },
+  bankrupt:{ title:'폐업(파산)', sub:'가게 문을 닫았다', desc:'현금이 바닥났고, 끝내 긴급 대출도 버티지 못했다. 다음에는 더 잘할 수 있을지도 모른다.' },
   // v0.9.1 5년 해피엔딩 컷신 3종 (plans/restaurant-tycoon-v091-and-backlog.md 확정 문구)
   franchise:{ title:'전국 체인의 시작', sub:'프랜차이즈 해피엔딩 · 5년차 겨울',
     lines:["망해 가던 버거집에 '다른 동네도 내 달라'는 문의가 쏟아진다.", '2호점 오픈. 3호점 오픈. 지도에 불이 하나씩 켜진다.', '5년 만에 동네 버거집이 전국구 브랜드가 됐다.'] },
@@ -2259,7 +2259,7 @@ function migrateLoaded(meta, staff, menu, regulars){
   if (meta.stoveFrac==null) meta.stoveFrac=0;
   if (meta.nextDevBonus==null) meta.nextDevBonus=0;
   if (meta.shopTier==null) meta.shopTier=1;
-  if (meta.theme==null || ['0','F','L','P'].indexOf(meta.theme)<0) meta.theme=computeThemeStart(meta.rep||{F:0,L:0,P:0});
+  if (meta.theme==null || ['0','F','L','P'].indexOf(meta.theme)<0) meta.theme=computeThemeStart(meta.rep||{F:0,L:0,P:0}, meta, menu);
   if (meta.preFacBranch===undefined) meta.preFacBranch=null;
   if (!meta.preFacBranch && meta.facilities){ for (const k of Object.keys(meta.facilities)){ const ff=meta.facilities[k]; const dd=ff&&ff.id?facDef(ff.id):null; if (dd && dd.branch){ meta.preFacBranch=dd.branch; break; } } }
   if (meta.today){
@@ -3272,7 +3272,7 @@ function startDay(){
       const favOn=!!(wm && wm.unlocked && wm.active!==false);
       if (!favOn && pot.favOffSince==null) pot.favOffSince=M.day;
       let pVisit=Math.min(0.97, POT_VISIT_PROB*(1 + (wa==='L' ? 0.30*lrep : 0)));   // v0.9.1: 기본 0.72 · L 이미지로 상승
-      // v0.9.1 pinboard(09) Lv1: 단골 방문 +6% — L 이미지 + 게시판 Lv1으로 최대 0.97 · 비수기 L 해법: +25%
+      // v0.9.6 pinboard(09): Lv1 단골 방문 +4% · Lv2 +3% 추가(누적 +7%) — L 이미지 + 게시판으로 최대 0.97 · 비수기 L 해법: +25%
       if (facPinLv()>=1) pVisit=Math.min(0.97, pVisit*(1+facPinVisitBoost()));
       pVisit=Math.min(0.97, pVisit*regVisitMultNow());
       if (!favOn){
@@ -3309,8 +3309,8 @@ function startDay(){
   const inflowMult=inflowMultNow();
   const frep=(M.rep.F||0)/100;   // v0.9.1 F 이미지 → 일반 손님 유입 최대 +20%
   const fMenus=S.menu.filter(m=>m.unlocked && m.active!==false && m.attr==='F');
-  const fValueShare=fMenus.length ? (fMenus.filter(m=>priceRatio(m)<=0.95).length / fMenus.length) : 0;   // v0.9.1 플레이어가 직접 가성비(≤0.95) 설정 시 F 추가 유입 +15%
-  const fRate=0.20*frep, fValueRate=0.15*fValueShare;
+  const fValueShare=fMenus.length ? (fMenus.filter(m=>priceRatio(m)<=0.95).length / fMenus.length) : 0;   // v0.9.6 플레이어가 직접 가성비(≤0.95) 설정 시 F 추가 유입 +22%
+  const fRate=0.20*frep, fValueRate=0.22*fValueShare;
   const custRate=satRate + hallRate + seasonRate + priceRate + 0.20*lrep + fRate + fValueRate;
   const h=0.07 - 0.035*lrep;
   const genBase=(16 + sigMenus*2) * 0.55 * inflowMult;
@@ -3419,7 +3419,7 @@ function checkRepChange(){
     if (rep.grade>prevG) triggerCelebrate({ kind:'repup', grade:rep.grade, badge:rep.badge });
   }
   applyTierUnlock();   // v0.9.0: 등급 승급 시 1층 직원 자리 +1 해금
-  updateTheme();   // v0.8.0+: 가게 이미지 15 이상 + 시설 2개 이상 → 홀·외관 인테리어 자동 변신
+  updateTheme();   // v0.9.6: 명성 1등급 이상 + 메뉴 개발 2개 이상(기본 버거 제외) → 홀·외관 인테리어 자동 변신
 }
 //  PRICING / RECIPE / 강화 / 합성 / 메뉴 개발 / R&D / 채용 / 지점 / 위기
 function priceHint(m){
@@ -3990,7 +3990,7 @@ function branchDailyProfit(){
   const u=branchUnit(); if (!u) return 0;
   let total=0;
   for (const br of M.branches){
-    const base=br.index===0?20:18;
+    const base=br.index===0?25:18;   // v0.9.6: 2호점 일수익 base 20 → 25
     const served=base*(0.85 + 0.30*((M.rep.F||0)/100));
     total += served*(u.price-u.cost) - BRANCH_MGMT_FEE - BRANCH_MGR_WAGE;
   }
@@ -4004,9 +4004,9 @@ function branchEligible(idx){
   const reasons=[];
   if (M.day < BRANCH_FROM_DAY[idx]) reasons.push(fmtDay(BRANCH_FROM_DAY[idx])+' 이후');
   if (!hasFB || nF < BRANCH_MIN_MENUS[idx]) reasons.push('F 메뉴 '+BRANCH_MIN_MENUS[idx]+'종 보유 ('+nF+'/'+BRANCH_MIN_MENUS[idx]+')');
-  const need=BRANCH_COSTS[idx]+BRANCH_RESERVE;
+  const need=BRANCH_COSTS[idx]+BRANCH_RESERVES[idx];
   if ((M.cash||0) < need) reasons.push('여유 현금 '+won(need)+' 이상');
-  return { ok:reasons.length===0, owned:false, index:idx, reasons, cost:BRANCH_COSTS[idx], nF, needMenus:BRANCH_MIN_MENUS[idx], fromDay:BRANCH_FROM_DAY[idx], reserve:BRANCH_RESERVE };
+  return { ok:reasons.length===0, owned:false, index:idx, reasons, cost:BRANCH_COSTS[idx], nF, needMenus:BRANCH_MIN_MENUS[idx], fromDay:BRANCH_FROM_DAY[idx], reserve:BRANCH_RESERVES[idx] };
 }
 function openBranch(idx){
   const e=branchEligible(idx); if (!e.ok) return false;
@@ -4199,7 +4199,7 @@ function closeDay(){
   const lrep=(M.rep.L||0)/100;
   let lapsesToday=0;
   const mackerelCut = facMackerelLapseCut();   // v0.8.0 황금 고등어 간판: 단골 이탈률 완화
-  const pinCut = facPinLapseCut();   // v0.9.1 게시판 Lv3: 단골 이탈률 −35%
+  const pinCut = facPinLapseCut();   // v0.9.6 게시판 Lv3: 단골 이탈률 −35%
   const wLapseCut = regLapseCutNow();   // v0.9.0 비수기 L 해법: 단골 이탈률 −50%
   for (let i=0;i<S.regulars.list.length;i++){
     const pot=S.regulars.list[i]; if (!pot.converted) continue;
@@ -4296,7 +4296,7 @@ function closeDay(){
   if (M.ending && M.ending.kind==='bankrupt'){
     openModal('ending', { ending:M.ending, summary });
   } else if (rescue){
-    openModal('rescueGrace', { live:true, summary });   // v0.9.4: 긴급 유예 전용 경고 팝업 → 확인 후 영수증
+    openModal('rescueGrace', { live:true, summary });   // v0.9.4: 긴급 대출 전용 경고 팝업 → 확인 후 영수증
   } else {
     openModal('receipt', { live:true, summary });
   }
@@ -6231,7 +6231,7 @@ function branchMgmtHtml(){
     } else {
       html+='<div class="branch-row" data-branch="'+no+'"><span class="br-no">'+no+'호점</span><span class="br-st">'+(e.ok?'개설 가능!':'조건 미충족')+'</span><span class="br-v">'+won(e.cost)+'</span>'+
         '<button type="button" class="px-btn amber'+(e.ok?'':' off')+'" data-act="branch-open" data-idx="'+idx+'"'+(e.ok?'':' disabled')+'>'+(no)+'호점 개설</button>'+
-        '<div class="br-cond">'+(e.ok?'여유 현금 ₩150,000 포함 — 개설비 '+won(e.cost)+' 차감':e.reasons.map(r=>'· '+esc(r)).join(' '))+'</div></div>';
+        '<div class="br-cond">'+(e.ok?'여유 현금 '+won(BRANCH_RESERVES[idx])+' 포함 — 개설비 '+won(e.cost)+' 차감':e.reasons.map(r=>'· '+esc(r)).join(' '))+'</div></div>';
     }
   });
   html+='<div class="settings-note">'+(unit?('객단가 '+won(Math.round(unit.price))+' · 원가 '+won(Math.round(unit.cost))):'보유한 프랜차이즈 버거가 있어야 지점 수익이 계산돼요')+' · 일 지점 손익 '+(M.branches.length?wonSign(branchDailyProfit()):'₩0')+'</div></div>';
@@ -6373,7 +6373,7 @@ function closeModal(){
   if (UI.modal==='receipt' && UI.modalData && UI.modalData.live) return;
   if (UI.modal==='crisis' && !(UI.modalData && UI.modalData.preview)) return;
   if (UI.modal==='ending') return;
-  if (UI.modal==='rescueGrace') return;   // v0.9.4: 긴급 유예 경고는 반드시 버튼으로만 넘어간다
+  if (UI.modal==='rescueGrace') return;   // v0.9.4: 긴급 대출 경고는 반드시 버튼으로만 넘어간다
   const root=$('#modalRoot');
   const back=root.querySelector('.modal-back'); const acc=root.querySelector('.sheet-acc');
   if (UI.modal==='celebrate' && UI.celeTimer){ clearTimeout(UI.celeTimer); UI.celeTimer=null; }
@@ -6831,22 +6831,22 @@ function triggerCelebrate(data){
     showCeleToast('🎉 등급 승급 — '+esc(data.badge)+'!', 3000);
   }
 }
-// v0.8.0 인테리어 자동 변신 — 가게 이미지 최고 갈래 15 이상 + 갈래 전환은 +4 차이 필요(요요 방지)
+// v0.9.6 인테리어 자동 변신 — 명성 1등급(평범한 가게) 이상 + 메뉴 개발 2개 이상(기본 버거 제외) → 가장 높은 갈래로 변신, 갈래 전환은 +4 차이 필요(요요 방지)
+function developedMenuCount(){ return S.menu.filter(m=>m.unlocked && !m.starter).length; }
 function updateTheme(opts){
   if (!S || !S.meta) return null;
   const M=S.meta; const rep=M.rep||{F:0,L:0,P:0};
   const cur=M.theme||'0';
   let next=cur;
-  // v0.9.5: 변신 조건 완화 — ① 이미지 15 이상 + 시설 1개 이상, 또는 ② 가게 등급 2(동네 맛집) 이상 + 이미지 10 이상
-  const facN = facInstalledCount();
+  // v0.9.6: 첫 변신 조건 — 명성 1등급(평범한 가게) 이상 + 메뉴 개발 2개 이상(기본 버거 제외) → 가장 높은 가게 이미지(동점 시 F>L>P 기존 우선순위)
   const grade = M.repGrade||0;
-  const facOk = facN>=1;
+  const gateOk = grade>=1 && developedMenuCount()>=2;
   if (cur==='0'){
-    const d=themeOfRep(); if ((d.val>=15 && facOk) || (grade>=2 && d.val>=10)) next=d.key;
+    if (gateOk){ const d=themeOfRep(); next=d.key; }
   } else {
     let other=null, ov=-1;
     for (const k of BRANCH_KEYS){ if (k===cur) continue; const v=rep[k]||0; if (v>ov){ ov=v; other=k; } }
-    if (other && facOk && ov>=15 && ov >= (rep[cur]||0) + 4) next=other;
+    if (other && gateOk && ov >= (rep[cur]||0) + 4) next=other;
   }
   if (next===cur) return null;
   M.theme=next;
@@ -6977,7 +6977,7 @@ function renderRepInfoModal(root){
   const list=factors.map(f=>{ const pts=(f.w*f.v).toFixed(1); return '<div class="rep-frow" data-factor="'+f.key+'"><span class="rf-l">'+esc(f.label)+'</span><span class="rf-w">'+f.w+'%</span><div class="bar"><i style="width:'+Math.round(f.v*100)+'%;background:#D5A447"></i></div><span class="rf-now">'+esc(String(f.now))+'</span><span class="rf-pts">+'+pts+'</span></div>'; }).join('');
   const tips='<ul class="rep-tips">'+
     '<li>만족도 65점 이상을 유지하면 점수와 손님 수가 함께 올라요.</li>'+
-    '<li>가게 이미지를 15 이상으로 키우고 <b>시설을 2개 이상 설치</b>하면 <b>홀·외관 인테리어가 그 갈래로 변신</b>해요.</li>'+
+    '<li>가게 등급이 1(평범한 가게) 이상이 되고 <b>메뉴를 2개 이상 개발</b>하면(기본 버거 제외) <b>가장 높은 갈래로 홀·외관 인테리어가 변신</b>해요.</li>'+
     '<li>줄 서는 명소가 되면 1층 직원 자리가 4개, 전설의 가게가 되면 5개로 늘어나요.</li>'+
     '<li>단골을 늘리고 재방문율을 높이면 보너스 점수가 커져요.</li>'+
     '<li>하루 최고 매출과 영업일이 쌓일수록 점수가 올라요.</li>'+
@@ -7356,7 +7356,7 @@ function handleAct(el, ev){
   if (act==='open-crisis'){ openCrisisFromHud(); return; }
   if (act==='open-funds'){ openFundsFromHud(); return; }
   if (act==='open-today-profit'){ openModal('todayProfit'); return; }
-  if (act==='rescue-ack'){ const s=(UI.modalData&&UI.modalData.summary)||S.meta.lastSummary||{}; openModal('receipt', { live:true, summary:s }); return; }   // v0.9.4: 긴급 유예 확인 → 영수증
+  if (act==='rescue-ack'){ const s=(UI.modalData&&UI.modalData.summary)||S.meta.lastSummary||{}; openModal('receipt', { live:true, summary:s }); return; }   // v0.9.4: 긴급 대출 확인 → 영수증
   if (act==='ending-retry'){ S.meta.endingShown=true; doReset(); return; }
   if (act==='ending-continue'){ S.meta.endingShown=true; nextDay(); return; }
   if (act==='open-log'){ openModal('log'); return; }
@@ -7985,7 +7985,7 @@ const TAB_HELP={
     ['시설 4자리 × 9종','주방 3종(조립 라인·정밀 스토브·해안 조리대) · 홀 응대 3종(셀프 키오스크·전담 서비스 데스크·단골 사진·메모 게시판) · 홀 좌석 1종(프리미엄 부스) · 외부 간판 2종(브랜드 간판·황금 고등어 간판). 자리마다 1개만 놓을 수 있고, 한 번 놓으면 Lv1 → Lv2 → Lv3으로 키워요.'],
     ['교체·유지비','다른 시설로 바꾸면 기존 시설은 처분돼요(환불 없음). 시설 유지비는 매일 영수증에서 빠져나가요.'],
     ['👍 / 👎','모든 시설 효과 앞의 👍는 장점, 👎는 아쉬운 점이에요. Lv2·Lv3 황금빛 테두리는 시설 카드에서만 빛나요.'],
-    ['인테리어 변신','첫 전용 시설을 1개 설치하면 외관에 작은 변화가 먼저 생기고, 가게 이미지 15 이상 + 시설 1개 이상(또는 가게 등급 2·동네 맛집 이상 + 이미지 10 이상)이면 홀·외관이 그 갈래로 본격 변신해요(주방은 기본 유지).'],
+    ['인테리어 변신','첫 전용 시설을 1개 설치하면 외관에 작은 변화가 먼저 생기고, 가게 등급 1(평범한 가게) 이상 + 메뉴 개발 2개 이상(기본 버거 제외)이면 가장 높은 가게 이미지 갈래로 홀·외관이 본격 변신해요. 다른 갈래가 지금 갈래보다 4 이상 높아지면 그 갈래로 다시 변신해요(주방은 기본 유지).'],
   ],
   regulars:[
     ['희망 메뉴','주요 손님은 저마다 좋아하는 희망 메뉴가 있어요. 희망 메뉴를 대접해 만족하면 곧장 단골이 되고, 아니면 단골까지 5번 방문이 쌓이면 단골이 돼요.'],
@@ -7996,7 +7996,7 @@ const TAB_HELP={
   ],
   ledger:[
     ['년차·계절','1년은 12일(계절마다 3일), 5년 뒤 엔딩이에요. 해피엔딩 뒤에는 무한모드로 이어서 할 수 있어요.'],
-    ['가게 이미지','가게 이미지는 프랜차이즈 · 동네 맛집 · 고급 세 갈래로 쌓여요. 실제 판매와 만족도, 위기 대응으로만 오르고, 첫 전용 시설을 설치하면 외관에 작은 변화가 먼저 생기며, 가장 높은 갈래가 15를 넘고 시설을 1개 이상 설치하면(또는 가게 등급 2 이상 + 이미지 10 이상) 홀과 외관 인테리어가 그 갈래로 본격 변신해요.'],
+    ['가게 이미지','가게 이미지는 프랜차이즈 · 동네 맛집 · 고급 세 갈래로 쌓여요. 실제 판매와 만족도, 위기 대응으로만 오르고, 첫 전용 시설을 설치하면 외관에 작은 변화가 먼저 생기며, 가게 등급 1(평범한 가게) 이상 + 메뉴 개발 2개 이상(기본 버거 제외)이면 가장 높은 갈래로 홀과 외관 인테리어가 본격 변신해요.'],
     ['프랜차이즈 지점','프랜차이즈 인기 메뉴를 바탕으로 계산한 하루 지점 손익이에요 — 프랜차이즈 이미지가 높을수록 수익이 커지고, 관리비와 점장 급여가 빠져요.'],
   ],
   sig:[
