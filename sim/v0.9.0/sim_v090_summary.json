@@ -1,0 +1,5445 @@
+{
+ "meta": {
+  "version": "0.9.0",
+  "seed0": 900000,
+  "runs": 200,
+  "days": 60,
+  "rep_check_every": 25,
+  "policy": {
+   "INVEST_FROM_DAY": 8,
+   "INVEST_RESERVE": 120000,
+   "FAC_BUFFER": 80000,
+   "FAC_START_DAY": 16,
+   "HIRE_RESERVE": 80000,
+   "DEV_GUARD": 50000,
+   "CHANNEL_ORDER": [
+    [
+     "headhunt",
+     250000
+    ],
+    [
+     "job",
+     120000
+    ],
+    [
+     "friend",
+     50000
+    ]
+   ]
+  },
+  "arms": {
+   "idle": {
+    "active": false,
+    "branch": null,
+    "facilities": [],
+    "tap": false,
+    "desc": "방치 — 개발 0 · 시설 0 · 채용 0 · 말풍선 탭 없음"
+   },
+   "active_no_fac": {
+    "active": true,
+    "branch": null,
+    "facilities": [],
+    "tap": true,
+    "desc": "적극 플레이(갈래 미지정 균형) · 시설 0 대조군"
+   },
+   "active_F": {
+    "active": true,
+    "branch": "F",
+    "facilities": [
+     [
+      "assembly",
+      3
+     ],
+     [
+      "kiosk",
+      3
+     ],
+     [
+      "brandsign",
+      3
+     ]
+    ],
+    "tap": true,
+    "desc": "프랜차이즈 플레이 + F 3종(조립 라인·셀프 키오스크·브랜드 간판) Lv3"
+   },
+   "active_L": {
+    "active": true,
+    "branch": "L",
+    "facilities": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "pinboard",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ]
+    ],
+    "tap": true,
+    "desc": "동네 맛집 플레이 + L 3종(해안 조리대·09 게시판·황금 고등어 간판) Lv3"
+   },
+   "active_P": {
+    "active": true,
+    "branch": "P",
+    "facilities": [
+     [
+      "stove",
+      3
+     ],
+     [
+      "desk",
+      3
+     ],
+     [
+      "booth",
+      3
+     ]
+    ],
+    "tap": true,
+    "desc": "고급 레스토랑 플레이 + P 3종(정밀 스토브·전담 서비스 데스크·프리미엄 부스) Lv3"
+   },
+   "active_F_no_fac": {
+    "active": true,
+    "branch": "F",
+    "facilities": [],
+    "tap": true,
+    "desc": "F 플레이 · 시설 0 (시설 기여 분리용)"
+   },
+   "active_L_no_fac": {
+    "active": true,
+    "branch": "L",
+    "facilities": [],
+    "tap": true,
+    "desc": "L 플레이 · 시설 0 (시설 기여 분리용)"
+   },
+   "active_P_no_fac": {
+    "active": true,
+    "branch": "P",
+    "facilities": [],
+    "tap": true,
+    "desc": "P 플레이 · 시설 0 (시설 기여 분리용)"
+   },
+   "active_L_no_pin": {
+    "active": true,
+    "branch": "L",
+    "facilities": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ]
+    ],
+    "tap": true,
+    "desc": "L 플레이 + 해안 조리대·고등어 간판 Lv3 · 09 게시판 없음"
+   },
+   "active_L_pin1": {
+    "active": true,
+    "branch": "L",
+    "facilities": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ],
+     [
+      "pinboard",
+      1
+     ]
+    ],
+    "tap": true,
+    "desc": "L 플레이 + 09 게시판 Lv1 (나머지 L 2종 Lv3)"
+   },
+   "active_L_pin2": {
+    "active": true,
+    "branch": "L",
+    "facilities": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ],
+     [
+      "pinboard",
+      2
+     ]
+    ],
+    "tap": true,
+    "desc": "L 플레이 + 09 게시판 Lv2 (나머지 L 2종 Lv3)"
+   },
+   "given_F": {
+    "active": true,
+    "branch": "F",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "assembly",
+      3
+     ],
+     [
+      "kiosk",
+      3
+     ],
+     [
+      "brandsign",
+      3
+     ]
+    ],
+    "desc": "F 플레이 · F 3종 Lv3 완비 가정 (취득비 면제·유지비 부과)"
+   },
+   "given_L": {
+    "active": true,
+    "branch": "L",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "pinboard",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ]
+    ],
+    "desc": "L 플레이 · L 3종 Lv3 완비 가정 (취득비 면제·유지비 부과)"
+   },
+   "given_P": {
+    "active": true,
+    "branch": "P",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "stove",
+      3
+     ],
+     [
+      "desk",
+      3
+     ],
+     [
+      "booth",
+      3
+     ]
+    ],
+    "desc": "P 플레이 · P 3종 Lv3 완비 가정 (취득비 면제·유지비 부과)"
+   },
+   "given_no_fac": {
+    "active": true,
+    "branch": null,
+    "facilities": [],
+    "tap": true,
+    "desc": "균형 플레이 · 시설 0 (풀강 비교용 대조군)"
+   },
+   "pin_given_0": {
+    "active": true,
+    "branch": "L",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ]
+    ],
+    "desc": "L 플레이 · 해안 조리대 Lv3 + 고등어 간판 Lv3 · 09 게시판 없음"
+   },
+   "pin_given_1": {
+    "active": true,
+    "branch": "L",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ],
+     [
+      "pinboard",
+      1
+     ]
+    ],
+    "desc": "L 플레이 · 해안 조리대 Lv3 + 고등어 간판 Lv3 + 09 게시판 Lv1"
+   },
+   "pin_given_2": {
+    "active": true,
+    "branch": "L",
+    "facilities": [],
+    "tap": true,
+    "given_facs": [
+     [
+      "coastal",
+      3
+     ],
+     [
+      "mackerel",
+      3
+     ],
+     [
+      "pinboard",
+      2
+     ]
+    ],
+    "desc": "L 플레이 · 해안 조리대 Lv3 + 고등어 간판 Lv3 + 09 게시판 Lv2"
+   }
+  }
+ },
+ "summary": {
+  "idle": {
+   "n": 200,
+   "completed": 0,
+   "completed_rate": 0.0,
+   "stuck": 0,
+   "stuck_rate": 0.0,
+   "bankrupt": 200,
+   "bankrupt_rate": 1.0,
+   "bankrupt_by30": 200,
+   "bankrupt_by30_rate": 1.0,
+   "stuck_by30": 0,
+   "rescue": 200,
+   "rescue_rate": 1.0,
+   "rescue_by30": 200,
+   "rescue_by30_rate": 1.0,
+   "surv30": 0,
+   "surv30_rate": 0.0,
+   "fail_any": 200,
+   "fail_any_rate": 1.0,
+   "cum_revenue": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "cum_revenue_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "final_cash": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "final_cash_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "cum_profit": {
+    "med": -553542.0,
+    "p10": -568057.2,
+    "p90": -528600.0
+   },
+   "cum_profit_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "avg_sat": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "avg_sat_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "avg_spend": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "avg_spend_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "missed_per_day": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "missed_per_day_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "served_per_day": {
+    "med": 13.361413043478262,
+    "p10": 12.681818181818182,
+    "p90": 13.875
+   },
+   "served_per_day_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "regular_visits": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "regular_visits_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "lapses": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "lapses_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "regulars_final": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "regulars_final_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "regulars_peak": {
+    "med": 6.0,
+    "p10": 5.0,
+    "p90": 6.0
+   },
+   "regulars_peak_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "menus": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "menus_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "d30_cash": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "d30_cash_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "d30_revenue": {
+    "med": 1067500.0,
+    "p10": 973000.0,
+    "p90": 1204000.0
+   },
+   "d30_revenue_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "d30_profit": {
+    "med": -553542.0,
+    "p10": -568057.2,
+    "p90": -528600.0
+   },
+   "d30_profit_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "last10_profit": {
+    "med": -23067.5,
+    "p10": -25680.0,
+    "p90": -21816.0
+   },
+   "last10_profit_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "cum_tip": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip_done": {
+    "med": null,
+    "p10": null,
+    "p90": null
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 200,
+    "4": 0
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+   },
+   "grade_med": null,
+   "grade_med_all": 3.0,
+   "theme_dist_done": {},
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 23.0,
+   "stuck_day_dist": {},
+   "rescue_day_med": 14.0,
+   "fac_lv": {}
+  },
+  "active_no_fac": {
+   "n": 200,
+   "completed": 171,
+   "completed_rate": 0.855,
+   "stuck": 16,
+   "stuck_rate": 0.08,
+   "bankrupt": 13,
+   "bankrupt_rate": 0.065,
+   "bankrupt_by30": 13,
+   "bankrupt_by30_rate": 0.065,
+   "stuck_by30": 16,
+   "rescue": 111,
+   "rescue_rate": 0.555,
+   "rescue_by30": 111,
+   "rescue_by30_rate": 0.555,
+   "surv30": 171,
+   "surv30_rate": 0.855,
+   "fail_any": 29,
+   "fail_any_rate": 0.145,
+   "cum_revenue": {
+    "med": 11965971.0,
+    "p10": 10593497.0,
+    "p90": 13185836.0
+   },
+   "cum_revenue_done": {
+    "med": 11965971.0,
+    "p10": 10593497.0,
+    "p90": 13185836.0
+   },
+   "final_cash": {
+    "med": 546072.0,
+    "p10": 229623.0,
+    "p90": 1145377.0
+   },
+   "final_cash_done": {
+    "med": 546072.0,
+    "p10": 229623.0,
+    "p90": 1145377.0
+   },
+   "cum_profit": {
+    "med": 2868564.5,
+    "p10": -201829.8,
+    "p90": 3609598.3
+   },
+   "cum_profit_done": {
+    "med": 3001819.0,
+    "p10": 2131740.0,
+    "p90": 3632377.0
+   },
+   "avg_sat": {
+    "med": 77.52839335180056,
+    "p10": 75.99062725306416,
+    "p90": 79.01381215469613
+   },
+   "avg_sat_done": {
+    "med": 77.52839335180056,
+    "p10": 75.99062725306416,
+    "p90": 79.01381215469613
+   },
+   "avg_spend": {
+    "med": 8347.044039483675,
+    "p10": 7811.938186813187,
+    "p90": 8874.711724137931
+   },
+   "avg_spend_done": {
+    "med": 8347.044039483675,
+    "p10": 7811.938186813187,
+    "p90": 8874.711724137931
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "served_per_day": {
+    "med": 23.65,
+    "p10": 12.641071428571427,
+    "p90": 24.991666666666667
+   },
+   "served_per_day_done": {
+    "med": 23.816666666666666,
+    "p10": 22.216666666666665,
+    "p90": 25.083333333333332
+   },
+   "regular_visits": {
+    "med": 476,
+    "p10": 407.0,
+    "p90": 532.0
+   },
+   "regular_visits_done": {
+    "med": 476,
+    "p10": 407.0,
+    "p90": 532.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "d30_cash": {
+    "med": 186259.0,
+    "p10": 112324.0,
+    "p90": 223146.0
+   },
+   "d30_cash_done": {
+    "med": 186259.0,
+    "p10": 112324.0,
+    "p90": 223146.0
+   },
+   "d30_revenue": {
+    "med": 3789062.0,
+    "p10": 887312.5000000001,
+    "p90": 4295902.1
+   },
+   "d30_revenue_done": {
+    "med": 3857671.0,
+    "p10": 3268465.0,
+    "p90": 4355065.0
+   },
+   "d30_profit": {
+    "med": 323819.0,
+    "p10": -201829.8,
+    "p90": 630259.1
+   },
+   "d30_profit_done": {
+    "med": 353139,
+    "p10": 66654.0,
+    "p90": 648152.0
+   },
+   "last10_profit": {
+    "med": 104351.79999999999,
+    "p10": -16552.25,
+    "p90": 120361.08
+   },
+   "last10_profit_done": {
+    "med": 106293.0,
+    "p10": 87771.3,
+    "p90": 121132.7
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 181109.0,
+    "p10": 7252.000000000001,
+    "p90": 218369.3
+   },
+   "cum_tip_done": {
+    "med": 189797,
+    "p10": 149874.0,
+    "p90": 220630.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 26,
+    "3": 3,
+    "4": 171
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 171
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "0": 171
+   },
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 15,
+   "stuck_day_dist": {
+    "12": 16
+   },
+   "rescue_day_med": 12,
+   "fac_lv": {}
+  },
+  "active_F": {
+   "n": 200,
+   "completed": 171,
+   "completed_rate": 0.855,
+   "stuck": 17,
+   "stuck_rate": 0.085,
+   "bankrupt": 12,
+   "bankrupt_rate": 0.06,
+   "bankrupt_by30": 12,
+   "bankrupt_by30_rate": 0.06,
+   "stuck_by30": 17,
+   "rescue": 108,
+   "rescue_rate": 0.54,
+   "rescue_by30": 108,
+   "rescue_by30_rate": 0.54,
+   "surv30": 171,
+   "surv30_rate": 0.855,
+   "fail_any": 29,
+   "fail_any_rate": 0.145,
+   "cum_revenue": {
+    "med": 11095061.0,
+    "p10": 9937825.0,
+    "p90": 12107292.0
+   },
+   "cum_revenue_done": {
+    "med": 11095061.0,
+    "p10": 9937825.0,
+    "p90": 12107292.0
+   },
+   "final_cash": {
+    "med": 277311.0,
+    "p10": 162316.0,
+    "p90": 402649.0
+   },
+   "final_cash_done": {
+    "med": 277311.0,
+    "p10": 162316.0,
+    "p90": 402649.0
+   },
+   "cum_profit": {
+    "med": 2233630.0,
+    "p10": -209845.19999999998,
+    "p90": 2904042.5
+   },
+   "cum_profit_done": {
+    "med": 2367964.0,
+    "p10": 1692599.0,
+    "p90": 2927806.0
+   },
+   "avg_sat": {
+    "med": 73.4190031152648,
+    "p10": 72.52936630602782,
+    "p90": 74.07997218358831
+   },
+   "avg_sat_done": {
+    "med": 73.4190031152648,
+    "p10": 72.52936630602782,
+    "p90": 74.07997218358831
+   },
+   "avg_spend": {
+    "med": 8009.781536293164,
+    "p10": 7594.109929078014,
+    "p90": 8563.842181818181
+   },
+   "avg_spend_done": {
+    "med": 8009.781536293164,
+    "p10": 7594.109929078014,
+    "p90": 8563.842181818181
+   },
+   "missed_per_day": {
+    "med": 0.18333333333333332,
+    "p10": 0.08333333333333333,
+    "p90": 0.35
+   },
+   "missed_per_day_done": {
+    "med": 0.18333333333333332,
+    "p10": 0.08333333333333333,
+    "p90": 0.35
+   },
+   "served_per_day": {
+    "med": 22.8,
+    "p10": 12.981818181818182,
+    "p90": 23.985
+   },
+   "served_per_day_done": {
+    "med": 22.983333333333334,
+    "p10": 21.65,
+    "p90": 24.033333333333335
+   },
+   "regular_visits": {
+    "med": 446,
+    "p10": 382.0,
+    "p90": 496.0
+   },
+   "regular_visits_done": {
+    "med": 446,
+    "p10": 382.0,
+    "p90": 496.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15,
+    "p10": 13.0,
+    "p90": 16.0
+   },
+   "regulars_final_done": {
+    "med": 15,
+    "p10": 13.0,
+    "p90": 16.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 5.0,
+    "p90": 16.0
+   },
+   "regulars_peak_done": {
+    "med": 15,
+    "p10": 13.0,
+    "p90": 16.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 810000.0,
+    "p10": 0.0,
+    "p90": 1370000.0
+   },
+   "fac_spend_done": {
+    "med": 1040000.0,
+    "p10": 380000.0,
+    "p90": 1370000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 52050.0,
+    "p10": 0.0,
+    "p90": 77110.0
+   },
+   "cum_maint_done": {
+    "med": 56900,
+    "p10": 26400.0,
+    "p90": 77400.0
+   },
+   "d30_cash": {
+    "med": 182291.0,
+    "p10": 117141.0,
+    "p90": 245253.0
+   },
+   "d30_cash_done": {
+    "med": 182291.0,
+    "p10": 117141.0,
+    "p90": 245253.0
+   },
+   "d30_revenue": {
+    "med": 3743206.0,
+    "p10": 980074.0000000002,
+    "p90": 4245536.5
+   },
+   "d30_revenue_done": {
+    "med": 3818045.0,
+    "p10": 3362970.0,
+    "p90": 4255770.0
+   },
+   "d30_profit": {
+    "med": 281126.0,
+    "p10": -219041.0,
+    "p90": 580113.2
+   },
+   "d30_profit_done": {
+    "med": 326988,
+    "p10": 105349.0,
+    "p90": 611105.0
+   },
+   "last10_profit": {
+    "med": 75330.0,
+    "p10": -16517.84,
+    "p90": 91949.29
+   },
+   "last10_profit_done": {
+    "med": 77356.8,
+    "p10": 62320.3,
+    "p90": 92503.9
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 165988.0,
+    "p10": 7150.600000000001,
+    "p90": 197534.19999999998
+   },
+   "cum_tip_done": {
+    "med": 170926,
+    "p10": 137005.0,
+    "p90": 199345.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 23,
+    "3": 6,
+    "4": 171
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 171
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "F": 153,
+    "P": 6,
+    "0": 3,
+    "L": 9
+   },
+   "transform_day": {
+    "med": 36.0,
+    "mean": 37.976190476190474,
+    "n_transformed": 168,
+    "by30": 7
+   },
+   "transform_by30_all": 7,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 16.0,
+   "stuck_day_dist": {
+    "12": 17
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "assembly": {
+     "2": 121,
+     "1": 18,
+     "3": 30
+    },
+    "kiosk": {
+     "1": 76,
+     "2": 92
+    },
+    "brandsign": {
+     "2": 121,
+     "1": 39,
+     "3": 6
+    }
+   }
+  },
+  "active_L": {
+   "n": 200,
+   "completed": 172,
+   "completed_rate": 0.86,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 10,
+   "bankrupt_rate": 0.05,
+   "bankrupt_by30": 10,
+   "bankrupt_by30_rate": 0.05,
+   "stuck_by30": 18,
+   "rescue": 102,
+   "rescue_rate": 0.51,
+   "rescue_by30": 102,
+   "rescue_by30_rate": 0.51,
+   "surv30": 172,
+   "surv30_rate": 0.86,
+   "fail_any": 28,
+   "fail_any_rate": 0.14,
+   "cum_revenue": {
+    "med": 11999162.5,
+    "p10": 10461513.5,
+    "p90": 13117776.0
+   },
+   "cum_revenue_done": {
+    "med": 11999162.5,
+    "p10": 10461513.5,
+    "p90": 13117776.0
+   },
+   "final_cash": {
+    "med": 269972.0,
+    "p10": 204273.9,
+    "p90": 443657.5
+   },
+   "final_cash_done": {
+    "med": 269972.0,
+    "p10": 204273.9,
+    "p90": 443657.5
+   },
+   "cum_profit": {
+    "med": 2828113.5,
+    "p10": -200940.7,
+    "p90": 3631778.2
+   },
+   "cum_profit_done": {
+    "med": 2966247.0,
+    "p10": 2116413.7,
+    "p90": 3653566.2
+   },
+   "avg_sat": {
+    "med": 75.46505808633265,
+    "p10": 73.85212636175919,
+    "p90": 76.80640937248182
+   },
+   "avg_sat_done": {
+    "med": 75.46505808633265,
+    "p10": 73.85212636175919,
+    "p90": 76.80640937248182
+   },
+   "avg_spend": {
+    "med": 8259.747447322863,
+    "p10": 7745.736380921679,
+    "p90": 8885.203589597944
+   },
+   "avg_spend_done": {
+    "med": 8259.747447322863,
+    "p10": 7745.736380921679,
+    "p90": 8885.203589597944
+   },
+   "missed_per_day": {
+    "med": 0.225,
+    "p10": 0.11666666666666667,
+    "p90": 0.38333333333333336
+   },
+   "missed_per_day_done": {
+    "med": 0.225,
+    "p10": 0.11666666666666667,
+    "p90": 0.38333333333333336
+   },
+   "served_per_day": {
+    "med": 23.674999999999997,
+    "p10": 12.81531100478469,
+    "p90": 25.083333333333332
+   },
+   "served_per_day_done": {
+    "med": 23.891666666666666,
+    "p10": 22.466666666666665,
+    "p90": 25.146666666666665
+   },
+   "regular_visits": {
+    "med": 484.5,
+    "p10": 422.0,
+    "p90": 543.0
+   },
+   "regular_visits_done": {
+    "med": 484.5,
+    "p10": 422.0,
+    "p90": 543.0
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15.0,
+    "p10": 14.0,
+    "p90": 16.0
+   },
+   "regulars_final_done": {
+    "med": 15.0,
+    "p10": 14.0,
+    "p90": 16.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 5.0,
+    "p90": 16.0
+   },
+   "regulars_peak_done": {
+    "med": 15.0,
+    "p10": 14.0,
+    "p90": 16.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 1580000.0,
+    "p10": 0.0,
+    "p90": 1910000.0
+   },
+   "fac_spend_done": {
+    "med": 1580000.0,
+    "p10": 960000.0,
+    "p90": 1910000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 64300.0,
+    "p10": 0.0,
+    "p90": 88400.0
+   },
+   "cum_maint_done": {
+    "med": 67900.0,
+    "p10": 41060.0,
+    "p90": 88580.0
+   },
+   "d30_cash": {
+    "med": 184237.5,
+    "p10": 114185.6,
+    "p90": 250711.30000000002
+   },
+   "d30_cash_done": {
+    "med": 184237.5,
+    "p10": 114185.6,
+    "p90": 250711.30000000002
+   },
+   "d30_revenue": {
+    "med": 3690572.5,
+    "p10": 841118.0000000001,
+    "p90": 4283730.5
+   },
+   "d30_revenue_done": {
+    "med": 3801145.0,
+    "p10": 3279988.0,
+    "p90": 4318469.0
+   },
+   "d30_profit": {
+    "med": 287704.5,
+    "p10": -201231.19999999998,
+    "p90": 644562.7
+   },
+   "d30_profit_done": {
+    "med": 330719.5,
+    "p10": 32672.60000000002,
+    "p90": 653367.2000000001
+   },
+   "last10_profit": {
+    "med": 103806.05,
+    "p10": -16436.07,
+    "p90": 122511.4
+   },
+   "last10_profit_done": {
+    "med": 108349.1,
+    "p10": 86636.32,
+    "p90": 122764.73000000001
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 187062.5,
+    "p10": 8225.000000000004,
+    "p90": 228333.0
+   },
+   "cum_tip_done": {
+    "med": 193487.5,
+    "p10": 156090.0,
+    "p90": 229553.5
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 23,
+    "3": 5,
+    "4": 172
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 172
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 140,
+    "P": 8,
+    "F": 24
+   },
+   "transform_day": {
+    "med": 34.0,
+    "mean": 35.424418604651166,
+    "n_transformed": 172,
+    "by30": 18
+   },
+   "transform_by30_all": 18,
+   "fac_done_day": {
+    "med": 58,
+    "n_done": 61
+   },
+   "bankrupt_day_med": 17.0,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 135,
+     "2": 33,
+     "1": 4
+    },
+    "pinboard": {
+     "2": 101,
+     "3": 61,
+     "1": 10
+    },
+    "mackerel": {
+     "2": 56,
+     "3": 103,
+     "1": 12
+    }
+   }
+  },
+  "active_P": {
+   "n": 200,
+   "completed": 169,
+   "completed_rate": 0.845,
+   "stuck": 22,
+   "stuck_rate": 0.11,
+   "bankrupt": 9,
+   "bankrupt_rate": 0.045,
+   "bankrupt_by30": 9,
+   "bankrupt_by30_rate": 0.045,
+   "stuck_by30": 22,
+   "rescue": 89,
+   "rescue_rate": 0.445,
+   "rescue_by30": 89,
+   "rescue_by30_rate": 0.445,
+   "surv30": 169,
+   "surv30_rate": 0.845,
+   "fail_any": 31,
+   "fail_any_rate": 0.155,
+   "cum_revenue": {
+    "med": 11776684.0,
+    "p10": 10663311.0,
+    "p90": 12974002.0
+   },
+   "cum_revenue_done": {
+    "med": 11776684.0,
+    "p10": 10663311.0,
+    "p90": 12974002.0
+   },
+   "final_cash": {
+    "med": 312387.0,
+    "p10": 189234.6,
+    "p90": 497516.20000000007
+   },
+   "final_cash_done": {
+    "med": 312387.0,
+    "p10": 189234.6,
+    "p90": 497516.20000000007
+   },
+   "cum_profit": {
+    "med": 2616427.0,
+    "p10": -201231.19999999998,
+    "p90": 3341873.9
+   },
+   "cum_profit_done": {
+    "med": 2737046.0,
+    "p10": 2098569.0,
+    "p90": 3396668.2
+   },
+   "avg_sat": {
+    "med": 76.47791798107255,
+    "p10": 74.7235114769154,
+    "p90": 78.05350546358532
+   },
+   "avg_sat_done": {
+    "med": 76.47791798107255,
+    "p10": 74.7235114769154,
+    "p90": 78.05350546358532
+   },
+   "avg_spend": {
+    "med": 8564.944399677679,
+    "p10": 8022.22680793006,
+    "p90": 9176.335372808122
+   },
+   "avg_spend_done": {
+    "med": 8564.944399677679,
+    "p10": 8022.22680793006,
+    "p90": 9176.335372808122
+   },
+   "missed_per_day": {
+    "med": 0.2,
+    "p10": 0.11666666666666667,
+    "p90": 0.2833333333333333
+   },
+   "missed_per_day_done": {
+    "med": 0.2,
+    "p10": 0.11666666666666667,
+    "p90": 0.2833333333333333
+   },
+   "served_per_day": {
+    "med": 22.65833333333333,
+    "p10": 12.714545454545455,
+    "p90": 23.966666666666665
+   },
+   "served_per_day_done": {
+    "med": 22.883333333333333,
+    "p10": 21.816666666666666,
+    "p90": 23.990000000000002
+   },
+   "regular_visits": {
+    "med": 460,
+    "p10": 409.6,
+    "p90": 511.20000000000005
+   },
+   "regular_visits_done": {
+    "med": 460,
+    "p10": 409.6,
+    "p90": 511.20000000000005
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15,
+    "p10": 13.8,
+    "p90": 16.0
+   },
+   "regulars_final_done": {
+    "med": 15,
+    "p10": 13.8,
+    "p90": 16.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 4.900000000000002,
+    "p90": 16.0
+   },
+   "regulars_peak_done": {
+    "med": 15,
+    "p10": 14.0,
+    "p90": 16.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 1290000.0,
+    "p10": 0.0,
+    "p90": 1660000.0
+   },
+   "fac_spend_done": {
+    "med": 1290000.0,
+    "p10": 990000.0,
+    "p90": 1660000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 76050.0,
+    "p10": 0.0,
+    "p90": 103220.0
+   },
+   "cum_maint_done": {
+    "med": 80900,
+    "p10": 52720.0,
+    "p90": 105680.00000000003
+   },
+   "d30_cash": {
+    "med": 203674.0,
+    "p10": 128690.40000000001,
+    "p90": 267679.80000000005
+   },
+   "d30_cash_done": {
+    "med": 203674.0,
+    "p10": 128690.40000000001,
+    "p90": 267679.80000000005
+   },
+   "d30_revenue": {
+    "med": 3706155.5,
+    "p10": 785737.5,
+    "p90": 4280649.6
+   },
+   "d30_revenue_done": {
+    "med": 3800196.0,
+    "p10": 3320075.8,
+    "p90": 4316587.0
+   },
+   "d30_profit": {
+    "med": 304138.5,
+    "p10": -201231.19999999998,
+    "p90": 602609.2
+   },
+   "d30_profit_done": {
+    "med": 356824,
+    "p10": 87044.8,
+    "p90": 620873.0
+   },
+   "last10_profit": {
+    "med": 92388.95000000001,
+    "p10": -15571.54,
+    "p90": 109608.63
+   },
+   "last10_profit_done": {
+    "med": 94013.1,
+    "p10": 78849.68,
+    "p90": 110633.86
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 185597.0,
+    "p10": 6409.0,
+    "p90": 218920.2
+   },
+   "cum_tip_done": {
+    "med": 190358,
+    "p10": 157376.8,
+    "p90": 220270.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 26,
+    "3": 5,
+    "4": 169
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 169
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "P": 137,
+    "F": 24,
+    "L": 7,
+    "0": 1
+   },
+   "transform_day": {
+    "med": 35.0,
+    "mean": 36.63095238095238,
+    "n_transformed": 168,
+    "by30": 10
+   },
+   "transform_by30_all": 10,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 20,
+   "stuck_day_dist": {
+    "12": 22
+   },
+   "rescue_day_med": 12,
+   "fac_lv": {
+    "desk": {
+     "3": 65,
+     "2": 96,
+     "1": 8
+    },
+    "stove": {
+     "2": 140,
+     "3": 13,
+     "1": 15
+    },
+    "booth": {
+     "2": 119,
+     "1": 47
+    }
+   }
+  },
+  "active_F_no_fac": {
+   "n": 200,
+   "completed": 171,
+   "completed_rate": 0.855,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 11,
+   "bankrupt_rate": 0.055,
+   "bankrupt_by30": 11,
+   "bankrupt_by30_rate": 0.055,
+   "stuck_by30": 18,
+   "rescue": 110,
+   "rescue_rate": 0.55,
+   "rescue_by30": 110,
+   "rescue_by30_rate": 0.55,
+   "surv30": 171,
+   "surv30_rate": 0.855,
+   "fail_any": 29,
+   "fail_any_rate": 0.145,
+   "cum_revenue": {
+    "med": 11456975.0,
+    "p10": 10358605.0,
+    "p90": 12567644.0
+   },
+   "cum_revenue_done": {
+    "med": 11456975.0,
+    "p10": 10358605.0,
+    "p90": 12567644.0
+   },
+   "final_cash": {
+    "med": 506746.0,
+    "p10": 224708.0,
+    "p90": 934767.0
+   },
+   "final_cash_done": {
+    "med": 506746.0,
+    "p10": 224708.0,
+    "p90": 934767.0
+   },
+   "cum_profit": {
+    "med": 2473168.0,
+    "p10": -202370.69999999998,
+    "p90": 3226353.1999999997
+   },
+   "cum_profit_done": {
+    "med": 2570463.0,
+    "p10": 1905983.0,
+    "p90": 3254860.0
+   },
+   "avg_sat": {
+    "med": 77.80567081604426,
+    "p10": 75.18826937002173,
+    "p90": 79.5925925925926
+   },
+   "avg_sat_done": {
+    "med": 77.80567081604426,
+    "p10": 75.18826937002173,
+    "p90": 79.5925925925926
+   },
+   "avg_spend": {
+    "med": 8023.252130681818,
+    "p10": 7610.8110119047615,
+    "p90": 8505.061549100968
+   },
+   "avg_spend_done": {
+    "med": 8023.252130681818,
+    "p10": 7610.8110119047615,
+    "p90": 8505.061549100968
+   },
+   "missed_per_day": {
+    "med": 0.18333333333333332,
+    "p10": 0.1,
+    "p90": 0.31666666666666665
+   },
+   "missed_per_day_done": {
+    "med": 0.18333333333333332,
+    "p10": 0.1,
+    "p90": 0.31666666666666665
+   },
+   "served_per_day": {
+    "med": 23.583333333333332,
+    "p10": 12.853246753246754,
+    "p90": 24.834999999999997
+   },
+   "served_per_day_done": {
+    "med": 23.816666666666666,
+    "p10": 22.166666666666668,
+    "p90": 24.966666666666665
+   },
+   "regular_visits": {
+    "med": 468,
+    "p10": 399.0,
+    "p90": 523.0
+   },
+   "regular_visits_done": {
+    "med": 468,
+    "p10": 399.0,
+    "p90": 523.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 4.900000000000002,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "d30_cash": {
+    "med": 181118.0,
+    "p10": 127306.0,
+    "p90": 221154.0
+   },
+   "d30_cash_done": {
+    "med": 181118.0,
+    "p10": 127306.0,
+    "p90": 221154.0
+   },
+   "d30_revenue": {
+    "med": 3754131.0,
+    "p10": 878893.5000000002,
+    "p90": 4296536.9
+   },
+   "d30_revenue_done": {
+    "med": 3860955.0,
+    "p10": 3337705.0,
+    "p90": 4318963.0
+   },
+   "d30_profit": {
+    "med": 313616.5,
+    "p10": -217874.6,
+    "p90": 621521.2999999999
+   },
+   "d30_profit_done": {
+    "med": 358264,
+    "p10": 98122.0,
+    "p90": 644609.0
+   },
+   "last10_profit": {
+    "med": 91079.25,
+    "p10": -16773.329999999994,
+    "p90": 109794.19
+   },
+   "last10_profit_done": {
+    "med": 94638.5,
+    "p10": 75024.0,
+    "p90": 110933.2
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "cum_tip": {
+    "med": 169808.0,
+    "p10": 6399.5,
+    "p90": 208339.0
+   },
+   "cum_tip_done": {
+    "med": 177983,
+    "p10": 144569.0,
+    "p90": 211280.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 25,
+    "3": 4,
+    "4": 171
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 171
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "0": 171
+   },
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 14,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {}
+  },
+  "active_L_no_fac": {
+   "n": 200,
+   "completed": 169,
+   "completed_rate": 0.845,
+   "stuck": 20,
+   "stuck_rate": 0.1,
+   "bankrupt": 11,
+   "bankrupt_rate": 0.055,
+   "bankrupt_by30": 11,
+   "bankrupt_by30_rate": 0.055,
+   "stuck_by30": 20,
+   "rescue": 104,
+   "rescue_rate": 0.52,
+   "rescue_by30": 104,
+   "rescue_by30_rate": 0.52,
+   "surv30": 169,
+   "surv30_rate": 0.845,
+   "fail_any": 31,
+   "fail_any_rate": 0.155,
+   "cum_revenue": {
+    "med": 12002300.0,
+    "p10": 10679495.0,
+    "p90": 13286806.000000002
+   },
+   "cum_revenue_done": {
+    "med": 12002300.0,
+    "p10": 10679495.0,
+    "p90": 13286806.000000002
+   },
+   "final_cash": {
+    "med": 1247270.0,
+    "p10": 578581.6,
+    "p90": 1849672.6
+   },
+   "final_cash_done": {
+    "med": 1247270.0,
+    "p10": 578581.6,
+    "p90": 1849672.6
+   },
+   "cum_profit": {
+    "med": 2954754.5,
+    "p10": -201231.19999999998,
+    "p90": 3818445.8
+   },
+   "cum_profit_done": {
+    "med": 3042266.0,
+    "p10": 2254488.6,
+    "p90": 3848645.8000000007
+   },
+   "avg_sat": {
+    "med": 78.02201467645096,
+    "p10": 76.02368776578906,
+    "p90": 79.72784223800166
+   },
+   "avg_sat_done": {
+    "med": 78.02201467645096,
+    "p10": 76.02368776578906,
+    "p90": 79.72784223800166
+   },
+   "avg_spend": {
+    "med": 8240.948275862069,
+    "p10": 7699.998324236282,
+    "p90": 8766.000143757528
+   },
+   "avg_spend_done": {
+    "med": 8240.948275862069,
+    "p10": 7699.998324236282,
+    "p90": 8766.000143757528
+   },
+   "missed_per_day": {
+    "med": 0.23333333333333334,
+    "p10": 0.11333333333333334,
+    "p90": 0.43333333333333335
+   },
+   "missed_per_day_done": {
+    "med": 0.23333333333333334,
+    "p10": 0.11333333333333334,
+    "p90": 0.43333333333333335
+   },
+   "served_per_day": {
+    "med": 24.183333333333334,
+    "p10": 12.545454545454545,
+    "p90": 25.423333333333336
+   },
+   "served_per_day_done": {
+    "med": 24.35,
+    "p10": 22.933333333333334,
+    "p90": 25.57
+   },
+   "regular_visits": {
+    "med": 484,
+    "p10": 410.8,
+    "p90": 528.0
+   },
+   "regular_visits_done": {
+    "med": 484,
+    "p10": 410.8,
+    "p90": 528.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.5,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "d30_cash": {
+    "med": 190482.0,
+    "p10": 111362.6,
+    "p90": 227928.80000000002
+   },
+   "d30_cash_done": {
+    "med": 190482.0,
+    "p10": 111362.6,
+    "p90": 227928.80000000002
+   },
+   "d30_revenue": {
+    "med": 3734482.5,
+    "p10": 811575.5,
+    "p90": 4260876.0
+   },
+   "d30_revenue_done": {
+    "med": 3835615.0,
+    "p10": 3239740.0,
+    "p90": 4290995.000000001
+   },
+   "d30_profit": {
+    "med": 323264.5,
+    "p10": -201231.19999999998,
+    "p90": 615151.2999999999
+   },
+   "d30_profit_done": {
+    "med": 352887,
+    "p10": 37138.00000000001,
+    "p90": 632986.6
+   },
+   "last10_profit": {
+    "med": 105167.95000000001,
+    "p10": -16592.93,
+    "p90": 124264.06
+   },
+   "last10_profit_done": {
+    "med": 107861.3,
+    "p10": 90304.94,
+    "p90": 125305.36
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 185352.5,
+    "p10": 6409.0,
+    "p90": 220841.5
+   },
+   "cum_tip_done": {
+    "med": 190620,
+    "p10": 154545.0,
+    "p90": 223752.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 29,
+    "3": 2,
+    "4": 169
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 169
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "0": 169
+   },
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 14,
+   "stuck_day_dist": {
+    "12": 20
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {}
+  },
+  "active_P_no_fac": {
+   "n": 200,
+   "completed": 165,
+   "completed_rate": 0.825,
+   "stuck": 23,
+   "stuck_rate": 0.115,
+   "bankrupt": 12,
+   "bankrupt_rate": 0.06,
+   "bankrupt_by30": 12,
+   "bankrupt_by30_rate": 0.06,
+   "stuck_by30": 23,
+   "rescue": 88,
+   "rescue_rate": 0.44,
+   "rescue_by30": 88,
+   "rescue_by30_rate": 0.44,
+   "surv30": 165,
+   "surv30_rate": 0.825,
+   "fail_any": 35,
+   "fail_any_rate": 0.175,
+   "cum_revenue": {
+    "med": 12436950.0,
+    "p10": 11008856.0,
+    "p90": 13784460.4
+   },
+   "cum_revenue_done": {
+    "med": 12436950.0,
+    "p10": 11008856.0,
+    "p90": 13784460.4
+   },
+   "final_cash": {
+    "med": 1392384.0,
+    "p10": 669921.0,
+    "p90": 1961159.4
+   },
+   "final_cash_done": {
+    "med": 1392384.0,
+    "p10": 669921.0,
+    "p90": 1961159.4
+   },
+   "cum_profit": {
+    "med": 3084562.5,
+    "p10": -208983.2,
+    "p90": 3856228.3
+   },
+   "cum_profit_done": {
+    "med": 3268590.0,
+    "p10": 2360209.6,
+    "p90": 3909837.4
+   },
+   "avg_sat": {
+    "med": 77.80706713780918,
+    "p10": 75.56793778548415,
+    "p90": 80.07931890344797
+   },
+   "avg_sat_done": {
+    "med": 77.80706713780918,
+    "p10": 75.56793778548415,
+    "p90": 80.07931890344797
+   },
+   "avg_spend": {
+    "med": 8795.404761904761,
+    "p10": 8197.187090000089,
+    "p90": 9507.745269503217
+   },
+   "avg_spend_done": {
+    "med": 8795.404761904761,
+    "p10": 8197.187090000089,
+    "p90": 9507.745269503217
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.3333333333333333
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.3333333333333333
+   },
+   "served_per_day": {
+    "med": 23.175,
+    "p10": 12.568831168831169,
+    "p90": 24.451666666666664
+   },
+   "served_per_day_done": {
+    "med": 23.533333333333335,
+    "p10": 22.10666666666667,
+    "p90": 24.56
+   },
+   "regular_visits": {
+    "med": 486,
+    "p10": 414.4,
+    "p90": 531.0
+   },
+   "regular_visits_done": {
+    "med": 486,
+    "p10": 414.4,
+    "p90": 531.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "d30_cash": {
+    "med": 194996.0,
+    "p10": 131220.8,
+    "p90": 233723.6
+   },
+   "d30_cash_done": {
+    "med": 194996.0,
+    "p10": 131220.8,
+    "p90": 233723.6
+   },
+   "d30_revenue": {
+    "med": 3747861.5,
+    "p10": 785425.0,
+    "p90": 4338459.5
+   },
+   "d30_revenue_done": {
+    "med": 3863625.0,
+    "p10": 3322922.2,
+    "p90": 4392965.6
+   },
+   "d30_profit": {
+    "med": 327214.5,
+    "p10": -208983.2,
+    "p90": 632101.6
+   },
+   "d30_profit_done": {
+    "med": 391048,
+    "p10": 94563.40000000001,
+    "p90": 660874.6
+   },
+   "last10_profit": {
+    "med": 110634.3,
+    "p10": -16436.07,
+    "p90": 127550.51
+   },
+   "last10_profit_done": {
+    "med": 113143.4,
+    "p10": 94562.12,
+    "p90": 128503.04
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 196222.0,
+    "p10": 6394.5,
+    "p90": 235070.4
+   },
+   "cum_tip_done": {
+    "med": 206997,
+    "p10": 164396.8,
+    "p90": 237504.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 28,
+    "3": 7,
+    "4": 165
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 165
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "0": 165
+   },
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 16.5,
+   "stuck_day_dist": {
+    "12": 23
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {}
+  },
+  "given_F": {
+   "n": 200,
+   "completed": 148,
+   "completed_rate": 0.74,
+   "stuck": 20,
+   "stuck_rate": 0.1,
+   "bankrupt": 32,
+   "bankrupt_rate": 0.16,
+   "bankrupt_by30": 32,
+   "bankrupt_by30_rate": 0.16,
+   "stuck_by30": 20,
+   "rescue": 117,
+   "rescue_rate": 0.585,
+   "rescue_by30": 117,
+   "rescue_by30_rate": 0.585,
+   "surv30": 148,
+   "surv30_rate": 0.74,
+   "fail_any": 52,
+   "fail_any_rate": 0.26,
+   "cum_revenue": {
+    "med": 11676904.0,
+    "p10": 10182796.6,
+    "p90": 12600818.8
+   },
+   "cum_revenue_done": {
+    "med": 11676904.0,
+    "p10": 10182796.6,
+    "p90": 12600818.8
+   },
+   "final_cash": {
+    "med": 384766.0,
+    "p10": 212073.4,
+    "p90": 760889.3000000002
+   },
+   "final_cash_done": {
+    "med": 384766.0,
+    "p10": 212073.4,
+    "p90": 760889.3000000002
+   },
+   "cum_profit": {
+    "med": 2178675.5,
+    "p10": -349389.8,
+    "p90": 2881008.8
+   },
+   "cum_profit_done": {
+    "med": 2421250.0,
+    "p10": 1505811.5,
+    "p90": 2970836.2000000007
+   },
+   "avg_sat": {
+    "med": 77.06742757173808,
+    "p10": 75.22503306676968,
+    "p90": 78.86393514551409
+   },
+   "avg_sat_done": {
+    "med": 77.06742757173808,
+    "p10": 75.22503306676968,
+    "p90": 78.86393514551409
+   },
+   "avg_spend": {
+    "med": 8056.669667366456,
+    "p10": 7590.275056011949,
+    "p90": 8477.77272726476
+   },
+   "avg_spend_done": {
+    "med": 8056.669667366456,
+    "p10": 7590.275056011949,
+    "p90": 8477.77272726476
+   },
+   "missed_per_day": {
+    "med": 0.11666666666666667,
+    "p10": 0.05,
+    "p90": 0.2050000000000002
+   },
+   "missed_per_day_done": {
+    "med": 0.11666666666666667,
+    "p10": 0.05,
+    "p90": 0.2050000000000002
+   },
+   "served_per_day": {
+    "med": 23.441666666666666,
+    "p10": 13.071428571428571,
+    "p90": 24.985
+   },
+   "served_per_day_done": {
+    "med": 24.05,
+    "p10": 22.316666666666666,
+    "p90": 25.188333333333333
+   },
+   "regular_visits": {
+    "med": 466.5,
+    "p10": 392.1,
+    "p90": 517.3
+   },
+   "regular_visits_done": {
+    "med": 466.5,
+    "p10": 392.1,
+    "p90": 517.3
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 16.700000000000003,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 16.700000000000003,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 2070000.0,
+    "p10": 2070000.0,
+    "p90": 2070000.0
+   },
+   "fac_given_cost_done": {
+    "med": 2070000.0,
+    "p10": 2070000.0,
+    "p90": 2070000.0
+   },
+   "cum_maint": {
+    "med": 288000.0,
+    "p10": 57120.00000000001,
+    "p90": 288000.0
+   },
+   "cum_maint_done": {
+    "med": 288000.0,
+    "p10": 288000.0,
+    "p90": 288000.0
+   },
+   "d30_cash": {
+    "med": 179005.5,
+    "p10": 105976.6,
+    "p90": 217180.6
+   },
+   "d30_cash_done": {
+    "med": 179005.5,
+    "p10": 105976.6,
+    "p90": 217180.6
+   },
+   "d30_revenue": {
+    "med": 3857268.0,
+    "p10": 830138.0,
+    "p90": 4474842.0
+   },
+   "d30_revenue_done": {
+    "med": 4047827.5,
+    "p10": 3448839.0,
+    "p90": 4531212.2
+   },
+   "d30_profit": {
+    "med": 231360.5,
+    "p10": -349389.8,
+    "p90": 606076.4
+   },
+   "d30_profit_done": {
+    "med": 366322.5,
+    "p10": 3705.400000000002,
+    "p90": 638189.9
+   },
+   "last10_profit": {
+    "med": 83438.9,
+    "p10": -21369.91,
+    "p90": 99937.12
+   },
+   "last10_profit_done": {
+    "med": 90202.1,
+    "p10": 70095.11,
+    "p90": 101993.03
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 167007.5,
+    "p10": 6354.0,
+    "p90": 205080.19999999998
+   },
+   "cum_tip_done": {
+    "med": 179851.5,
+    "p10": 138149.30000000002,
+    "p90": 207726.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 25,
+    "3": 27,
+    "4": 148
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 148
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "F": 148
+   },
+   "transform_day": {
+    "med": 8.0,
+    "mean": 8.087837837837839,
+    "n_transformed": 148,
+    "by30": 148
+   },
+   "transform_by30_all": 200,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 14.0,
+   "stuck_day_dist": {
+    "12": 20
+   },
+   "rescue_day_med": 11,
+   "fac_lv": {
+    "assembly": {
+     "3": 200
+    },
+    "kiosk": {
+     "3": 200
+    },
+    "brandsign": {
+     "3": 200
+    }
+   }
+  },
+  "given_L": {
+   "n": 200,
+   "completed": 160,
+   "completed_rate": 0.8,
+   "stuck": 19,
+   "stuck_rate": 0.095,
+   "bankrupt": 21,
+   "bankrupt_rate": 0.105,
+   "bankrupt_by30": 21,
+   "bankrupt_by30_rate": 0.105,
+   "stuck_by30": 19,
+   "rescue": 88,
+   "rescue_rate": 0.44,
+   "rescue_by30": 88,
+   "rescue_by30_rate": 0.44,
+   "surv30": 160,
+   "surv30_rate": 0.8,
+   "fail_any": 40,
+   "fail_any_rate": 0.2,
+   "cum_revenue": {
+    "med": 13254957.5,
+    "p10": 12009117.5,
+    "p90": 14298027.5
+   },
+   "cum_revenue_done": {
+    "med": 13254957.5,
+    "p10": 12009117.5,
+    "p90": 14298027.5
+   },
+   "final_cash": {
+    "med": 1834732.0,
+    "p10": 1220221.6,
+    "p90": 2482832.9
+   },
+   "final_cash_done": {
+    "med": 1834732.0,
+    "p10": 1220221.6,
+    "p90": 2482832.9
+   },
+   "cum_profit": {
+    "med": 3474203.0,
+    "p10": -297605.29999999993,
+    "p90": 4405182.8
+   },
+   "cum_profit_done": {
+    "med": 3788956.5,
+    "p10": 2900679.9,
+    "p90": 4442289.6
+   },
+   "avg_sat": {
+    "med": 82.03287738059569,
+    "p10": 78.59560764036056,
+    "p90": 84.19387230316057
+   },
+   "avg_sat_done": {
+    "med": 82.03287738059569,
+    "p10": 78.59560764036056,
+    "p90": 84.19387230316057
+   },
+   "avg_spend": {
+    "med": 8321.0603051176,
+    "p10": 7880.997872105189,
+    "p90": 8802.197228600071
+   },
+   "avg_spend_done": {
+    "med": 8321.0603051176,
+    "p10": 7880.997872105189,
+    "p90": 8802.197228600071
+   },
+   "missed_per_day": {
+    "med": 0.25,
+    "p10": 0.13333333333333333,
+    "p90": 0.45
+   },
+   "missed_per_day_done": {
+    "med": 0.25,
+    "p10": 0.13333333333333333,
+    "p90": 0.45
+   },
+   "served_per_day": {
+    "med": 26.066666666666666,
+    "p10": 13.496153846153847,
+    "p90": 27.721666666666664
+   },
+   "served_per_day_done": {
+    "med": 26.433333333333334,
+    "p10": 24.698333333333334,
+    "p90": 27.855
+   },
+   "regular_visits": {
+    "med": 533.5,
+    "p10": 473.7,
+    "p90": 596.0
+   },
+   "regular_visits_done": {
+    "med": 533.5,
+    "p10": 473.7,
+    "p90": 596.0
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16.0,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16.0,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16.0,
+    "p10": 15.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 1910000.0,
+    "p10": 1910000.0,
+    "p90": 1910000.0
+   },
+   "fac_given_cost_done": {
+    "med": 1910000.0,
+    "p10": 1910000.0,
+    "p90": 1910000.0
+   },
+   "cum_maint": {
+    "med": 264000.0,
+    "p10": 56760.00000000001,
+    "p90": 264000.0
+   },
+   "cum_maint_done": {
+    "med": 264000.0,
+    "p10": 264000.0,
+    "p90": 264000.0
+   },
+   "d30_cash": {
+    "med": 226402.0,
+    "p10": 176920.6,
+    "p90": 290730.3
+   },
+   "d30_cash_done": {
+    "med": 226402.0,
+    "p10": 176920.6,
+    "p90": 290730.3
+   },
+   "d30_revenue": {
+    "med": 4142755.0,
+    "p10": 858719.5,
+    "p90": 4892759.0
+   },
+   "d30_revenue_done": {
+    "med": 4277710.0,
+    "p10": 3696475.5,
+    "p90": 4926925.5
+   },
+   "d30_profit": {
+    "med": 510226.0,
+    "p10": -297605.29999999993,
+    "p90": 988003.2999999999
+   },
+   "d30_profit_done": {
+    "med": 580909.0,
+    "p10": 180689.6,
+    "p90": 1040619.4999999999
+   },
+   "last10_profit": {
+    "med": 116272.4,
+    "p10": -19914.16,
+    "p90": 136239.06
+   },
+   "last10_profit_done": {
+    "med": 121032.55,
+    "p10": 103897.98000000001,
+    "p90": 138165.71
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 202767.5,
+    "p10": 7594.5,
+    "p90": 242649.49999999997
+   },
+   "cum_tip_done": {
+    "med": 209450.0,
+    "p10": 178460.0,
+    "p90": 248772.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 14,
+    "3": 26,
+    "4": 160
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 160
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 155,
+    "F": 4,
+    "P": 1
+   },
+   "transform_day": {
+    "med": 8.0,
+    "mean": 8.125,
+    "n_transformed": 160,
+    "by30": 160
+   },
+   "transform_by30_all": 197,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 14,
+   "stuck_day_dist": {
+    "12": 19
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 200
+    },
+    "pinboard": {
+     "3": 200
+    },
+    "mackerel": {
+     "3": 200
+    }
+   }
+  },
+  "given_P": {
+   "n": 200,
+   "completed": 149,
+   "completed_rate": 0.745,
+   "stuck": 19,
+   "stuck_rate": 0.095,
+   "bankrupt": 32,
+   "bankrupt_rate": 0.16,
+   "bankrupt_by30": 32,
+   "bankrupt_by30_rate": 0.16,
+   "stuck_by30": 19,
+   "rescue": 118,
+   "rescue_rate": 0.59,
+   "rescue_by30": 118,
+   "rescue_by30_rate": 0.59,
+   "surv30": 149,
+   "surv30_rate": 0.745,
+   "fail_any": 51,
+   "fail_any_rate": 0.255,
+   "cum_revenue": {
+    "med": 13411873.0,
+    "p10": 11411533.0,
+    "p90": 14832383.6
+   },
+   "cum_revenue_done": {
+    "med": 13411873.0,
+    "p10": 11411533.0,
+    "p90": 14832383.6
+   },
+   "final_cash": {
+    "med": 1529535.0,
+    "p10": 644304.8,
+    "p90": 2129140.6000000006
+   },
+   "final_cash_done": {
+    "med": 1529535.0,
+    "p10": 644304.8,
+    "p90": 2129140.6000000006
+   },
+   "cum_profit": {
+    "med": 2893404.0,
+    "p10": -362914.89999999997,
+    "p90": 3936157.3
+   },
+   "cum_profit_done": {
+    "med": 3284831.0,
+    "p10": 2193535.2,
+    "p90": 4082566.0000000014
+   },
+   "avg_sat": {
+    "med": 82.84620689655172,
+    "p10": 78.56179603383079,
+    "p90": 85.34990180467824
+   },
+   "avg_sat_done": {
+    "med": 82.84620689655172,
+    "p10": 78.56179603383079,
+    "p90": 85.34990180467824
+   },
+   "avg_spend": {
+    "med": 9210.800423131172,
+    "p10": 8432.884814062527,
+    "p90": 9722.31889180328
+   },
+   "avg_spend_done": {
+    "med": 9210.800423131172,
+    "p10": 8432.884814062527,
+    "p90": 9722.31889180328
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.3
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.3
+   },
+   "served_per_day": {
+    "med": 23.666666666666664,
+    "p10": 12.904848484848484,
+    "p90": 25.351666666666667
+   },
+   "served_per_day_done": {
+    "med": 24.25,
+    "p10": 22.556666666666665,
+    "p90": 25.443333333333335
+   },
+   "regular_visits": {
+    "med": 492,
+    "p10": 430.2,
+    "p90": 556.6
+   },
+   "regular_visits_done": {
+    "med": 492,
+    "p10": 430.2,
+    "p90": 556.6
+   },
+   "lapses": {
+    "med": 1,
+    "p10": 0.0,
+    "p90": 2.0
+   },
+   "lapses_done": {
+    "med": 1,
+    "p10": 0.0,
+    "p90": 2.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 2550000.0,
+    "p10": 2550000.0,
+    "p90": 2550000.0
+   },
+   "fac_given_cost_done": {
+    "med": 2550000.0,
+    "p10": 2550000.0,
+    "p90": 2550000.0
+   },
+   "cum_maint": {
+    "med": 396000.0,
+    "p10": 79200.0,
+    "p90": 396000.0
+   },
+   "cum_maint_done": {
+    "med": 396000,
+    "p10": 396000.0,
+    "p90": 396000.0
+   },
+   "d30_cash": {
+    "med": 212564.0,
+    "p10": 141313.2,
+    "p90": 266803.2
+   },
+   "d30_cash_done": {
+    "med": 212564.0,
+    "p10": 141313.2,
+    "p90": 266803.2
+   },
+   "d30_revenue": {
+    "med": 4099303.5,
+    "p10": 873478.5,
+    "p90": 4945475.2
+   },
+   "d30_revenue_done": {
+    "med": 4232915.0,
+    "p10": 3658988.2,
+    "p90": 5048792.4
+   },
+   "d30_profit": {
+    "med": 277240.0,
+    "p10": -362914.89999999997,
+    "p90": 807056.8999999998
+   },
+   "d30_profit_done": {
+    "med": 418413,
+    "p10": 98860.6,
+    "p90": 865316.2000000003
+   },
+   "last10_profit": {
+    "med": 103295.35,
+    "p10": -22651.25,
+    "p90": 122200.03
+   },
+   "last10_profit_done": {
+    "med": 110431.1,
+    "p10": 86890.2,
+    "p90": 123851.44
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 195798.0,
+    "p10": 6468.5,
+    "p90": 249764.2
+   },
+   "cum_tip_done": {
+    "med": 213725,
+    "p10": 168562.4,
+    "p90": 254303.80000000002
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 30,
+    "3": 21,
+    "4": 149
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 149
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "P": 143,
+    "F": 4,
+    "L": 2
+   },
+   "transform_day": {
+    "med": 13,
+    "mean": 14.080536912751677,
+    "n_transformed": 149,
+    "by30": 149
+   },
+   "transform_by30_all": 164,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 14.0,
+   "stuck_day_dist": {
+    "12": 19
+   },
+   "rescue_day_med": 11.0,
+   "fac_lv": {
+    "stove": {
+     "3": 200
+    },
+    "desk": {
+     "3": 200
+    },
+    "booth": {
+     "3": 200
+    }
+   }
+  },
+  "given_no_fac": {
+   "n": 200,
+   "completed": 171,
+   "completed_rate": 0.855,
+   "stuck": 16,
+   "stuck_rate": 0.08,
+   "bankrupt": 13,
+   "bankrupt_rate": 0.065,
+   "bankrupt_by30": 13,
+   "bankrupt_by30_rate": 0.065,
+   "stuck_by30": 16,
+   "rescue": 111,
+   "rescue_rate": 0.555,
+   "rescue_by30": 111,
+   "rescue_by30_rate": 0.555,
+   "surv30": 171,
+   "surv30_rate": 0.855,
+   "fail_any": 29,
+   "fail_any_rate": 0.145,
+   "cum_revenue": {
+    "med": 11965971.0,
+    "p10": 10593497.0,
+    "p90": 13185836.0
+   },
+   "cum_revenue_done": {
+    "med": 11965971.0,
+    "p10": 10593497.0,
+    "p90": 13185836.0
+   },
+   "final_cash": {
+    "med": 546072.0,
+    "p10": 229623.0,
+    "p90": 1145377.0
+   },
+   "final_cash_done": {
+    "med": 546072.0,
+    "p10": 229623.0,
+    "p90": 1145377.0
+   },
+   "cum_profit": {
+    "med": 2868564.5,
+    "p10": -201829.8,
+    "p90": 3609598.3
+   },
+   "cum_profit_done": {
+    "med": 3001819.0,
+    "p10": 2131740.0,
+    "p90": 3632377.0
+   },
+   "avg_sat": {
+    "med": 77.52839335180056,
+    "p10": 75.99062725306416,
+    "p90": 79.01381215469613
+   },
+   "avg_sat_done": {
+    "med": 77.52839335180056,
+    "p10": 75.99062725306416,
+    "p90": 79.01381215469613
+   },
+   "avg_spend": {
+    "med": 8347.044039483675,
+    "p10": 7811.938186813187,
+    "p90": 8874.711724137931
+   },
+   "avg_spend_done": {
+    "med": 8347.044039483675,
+    "p10": 7811.938186813187,
+    "p90": 8874.711724137931
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "served_per_day": {
+    "med": 23.65,
+    "p10": 12.641071428571427,
+    "p90": 24.991666666666667
+   },
+   "served_per_day_done": {
+    "med": 23.816666666666666,
+    "p10": 22.216666666666665,
+    "p90": 25.083333333333332
+   },
+   "regular_visits": {
+    "med": 476,
+    "p10": 407.0,
+    "p90": 532.0
+   },
+   "regular_visits_done": {
+    "med": 476,
+    "p10": 407.0,
+    "p90": 532.0
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "d30_cash": {
+    "med": 186259.0,
+    "p10": 112324.0,
+    "p90": 223146.0
+   },
+   "d30_cash_done": {
+    "med": 186259.0,
+    "p10": 112324.0,
+    "p90": 223146.0
+   },
+   "d30_revenue": {
+    "med": 3789062.0,
+    "p10": 887312.5000000001,
+    "p90": 4295902.1
+   },
+   "d30_revenue_done": {
+    "med": 3857671.0,
+    "p10": 3268465.0,
+    "p90": 4355065.0
+   },
+   "d30_profit": {
+    "med": 323819.0,
+    "p10": -201829.8,
+    "p90": 630259.1
+   },
+   "d30_profit_done": {
+    "med": 353139,
+    "p10": 66654.0,
+    "p90": 648152.0
+   },
+   "last10_profit": {
+    "med": 104351.79999999999,
+    "p10": -16552.25,
+    "p90": 120361.08
+   },
+   "last10_profit_done": {
+    "med": 106293.0,
+    "p10": 87771.3,
+    "p90": 121132.7
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 181109.0,
+    "p10": 7252.000000000001,
+    "p90": 218369.3
+   },
+   "cum_tip_done": {
+    "med": 189797,
+    "p10": 149874.0,
+    "p90": 220630.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 26,
+    "3": 3,
+    "4": 171
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 171
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "0": 171
+   },
+   "transform_day": {
+    "med": null,
+    "mean": 0.0,
+    "n_transformed": 0,
+    "by30": 0
+   },
+   "transform_by30_all": 0,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 15,
+   "stuck_day_dist": {
+    "12": 16
+   },
+   "rescue_day_med": 12,
+   "fac_lv": {}
+  },
+  "pin_given_0": {
+   "n": 200,
+   "completed": 162,
+   "completed_rate": 0.81,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 20,
+   "bankrupt_rate": 0.1,
+   "bankrupt_by30": 20,
+   "bankrupt_by30_rate": 0.1,
+   "stuck_by30": 18,
+   "rescue": 92,
+   "rescue_rate": 0.46,
+   "rescue_by30": 92,
+   "rescue_by30_rate": 0.46,
+   "surv30": 162,
+   "surv30_rate": 0.81,
+   "fail_any": 38,
+   "fail_any_rate": 0.19,
+   "cum_revenue": {
+    "med": 12655402.5,
+    "p10": 11593203.0,
+    "p90": 13684791.5
+   },
+   "cum_revenue_done": {
+    "med": 12655402.5,
+    "p10": 11593203.0,
+    "p90": 13684791.5
+   },
+   "final_cash": {
+    "med": 1625541.5,
+    "p10": 1034510.9,
+    "p90": 2147687.8000000003
+   },
+   "final_cash_done": {
+    "med": 1625541.5,
+    "p10": 1034510.9,
+    "p90": 2147687.8000000003
+   },
+   "cum_profit": {
+    "med": 3257365.0,
+    "p10": -239009.99999999988,
+    "p90": 4103236.7
+   },
+   "cum_profit_done": {
+    "med": 3460757.0,
+    "p10": 2585614.1,
+    "p90": 4142463.0
+   },
+   "avg_sat": {
+    "med": 81.87369386464263,
+    "p10": 78.53748943847914,
+    "p90": 84.52195789095238
+   },
+   "avg_sat_done": {
+    "med": 81.87369386464263,
+    "p10": 78.53748943847914,
+    "p90": 84.52195789095238
+   },
+   "avg_spend": {
+    "med": 8200.11467753506,
+    "p10": 7811.087685804534,
+    "p90": 8650.327746331608
+   },
+   "avg_spend_done": {
+    "med": 8200.11467753506,
+    "p10": 7811.087685804534,
+    "p90": 8650.327746331608
+   },
+   "missed_per_day": {
+    "med": 0.25,
+    "p10": 0.15,
+    "p90": 0.4666666666666667
+   },
+   "missed_per_day_done": {
+    "med": 0.25,
+    "p10": 0.15,
+    "p90": 0.4666666666666667
+   },
+   "served_per_day": {
+    "med": 25.316666666666666,
+    "p10": 13.25878787878788,
+    "p90": 26.86
+   },
+   "served_per_day_done": {
+    "med": 25.6,
+    "p10": 24.118333333333332,
+    "p90": 26.966666666666665
+   },
+   "regular_visits": {
+    "med": 496.0,
+    "p10": 426.1,
+    "p90": 543.0
+   },
+   "regular_visits_done": {
+    "med": 496.0,
+    "p10": 426.1,
+    "p90": 543.0
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16.0,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16.0,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 4.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16.0,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 1250000.0,
+    "p10": 1250000.0,
+    "p90": 1250000.0
+   },
+   "fac_given_cost_done": {
+    "med": 1250000.0,
+    "p10": 1250000.0,
+    "p90": 1250000.0
+   },
+   "cum_maint": {
+    "med": 174000.0,
+    "p10": 37700.0,
+    "p90": 174000.0
+   },
+   "cum_maint_done": {
+    "med": 174000.0,
+    "p10": 174000.0,
+    "p90": 174000.0
+   },
+   "d30_cash": {
+    "med": 213976.0,
+    "p10": 161633.2,
+    "p90": 270172.5
+   },
+   "d30_cash_done": {
+    "med": 213976.0,
+    "p10": 161633.2,
+    "p90": 270172.5
+   },
+   "d30_revenue": {
+    "med": 3938902.5,
+    "p10": 873851.0000000001,
+    "p90": 4563165.0
+   },
+   "d30_revenue_done": {
+    "med": 4108430.0,
+    "p10": 3566393.0,
+    "p90": 4626052.0
+   },
+   "d30_profit": {
+    "med": 405802.5,
+    "p10": -268518.29999999993,
+    "p90": 847933.0
+   },
+   "d30_profit_done": {
+    "med": 507825.5,
+    "p10": 98317.50000000003,
+    "p90": 901282.8000000002
+   },
+   "last10_profit": {
+    "med": 109894.35,
+    "p10": -18283.420000000002,
+    "p90": 127496.23
+   },
+   "last10_profit_done": {
+    "med": 113988.7,
+    "p10": 99359.85,
+    "p90": 127706.08
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 183847.5,
+    "p10": 6944.5,
+    "p90": 222898.5
+   },
+   "cum_tip_done": {
+    "med": 195200.0,
+    "p10": 155495.5,
+    "p90": 225061.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 16,
+    "3": 22,
+    "4": 162
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 162
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 161,
+    "P": 1
+   },
+   "transform_day": {
+    "med": 7.0,
+    "mean": 8.049382716049383,
+    "n_transformed": 162,
+    "by30": 162
+   },
+   "transform_by30_all": 196,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 15.0,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 200
+    },
+    "mackerel": {
+     "3": 200
+    }
+   }
+  },
+  "pin_given_1": {
+   "n": 200,
+   "completed": 173,
+   "completed_rate": 0.865,
+   "stuck": 12,
+   "stuck_rate": 0.06,
+   "bankrupt": 15,
+   "bankrupt_rate": 0.075,
+   "bankrupt_by30": 15,
+   "bankrupt_by30_rate": 0.075,
+   "stuck_by30": 12,
+   "rescue": 84,
+   "rescue_rate": 0.42,
+   "rescue_by30": 84,
+   "rescue_by30_rate": 0.42,
+   "surv30": 173,
+   "surv30_rate": 0.865,
+   "fail_any": 27,
+   "fail_any_rate": 0.135,
+   "cum_revenue": {
+    "med": 13100010.0,
+    "p10": 11756610.0,
+    "p90": 14222685.0
+   },
+   "cum_revenue_done": {
+    "med": 13100010.0,
+    "p10": 11756610.0,
+    "p90": 14222685.0
+   },
+   "final_cash": {
+    "med": 1804514.0,
+    "p10": 1196053.8,
+    "p90": 2482077.4
+   },
+   "final_cash_done": {
+    "med": 1804514.0,
+    "p10": 1196053.8,
+    "p90": 2482077.4
+   },
+   "cum_profit": {
+    "med": 3558306.5,
+    "p10": -198753.69999999998,
+    "p90": 4453648.4
+   },
+   "cum_profit_done": {
+    "med": 3698210.0,
+    "p10": 2857905.4,
+    "p90": 4543161.4
+   },
+   "avg_sat": {
+    "med": 82.08338332333533,
+    "p10": 79.34820352349601,
+    "p90": 84.46716413399582
+   },
+   "avg_sat_done": {
+    "med": 82.08338332333533,
+    "p10": 79.34820352349601,
+    "p90": 84.46716413399582
+   },
+   "avg_spend": {
+    "med": 8255.747011952191,
+    "p10": 7734.15149021921,
+    "p90": 8765.638924079456
+   },
+   "avg_spend_done": {
+    "med": 8255.747011952191,
+    "p10": 7734.15149021921,
+    "p90": 8765.638924079456
+   },
+   "missed_per_day": {
+    "med": 0.26666666666666666,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "missed_per_day_done": {
+    "med": 0.26666666666666666,
+    "p10": 0.13333333333333333,
+    "p90": 0.43333333333333335
+   },
+   "served_per_day": {
+    "med": 26.05,
+    "p10": 14.209473684210527,
+    "p90": 27.52
+   },
+   "served_per_day_done": {
+    "med": 26.333333333333332,
+    "p10": 24.796666666666667,
+    "p90": 27.603333333333335
+   },
+   "regular_visits": {
+    "med": 527,
+    "p10": 467.6,
+    "p90": 589.4000000000001
+   },
+   "regular_visits_done": {
+    "med": 527,
+    "p10": 467.6,
+    "p90": 589.4000000000001
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 5.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 1370000.0,
+    "p10": 1370000.0,
+    "p90": 1370000.0
+   },
+   "fac_given_cost_done": {
+    "med": 1370000.0,
+    "p10": 1370000.0,
+    "p90": 1370000.0
+   },
+   "cum_maint": {
+    "med": 210000.0,
+    "p10": 52500.0,
+    "p90": 210000.0
+   },
+   "cum_maint_done": {
+    "med": 210000,
+    "p10": 210000.0,
+    "p90": 210000.0
+   },
+   "d30_cash": {
+    "med": 220690.0,
+    "p10": 159487.19999999998,
+    "p90": 284413.0
+   },
+   "d30_cash_done": {
+    "med": 220690.0,
+    "p10": 159487.19999999998,
+    "p90": 284413.0
+   },
+   "d30_revenue": {
+    "med": 4111222.5,
+    "p10": 1038608.5,
+    "p90": 4789590.5
+   },
+   "d30_revenue_done": {
+    "med": 4218890.0,
+    "p10": 3577201.0,
+    "p90": 4849301.0
+   },
+   "d30_profit": {
+    "med": 492816.5,
+    "p10": -198753.69999999998,
+    "p90": 947928.7
+   },
+   "d30_profit_done": {
+    "med": 558227,
+    "p10": 110962.2,
+    "p90": 983684.0000000002
+   },
+   "last10_profit": {
+    "med": 118723.75,
+    "p10": -15715.909999999998,
+    "p90": 135202.03
+   },
+   "last10_profit_done": {
+    "med": 122267.9,
+    "p10": 103693.2,
+    "p90": 136207.66
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 201575.0,
+    "p10": 9707.5,
+    "p90": 242526.0
+   },
+   "cum_tip_done": {
+    "med": 209820,
+    "p10": 171389.0,
+    "p90": 245800.00000000003
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 8,
+    "3": 19,
+    "4": 173
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 173
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 171,
+    "P": 1,
+    "F": 1
+   },
+   "transform_day": {
+    "med": 7,
+    "mean": 8.023121387283236,
+    "n_transformed": 173,
+    "by30": 173
+   },
+   "transform_by30_all": 197,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 15,
+   "stuck_day_dist": {
+    "12": 12
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 200
+    },
+    "mackerel": {
+     "3": 200
+    },
+    "pinboard": {
+     "1": 200
+    }
+   }
+  },
+  "pin_given_2": {
+   "n": 200,
+   "completed": 167,
+   "completed_rate": 0.835,
+   "stuck": 11,
+   "stuck_rate": 0.055,
+   "bankrupt": 22,
+   "bankrupt_rate": 0.11,
+   "bankrupt_by30": 22,
+   "bankrupt_by30_rate": 0.11,
+   "stuck_by30": 11,
+   "rescue": 89,
+   "rescue_rate": 0.445,
+   "rescue_by30": 89,
+   "rescue_by30_rate": 0.445,
+   "surv30": 167,
+   "surv30_rate": 0.835,
+   "fail_any": 33,
+   "fail_any_rate": 0.165,
+   "cum_revenue": {
+    "med": 13223390.0,
+    "p10": 12011985.0,
+    "p90": 14270167.0
+   },
+   "cum_revenue_done": {
+    "med": 13223390.0,
+    "p10": 12011985.0,
+    "p90": 14270167.0
+   },
+   "final_cash": {
+    "med": 1914917.0,
+    "p10": 1316170.8,
+    "p90": 2402251.4000000004
+   },
+   "final_cash_done": {
+    "med": 1914917.0,
+    "p10": 1316170.8,
+    "p90": 2402251.4000000004
+   },
+   "cum_profit": {
+    "med": 3639962.5,
+    "p10": -285423.1,
+    "p90": 4370632.5
+   },
+   "cum_profit_done": {
+    "med": 3773603.0,
+    "p10": 2904053.6,
+    "p90": 4458480.600000001
+   },
+   "avg_sat": {
+    "med": 82.2248865845755,
+    "p10": 79.13632899809231,
+    "p90": 84.44010222049255
+   },
+   "avg_sat_done": {
+    "med": 82.2248865845755,
+    "p10": 79.13632899809231,
+    "p90": 84.44010222049255
+   },
+   "avg_spend": {
+    "med": 8340.201612903225,
+    "p10": 7841.234691056744,
+    "p90": 8785.659134136213
+   },
+   "avg_spend_done": {
+    "med": 8340.201612903225,
+    "p10": 7841.234691056744,
+    "p90": 8785.659134136213
+   },
+   "missed_per_day": {
+    "med": 0.23333333333333334,
+    "p10": 0.13333333333333333,
+    "p90": 0.4
+   },
+   "missed_per_day_done": {
+    "med": 0.23333333333333334,
+    "p10": 0.13333333333333333,
+    "p90": 0.4
+   },
+   "served_per_day": {
+    "med": 26.208333333333332,
+    "p10": 13.723295454545454,
+    "p90": 27.56833333333333
+   },
+   "served_per_day_done": {
+    "med": 26.6,
+    "p10": 24.88,
+    "p90": 27.656666666666666
+   },
+   "regular_visits": {
+    "med": 535,
+    "p10": 473.8,
+    "p90": 588.4
+   },
+   "regular_visits_done": {
+    "med": 535,
+    "p10": 473.8,
+    "p90": 588.4
+   },
+   "lapses": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 16.0,
+    "p10": 4.900000000000002,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost": {
+    "med": 1580000.0,
+    "p10": 1580000.0,
+    "p90": 1580000.0
+   },
+   "fac_given_cost_done": {
+    "med": 1580000.0,
+    "p10": 1580000.0,
+    "p90": 1580000.0
+   },
+   "cum_maint": {
+    "med": 234000.0,
+    "p10": 58500.0,
+    "p90": 234000.0
+   },
+   "cum_maint_done": {
+    "med": 234000,
+    "p10": 234000.0,
+    "p90": 234000.0
+   },
+   "d30_cash": {
+    "med": 224881.0,
+    "p10": 177960.6,
+    "p90": 280414.4
+   },
+   "d30_cash_done": {
+    "med": 224881.0,
+    "p10": 177960.6,
+    "p90": 280414.4
+   },
+   "d30_revenue": {
+    "med": 4175497.5,
+    "p10": 1038608.5,
+    "p90": 4860985.0
+   },
+   "d30_revenue_done": {
+    "med": 4258180.0,
+    "p10": 3682230.0,
+    "p90": 4884998.0
+   },
+   "d30_profit": {
+    "med": 509769.0,
+    "p10": -285423.1,
+    "p90": 1000326.5999999999
+   },
+   "d30_profit_done": {
+    "med": 578910,
+    "p10": 145308.80000000002,
+    "p90": 1040083.4
+   },
+   "last10_profit": {
+    "med": 117439.85,
+    "p10": -18113.92,
+    "p90": 136969.15
+   },
+   "last10_profit_done": {
+    "med": 123145.6,
+    "p10": 107144.08,
+    "p90": 138569.54
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 206502.5,
+    "p10": 10003.0,
+    "p90": 243148.0
+   },
+   "cum_tip_done": {
+    "med": 211015,
+    "p10": 175255.0,
+    "p90": 245836.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 7,
+    "3": 26,
+    "4": 167
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 167
+   },
+   "grade_med": 4,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 163,
+    "P": 1,
+    "F": 3
+   },
+   "transform_day": {
+    "med": 8,
+    "mean": 8.047904191616766,
+    "n_transformed": 167,
+    "by30": 167
+   },
+   "transform_by30_all": 198,
+   "fac_done_day": {
+    "med": null,
+    "n_done": 0
+   },
+   "bankrupt_day_med": 15.0,
+   "stuck_day_dist": {
+    "12": 11
+   },
+   "rescue_day_med": 12,
+   "fac_lv": {
+    "coastal": {
+     "3": 200
+    },
+    "mackerel": {
+     "3": 200
+    },
+    "pinboard": {
+     "2": 200
+    }
+   }
+  },
+  "active_L_no_pin": {
+   "n": 200,
+   "completed": 172,
+   "completed_rate": 0.86,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 10,
+   "bankrupt_rate": 0.05,
+   "bankrupt_by30": 10,
+   "bankrupt_by30_rate": 0.05,
+   "stuck_by30": 18,
+   "rescue": 102,
+   "rescue_rate": 0.51,
+   "rescue_by30": 102,
+   "rescue_by30_rate": 0.51,
+   "surv30": 172,
+   "surv30_rate": 0.86,
+   "fail_any": 28,
+   "fail_any_rate": 0.14,
+   "cum_revenue": {
+    "med": 11710275.0,
+    "p10": 10407986.0,
+    "p90": 12968702.5
+   },
+   "cum_revenue_done": {
+    "med": 11710275.0,
+    "p10": 10407986.0,
+    "p90": 12968702.5
+   },
+   "final_cash": {
+    "med": 252262.5,
+    "p10": 204381.2,
+    "p90": 482693.60000000003
+   },
+   "final_cash_done": {
+    "med": 252262.5,
+    "p10": 204381.2,
+    "p90": 482693.60000000003
+   },
+   "cum_profit": {
+    "med": 2656392.0,
+    "p10": -200940.7,
+    "p90": 3546508.9
+   },
+   "cum_profit_done": {
+    "med": 2841880.0,
+    "p10": 2075975.6,
+    "p90": 3587787.0
+   },
+   "avg_sat": {
+    "med": 76.00347933163843,
+    "p10": 74.14815441485969,
+    "p90": 77.81227268053061
+   },
+   "avg_sat_done": {
+    "med": 76.00347933163843,
+    "p10": 74.14815441485969,
+    "p90": 77.81227268053061
+   },
+   "avg_spend": {
+    "med": 8230.346650328584,
+    "p10": 7695.53530858609,
+    "p90": 8876.0483678763
+   },
+   "avg_spend_done": {
+    "med": 8230.346650328584,
+    "p10": 7695.53530858609,
+    "p90": 8876.0483678763
+   },
+   "missed_per_day": {
+    "med": 0.225,
+    "p10": 0.11666666666666667,
+    "p90": 0.38333333333333336
+   },
+   "missed_per_day_done": {
+    "med": 0.225,
+    "p10": 0.11666666666666667,
+    "p90": 0.38333333333333336
+   },
+   "served_per_day": {
+    "med": 23.416666666666664,
+    "p10": 12.81531100478469,
+    "p90": 24.951666666666664
+   },
+   "served_per_day_done": {
+    "med": 23.608333333333334,
+    "p10": 22.201666666666664,
+    "p90": 25.03166666666667
+   },
+   "regular_visits": {
+    "med": 464.0,
+    "p10": 405.4,
+    "p90": 527.9
+   },
+   "regular_visits_done": {
+    "med": 464.0,
+    "p10": 405.4,
+    "p90": 527.9
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 5.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 1250000.0,
+    "p10": 0.0,
+    "p90": 1250000.0
+   },
+   "fac_spend_done": {
+    "med": 1250000.0,
+    "p10": 930000.0,
+    "p90": 1250000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 51100.0,
+    "p10": 0.0,
+    "p90": 67760.0
+   },
+   "cum_maint_done": {
+    "med": 53900.0,
+    "p10": 32720.000000000004,
+    "p90": 69050.0
+   },
+   "d30_cash": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 252098.6
+   },
+   "d30_cash_done": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 252098.6
+   },
+   "d30_revenue": {
+    "med": 3690572.5,
+    "p10": 841118.0000000001,
+    "p90": 4283460.5
+   },
+   "d30_revenue_done": {
+    "med": 3801145.0,
+    "p10": 3279988.0,
+    "p90": 4318469.0
+   },
+   "d30_profit": {
+    "med": 287704.5,
+    "p10": -201231.19999999998,
+    "p90": 644807.6
+   },
+   "d30_profit_done": {
+    "med": 330719.5,
+    "p10": 32672.60000000002,
+    "p90": 655674.9
+   },
+   "last10_profit": {
+    "med": 99308.5,
+    "p10": -16436.07,
+    "p90": 122608.10999999999
+   },
+   "last10_profit_done": {
+    "med": 102489.85,
+    "p10": 82748.63,
+    "p90": 125651.70999999999
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 178045.0,
+    "p10": 8225.000000000004,
+    "p90": 219111.5
+   },
+   "cum_tip_done": {
+    "med": 182310.0,
+    "p10": 151193.5,
+    "p90": 221914.0
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 23,
+    "3": 5,
+    "4": 172
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 172
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 140,
+    "P": 8,
+    "F": 24
+   },
+   "transform_day": {
+    "med": 34.0,
+    "mean": 35.424418604651166,
+    "n_transformed": 172,
+    "by30": 18
+   },
+   "transform_by30_all": 18,
+   "fac_done_day": {
+    "med": 54.0,
+    "n_done": 132
+   },
+   "bankrupt_day_med": 17.0,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 160,
+     "2": 11,
+     "1": 1
+    },
+    "mackerel": {
+     "2": 35,
+     "3": 132,
+     "1": 5
+    }
+   }
+  },
+  "active_L_pin1": {
+   "n": 200,
+   "completed": 172,
+   "completed_rate": 0.86,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 10,
+   "bankrupt_rate": 0.05,
+   "bankrupt_by30": 10,
+   "bankrupt_by30_rate": 0.05,
+   "stuck_by30": 18,
+   "rescue": 102,
+   "rescue_rate": 0.51,
+   "rescue_by30": 102,
+   "rescue_by30_rate": 0.51,
+   "surv30": 172,
+   "surv30_rate": 0.86,
+   "fail_any": 28,
+   "fail_any_rate": 0.14,
+   "cum_revenue": {
+    "med": 11981370.0,
+    "p10": 10560784.5,
+    "p90": 13127350.5
+   },
+   "cum_revenue_done": {
+    "med": 11981370.0,
+    "p10": 10560784.5,
+    "p90": 13127350.5
+   },
+   "final_cash": {
+    "med": 265735.0,
+    "p10": 217205.0,
+    "p90": 460418.0
+   },
+   "final_cash_done": {
+    "med": 265735.0,
+    "p10": 217205.0,
+    "p90": 460418.0
+   },
+   "cum_profit": {
+    "med": 2857425.0,
+    "p10": -200940.7,
+    "p90": 3627838.4
+   },
+   "cum_profit_done": {
+    "med": 2995311.5,
+    "p10": 2124841.8000000003,
+    "p90": 3681179.6
+   },
+   "avg_sat": {
+    "med": 75.67333881154534,
+    "p10": 74.16757490820801,
+    "p90": 77.42266934824565
+   },
+   "avg_sat_done": {
+    "med": 75.67333881154534,
+    "p10": 74.16757490820801,
+    "p90": 77.42266934824565
+   },
+   "avg_spend": {
+    "med": 8306.491897486498,
+    "p10": 7741.399656161876,
+    "p90": 8882.52042877417
+   },
+   "avg_spend_done": {
+    "med": 8306.491897486498,
+    "p10": 7741.399656161876,
+    "p90": 8882.52042877417
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.36666666666666664
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.36666666666666664
+   },
+   "served_per_day": {
+    "med": 23.65833333333333,
+    "p10": 12.81531100478469,
+    "p90": 25.31833333333333
+   },
+   "served_per_day_done": {
+    "med": 23.875,
+    "p10": 22.35666666666667,
+    "p90": 25.446666666666665
+   },
+   "regular_visits": {
+    "med": 478.5,
+    "p10": 415.1,
+    "p90": 547.8
+   },
+   "regular_visits_done": {
+    "med": 478.5,
+    "p10": 415.1,
+    "p90": 547.8
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15.5,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 15.5,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 5.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 16.0,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 1370000.0,
+    "p10": 0.0,
+    "p90": 1370000.0
+   },
+   "fac_spend_done": {
+    "med": 1370000.0,
+    "p10": 1050000.0,
+    "p90": 1370000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 63150.0,
+    "p10": 0.0,
+    "p90": 81000.0
+   },
+   "cum_maint_done": {
+    "med": 66450.0,
+    "p10": 41900.0,
+    "p90": 82740.0
+   },
+   "d30_cash": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 251834.3
+   },
+   "d30_cash_done": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 251834.3
+   },
+   "d30_revenue": {
+    "med": 3690572.5,
+    "p10": 841118.0000000001,
+    "p90": 4283460.5
+   },
+   "d30_revenue_done": {
+    "med": 3801145.0,
+    "p10": 3279988.0,
+    "p90": 4318469.0
+   },
+   "d30_profit": {
+    "med": 287704.5,
+    "p10": -201231.19999999998,
+    "p90": 644747.6
+   },
+   "d30_profit_done": {
+    "med": 330719.5,
+    "p10": 32672.60000000002,
+    "p90": 655674.9
+   },
+   "last10_profit": {
+    "med": 107122.05,
+    "p10": -16436.07,
+    "p90": 127750.88
+   },
+   "last10_profit_done": {
+    "med": 109206.95000000001,
+    "p10": 89043.27,
+    "p90": 129549.66
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 185282.5,
+    "p10": 8225.000000000004,
+    "p90": 226727.0
+   },
+   "cum_tip_done": {
+    "med": 193847.5,
+    "p10": 156573.5,
+    "p90": 229351.5
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 23,
+    "3": 5,
+    "4": 172
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 172
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 144,
+    "F": 21,
+    "P": 7
+   },
+   "transform_day": {
+    "med": 34.0,
+    "mean": 35.424418604651166,
+    "n_transformed": 172,
+    "by30": 18
+   },
+   "transform_by30_all": 18,
+   "fac_done_day": {
+    "med": 54,
+    "n_done": 127
+   },
+   "bankrupt_day_med": 17.0,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 160,
+     "1": 5,
+     "2": 7
+    },
+    "mackerel": {
+     "2": 35,
+     "3": 127,
+     "1": 10
+    },
+    "pinboard": {
+     "1": 171
+    }
+   }
+  },
+  "active_L_pin2": {
+   "n": 200,
+   "completed": 172,
+   "completed_rate": 0.86,
+   "stuck": 18,
+   "stuck_rate": 0.09,
+   "bankrupt": 10,
+   "bankrupt_rate": 0.05,
+   "bankrupt_by30": 10,
+   "bankrupt_by30_rate": 0.05,
+   "stuck_by30": 18,
+   "rescue": 102,
+   "rescue_rate": 0.51,
+   "rescue_by30": 102,
+   "rescue_by30_rate": 0.51,
+   "surv30": 172,
+   "surv30_rate": 0.86,
+   "fail_any": 28,
+   "fail_any_rate": 0.14,
+   "cum_revenue": {
+    "med": 11934695.0,
+    "p10": 10560784.5,
+    "p90": 13106084.0
+   },
+   "cum_revenue_done": {
+    "med": 11934695.0,
+    "p10": 10560784.5,
+    "p90": 13106084.0
+   },
+   "final_cash": {
+    "med": 265413.0,
+    "p10": 210569.9,
+    "p90": 425717.60000000003
+   },
+   "final_cash_done": {
+    "med": 265413.0,
+    "p10": 210569.9,
+    "p90": 425717.60000000003
+   },
+   "cum_profit": {
+    "med": 2822288.5,
+    "p10": -200940.7,
+    "p90": 3627719.8
+   },
+   "cum_profit_done": {
+    "med": 2951489.5,
+    "p10": 2119190.4,
+    "p90": 3652063.5
+   },
+   "avg_sat": {
+    "med": 75.48807999325801,
+    "p10": 74.07659539891681,
+    "p90": 77.13237638726714
+   },
+   "avg_sat_done": {
+    "med": 75.48807999325801,
+    "p10": 74.07659539891681,
+    "p90": 77.13237638726714
+   },
+   "avg_spend": {
+    "med": 8299.94409248864,
+    "p10": 7743.50342420542,
+    "p90": 8882.606172516915
+   },
+   "avg_spend_done": {
+    "med": 8299.94409248864,
+    "p10": 7743.50342420542,
+    "p90": 8882.606172516915
+   },
+   "missed_per_day": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.36666666666666664
+   },
+   "missed_per_day_done": {
+    "med": 0.21666666666666667,
+    "p10": 0.11666666666666667,
+    "p90": 0.36666666666666664
+   },
+   "served_per_day": {
+    "med": 23.65,
+    "p10": 12.81531100478469,
+    "p90": 25.171666666666667
+   },
+   "served_per_day_done": {
+    "med": 23.84166666666667,
+    "p10": 22.35666666666667,
+    "p90": 25.340000000000003
+   },
+   "regular_visits": {
+    "med": 478.0,
+    "p10": 415.1,
+    "p90": 542.9
+   },
+   "regular_visits_done": {
+    "med": 478.0,
+    "p10": 415.1,
+    "p90": 542.9
+   },
+   "lapses": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "lapses_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "regulars_final": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_final_done": {
+    "med": 15.0,
+    "p10": 13.0,
+    "p90": 17.0
+   },
+   "regulars_peak": {
+    "med": 15.0,
+    "p10": 5.0,
+    "p90": 17.0
+   },
+   "regulars_peak_done": {
+    "med": 15.0,
+    "p10": 14.0,
+    "p90": 17.0
+   },
+   "menus": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "menus_done": {
+    "med": 19.0,
+    "p10": 17.0,
+    "p90": 19.0
+   },
+   "hidden_menus": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "hidden_menus_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_spend": {
+    "med": 1260000.0,
+    "p10": 0.0,
+    "p90": 1580000.0
+   },
+   "fac_spend_done": {
+    "med": 1580000.0,
+    "p10": 960000.0,
+    "p90": 1580000.0
+   },
+   "fac_given_cost": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "fac_given_cost_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_maint": {
+    "med": 63450.0,
+    "p10": 0.0,
+    "p90": 83710.0
+   },
+   "cum_maint_done": {
+    "med": 68350.0,
+    "p10": 42060.0,
+    "p90": 86080.0
+   },
+   "d30_cash": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 251834.3
+   },
+   "d30_cash_done": {
+    "med": 184331.5,
+    "p10": 114185.6,
+    "p90": 251834.3
+   },
+   "d30_revenue": {
+    "med": 3690572.5,
+    "p10": 841118.0000000001,
+    "p90": 4283460.5
+   },
+   "d30_revenue_done": {
+    "med": 3801145.0,
+    "p10": 3279988.0,
+    "p90": 4318469.0
+   },
+   "d30_profit": {
+    "med": 287704.5,
+    "p10": -201231.19999999998,
+    "p90": 644747.6
+   },
+   "d30_profit_done": {
+    "med": 330719.5,
+    "p10": 32672.60000000002,
+    "p90": 655674.9
+   },
+   "last10_profit": {
+    "med": 105181.35,
+    "p10": -16436.07,
+    "p90": 124123.92
+   },
+   "last10_profit_done": {
+    "med": 107526.1,
+    "p10": 88457.81,
+    "p90": 124569.24
+   },
+   "branch_n": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "branch_n_done": {
+    "med": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "cum_tip": {
+    "med": 185372.5,
+    "p10": 8225.000000000004,
+    "p90": 228813.0
+   },
+   "cum_tip_done": {
+    "med": 191455.0,
+    "p10": 156576.5,
+    "p90": 230515.5
+   },
+   "grade_dist": {
+    "0": 0,
+    "1": 0,
+    "2": 23,
+    "3": 5,
+    "4": 172
+   },
+   "grade_dist_done": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 172
+   },
+   "grade_med": 4.0,
+   "grade_med_all": 4.0,
+   "theme_dist_done": {
+    "L": 141,
+    "F": 24,
+    "P": 7
+   },
+   "transform_day": {
+    "med": 34.0,
+    "mean": 35.424418604651166,
+    "n_transformed": 172,
+    "by30": 18
+   },
+   "transform_by30_all": 18,
+   "fac_done_day": {
+    "med": 56,
+    "n_done": 99
+   },
+   "bankrupt_day_med": 17.0,
+   "stuck_day_dist": {
+    "12": 18
+   },
+   "rescue_day_med": 12.0,
+   "fac_lv": {
+    "coastal": {
+     "3": 139,
+     "2": 28,
+     "1": 5
+    },
+    "mackerel": {
+     "2": 63,
+     "3": 99,
+     "1": 10
+    },
+    "pinboard": {
+     "2": 161,
+     "1": 10
+    }
+   }
+  }
+ }
+}
