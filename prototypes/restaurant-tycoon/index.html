@@ -1245,14 +1245,14 @@ img.mi{ image-rendering:pixelated; display:inline-block; vertical-align:middle; 
 .spv-ad{ display:flex; flex-direction:column; gap:6px; }
 .spv-ad-hero{ position:relative; width:100%; aspect-ratio:308/268; border:3px solid #332923; background:#C5D4D0; overflow:hidden; box-shadow:3px 3px 0 rgba(51,41,35,0.45); }
 .spv-ad-hero>.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; image-rendering:pixelated; display:block; }
-.spv-ad-spr{ position:absolute; width:10.2%; height:auto; transform:translate(-50%,-100%); image-rendering:pixelated; z-index:3; }
-.spv-ad-bub{ position:absolute; transform:translate(-50%,-100%); display:flex; align-items:center; gap:2px; background:#F5EBDD; border:2px solid #332923; padding:2px 4px 1px; font-size:9.5px; font-weight:800; white-space:nowrap; box-shadow:1px 1px 0 #332923; z-index:5; line-height:1.1; }
+.spv-ad-spr{ position:absolute; transform:translate(-50%,-100%); image-rendering:pixelated; }
+.spv-ad-bub{ position:absolute; transform:translate(-50%,-100%); display:flex; align-items:center; gap:2px; background:#F5EBDD; border:2px solid #332923; padding:2px 4px 1px; font-size:9.5px; font-weight:800; white-space:nowrap; box-shadow:1px 1px 0 #332923; z-index:12; line-height:1.1; }
 .spv-ad-bub .pxi{ width:10px; height:10px; }
 .spv-ad-bub.heart{ border-color:#B7473D; }
-.spv-ad-pop{ position:absolute; transform:translate(-50%,-100%); font-family:var(--pixel); font-size:9px; padding:3px 4px 2px; border:1.5px solid #332923; background:#E8C36D; color:#332923; white-space:nowrap; z-index:6; box-shadow:1px 1px 0 #332923; }
+.spv-ad-pop{ position:absolute; transform:translate(-50%,-100%); font-family:var(--pixel); font-size:9px; padding:3px 4px 2px; border:1.5px solid #332923; background:#E8C36D; color:#332923; white-space:nowrap; z-index:13; box-shadow:1px 1px 0 #332923; }
 .spv-ad-pop.money{ background:#F5EBDD; }
 .spv-ad-pop.new{ background:#B7473D; color:#F5EBDD; }
-.spv-ad-ribbon{ position:absolute; left:6px; top:6px; z-index:7; font-family:var(--pixel); font-size:9.5px; background:#493329; color:#E8C36D; border:2px solid #332923; padding:3px 6px 2px; box-shadow:2px 2px 0 rgba(51,41,35,0.5); }
+.spv-ad-ribbon{ position:absolute; left:6px; top:6px; z-index:14; font-family:var(--pixel); font-size:9.5px; background:#493329; color:#E8C36D; border:2px solid #332923; padding:3px 6px 2px; box-shadow:2px 2px 0 rgba(51,41,35,0.5); }
 .spv-ad-chips{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; }
 .spv-ad-chip{ font-size:10px; font-weight:800; background:#F5EBDD; border:1.5px solid #332923; padding:3px 6px 2px; box-shadow:1px 1px 0 rgba(51,41,35,0.4); }
 .spv-ad-cap{ text-align:center; font-size:11px; font-weight:700; color:#493329; line-height:1.4; }
@@ -7703,20 +7703,37 @@ function runDevelopFlow(){
 }
 
 // ---------- store preview: active diner (promo card 1 · clean example scene) ----------
+// hotfix: 인게임 drawActor와 같은 스프라이트 비율(외곽선 +1px 캔버스 ×0.90, 48px 캐릭터는 ×0.60)로 잉크 키를 맞추고,
+// 배치는 TABLE_SPOTS 좌석(±0.68/0.64 · 착석 dy −5.6 · side +1 flip)·SPOT.regBehind·카운터 좌표를 그대로 쓴다.
 function spvActiveDinerHtml(){
   const px=(gx,gy)=>{ return [141+(gx-gy)*14, 94+(gx+gy)*7]; };
-  const X=x=>Math.round(x/308*1000)/10, Y=y=>Math.round(y/268*1000)/10;
-  const spr=(k,gx,gy,z)=>{ const p=px(gx,gy); return '<img class="spv-ad-spr" src="data:image/png;base64,'+(SPR_B64[k]||'')+'" style="left:'+X(p[0])+'%; top:'+Y(p[1])+'%;'+(z?' z-index:'+z+';':'')+'" alt="">'; };
-  const bub=(icon,txt,gx,gy,cls)=>{ const p=px(gx,gy); return '<div class="spv-ad-bub '+(cls||'')+'" style="left:'+X(p[0])+'%; top:'+(Y(p[1])-12)+'%;">'+pxSvg(icon,10,10,IPAL3)+'<span>'+txt+'</span></div>'; };
-  const pop=(txt,gx,gy,cls,up)=>{ const p=px(gx,gy); return '<div class="spv-ad-pop '+(cls||'')+'" style="left:'+X(p[0])+'%; top:'+(Y(p[1])-(up||16))+'%;">'+txt+'</div>'; };
+  const X=x=>Math.round(x/308*10000)/100, Y=y=>Math.round(y/268*10000)/100;
+  const SPV_SPR={ chef:[48,48], staff1:[15,30], staff2:[23,28], A:[17,27], B:[14,27], C:[16,27], D:[16,27], E:[48,48] };
+  const COUNTER_CLIP_Y=116.7;   // isoPx(3.72, 1.66, 15)[1] — 인게임 collectHall이 계산대 직원을 자르는 카운터 선
+  // actorDrawSize(spriteCv): (iw+2, ih+2) × (height>40 ? 0.60 : 0.90) → 그 상자 안 잉크(iw×ih)만큼의 베이스 px
+  const sprSize=k=>{ const s=SPV_SPR[k]||[16,27], sc=((s[1]+2)>40)?0.60:0.90; const bw=Math.max(1,Math.round((s[0]+2)*sc)), bh=Math.max(1,Math.round((s[1]+2)*sc)); return [bw*s[0]/(s[0]+2), bh*s[1]/(s[1]+2)]; };
+  const spr=(k,gx,gy,z,o)=>{ o=o||{}; const p=px(gx,gy), sz=sprSize(k), y=p[1]-(o.seated?5.6:0);
+    let st='left:'+X(p[0])+'%; top:'+Y(y)+'%; width:'+X(sz[0])+'%; height:'+Y(sz[1])+'%; z-index:'+z+';';
+    if (o.counter) st+=' clip-path:inset(0 0 '+Math.max(0,Math.min(100,(y-COUNTER_CLIP_Y)/sz[1]*100)).toFixed(1)+'% 0);';
+    if (o.flip) st+=' transform:translate(-50%,-100%) scaleX(-1);';
+    return '<img class="spv-ad-spr" src="data:image/png;base64,'+(SPR_B64[k]||'')+'" style="'+st+'" alt="">'; };
+  const bub=(icon,txt,gx,gy,off,cls)=>{ const p=px(gx,gy); return '<div class="spv-ad-bub '+(cls||'')+'" style="left:'+X(p[0])+'%; top:'+Y(p[1]-off)+'%;">'+pxSvg(icon,10,10,IPAL3)+'<span>'+txt+'</span></div>'; };
+  const pop=(txt,gx,gy,off,cls)=>{ const p=px(gx,gy); return '<div class="spv-ad-pop '+(cls||'')+'" style="left:'+X(p[0])+'%; top:'+Y(p[1]-off)+'%;">'+txt+'</div>'; };
   return '<div class="spv-ad" data-spv-kind="active-diner">'+
     '<div class="spv-ad-hero">'+
       '<img class="bg" src="data:image/png;base64,'+(ASSET_B64['hall_fr_day']||'')+'" alt="">'+
       '<div class="spv-ad-ribbon">한낮 장사 중 · 손님 6 · 단골 4</div>'+
-      spr('chef', 5.20, 2.10, 9)+spr('staff1', 7.80, 2.60, 9)+spr('staff2', 3.40, 4.40, 12)+
-      spr('A', 2.05, 2.27)+spr('B', 4.40, 7.78)+spr('C', 5.75, 3.91)+spr('D', 8.70, 2.11)+spr('E', 1.40, 6.00)+
-      bub('burger','주문!', 1.40, 6.00)+bub('heart','단골 ♥', 8.70, 2.11, 'heart')+
-      pop('+₩3,500', 4.40, 7.78, 'money', 13)+pop('+₩5,200', 8.70, 2.11, 'money', 36)+pop('NEW!', 1.40, 6.00, 'new', 30)+
+      spr('chef', 2.75, 0.80, 1, {counter:true})+
+      spr('staff1', 3.72, 0.50, 2, {counter:true, flip:true})+
+      spr('E', 2.05, 2.27, 3, {seated:true})+
+      spr('staff2', 6.70, 3.00, 4)+
+      spr('C', 5.75, 3.91, 5, {seated:true})+
+      spr('D', 8.70, 2.11, 6, {seated:true})+
+      spr('A', 5.75, 5.19, 7, {seated:true, flip:true})+
+      spr('B', 4.40, 7.78, 8, {seated:true})+
+      bub('burger','주문!', 2.05, 2.27, 36.8)+pop('NEW!', 2.05, 2.27, 54.6, 'new')+
+      bub('heart','단골 ♥', 8.70, 2.11, 32.2, 'heart')+pop('+₩5,200', 8.70, 2.11, 50.0, 'money')+
+      pop('+₩3,500', 4.40, 7.78, 31.8, 'money')+
     '</div>'+
     '<div class="spv-ad-chips">'+
       '<span class="spv-ad-chip">오늘 매출 ₩128,500</span><span class="spv-ad-chip">손님 6 · 직원 3</span><span class="spv-ad-chip">단골 4</span><span class="spv-ad-chip">시설 4/4</span>'+

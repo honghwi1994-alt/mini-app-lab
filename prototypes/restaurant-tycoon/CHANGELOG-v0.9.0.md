@@ -60,3 +60,11 @@
 - `art/tycoon/facilities/09_pinboard.png` (48×48 · 26색)
 - `art/tycoon/v0.9-themes/*.png` (재배치된 테마 맵 12장: hall_rd/hall_fr/hall_pr/ext_rd/ext_fr/ext_co × day/night)
 - Vintage Diner 26색 감사 **CLEAN: True (0 outside)**, 개인정보 0건, Playwright 390×844 검증 153/153 통과.
+
+## 핫픽스 (2026-12-28) — 스토어 카드 1 `active-diner` 캐릭터 크기·배치
+- 원인: `.spv-ad-spr{ width:10.2% }`가 스프라이트 8종을 같은 가로 폭으로 강제 → 48×48 캐릭터(`chef`·`E`)는 난쟁이, 좁고 긴 `staff1`·`D`는 거인처럼 출력.
+- 수정: `spvActiveDinerHtml()`가 스프라이트별 실제 크기로 인게임 `drawActor`와 같은 비율(외곽선 +1px 캔버스 `(iw+2, ih+2)` × `0.90`, 48px 캐릭터 × `0.60` → 그 상자 안 잉크 `iw×ih`)을 계산해 `width`/`height`를 %로 직접 지정. 잉크 키: `chef`·`E` 28.8 · `staff1` 27.2 · `staff2` 25.2 · `A~D` 24.2 베이스 px(인게임과 0.01px 이내 일치).
+- 배치: `TABLE_SPOTS` 실제 좌석(반원 0.68·사각 0.64, 착석 dy −5.6, side +1 flip)에 `E`(T0 s−) · `C`(T2 s−) · `A`(T2 s+) · `D`(T3 s−) · `B`(T1 s+)를 앉히고, 카운터 실좌표에 `chef`(2.75, 0.80) · `staff1`(`SPOT.regBehind` 3.72, 0.50, flip)를 세워 인게임처럼 카운터 선(y=116.7 = `isoPx(3.72,1.66,15)[1]`)에서 `clip-path:inset`으로 자른다. `staff2`는 통로(6.70, 3.00).
+- 말풍선·팝업: 캐릭터 잉크 위 2px에서 띄워 얼굴을 가리지 않게 재배치(`주문!`·`NEW!`→E, `단골 ♥`·`+₩5,200`→D, `+₩3,500`→B). 스프라이트 `z-index` 1~8은 인게임 depth 순, 말풍선 12·팝업 13·리본 14.
+- 검증: `tmp/restaurant-tycoon/v090-fix/verify_fix.py` 28/28 PASS (잉크 크기 0.02px 내 일치 · 스프라이트↔스프라이트/말풍선 겹침 0 · 모달 390×844 무스크롤 · themes/menu-success 미리보기 회귀 PASS · console error 0) · 육안 검수 `42-promo-active-diner-fixed.png` · 26색 감사 CLEAN · 개인정보 0건.
+- 파일: `index.html` **886,943 B** · sha256 `f4865e61d69aaedece2e017f26a1150f95b29a1e6c83f56127ed9d020265f9e1`
