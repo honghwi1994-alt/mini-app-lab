@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>핀볼 로그라이크 · Phase 1</title>
+<style>
+  :root{color-scheme:dark;--bg:#14110f;--ink:#e8dcc8;--mute:#9a8c7a;--acc:#f0b050;--ok:#7fc97f;--bad:#e06c5a}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #wrap{position:relative;width:min(100vw,calc(100vh*360/640));aspect-ratio:360/640}
+  canvas{width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+  #hud{position:absolute;left:0;right:0;top:0;padding:6px 8px;font-size:12px;line-height:1.35;pointer-events:none;background:linear-gradient(#000a,#0000)}
+  #hud b{color:var(--acc)}
+  #ui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000c;padding:14px;box-sizing:border-box}
+  #ui .box{width:100%;max-height:100%;overflow:auto;font-size:13px}
+  .card{border:1px solid #5a4a38;border-radius:8px;padding:10px;margin:8px 0;background:#201a15}
+  .card h3{margin:0 0 4px;font-size:15px;color:var(--acc)}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#3a2f25;color:var(--mute);margin-right:4px}
+  button{font:inherit;color:#1b140e;background:var(--acc);border:0;border-radius:8px;padding:10px 14px;margin:6px 4px 0 0;font-weight:700}
+  button.ghost{background:#3a2f25;color:var(--ink)}
+  .metrics{font-size:12px;color:var(--mute);line-height:1.6}
+  #ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px 6px;pointer-events:none}
+  #launch{pointer-events:auto;width:64px;height:44px;border-radius:10px;border:0;background:#3a2f25;color:var(--ink);font-size:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="wrap">
+    <canvas id="c" width="360" height="640"></canvas>
+    <div id="hud"></div>
+    <div id="ctl"><span></span><button id="launch" type="button">발사</button></div>
+    <div id="ui"><div class="box" id="uibox"></div></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+// ===== 좌표·상수 =====
+const W = 360, H = 640, G = 0.16, RESTIT_WALL = 0.55, MAXV = 17;
+const STAGE_GOAL = 2500, BALLS_START = 3;
+const LAUNCH = {x: 330, y: 600};
+
+// 벽(선분)
+const SEGS = [
+  [0,0,W-2,0], [0,0,0,H], [0,450,78,578],       // 상단·좌측·왼 슬로프
+  [300,640,300,200], [358,170,302,110],          // 발사 레인 벽, 상단 램프(레인을 왼쪽 테이블로 되돌림)
+  [W-1,0,W-1,640], [0,0,W,0],
+  [228,578,300,450],                              // 오른쪽 슬로프
+];
+const BUMPERS = [{x:120,y:250,r:18,base:100,flash:0},{x:200,y:300,r:18,base:100,flash:0},{x:150,y:370,r:18,base:100,flash:0}];
+const TARGETS = [{x:40,y:150,w:44,h:10,hit:0},{x:120,y:112,w:44,h:10,hit:0},{x:200,y:150,w:44,h:10,hit:0}];
+const FLIP = [
+  {px:80,py:560,len:62,rest:0.35,up:-0.50,dir:+1,a:0.35,side:'L',key:'z'},
+  {px:220,py:560,len:62,rest:Math.PI-0.35,up:Math.PI+0.50,dir:-1,a:Math.PI-0.35,side:'R',key:'m'},
+];
+const EFFECTS = {
+  A: {id:'A', name:'삼연타', grade:'노멀', diff:'쉬움', odds:55, desc:'지정 범퍼를 3회 연속 명중하면 5초간 점수 2배'},
+  B: {id:'B', name:'교차 타격', grade:'스페셜', diff:'보통', odds:30, desc:'왼→오→왼 플리퍼 순서로 공을 쳐내면 멀티볼(공 3개, 마지막 1개까지 유지)'},
+  C: {id:'C', name:'정밀 사격', grade:'레어', diff:'어려움', odds:13, desc:'오→왼→오 플리퍼 후 6초 안에 타깃 명중 시 드레인 1회 방어 + 500점'},
+};
+
+// ===== 상태 =====
+let S;
+function newRun(){ return {stage:1, equip:null, coins:0, runs:0, bestScore:0}; }
+let RUN = newRun();
+const MET = {chAttempt:0, chSuccess:0, effTrig:0, log:[]};
+function resetStage(){
+  S = {
+    balls:[], ballsLeft:BALLS_START, score:0, state:'ready', t:0, multi:false,
+    shield:0, effActive:null, effUntil:0, flashT:0, shake:0, popups:[],
+    bumperIdx: Math.floor(Math.random()*3),   // 삼연타 지정 범퍼
+    chA:{hits:0, last:-1}, chB:{seq:[], rem:0}, chC:{seq:[], deadline:0, armed:false},
+    contacts:{}, lastFlipState:{L:false,R:false}, pendingLaunch:false,
+    msg:'발사 버튼을 눌러 시작하세요', msgT:180,
+  };
+  FLIP.forEach(f=>{ f.a=f.rest; f.target=f.rest; });
+  spawnBall(LAUNCH.x, LAUNCH.y, 0, 0, 'launch');
+  S.ballsLeft = BALLS_START;
+}
+function spawnBall(x,y,vx,vy,tag){ S.balls.push({x,y,vx,vy,r:6,id:Math.random().toString(36).slice(2,7),tag, inPlay:false, touchLeft:false, touchRight:false}); }
+
+// ===== 물리 =====
+function closestOnSeg(px,py,x1,y1,x2,y2){
+  const dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy;
+  let t = L2 ? ((px-x1)*dx+(py-y1)*dy)/L2 : 0; t=Math.max(0,Math.min(1,t));
+  return [x1+dx*t, y1+dy*t];
+}
+function flipEnd(f){ return [f.px+Math.cos(f.a)*f.len, f.py+Math.sin(f.a)*f.len]; }
+function bounceSeg(b, x1,y1,x2,y2, restit, extraKick){
+  const [cx,cy]=closestOnSeg(b.x,b.y,x1,y1,x2,y2);
+  let nx=b.x-cx, ny=b.y-cy; const d=Math.hypot(nx,ny);
+  if (d>=b.r) return false;
+  if (d<1e-6){ nx=0; ny=-1; } else { nx/=d; ny/=d; }
+  const pen=b.r-d; b.x+=nx*pen; b.y+=ny*pen;
+  const vn=b.vx*nx+b.vy*ny;
+  if (vn<0){ b.vx-=(1+restit)*vn*nx; b.vy-=(1+restit)*vn*ny; }
+  if (extraKick){ b.vx+=nx*extraKick; b.vy+=ny*extraKick; }
+  return true;
+}
+function stepPhysics(){
+  for (const f of FLIP){
+    const d = f.target - f.a; const sp = 0.17;
+    f.a += Math.abs(d)<sp ? d : Math.sign(d)*sp;
+  }
+  for (const b of S.balls){
+    if (!b.inPlay) continue;
+    b.vy += G/2;
+    b.x += b.vx/2; b.y += b.vy/2;
+    for (const s of SEGS) bounceSeg(b, s[0],s[1],s[2],s[3], RESTIT_WALL, 0);
+    for (const bu of BUMPERS){
+      const dx=b.x-bu.x, dy=b.y-bu.y, d=Math.hypot(dx,dy);
+      if (d < b.r+bu.r){
+        const nx=dx/(d||1), ny=dy/(d||1);
+        b.x = bu.x+nx*(b.r+bu.r); b.y = bu.y+ny*(b.r+bu.r);
+        const vn=b.vx*nx+b.vy*ny; if (vn<0){ b.vx-=(1+1.15)*vn*nx; b.vy-=(1+1.15)*vn*ny; }
+        b.vx+=nx*1.2; b.vy+=ny*1.2;
+        onBumper(b, bu);
+      }
+    }
+    FLIP.forEach((f,i)=>{
+      const [ex,ey]=flipEnd(f);
+      const [cx,cy]=closestOnSeg(b.x,b.y,f.px,f.py,ex,ey);
+      const dist=Math.hypot(b.x-cx,b.y-cy);
+      const touching = dist < b.r+2;
+      const active = Math.abs(f.a - f.up) < 0.25 || (f.target===f.up);
+      const flippingUp = f.target===f.up;
+      if (touching){
+        const kick = (flippingUp && active) ? 7.5 : 0;
+        bounceSeg(b, f.px,f.py,ex,ey, 0.6, kick);
+        if (!(b.touch && b.touch[f.side])){
+          b.touch = b.touch||{}; b.touch[f.side]=true;
+          onFlipperContact(b, f.side, flippingUp);
+        }
+      } else if (b.touch) b.touch[f.side]=false;
+    });
+    for (const t of TARGETS){
+      if (b.x>t.x-b.r && b.x<t.x+t.w+b.r && b.y>t.y-b.r && b.y<t.y+t.h+b.r){
+        const left=b.x-t.x, right=t.x+t.w-b.x, top=b.y-t.y, bot=t.y+t.h-b.y;
+        const m=Math.min(left,right,top,bot);
+        if (m===top||m===bot) b.vy*=-1; else b.vx*=-1;
+        onTarget(b, t);
+      }
+    }
+    b.vx=Math.max(-MAXV,Math.min(MAXV,b.vx)); b.vy=Math.max(-MAXV,Math.min(MAXV,b.vy));
+    // 정체 방지(프로토타입 임시): 거의 멈춘 공이 90틱 이상 같은 자리에 있으면 살짝 튕긴다.
+    if (Math.abs(b.vx)<0.4 && Math.abs(b.vy)<0.4 && b.y<480){ b.stall=(b.stall||0)+1; if (b.stall>90){ b.stall=0; b.vx += (Math.random()<0.5?-1:1)*3; b.vy = -3; S.stallKicks=(S.stallKicks||0)+1; } }
+    else b.stall=0;
+    // 발사 레인 안에서 레인 벽에 걸리지 않도록 위에 재진입은 램프가 처리
+  }
+  // 드레인 처리
+  for (const b of S.balls){
+    if (b.inPlay && b.y > H+10){ b.dead=true; drainBall(b); }
+  }
+  S.balls = S.balls.filter(b=>!b.dead);
+}
+
+// ===== 도전 판정 (실제 충돌 기반) =====
+function logEvent(text){ MET.log.unshift(text); if (MET.log.length>12) MET.log.pop(); }
+function popup(x,y,text,color){ S.popups.push({x,y,text,color,t:50}); }
+function addScore(n, b){ S.score += n; }
+
+function onBumper(b, bu){
+  const idx = BUMPERS.indexOf(bu);
+  let pts = bu.base; if (S.effActive==='A' && S.t < S.effUntil) pts*=2;
+  if (S.multi && false) pts=pts;
+  addScore(pts,b); bu.flash=8; popup(bu.x, bu.y-24, '+'+pts, '#f0b050');
+  S.shake=Math.max(S.shake,2);
+  // 삼연타: 지정 범퍼 연속 3회 (같은 공). 다른 점수 오브젝트에 닿으면 끊김
+  if (idx===S.bumperIdx){
+    if (S.chA.last===b.id) S.chA.hits+=1; else { S.chA.hits=1; MET.chAttempt++; }
+    S.chA.last=b.id;
+    if (S.chA.hits>=3) completeChallenge('A', b, '삼연타: 지정 범퍼 3회 연속 (공 '+b.id+')');
+  } else { S.chA.hits=0; S.chA.last=-1; }
+}
+function onTarget(b, t){
+  if (t.hit>0) return; t.hit=60; addScore(300,b); popup(t.x+22,t.y-6,'+300','#7fc97f');
+  S.chA.hits=0; S.chA.last=-1;
+  if (S.chC.armed && S.t<S.chC.deadline){ completeChallenge('C', b, '정밀 사격: 플리퍼 오→왼→오 후 타깃 명중'); }
+}
+function onFlipperContact(b, side, flippingUp){
+  if (!flippingUp) return;
+  // 교차 타격(B): 왼→오→왼
+  const seqB = S.chB.seq;
+  if (S.chB.rem && S.t > S.chB.rem) { S.chB.seq=[]; S.chB.rem=0; }
+  seqB.push(side); if (seqB.length>3) seqB.shift();
+  if (seqB.length===1) MET.chAttempt++;
+  if (seqB.join('')==='LRL'){ S.chB.seq=[]; completeChallenge('B', b, '교차 타격: 왼→오→왼 플리퍼 순서'); }
+  // 정밀 사격(C) 준비: 오→왼→오
+  const seqC = S.chC.seq; seqC.push(side); if (seqC.length>3) seqC.shift();
+  if (seqC.join('')==='RLR'){ S.chC.seq=[]; S.chC.armed=true; S.chC.deadline=S.t+360; MET.chAttempt++; logEvent('정밀 사격 준비: 6초 안에 타깃을 맞히세요'); }
+}
+function completeChallenge(id, b, text){
+  if (S.effActive && S.effActive!==id) { /* 장착 효과만 발동 */ }
+  MET.chSuccess++;
+  if (id!=='A' && id!=='B' && id!=='C') return;
+  if (RUN.equip!==id){ logEvent('[도전 성공·미장착] '+text); popup(b.x,b.y-18,'도전 성공','#f0b050'); RUN.coins+=1; return; }
+  MET.effTrig++; logEvent('[효과 '+id+' 발동] '+text);
+  popup(b.x,b.y-18,'효과 '+EFFECTS[id].name+'!','#f0b050'); S.shake=6; RUN.coins+=1;
+  if (id==='A'){ S.effActive='A'; S.effUntil=S.t+300; S.chA.hits=0; }
+  if (id==='B'){ S.multi=true; const seed=b; for(let i=0;i<2;i++){ spawnBall(b.x,b.y, (i?-1:1)*3, -4, 'multi'); } S.balls.forEach(x=>{ if(x.tag==='multi') x.inPlay=true; }); }
+  if (id==='C'){ S.shield=1; S.chC.armed=false; addScore(500,b); }
+}
+function drainBall(b){
+  if (S.shield>0 && RUN.equip==='C'){
+    S.shield=0; logEvent('[효과 C] 쉴드가 드레인 1회를 막음');
+    b.dead=false; b.y=LAUNCH.y-30; b.x=LAUNCH.x; b.vx=-1; b.vy=-12; b.inPlay=true; b.dead=false; b.touch=null;
+    b.tag='saved'; S.shieldUsed=(S.shieldUsed||0)+1; return;
+  }
+  b.dead=true;
+  if (S.multi){ const alive = S.balls.filter(x=>x!==b && !x.dead && x.inPlay).length; if (alive===0) { /* last */ } if (alive<=0) S.multi=false; }
+  if (!S.balls.some(x=>x!==b && x.inPlay && !x.dead)){
+    S.ballsLeft-=1;
+    if (S.ballsLeft>0) { spawnBall(LAUNCH.x, LAUNCH.y, 0,0,'launch'); } else S.state='over';
+  }
+}
+
+// ===== 흐름 =====
+function launch(){
+  if (S.state==='over'||S.state==='clear') return;
+  if (S.state==='ready') S.state='play';
+  const b = S.balls.find(x=>x.tag==='launch' && !x.inPlay);
+  if (b){ b.inPlay=true; b.vx=-0.2; b.vy=-(16.2+Math.random()*0.8); b.tag='play'; }
+}
+function tick(){
+  S.t++;
+  if (S.state==='play'){
+    for (let k=0;k<4;k++) stepPhysics();   // 서브스텝 4회: 빠른 공의 벽 관통 방지(반경 6 < 스텝당 이동 8.5)
+    if (S.effActive==='A' && S.t>=S.effUntil) S.effActive=null;
+    if (S.score>=STAGE_GOAL){ S.state='clear'; RUN.stage; onClear(); }
+    if (S.state==='play' && S.ballsLeft<=0) S.state='over';
+  }
+  S.balls.forEach(b=>{ if(!b.inPlay && b.tag==='launch'){} });
+  TARGETS.forEach(t=>{ if(t.hit>0) t.hit--; }); BUMPERS.forEach(b=>{ if(b.flash>0) b.flash--; });
+  for (const p of S.popups) p.t--; S.popups=S.popups.filter(p=>p.t>0);
+  if (S.shake>0) S.shake--;
+  if (S.msgT>0) S.msgT--;
+  if (S.state==='play' && S.chC.armed && S.t>S.chC.deadline){ S.chC.armed=false; logEvent('정밀 사격 준비 시간 초과'); }
+}
+
+function onClear(){
+  RUN.bestScore=Math.max(RUN.bestScore,S.score);
+  showClear();
+}
+
+// ===== 렌더 =====
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+const C = {bg:'#1d1812', wall:'#6b5a46', wallHi:'#9b8466', bumper:'#e06c5a', bumperHi:'#ffd08a', flip:'#f0b050', ball:'#f4f1ea', target:'#7fc97f', lane:'#2b231b', txt:'#e8dcc8'};
+function draw(){
+  g.save();
+  if (S.shake>0) g.translate((Math.random()-.5)*S.shake, (Math.random()-.5)*S.shake);
+  g.fillStyle=C.bg; g.fillRect(-4,-4,W+8,H+8);
+  // 레인
+  g.fillStyle=C.lane; g.fillRect(300,200,60,440);
+  // 벽
+  g.strokeStyle=C.wall; g.lineWidth=3;
+  for (const s of SEGS){ g.beginPath(); g.moveTo(s[0],s[1]); g.lineTo(s[2],s[3]); g.stroke(); }
+  g.strokeStyle=C.wallHi; g.lineWidth=1; for (const s of SEGS){ g.beginPath(); g.moveTo(s[0],s[1]); g.lineTo(s[2],s[3]); g.stroke(); }
+  // 드레인 표시
+  g.fillStyle='#000'; g.fillRect(0,640,W,4);
+  // 범퍼
+  BUMPERS.forEach((bu,i)=>{
+    g.beginPath(); g.arc(bu.x,bu.y,bu.r,0,Math.PI*2);
+    g.fillStyle = bu.flash>0 ? C.bumperHi : C.bumper; g.fill(); g.lineWidth=2; g.strokeStyle='#2a1d15'; g.stroke();
+    if (RUN.equip==='A' && i===S.bumperIdx){ g.beginPath(); g.arc(bu.x,bu.y,bu.r+4,0,Math.PI*2); g.strokeStyle=C.flip; g.lineWidth=2; g.stroke(); }
+  });
+  // 타깃
+  TARGETS.forEach(t=>{ g.fillStyle = t.hit>0 ? '#fff' : C.target; g.fillRect(t.x,t.y,t.w,t.h); g.strokeStyle='#1b140e'; g.strokeRect(t.x,t.y,t.w,t.h); });
+  // 플리퍼
+  FLIP.forEach(f=>{ const [ex,ey]=flipEnd(f); g.strokeStyle=C.flip; g.lineWidth=9; g.lineCap='round'; g.beginPath(); g.moveTo(f.px,f.py); g.lineTo(ex,ey); g.stroke(); g.fillStyle='#2a1d15'; g.beginPath(); g.arc(f.px,f.py,4,0,Math.PI*2); g.fill(); });
+  // 공
+  for (const b of S.balls){ if (b.dead) continue; g.beginPath(); g.arc(b.x,b.y,b.r,0,Math.PI*2); g.fillStyle=C.ball; g.fill(); g.strokeStyle='#3a2f25'; g.lineWidth=1; g.stroke(); }
+  // 쉴드 표시
+  if (S.shield>0){ g.strokeStyle='#7fc97f'; g.lineWidth=2; g.setLineDash([6,4]); g.beginPath(); g.moveTo(0,H-6); g.lineTo(W,H-6); g.stroke(); g.setLineDash([]); }
+  // 팝업
+  g.font='bold 12px system-ui'; g.textAlign='center';
+  for (const p of S.popups){ g.globalAlpha=Math.min(1,p.t/20); g.fillStyle=p.color; g.fillText(p.text,p.x,p.y-(50-p.t)*0.3); }
+  g.globalAlpha=1;
+  // 메시지
+  if (S.msgT>0 && S.state!=='over'){ g.fillStyle='#000a'; g.fillRect(0,300,W,24); g.fillStyle=C.txt; g.font='12px system-ui'; g.fillText(S.msg,W/2,316); }
+  g.restore();
+}
+function updateHud(){
+  const ch = challengeText();
+  const eff = RUN.equip ? EFFECTS[RUN.equip].name : '없음';
+  document.getElementById('hud').innerHTML =
+    '점수 <b>'+S.score+'</b> / '+STAGE_GOAL+' · 공 <b>'+S.ballsLeft+'</b> · 장착 <b>'+eff+'</b> · 재화 <b>'+RUN.coins+'</b><br>'+
+    '<span style="color:var(--mute)">'+ch+'</span>';
+}
+function challengeText(){
+  const e = RUN.equip;
+  if (!e) return '도전 없음 (효과를 아직 장착하지 않음 — 도전은 기록만 됩니다)';
+  if (e==='A') return '삼연타: 범퍼 '+(S.bumperIdx+1)+'번 '+S.chA.hits+'/3'+(S.effActive==='A'?'  · 점수 2배 중':'');
+  if (e==='B') return '교차 타격: 왼→오→왼  현재 '+(S.chB.seq.map(x=>x==='L'?'왼':'오').join('→')||'-');
+  if (e==='C') return '정밀 사격: 오→왼→오 후 타깃 6초  '+(S.chC.armed?'준비 중':'대기')+(S.shield?' · 쉴드 보유':'');
+  return '';
+}
+
+// ===== UI 화면 =====
+const ui=document.getElementById('ui'), box=document.getElementById('uibox');
+function showTitle(){
+  S.state='menu';
+  box.innerHTML = '<div class="card"><h3>핀볼 로그라이크 · Phase 1</h3><div class="metrics">단일 스테이지 프로토타입. 목표 점수 '+STAGE_GOAL+'점을 3개의 공으로 달성하세요.<br>'+
+   '조작: 화면 왼쪽 절반 = 왼쪽 플리퍼, 오른쪽 절반 = 오른쪽 플리퍼(또는 Z / M). 발사: 아래 발사 버튼 또는 스페이스.</div></div>'+
+   '<button id="go">시작</button>';
+  ui.style.display='flex';
+  document.getElementById('go').onclick=()=>{ hide(); startStage(); };
+}
+function showClear(){
+  const cards = Object.values(EFFECTS).map(e=>'<div class="card"><h3>'+e.name+'</h3><span class="tag">'+e.grade+' · 등장 확률 '+e.odds+'%</span><span class="tag">'+e.diff+'</span><div class="metrics">'+e.desc+'</div><button data-pick="'+e.id+'">이 효과 장착</button></div>').join('');
+  box.innerHTML = '<div class="card"><h3>스테이지 클리어</h3><div class="metrics">점수 '+S.score+' · 도전 성공 '+MET.chSuccess+' · 효과 발동 '+MET.effTrig+' · 재화 '+RUN.coins+'</div></div>'+
+    '<div class="metrics">효과는 1개 선택해서 장착합니다. (프로토타입은 3장 모두 표시하며, 확률은 정식 뽑기 기준 표기입니다.)</div>'+cards+
+    '<button class="ghost" id="again">장착 없이 재도전</button>'+
+    '<div class="card"><h3>테스트 기록</h3>'+metricsHtml()+'</div>';
+  ui.style.display='flex';
+  box.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{ RUN.equip=btn.dataset.pick; hide(); startStage(); });
+  document.getElementById('again').onclick=()=>{ hide(); startStage(); };
+}
+function showOver(){
+  box.innerHTML = '<div class="card"><h3>게임 오버</h3><div class="metrics">최종 점수 '+S.score+' / '+STAGE_GOAL+' · 도전 시도 '+MET.chAttempt+' · 성공 '+MET.chSuccess+' · 효과 발동 '+MET.effTrig+'</div></div>'+
+    '<div class="card"><h3>테스트 기록</h3>'+metricsHtml()+'</div><button id="retry">재도전</button>'+
+    '<button class="ghost" id="reset">처음부터</button>';
+  ui.style.display='flex';
+  document.getElementById('retry').onclick=()=>{ hide(); startStage(); };
+  document.getElementById('reset').onclick=()=>{ RUN=newRun(); resetMetrics(); hide(); startStage(); };
+}
+function metricsHtml(){
+  const rate = MET.chAttempt ? Math.round(MET.chSuccess/MET.chAttempt*100) : 0;
+  return '<div class="metrics">도전 시도 '+MET.chAttempt+' · 성공 '+MET.chSuccess+' (성공률 '+rate+'%) · 효과 발동 '+MET.effTrig+'<br>'+
+    MET.log.slice(0,8).map(x=>'· '+x).join('<br>')+'</div>';
+}
+function resetMetrics(){ MET.chAttempt=0; MET.chSuccess=0; MET.effTrig=0; MET.log=[]; }
+function hide(){ ui.style.display='none'; }
+function startStage(){ resetStage(); S.state='ready'; }
+
+// ===== 입력 =====
+const pressed={L:false,R:false};
+function setFlip(side,on){ const f=FLIP.find(x=>x.side===side); if (!f) return; f.target = on ? f.up : f.rest; }
+function pointerSide(e){ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width; return x<0.5?'L':'R'; }
+cv.addEventListener('pointerdown', e=>{ const s=pointerSide(e); pressed[s]=true; setFlip(s,true); if(S.state==='ready') launch(); e.preventDefault(); });
+window.addEventListener('pointerup', e=>{ ['L','R'].forEach(s=>{ if(pressed[s]){ pressed[s]=false; setFlip(s,false);} }); });
+document.getElementById('launch').addEventListener('click', ()=>launch());
+window.addEventListener('keydown', e=>{
+  if (e.code==='Space'){ e.preventDefault(); launch(); }
+  if (e.key==='z'||e.key==='Z'){ setFlip('L',true); }
+  if (e.key==='m'||e.key==='M'){ setFlip('R',true); }
+});
+window.addEventListener('keyup', e=>{
+  if (e.key==='z'||e.key==='Z') setFlip('L',false);
+  if (e.key==='m'||e.key==='M') setFlip('R',false);
+});
+
+// ===== 메인 루프 (고정 60fps) =====
+let acc=0, last=performance.now();
+function frame(now){
+  acc += Math.min(100, now-last); last=now;
+  while (acc>=1000/60){ tick(); acc-=1000/60; }
+  draw(); updateHud();
+  if (S && S.state==='over' && ui.style.display!=='flex') showOver();
+  requestAnimationFrame(frame);
+}
+resetStage();
+showTitle();
+requestAnimationFrame(t=>{ last=t; requestAnimationFrame(frame); });
+window.__pinball = {get S(){return S;}, get MET(){return MET;}, get RUN(){return RUN;}, EFFECTS, STAGE_GOAL, tick, launch, setFlip, startStage, resetMetrics, set equip(v){RUN.equip=v;}, onBumper, onTarget, onFlipperContact, BUMPERS, TARGETS};
+})();
+</script>
+</body>
+</html>
