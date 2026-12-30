@@ -68,7 +68,13 @@
       rewardMode: null,
       victory: null,
       pickedEffects: [],
-      pickedFacilities: []
+      pickedFacilities: [],
+      // v1.5: 왼쪽 아웃레인 구제 지표 · RETURN! 쿨다운 · 플리퍼 반응 계측 로그
+      kickbackStats: { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 },
+      lastReturnAt: null,
+      debugLog: [],
+      flipMon: null,
+      _touch: {}
     };
   }
 
@@ -97,6 +103,11 @@
     run.gameStats = { effectActivations: {}, synergyProcs: {}, effectFires: [] };
     run.world = root.PinballCollision.createStageWorld(info.kind);
     root.PinballEffects.resetForGame(run);
+    run.kickbackStats = { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
+    run.lastReturnAt = null;
+    run.debugLog = [];
+    run._touch = {};
+    run.flipMon = (root.PinballTelemetry && root.PinballTelemetry.newMonitor) ? root.PinballTelemetry.newMonitor() : null;
     run.banners.length = 0;
     run.popups.length = 0;
     run.flashes.length = 0;
@@ -138,6 +149,8 @@
     root.PinballCollision.resolveEvents(run);
     // v1.2 필드 효과 동기화: N03 와이드 플리퍼 길이 · N06 슬로우 필드 시간 배율 (매 스텝)
     if (root.PinballCollision.syncFieldEffects) root.PinballCollision.syncFieldEffects(run);
+    // v1.5 플리퍼 반응 계측 (급격한 하강 · 범퍼 직후 이젝트 → 플리퍼 반응/구출 추적)
+    if (root.PinballTelemetry && root.PinballTelemetry.onStep) root.PinballTelemetry.onStep(run);
     if (!primaryAlive(run) && run.ballsLeft > 0 && run.time >= run.respawnAt) {
       spawnPrimary(run);
     }
@@ -253,6 +266,181 @@
   function newRun(seed) {
     return createRun(seed);
   }
+
+  /* ==========================================================================
+   * v1.5 PinballTelemetry — 플리퍼 반응 구간 로컬 디버그 이벤트 로그 (DOM 비의존)
+   * --------------------------------------------------------------------------
+   *  · 터치(pointerdown) side · seqBefore→seqAfter(그 side 플리퍼 시퀀스) · 충돌 flipper side ·
+   *    active · 터치→충돌 지연(ms)
+   *  · 공이 위에서 급격히 떨어질 때(vy>420, y 600~700) 플리퍼 반응 여부
+   *  · 범퍼 직후 플리퍼 앞에 튕겨 나왔을 때(0.9s 안에 y 620~705) 구출 여부
+   *  ※ run.debugLog 최대 300개 링 버퍼 (메모리만 — 저장 없음)
+   * ======================================================================== */
+  var Tele = (function () {
+    function nowMs() {
+      return (root.performance && root.performance.now) ? root.performance.now() : Date.now();
+    }
+    function newMonitor() {
+      return { rapidFall: {}, bumperEject: {}, lastBumper: null };
+    }
+    function r3(v) { return Math.round(v * 1000) / 1000; }
+    function log(run, e) {
+      if (!run.debugLog) run.debugLog = [];
+      run.debugLog.push(e);
+      if (run.debugLog.length > 300) run.debugLog.splice(0, run.debugLog.length - 300);
+    }
+    function touch(run, side, seqBefore, seqAfter, seqs) {
+      var ms = nowMs();
+      if (!run._touch) run._touch = {};
+      run._touch[side] = { ms: ms, side: side, seqBefore: seqBefore, seqAfter: seqAfter, t: run.time };
+      log(run, {
+        type: 'touch', side: side, seqBefore: seqBefore, seqAfter: seqAfter,
+        seqL: seqs ? seqs.L : null, seqR: seqs ? seqs.R : null,
+        t: r3(run.time), ms: Math.round(ms * 10) / 10
+      });
+    }
+    function onFlipperHit(run, ev) {
+      var ms = nowMs();
+      var lt = run._touch && run._touch[ev.side];
+      var otherSide = ev.side === 'L' ? 'R' : 'L';
+      var ot = run._touch && run._touch[otherSide];
+      // 같은 side 터치가 없으면 최근(400ms) 반대쪽 터치를 후보로 기록 — 좌우 매칭 불일치 확인용
+      //   (플리퍼가 실제 작동한 active 충돌에만 적용 — 정지 플리퍼에 공이 스친 것은 매칭 대상 아님)
+      var mismatchTouch = (!lt && ev.active && ot && ms - ot.ms < 400) ? ot : null;
+      var used = lt || mismatchTouch;
+      log(run, {
+        type: 'flipperHit', flipperSide: ev.side, touchSide: used ? used.side : null,
+        match: used ? (used.side === ev.side) : null,
+        active: !!ev.active, up: !!ev.up, rising: !!ev.rising,
+        seqBefore: used ? used.seqBefore : null, seqAfter: used ? used.seqAfter : null,
+        flipperSeq: ev.flipperSeq || 0,
+        latencyMs: (used && (ms - used.ms) <= 600) ? Math.max(0, Math.round((ms - used.ms) * 10) / 10) : null,
+        ballId: ev.ballId, inSpeed: ev.inSpeed != null ? Math.round(ev.inSpeed) : null,
+        y: Math.round(ev.y), t: r3(run.time)
+      });
+      if (run.flipMon && ev.ballId != null) {
+        var be = run.flipMon.bumperEject[ev.ballId];
+        if (be && ev.active) be.flipperHit = true;
+        var rf = run.flipMon.rapidFall[ev.ballId];
+        if (rf && ev.active && !rf.reacted) { rf.reacted = true; rf.reactT = run.time; }
+      }
+    }
+    function noteBumperHit(run, info) {
+      if (!run.flipMon || info.virtual) return;
+      run.flipMon.lastBumper = { t: run.time, ms: nowMs() };
+      if (info.ballId != null) {
+        run.flipMon.bumperEject[info.ballId] = { t: run.time, ms: nowMs(), state: 'wait', flipperHit: false, reachedUpper: false };
+      }
+    }
+    function finishRapid(run, id, rf) {
+      log(run, {
+        type: 'rapidFallEnd', ballId: id, side: rf.side, reacted: rf.reacted,
+        outcome: rf.reachedUpper ? 'saved' : 'drain', t: r3(run.time)
+      });
+    }
+    function finishEject(run, id, be) {
+      var saved = !!be.reachedUpper;
+      log(run, {
+        type: 'bumperEjectEnd', ballId: id, side: be.side || null, inZone: be.state === 'zone',
+        flipperHit: be.flipperHit, saved: saved, outcome: saved ? 'saved' : 'drain', t: r3(run.time)
+      });
+    }
+    function onStep(run) {
+      var m = run.flipMon, w = run.world;
+      if (!m || !w) return;
+      var t = run.time, ms = nowMs(), balls = w.balls, i, id;
+      // 터치(pointerdown) → 플리퍼가 실제로 움직이기 시작한 순간까지의 작동 지연(ms)
+      if (run._touch && w.flippers) {
+        for (var si = 0; si < w.flippers.length; si++) {
+          var fl = w.flippers[si];
+          var lt = run._touch[fl.side];
+          if (lt && !lt.actLogged && fl.up && fl.angle !== fl.rest) {
+            lt.actLogged = true;
+            log(run, { type: 'flipperAct', side: fl.side, touchSide: lt.side, latencyMs: Math.max(0, Math.round((ms - lt.ms) * 10) / 10), t: r3(t) });
+          }
+        }
+      }
+      var alive = {};
+      for (i = 0; i < balls.length; i++) {
+        var b = balls[i];
+        alive[b.id] = true;
+        var side = b.x < 179 ? 'L' : 'R';
+        var f = side === 'L' ? w.flippers[0] : w.flippers[1];
+        // (1) 위에서 급격히 떨어질 때 플리퍼 반응 여부
+        var rf = m.rapidFall[b.id];
+        if (!rf && b.vy > 420 && b.y >= 600 && b.y <= 700) {
+          rf = m.rapidFall[b.id] = { t: t, ms: ms, side: side, reacted: !!f.up, reactT: 0, reachedUpper: false };
+          log(run, { type: 'rapidFall', ballId: b.id, side: side, vy: Math.round(b.vy), y: Math.round(b.y), reacted: !!f.up, t: r3(t) });
+        }
+        if (rf) {
+          if (!rf.reacted && f.up) {
+            rf.reacted = true; rf.reactT = t;
+            log(run, { type: 'rapidFallReact', ballId: b.id, side: side, lagMs: Math.round((ms - rf.ms) * 10) / 10, t: r3(t) });
+          }
+          if (b.y < 420) rf.reachedUpper = true;
+          if (rf.reachedUpper || t - rf.t > 2.2) { finishRapid(run, b.id, rf); delete m.rapidFall[b.id]; }
+        }
+        // (2) 범퍼 직후 플리퍼 앞으로 튕겨 나왔을 때 구출 여부
+        var be = m.bumperEject[b.id];
+        if (be) {
+          if (be.state === 'zone' && b.y < 420) be.reachedUpper = true;
+          if (be.state === 'wait' && t - be.t <= 1.5 && b.vy > 0 && b.y >= 620 && b.y <= 705) {
+            be.state = 'zone'; be.side = side;
+            log(run, { type: 'bumperEject', ballId: b.id, side: side, y: Math.round(b.y), t: r3(t) });
+          }
+          if (be.reachedUpper || t - be.t > 3.0) { if (be.state === 'zone') finishEject(run, b.id, be); delete m.bumperEject[b.id]; }
+        }
+      }
+      for (id in m.rapidFall) { if (!alive[id]) { finishRapid(run, id, m.rapidFall[id]); delete m.rapidFall[id]; } }
+      for (id in m.bumperEject) { if (!alive[id]) { if (m.bumperEject[id].state === 'zone') finishEject(run, id, m.bumperEject[id]); delete m.bumperEject[id]; } }
+    }
+    function pct(arr, p) {
+      if (!arr.length) return null;
+      var s = arr.slice().sort(function (a, b) { return a - b; });
+      var k = Math.min(s.length - 1, Math.max(0, Math.ceil(s.length * p) - 1));
+      return s[k];
+    }
+    function stats(run) {
+      var L = run.debugLog || [];
+      var s = {
+        touches: 0, flipperHits: 0, activeHits: 0, sideMismatch: 0, noTouchHits: 0, latencies: [], actLatencies: [],
+        rapidFall: 0, rapidReacted: 0, rapidSaved: 0, rapidDrain: 0,
+        bumperEject: 0, bumperEjectSaved: 0, bumperEjectDrain: 0, bumperEjectFlipperHit: 0, logLen: L.length,
+        recent: L.slice(-12)
+      };
+      for (var i = 0; i < L.length; i++) {
+        var e = L[i];
+        if (e.type === 'touch') s.touches++;
+        else if (e.type === 'flipperAct') { if (e.latencyMs != null) s.actLatencies.push(e.latencyMs); }
+        else if (e.type === 'flipperHit') {
+          s.flipperHits++;
+          if (e.active) s.activeHits++;
+          if (e.touchSide && e.match === false) s.sideMismatch++;
+          if (e.touchSide == null) s.noTouchHits++;
+          if (e.latencyMs != null) s.latencies.push(e.latencyMs);
+        } else if (e.type === 'rapidFall') s.rapidFall++;
+        else if (e.type === 'rapidFallEnd') { if (e.reacted) s.rapidReacted++; if (e.outcome === 'saved') s.rapidSaved++; else s.rapidDrain++; }
+        else if (e.type === 'bumperEject') s.bumperEject++;
+        else if (e.type === 'bumperEjectEnd') { if (e.saved) s.bumperEjectSaved++; else s.bumperEjectDrain++; if (e.flipperHit) s.bumperEjectFlipperHit++; }
+      }
+      var lat = s.latencies.slice().sort(function (a, b) { return a - b; });
+      s.latencyN = lat.length;
+      s.latencyAvg = lat.length ? Math.round(lat.reduce(function (a, b) { return a + b; }, 0) / lat.length * 10) / 10 : null;
+      s.latencyP50 = pct(lat, 0.5);
+      s.latencyP95 = pct(lat, 0.95);
+      s.latencyMax = lat.length ? lat[lat.length - 1] : null;
+      delete s.latencies;
+      var al = s.actLatencies.slice().sort(function (a, b) { return a - b; });
+      s.actN = al.length;
+      s.actAvg = al.length ? Math.round(al.reduce(function (a, b) { return a + b; }, 0) / al.length * 1000) / 1000 : null;
+      s.actMax = al.length ? al[al.length - 1] : null;
+      delete s.actLatencies;
+      return s;
+    }
+    return { newMonitor: newMonitor, touch: touch, onFlipperHit: onFlipperHit, noteBumperHit: noteBumperHit, onStep: onStep, stats: stats, log: log };
+  })();
+
+  root.PinballTelemetry = Tele;
 
   root.PinballGame = {
     STAGES: STAGES,

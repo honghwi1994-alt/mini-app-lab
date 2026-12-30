@@ -452,8 +452,11 @@ function flipperHit(run, side) {
       pass: ratio > 1.12 && ratio < 1.28 };
   })();
   // 센서: 드레인 위험 구역 진입/이탈
+  //   v1.5 의도 변경: 왼쪽 아웃레인에 1회성 구제 장치가 생겨 왼쪽 아웃레인 낙하가 드레인되지 않는다.
+  //   이 검사는 드레인 위험 센서(745~790) 자체의 진입/이탈만 보므로 구제 장치를 소모 상태로 두고 잰다.
   (function () {
     const w = C.createStageWorld('normal');
+    w.table.kickback.charged = false;   // v1.5: 센서 검사용 — 구제 장치 비활성
     P.spawnBall(w, 27, 580, 0, 300);   // v1.3: 아웃레인 통로(중심 27)로 낙하 → 위험 센서(745~790) 진입
     let enter = 0, exit = 0;
     for (let i = 0; i < 40; i++) { P.step(w, P.DT); for (const e of w.events) { if (e.type === 'sensor' && e.kind === 'drainDanger') { if (e.phase === 'enter') enter++; else exit++; } } w.events.length = 0; }

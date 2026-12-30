@@ -288,3 +288,29 @@
 5. 390×844 화면과 Pickle iOS WKWebView 실기에서 한눈에 인지되는지 확인.
 
 **완료 판정은 코드 테스트 통과만으로 하지 않는다.** 플레이 중 공을 추적하는 상태에서 목표 안내를 바로 알아볼 수 있는지 실기 사용성 검수를 통과해야 한다.
+
+
+## 11. v1.5 구현 완료 (2026-12-30) — 10종 통합 패치 (구제 장치 · NEXT OBJECTIVE/TARGET LOCK · 하단 제거 · 판 최대화 · 계측기 · 포커스 · 잭팟)
+
+상세: [구현·검증 리포트](../../reviews/pinball-roguelike-v1-5-report.md) · 직전 커밋 `d24b2c2`(명세) · §10의 NEXT OBJECTIVE + TARGET LOCK 명세를 구현으로 대체(빨간 점 폐기).
+
+### 항목별 구현 결과
+1. **왼쪽 아웃레인 1회성 물리 구제** — `table.kickback {side:'L', cx:28, triggerY:742, xMax:42}` · `createStageWorld({kickback:true})` 스테이지 시작 자동 충전 · 발동 시 공을 인레인 입구(64,596)로 `vx170, vy−1150` 복귀 발사(아웃레인 채널 위 슬링샷 때문에 수직 상승은 y≈439에서 되돌아옴) · `SAVE!` 팝업/배너/효과음 `kickback`/파티클/스트릭 · 소등(어두운 회색) · 다음 스테이지 재충전 · 오른쪽은 항상 Drain. 봇 100스테이지(300공) OFF→ON: 평균 스테이지 생존 26.31→28.61s(+8.7%) · 아웃레인 진입 100→121 · 구제 70(0.70/스테이지) · 구제 후 재드레인 92.9% · 플리퍼 구출률 33.6% 동일 · 넛지/겹침 0.
+2. **인레인 `RETURN!`** — inlaneL/inlaneR 센서 enter(vy>0) → 작은 팝업 0.55s + 짧은 링 + 효과음 `return`, 1.2초 쿨다운, 좌우 대칭.
+3. **플리퍼 반응 계측** — `PinballTelemetry`(run.debugLog 300링): `touch`(side·seqBefore→seqAfter) · `flipperAct` · `flipperHit`(flipperSide·touchSide·match·active·seq·latencyMs) · `rapidFall*` · `bumperEject*`. 실브라우저: 터치→작동 14.6~15.1ms(1프레임)·터치→충돌 p50 48.3ms·p95 81.5ms·side 불일치 0. 봇 24게임: rapidFall 278(반응 93.2%·구출 67.3%) · bumperEject 85(플리퍼 작동 95.3%·구출 74.1%). 물리 속도 무변경.
+4. **NEXT OBJECTIVE + TARGET LOCK** — `E.getObjective(run)` 단일 상태(캐시 `objRev·time·stageKind`)를 상단 `#nextObj` 한 줄(22px)과 renderer TARGET LOCK 이 공동 구독 · 빨간 점 `drawNextDot` 삭제 · strong 2중 링+셰브론+번호/진행 배지(최소 2.4~2.8 CSS px, 펄스 1.0s) · secondary 앰버 단일 링 · 플리퍼 완료(초록+✓)/다음(노랑)/대기(회색) · 6유형 + CLEAR 0.6s(테두리 섬광·적중 체크 0.34s) · 정예/보스/일반전 목표 · 내부 ID 미노출(ACTIVE CHALLENGE `chId` 숨김).
+5. **위치 유지** — 슬링샷 (26,404)-(72,452)/(332,404)-(286,452) · 타깃3 (179,462) · 중앙 갭 32.39/25.32px 무변경.
+6. **초소형 ms 계측기** — `SHOW_PERF_HUD = true` · `P/R/U/M FPS dpr`(예 `P0.0 R0.3 U0.0 M17 61fps d1.5`) · 250ms 간격(1.05s에 3회 쓰기) · M>20 노랑 >33 빨강 · pointer-events none · 우상단 stage.
+7. **보상 카드 기본 포커스 제거** — `rewardFocus −1`(`.kbdFocus 0`, `▶` 없음) · 방향키 ←→↑↓ 시에만 활성 · 숫자키 1·2·3 유지.
+8. **잭팟 릴레이(R21)** — 다른 타깃 스침 무시(진행·타이머 유지) · 창 8→12초(`R21_WINDOW`, `WINDOWS.R21`, 설명 문구 동기화).
+9. **하단 버튼 줄 제거 + 레인 직접 발사** — `#controls`/`#btnPlunger` 삭제 · 레인 공 대기 중에만 우측 레인 영역(x≥330,y≥610) 길게 누르면 스프링 게이지 충전·떼면 발사 · 공 위 `길게 눌러 발사` 힌트 · 공 없으면 같은 자리도 오른쪽 플리퍼 · PC Space 차지샷 유지 · `pointerleave` 캡처 가드 버그 수정.
+10. **판 최대화** — `VIEW_CROP(14..386,34..800)` + `#chCard` 52px 슬림 · hud 123px · stage 666.5px · **scale 0.7056→0.8701(+23.3%)** · 테이블 폭 282.2→323.7px(+14.7%) · 면적(scale²) +52.1% · 겹침 0·가로 넘침 0.
+
+### 테스트 결과 (실행 완료)
+- `test_v15.js` **59 / 0** (신규) · `test_v14.js` 20/0 · `test_v13.js` 75/0 · `test_v12_effects.js` 104/0 · `regression_stage1` 59/0 · `regression_v11logic` 54/0 · `regression_3game` 58/0(의도 변경 1: 센서 검사는 구제 장치 비활성 상태로) — 합계 **429 / 0**
+- Playwright `pw_v15.py` 390×844: 콘솔/페이지 에러 0 · 레이아웃 겹침 0 · 가로 넘침 0 · 스크린샷 `tmp/pinball-v1.5/` (`01-full-maximized.png`, `02-left-kickback-charged.png`, `03-left-kickback-save-spent.png`, `04-target-lock-seq.png`, `05-reward-clean.png`)
+
+### 미해결 / 후속
+- iOS 실기 WKWebView 체감 프레임·터치·가독성 미검증 (TARGET LOCK 2~3px 외곽선·배지 10.5px·발사 힌트 10.5px 실기 확인 필요).
+- 봇 시뮬 수치는 봇 플리퍼 정책 기준 · 헤드리스 터치 지연은 마우스 이벤트 기준.
+- NEXT OBJECTIVE 최소 노출 1.0s 히스테리시스의 실플레이 체감은 실기 확인 필요.

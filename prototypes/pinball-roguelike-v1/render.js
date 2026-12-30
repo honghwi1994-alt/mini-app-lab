@@ -14,6 +14,9 @@
 
   var P = root.PinballPhysics;
   var W = P.WORLD_W, H = P.WORLD_H;
+  /* v1.5 판 최대화: 월드 400×800 의 빈 여백을 잘라 실제 테이블 외벽(14~386)과 상단 아치 위 여백(34)만 보여준다.
+   *  → 같은 화면에서 scale 이 0.7056 → ~0.87 대로 커진다 (좌우 x=0..14 / 386..400 빈 띠 컷팅). */
+  var VIEW_CROP = { x0: 14, y0: 34, x1: 386, y1: 800 };
 
   function create(canvas, stageEl) {
     var ctx = canvas.getContext('2d');
@@ -59,6 +62,9 @@
       slowFlash: 0,
       comboMilestone: 0,
       comboMilestoneTimer: 0,
+      objChecks: [],
+      clearFlash: 0,
+      kickStreak: null,
       popups: [],
       rings: [],
       gradBg: null, gradDrain: null,
@@ -78,9 +84,12 @@
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       lastFont = '';                       // 캔버스 크기 변경은 ctx 상태를 초기화한다
-      var pad = 2;
-      var scale = Math.min((w - pad * 2) / W, (h - pad * 2) / H);
-      R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: (w - W * scale) / 2, oy: (h - H * scale) / 2 };
+      var crop = VIEW_CROP;
+      var cw = crop.x1 - crop.x0, ch = crop.y1 - crop.y0;
+      var scale = Math.min(w / cw, h / ch);
+      var ox = (w - cw * scale) / 2 - crop.x0 * scale;
+      var oy = (h - ch * scale) / 2 - crop.y0 * scale;
+      R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: ox, oy: oy, crop: crop };
       bgW = -1; bgH = -1; bgDpr = -1;                    // v1.4: 리사이즈 → 정적 레이어 다음 프레임 1회 재구축
     };
 
@@ -247,6 +256,31 @@
               R.ring(t.x, t.y, 46, '#fde047', 0.35);
             }
             break;
+          case 'kickbackSave':
+            // v1.5 왼쪽 아웃레인 1회성 구제: 장치에서 인레인 입구로 튕겨 나가는 강한 연출 + SAVE!
+            R.saveFlash = 0.7;
+            R.saveColor = '#6ee7b7';
+            R.kickStreak = { fromX: f.fromX != null ? f.fromX : 28, fromY: f.fromY != null ? f.fromY : 748, toX: f.toX != null ? f.toX : 64, toY: f.toY != null ? f.toY : 596, life: 0.36, max: 0.36 };
+            R.ring(f.fromX != null ? f.fromX : 28, f.fromY != null ? f.fromY : 752, 92, '#6ee7b7', 0.5);
+            R.ring(f.fromX != null ? f.fromX : 28, f.fromY != null ? f.fromY : 752, 54, '#a7f3d0', 0.4);
+            R.burst(f.fromX != null ? f.fromX : 28, f.fromY != null ? f.fromY : 748, 22, ['#6ee7b7', '#a7f3d0', '#ffffff', '#bae6fd'], 120, 420, 0.65);
+            R.ring(f.toX != null ? f.toX : 64, f.toY != null ? f.toY : 596, 46, '#fde047', 0.4);
+            R.burst(f.toX != null ? f.toX : 64, f.toY != null ? f.toY : 596, 14, ['#fde047', '#fef9c3', '#ffffff'], 90, 300, 0.5);
+            R.popups.push({ kind: 'save', x: 92, y: 692, text: 'SAVE!', sub: '왼쪽 아웃레인 구제', color: '#6ee7b7', age: 0, life: 1.05 });
+            break;
+          case 'inlaneReturn':
+            // v1.5 인레인 갈림길 생존 피드백 RETURN! — 작고 짧게
+            R.ring(f.x, f.y, 26, '#6ee7b7', 0.26);
+            R.popups.push({ kind: 'return', x: f.side === 'L' ? f.x + 16 : f.x - 16, y: f.y - 14, text: 'RETURN!', color: '#a7f3d0', age: 0, life: 0.55 });
+            break;
+          case 'objectiveHit':
+            // v1.5 TARGET LOCK 진행 피드백: 적중 순간 짧은 체크 플래시 + 즉시 진행도 갱신
+            if (f.x != null) R.objChecks.push({ x: f.x, y: f.y, age: 0, life: 0.34, color: '#fef08a' });
+            break;
+          case 'objectiveClear':
+            // v1.5 도전 완수: 짧은 CLEAR/READY (0.6s) — EFFECT ACTIVATED 배너와 분리
+            R.clearFlash = 0.6;
+            break;
           default: break;
         }
       }
@@ -351,6 +385,12 @@
       R.saveFlash = Math.max(0, R.saveFlash - dt);
       R.wideFlash = Math.max(0, R.wideFlash - dt);
       R.slowFlash = Math.max(0, R.slowFlash - dt);
+      R.clearFlash = Math.max(0, R.clearFlash - dt);
+      if (R.kickStreak) { R.kickStreak.life -= dt; if (R.kickStreak.life <= 0) R.kickStreak = null; }
+      for (var oi = R.objChecks.length - 1; oi >= 0; oi--) {
+        R.objChecks[oi].age += dt;
+        if (R.objChecks[oi].age > R.objChecks[oi].life) R.objChecks.splice(oi, 1);
+      }
 
       // 파티클
       for (var p = R.particles.length - 1; p >= 0; p--) {
@@ -400,22 +440,246 @@
       R.bossFlash = 0; R.bossShake = 0; R.effectFlash = 0;
       R.safetyFlash = 0; R.saveFlash = 0; R.wideFlash = 0; R.slowFlash = 0;
       R.comboMilestone = 0; R.comboMilestoneTimer = 0;
+      R.objChecks.length = 0; R.clearFlash = 0; R.kickStreak = null;
     };
 
-    /* v1.1 다음 목표 오브젝트 바로 아래 작은 빨간 점(•) — 시설 강화 외형·장갑 방패와 언어 분리 */
-    function drawNextDot(x, y, time) {
-      var pl = 0.65 + 0.35 * Math.sin(time * 7.5);
+    /* ---- v1.5 공통 헬퍼 (둥근 사각형 · 체크 표시) ------------------------- */
+    function rrPath(x, y, w, h, r) {
+      var rad = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
-      ctx.arc(x, y, 5.2, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(248,113,113,' + (0.14 + 0.14 * pl).toFixed(3) + ')';
-      ctx.fill();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.arc(x + w - rad, y + rad, rad, -Math.PI / 2, 0);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.arc(x + w - rad, y + h - rad, rad, 0, Math.PI / 2);
+      ctx.lineTo(x + rad, y + h);
+      ctx.arc(x + rad, y + h - rad, rad, Math.PI / 2, Math.PI);
+      ctx.lineTo(x, y + rad);
+      ctx.arc(x + rad, y + rad, rad, Math.PI, Math.PI * 1.5);
+      ctx.closePath();
+    }
+
+    function drawCheckMark(cx, cy, size, color, keyW) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.arc(x, y, 3 + 0.35 * pl, 0, Math.PI * 2);
-      ctx.fillStyle = '#ef4444';
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(254,202,202,0.9)';
+      ctx.moveTo(cx - size * 0.55, cy + size * 0.05);
+      ctx.lineTo(cx - size * 0.12, cy + size * 0.46);
+      ctx.lineTo(cx + size * 0.62, cy - size * 0.48);
+      ctx.lineWidth = (keyW || 4.2) / (R.view.scale || 1);
+      ctx.strokeStyle = 'rgba(4,8,16,0.9)';
       ctx.stroke();
+      ctx.lineWidth = 2.3 / (R.view.scale || 1);
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+
+    /* ---- v1.5 TARGET LOCK: 2중 외곽 링 + 방향 화살표/셰브론 + 번호/진행 배지 ---- *
+     *  · 점선·윤곽선 텍스트 금지 (v1.4 최적화 원칙 유지) — 실선 링과 fillText 만 사용
+     *  · 외곽선 최소 2~3 CSS px: 모든 두께를 1/scale 로 보정
+     *  · 0.8~1.2s 느린 펄스 (1.0s 주기) — 빠른 점멸 없음                     */
+    var LOCK_PULSE_PERIOD = 1.0;
+    function lockPulse(time) {
+      return 0.5 + 0.5 * Math.sin(time * Math.PI * 2 / LOCK_PULSE_PERIOD);
+    }
+
+    function drawLockBadge(cx, cy, text, pulse) {
+      var s = R.view.scale || 1;
+      var fpx = 10.5 / s;                      // CSS 10.5px 고정
+      setFont('900 ' + fpx.toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
+      var tw = ctx.measureText(text).width;
+      var bw = Math.max(14 / s, tw + 7 / s), bh = 13.5 / s;
+      var bx = cx - bw / 2, by = cy - bh / 2;
+      rrPath(bx - 1.4 / s, by - 1.4 / s, bw + 2.8 / s, bh + 2.8 / s, bh);
+      ctx.fillStyle = 'rgba(4,8,16,0.92)'; ctx.fill();
+      rrPath(bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = pulse > 0.5 ? '#fde047' : '#facc15'; ctx.fill();
+      ctx.fillStyle = '#1c1300';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.4 / s);
+    }
+
+    function drawLockChevron(cx, cy, time, color, ringR) {
+      var s = R.view.scale || 1;
+      var bob = 1.6 * Math.sin(time * Math.PI * 2 / LOCK_PULSE_PERIOD);
+      var ay = cy - ringR - 9 / s + bob;
+      var cw2 = 5.6 / s, ch2 = 5 / s;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - cw2, ay - ch2); ctx.lineTo(cx, ay); ctx.lineTo(cx + cw2, ay - ch2);
+      ctx.lineWidth = 4.8 / s; ctx.strokeStyle = 'rgba(4,8,16,0.92)'; ctx.stroke();
+      ctx.lineWidth = 2.5 / s; ctx.strokeStyle = color; ctx.stroke();
+    }
+
+    function drawLockRing(cx, cy, r, tgt, time) {
+      var s = R.view.scale || 1;
+      var pul = lockPulse(time);
+      if (tgt.mode === 'strong') {
+        var rr = r + 11 + 1.1 * pul;
+        // 부드러운 글로우 (가산 느낌의 반투명 원)
+        ctx.beginPath(); ctx.arc(cx, cy, rr + 4.5 / s, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(253,224,71,' + (0.09 + 0.07 * pul).toFixed(3) + ')';
+        ctx.fill();
+        // 2중 외곽 링: 짙은 키라인 → 밝은 노랑 본체 → 흰 안쪽 링
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.lineWidth = 5.4 / s; ctx.strokeStyle = 'rgba(4,8,16,0.9)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.lineWidth = 2.8 / s; ctx.strokeStyle = pul > 0.5 ? '#fef08a' : '#fde047'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, rr - 4.4 / s, 0, Math.PI * 2);
+        ctx.lineWidth = 1.7 / s; ctx.strokeStyle = 'rgba(255,255,255,' + (0.72 + 0.24 * pul).toFixed(3) + ')'; ctx.stroke();
+        drawLockChevron(cx, cy, time, '#fde047', rr);
+        // 번호/진행 배지 (링 오른쪽 위)
+        var badge = tgt.badge || (tgt.num != null ? String(tgt.num) : null);
+        if (badge) drawLockBadge(cx + rr * 0.78, cy - rr * 0.78, badge, pul);
+      } else {
+        // 복수 유효 대상: 남은 유효 대상 모두 동일한 보조 링 (단일 링 + 짙은 키라인, 화살표 없음)
+        var rr2 = r + 8 + 0.7 * pul;
+        ctx.beginPath(); ctx.arc(cx, cy, rr2, 0, Math.PI * 2);
+        ctx.lineWidth = 4.4 / s; ctx.strokeStyle = 'rgba(4,8,16,0.86)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, rr2, 0, Math.PI * 2);
+        ctx.lineWidth = 2.4 / s; ctx.strokeStyle = 'rgba(253,224,71,' + (0.76 + 0.22 * pul).toFixed(3) + ')'; ctx.stroke();
+        if (tgt.badge) drawLockBadge(cx + rr2 * 0.78, cy - rr2 * 0.78, tgt.badge, pul);
+      }
+    }
+
+    /* 플리퍼 TARGET LOCK: 완료(차분한 초록+✓) vs 다음 차례(선명한 노랑 테두리) vs 대기(어두운 회색) */
+    function drawFlipperLock(run, fl) {
+      if (!fl || !fl.pattern || !fl.states) return;
+      var s = R.view.scale || 1;
+      var bySide = {};
+      for (var i = 0; i < fl.pattern.length; i++) {
+        var sd = fl.pattern[i], val = fl.states[i];
+        if (bySide[sd] == null) bySide[sd] = val;
+        else if (val === 'next') bySide[sd] = 'next';
+        else if (val === 'done' && bySide[sd] === 'wait') bySide[sd] = 'done';
+      }
+      var pul = lockPulse(run.time);
+      for (var side in bySide) {
+        if (!Object.prototype.hasOwnProperty.call(bySide, side)) continue;
+        var f = run.world.flippers[side === 'L' ? 0 : 1];
+        if (!f) continue;
+        var mx = f.px + Math.cos(f.angle) * f.len * 0.55;
+        var my = f.py + Math.sin(f.angle) * f.len * 0.55;
+        var rad = Math.max(15, 15 / s);
+        var state = bySide[side];
+        if (state === 'next') {
+          ctx.beginPath(); ctx.arc(mx, my, rad + 1.2 * pul, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(253,224,71,' + (0.10 + 0.08 * pul).toFixed(3) + ')'; ctx.fill();
+          ctx.beginPath(); ctx.arc(mx, my, rad + 1.2 * pul, 0, Math.PI * 2);
+          ctx.lineWidth = 5.2 / s; ctx.strokeStyle = 'rgba(4,8,16,0.9)'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(mx, my, rad + 1.2 * pul, 0, Math.PI * 2);
+          ctx.lineWidth = 2.8 / s; ctx.strokeStyle = pul > 0.5 ? '#fef08a' : '#fde047'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(mx, my, rad - 4 / s, 0, Math.PI * 2);
+          ctx.lineWidth = 1.6 / s; ctx.strokeStyle = 'rgba(255,255,255,0.86)'; ctx.stroke();
+          drawLockChevron(mx, my, run.time, '#fde047', rad);
+        } else if (state === 'done') {
+          ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2);
+          ctx.lineWidth = 4.4 / s; ctx.strokeStyle = 'rgba(4,8,16,0.85)'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2);
+          ctx.lineWidth = 2.4 / s; ctx.strokeStyle = 'rgba(52,211,153,0.95)'; ctx.stroke();
+          drawCheckMark(mx, my, 9 / s, '#6ee7b7', 4.0);
+        } else {
+          ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2);
+          ctx.lineWidth = 2.2 / s; ctx.strokeStyle = 'rgba(71,85,105,0.9)'; ctx.stroke();
+        }
+      }
+    }
+
+    function drawTargetLocks(run, obj) {
+      if (!obj || !run.world) return;
+      var w = run.world, i;
+      if (obj.targets && obj.targets.bumpers) {
+        var bs = w.table.bumpers || [];
+        for (i = 0; i < bs.length; i++) {
+          var bT = obj.targets.bumpers[i];
+          if (bT) drawLockRing(bs[i].x, bs[i].y, bs[i].r, bT, run.time);
+        }
+      }
+      if (obj.targets && obj.targets.targets) {
+        var ts = w.table.targets || [];
+        for (i = 0; i < ts.length; i++) {
+          var tT = obj.targets.targets[i];
+          if (tT) drawLockRing(ts[i].x, ts[i].y, ts[i].r, tT, run.time);
+        }
+      }
+      if (obj.flipper) drawFlipperLock(run, obj.flipper);
+    }
+
+    /* ---- v1.5 왼쪽 아웃레인 1회성 구제 장치 (충전 = 초록/민트 불빛 · 소모 = 어두운 회색) ---- */
+    function drawKickbackDevice(run) {
+      var w = run.world, kb = w && w.table.kickback;
+      if (!kb) return;
+      var on = !!kb.charged;
+      var cx = kb.cx, cy = 751;
+      var pul = 0.5 + 0.5 * Math.sin(run.time * 4.2);
+      if (on) {
+        // 불빛 켜짐: 초록/민트 글로우 코어
+        ctx.beginPath(); ctx.arc(cx, cy - 3, 15 + 2.4 * pul, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(52,211,153,' + (0.20 + 0.14 * pul).toFixed(3) + ')';
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy - 3, 9 + 1.2 * pul, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(110,231,183,' + (0.26 + 0.16 * pul).toFixed(3) + ')';
+        ctx.fill();
+      }
+      // 하우징 판 (아웃레인 채널 바닥)
+      ctx.fillStyle = on ? '#082018' : '#0d1520';
+      ctx.fillRect(17, 744, 23, 16);
+      ctx.lineWidth = 1.6; ctx.strokeStyle = on ? '#6ee7b7' : '#475569';
+      ctx.strokeRect(17, 744, 23, 16);
+      // 스프링 코일 3겹
+      ctx.strokeStyle = on ? '#a7f3d0' : '#334155'; ctx.lineWidth = 1.3;
+      for (var i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(19.5, 748.5 + i * 3.4); ctx.lineTo(37.5, 748.5 + i * 3.4); ctx.stroke();
+      }
+      // 코어
+      ctx.beginPath(); ctx.arc(cx, 751, 5.6, 0, Math.PI * 2);
+      ctx.fillStyle = on ? (pul > 0.5 ? '#6ee7b7' : '#34d399') : '#1e293b';
+      ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = on ? '#ecfdf5' : '#475569'; ctx.stroke();
+      if (on) {
+        ctx.fillStyle = '#04111f';
+        setFont('900 6.5px Pretendard, -apple-system, sans-serif');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('▲', cx, 751.4);
+      }
+    }
+
+    /* ---- v1.5 발사 레인 직접 발사: 공 위 '길게 눌러 발사' 힌트 + 스프링 게이지 ---- */
+    function drawLaneLaunch(run, opts) {
+      var w = run.world;
+      if (!w) return;
+      var ball = P.getLaneBall ? P.getLaneBall(w) : null;
+      if (!ball) return;
+      var s = R.view.scale || 1;
+      var chg = Math.max(0, Math.min(1, opts.plungerCharge || 0));
+      // 스프링 게이지 (공 왼쪽 레인 안)
+      var gx = 346.2, gw = 5.4, gTop = 698, gBot = 744;
+      ctx.fillStyle = 'rgba(8,16,30,0.88)';
+      ctx.fillRect(gx - 0.9, gTop - 0.9, gw + 1.8, (gBot - gTop) + 1.8);
+      ctx.strokeStyle = 'rgba(125,211,252,0.6)'; ctx.lineWidth = 0.9;
+      ctx.strokeRect(gx - 0.9, gTop - 0.9, gw + 1.8, (gBot - gTop) + 1.8);
+      if (chg > 0.001) {
+        var hh = (gBot - gTop) * chg;
+        ctx.fillStyle = chg > 0.75 ? '#f97316' : (chg > 0.4 ? '#fde047' : '#38bdf8');
+        ctx.fillRect(gx, gBot - hh, gw, hh);
+      }
+      // 힌트 필 (대기 중일 때만)
+      if (chg <= 0.001) {
+        var txt = '길게 눌러 발사';
+        var fpx = 10.5 / s;
+        setFont('800 ' + fpx.toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var tw = ctx.measureText(txt).width;
+        var ph = 20 / s, padX = 8 / s;
+        var bw = tw + padX * 2;
+        var bx = 346 - bw / 2, by = ball.y - 44 / s;
+        if (bx < 16) bx = 16;
+        if (bx + bw > 384) bx = 384 - bw;
+        rrPath(bx, by, bw, ph, ph / 2);
+        ctx.fillStyle = 'rgba(4,10,24,0.88)'; ctx.fill();
+        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.3 / s; ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillText(txt, bx + bw / 2, by + ph / 2 + 0.5 / s);
+      }
     }
 
     /* v1.1 총점 한 줄: 색 + 출처 표식(✦ 이펙트 / ✧ 시너지) */
@@ -600,7 +864,7 @@
         // 테이블 없는 화면(시작/요약)은 배경만
         return;
       }
-      var nt = (root.PinballEffects && root.PinballEffects.getNextTargets) ? root.PinballEffects.getNextTargets(run) : null;
+      var obj = (root.PinballEffects && root.PinballEffects.getObjective) ? root.PinballEffects.getObjective(run) : null;
       var eBuf = run.effects ? run.effects.buf : null;
       var wideActive = !!(eBuf && run.time < eBuf.wideFlipUntil);
       var slowActive = !!(eBuf && run.time < eBuf.slowUntil);
@@ -646,6 +910,9 @@
         ctx.lineWidth = 1.6; ctx.strokeStyle = '#fde68a'; ctx.stroke();
       }
       // (v1.4) 벽·아치·가이드·레일·분기 포스트는 정적 레이어(bgCanvas)에 캐시됨
+
+      // v1.5 왼쪽 아웃레인 1회성 구제 장치 (충전=민트 불빛 · 소모=어두운 회색)
+      drawKickbackDevice(run);
 
       // 슬링샷 (주황 네온 + 강한 반발 표시)
       var sls = world.table.slings;
@@ -755,8 +1022,6 @@
         ctx.fillStyle = fl > 0 ? '#3b1240' : (armored ? '#bae6fd' : (cracked ? '#fef3c7' : (enhanced ? '#fef3c7' : '#fbcfe8')));
         setFont('700 12px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText(cracked ? '!' : bmp.id, bmp.x, bmp.y + 0.5);
-        // v1.1 다음 목표 표시: 오브젝트 바로 아래 작은 빨간 점
-        if (nt && nt.bumpers && nt.bumpers[i]) drawNextDot(bmp.x, bmp.y + bmp.r + 9, run.time);
       }
 
       // ── 타깃 (일반 번호 타깃 + 보스 약점) ──
@@ -851,8 +1116,6 @@
           ctx.closePath();
           ctx.fill(); ctx.stroke();
         }
-        // v1.1 다음 목표 표시: 타깃 바로 아래 작은 빨간 점
-        if (nt && nt.targets && nt.targets[i]) drawNextDot(tg.x, tg.y + tg.r + 9, run.time);
       }
 
       // ── 플리퍼 (v1.2: N03 와이드 플리퍼 — f.len 그대로 그려 충돌체와 동기화) ──
@@ -946,6 +1209,10 @@
         drawSaveBadge(228, 772, '#6ee7b7', n04On);
       }
 
+      // ── v1.5 TARGET LOCK (getObjective 단일 상태 구독) + 발사 힌트/게이지 ──
+      drawTargetLocks(run, obj);
+      drawLaneLaunch(run, opts);
+
       // 플런저 로드
       var charge = opts.plungerCharge || 0;
       var lift = charge * 9;
@@ -969,6 +1236,18 @@
           ctx.lineWidth = 1 + a0 * 4.5;
           ctx.beginPath(); ctx.moveTo(arr[k - 1].x, arr[k - 1].y); ctx.lineTo(arr[k].x, arr[k].y); ctx.stroke();
         }
+      }
+
+      // v1.5 구제 발사 궤적 스트릭 (장치 → 인레인 입구)
+      if (R.kickStreak) {
+        var ks = R.kickStreak, ka = Math.max(0, ks.life / ks.max);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(110,231,183,' + (ka * 0.85).toFixed(3) + ')';
+        ctx.lineWidth = 5.5 * ka + 1.5;
+        ctx.beginPath(); ctx.moveTo(ks.fromX, ks.fromY); ctx.lineTo(ks.toX, ks.toY); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (ka * 0.8).toFixed(3) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(ks.fromX, ks.fromY); ctx.lineTo(ks.toX, ks.toY); ctx.stroke();
       }
 
       // 파티클
@@ -1037,6 +1316,11 @@
           }
           ctx.restore();
           lastFont = '';             // restore 로 ctx.font 복원 — 캐시 무효화
+        } else if (pp.kind === 'return') {
+          // v1.5 인레인 RETURN! — 작고 짧은 생존 피드백 (시야를 가리지 않게)
+          var retRise = 8 * Math.min(1, pp.age * 4);
+          setFont('900 ' + (12.5 / (R.view.scale || 1)).toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
+          fillTextCrisp(pp.text, pp.x, pp.y - retRise, pp.color || '#a7f3d0', 1.1 / (R.view.scale || 1));
         } else if (pp.kind === 'bossDamage') {
           // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
           var down = 18 * Math.min(1, pp.age * 2.2);
@@ -1048,6 +1332,15 @@
           setFont('800 12.5px Pretendard, -apple-system, sans-serif');
           fillTextCrisp(pp.text, pp.x, pp.y - rise, pp.color || '#fde047', 1.2);
         }
+      }
+      ctx.globalAlpha = 1;
+
+      // v1.5 TARGET LOCK 적중 체크 플래시 (적중 순간 짧게)
+      for (i = 0; i < R.objChecks.length; i++) {
+        var oc = R.objChecks[i];
+        var oa = Math.max(0, 1 - oc.age / oc.life);
+        ctx.globalAlpha = oa;
+        drawCheckMark(oc.x, oc.y - 10 * Math.min(1, oc.age * 4), 12 / (R.view.scale || 1), oc.color, 5.0);
       }
       ctx.globalAlpha = 1;
 
@@ -1073,6 +1366,14 @@
         ctx.strokeStyle = R.saveColor;
         ctx.globalAlpha = (R.saveFlash / 0.7) * 0.85;
         ctx.lineWidth = 8;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.globalAlpha = 1;
+      }
+      // v1.5 도전 완수 CLEAR 순간 테두리 섬광 (EFFECT ACTIVATED 배너와 분리)
+      if (R.clearFlash > 0) {
+        ctx.strokeStyle = '#fde047';
+        ctx.globalAlpha = (R.clearFlash / 0.6) * 0.55;
+        ctx.lineWidth = 4;
         ctx.strokeRect(3, 3, W - 6, H - 6);
         ctx.globalAlpha = 1;
       }

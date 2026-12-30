@@ -86,7 +86,13 @@
 
   function makeSensors() {
     // 드레인(DRAIN_Y=790) 바로 위 위험 구역 — 물리 반응 없는 센서 (v1.3: 645→745)
-    return [{ id: 'danger', kind: 'drainDanger', x: 14, y: 745, w: 330, h: 45 }];
+    return [
+      { id: 'danger', kind: 'drainDanger', x: 14, y: 745, w: 330, h: 45 },
+      // v1.5: 왼쪽 아웃레인 진입 지표 센서 · 좌우 인레인 진입 센서(RETURN! 생존 피드백)
+      { id: 'outlaneL', kind: 'outlane', side: 'L', x: 18, y: 598, w: 24, h: 138 },
+      { id: 'inlaneL', kind: 'inlane', side: 'L', x: 48, y: 598, w: 46, h: 54 },
+      { id: 'inlaneR', kind: 'inlane', side: 'R', x: 264, y: 598, w: 46, h: 54 }
+    ];
   }
 
   /* kind: 'normal' | 'elite' | 'boss' */
@@ -95,7 +101,8 @@
       bumpers: makeBumpers(),
       targets: makeTargets(kind === 'boss'),
       slings: makeSlings(),
-      sensors: makeSensors()
+      sensors: makeSensors(),
+      kickback: true              // v1.5: 스테이지 시작 시 왼쪽 아웃레인 구제 장치 자동 충전 (오른쪽은 없음)
     });
   }
 
@@ -274,11 +281,21 @@
           // v1.2 세이프티 범퍼: 점수·콤보·도전 카운터 없음 — 반사 연출만
           run.flashes.push({ kind: 'safetyHit', x: ev.x, y: ev.y, power: ev.power, ballId: ev.ballId, t: run.time });
           break;
+        case 'kickback':
+          onKickback(run, ev);
+          break;
         case 'sensor':
           if (ev.kind === 'drainDanger') {
             if (ev.phase === 'enter') run.dangerBalls[ev.ballId] = true;
             else delete run.dangerBalls[ev.ballId];
             run.flashes.push({ kind: 'sensor', sensorId: ev.sensorId, phase: ev.phase, ballId: ev.ballId, t: run.time });
+          } else if (ev.kind === 'outlane') {
+            if (ev.phase === 'enter') {
+              if (!run.kickbackStats) run.kickbackStats = blankKickbackStats();
+              run.kickbackStats.outlaneEntries++;
+            }
+          } else if (ev.kind === 'inlane') {
+            if (ev.phase === 'enter' && ev.vy > 0) onInlaneReturn(run, ev);
           }
           break;
         case 'launch':
@@ -293,10 +310,33 @@
     }
   }
 
+  function blankKickbackStats() {
+    return { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
+  }
+
+  /* v1.5 왼쪽 아웃레인 1회성 구제 발동 */
+  function onKickback(run, ev) {
+    if (!run.kickbackStats) run.kickbackStats = blankKickbackStats();
+    run.kickbackStats.saves++;
+    if (ev.ballId != null) run.kickbackStats.savedBalls[ev.ballId] = true;
+    run.flashes.push({ kind: 'kickbackSave', x: ev.x, y: ev.y, fromX: ev.fromX, fromY: ev.fromY, toX: ev.toX, toY: ev.toY, ballId: ev.ballId, power: ev.power, t: run.time });
+    pushBanner(run, { kind: 'save', id: 'KICKBACK', kicker: 'SAVE!', text: '왼쪽 아웃레인 구제!', t: run.time }, 0.2);
+  }
+
+  /* v1.5 인레인 진입 생존 피드백 RETURN! — 같은 진입이 짧은 간격에 중복 발동하지 않도록 쿨다운 */
+  var INLANE_RETURN_COOLDOWN = 1.2;
+  function onInlaneReturn(run, ev) {
+    if (run.lastReturnAt != null && run.time - run.lastReturnAt < INLANE_RETURN_COOLDOWN) return;
+    run.lastReturnAt = run.time;
+    run.flashes.push({ kind: 'inlaneReturn', side: ev.side, x: ev.x, y: ev.y, ballId: ev.ballId, t: run.time });
+  }
+
   function onFlipper(run, ev) {
     run.flashes.push({ kind: 'flipper', side: ev.side, t: run.time });
     // v1.1 콤보: 해당 공이 플리퍼에 접촉하면 그 공의 콤보만 초기화 (다른 공 콤보는 유지)
     if (ev.ballId != null) resetComboForBall(run, ev.ballId);
+    // v1.5 플리퍼 반응 계측 (터치 side ↔ 충돌 flipper side · active · seqBefore→seqAfter · 지연 ms)
+    if (root.PinballTelemetry && root.PinballTelemetry.onFlipperHit) root.PinballTelemetry.onFlipperHit(run, ev);
     // v1.1: 플레이어가 실제로 작동시킨 플리퍼 타격(up=true)만 도전 순서에 인정
     // v1.2: N04 더블 디펜스(같은 공 좌·우 받아내기)를 위해 ballId도 전달
     root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising, ballId: ev.ballId });
@@ -306,6 +346,11 @@
     var meta = run.ballMeta[ev.ballId];
     delete run.ballMeta[ev.ballId];
     delete run.dangerBalls[ev.ballId];
+    // v1.5 지표: 구제된 공이 다시 드레인된 경우
+    if (run.kickbackStats && run.kickbackStats.savedBalls[ev.ballId]) {
+      delete run.kickbackStats.savedBalls[ev.ballId];
+      run.kickbackStats.redrainAfterSave++;
+    }
     // v1.1 콤보: 드레인된 공의 콤보 체인 종료 (다른 공 영향 없음)
     resetComboForBall(run, ev.ballId);
     if (meta && !meta.extra) {
@@ -379,6 +424,9 @@
     if (synS13) S.proc(run, 'N01+S13', 0, b.x, b.y - 20, '충격파 과충전');
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
+
+    // v1.5 계측: 실제 범퍼 충돌 직후 플리퍼 앞으로 튕겨 나오는지 추적
+    if (root.PinballTelemetry && root.PinballTelemetry.noteBumperHit) root.PinballTelemetry.noteBumperHit(run, { virtual: false, x: b.x, y: b.y, ballId: opts.ballId });
 
     // v1.1 콤보: 실제 점수 오브젝트 충돌만 +1 (공별 독립) — v1.3: ×5/×10 마일스톤 즉시 보너스
     var cnt = registerComboHit(run, opts.ballId);

@@ -73,6 +73,19 @@
   var GATE_CLEAR_Y = 280;          // 레인 공이 이 y 위로 완전히 벗어나면 게이트 폐쇄
   var LANE_ARM_Y = 302;            // 레인 안(분리벽 상단 아래) 공만 원웨이 판정 대상으로 무장
 
+  /* v1.5 왼쪽 아웃레인 1회성 물리 구제 장치 (스테이지당 1회 충전 · 오른쪽 아웃레인은 없음)
+   *  · 왼쪽 아웃레인 채널(외벽 표면 16 ~ 아웃레인 레일 표면 42) 하단 y>=742 로 공이 내려오면
+   *    충전 상태일 때 1회만 안쪽 인레인 입구(64,596)로 순간 복귀 발사해 중·상단 필드로 튕겨 올린다.
+   *    (아웃레인 채널 위쪽은 슬링샷이 막고 있어 수직 상승으로는 필드로 나올 수 없다 — 인레인 경사로 복귀)
+   *    소모 후에는 아무 반응 없이 드레인. */
+  var KICKBACK_CX = 28;            // 장치 중심 x (아웃레인 채널 중심)
+  var KICKBACK_TRIGGER_Y = 742;    // 공 중심이 이 y 아래 + 채널 안이면 발동
+  var KICKBACK_X_MAX = 42;         // 이 x 왼쪽 = 아웃레인 채널 (레일 표면)
+  var KICKBACK_START_X = 64;       // 복귀 발사 위치 (인레인 입구 안)
+  var KICKBACK_START_Y = 596;
+  var KICKBACK_VX = 170;           // 안쪽(오른쪽)으로 빠져 슬링샷 오른쪽을 지나 중·상단으로
+  var KICKBACK_SPEED = 1150;       // 위로 튕기는 속도
+
   var E_WALL = 0.55;
   var E_ARCH = 0.50;
   var E_GUIDE = 0.50;
@@ -172,6 +185,8 @@
       slings: [],
       sensors: [],
       safety: null,             // v1.2 세이프티 범퍼 (addSafetyBumper 시 생성)
+      // v1.5 왼쪽 아웃레인 1회성 구제 장치 — createWorld({kickback:true}) 로 만든 스테이지 월드에서만 충전된다
+      kickback: { side: 'L', cx: KICKBACK_CX, cy: 752, triggerY: KICKBACK_TRIGGER_Y, xMax: KICKBACK_X_MAX, charged: false, saves: 0 },
       laneX: 365,
       laneRestY: 760 - WALL_R - BALL_R,  // 748 (v1.3: 648→748)
       drainY: DRAIN_Y,
@@ -194,6 +209,7 @@
       if (opts.bumpers) table.bumpers = opts.bumpers;
       if (opts.targets) table.targets = opts.targets;
       if (opts.sensors) table.sensors = opts.sensors;
+      if (opts.kickback) table.kickback.charged = true;      // v1.5: 스테이지 월드 → 왼쪽 구제 장치 충전 상태로 시작
       if (opts.slings) {
         table.slings = opts.slings;
         for (var si = 0; si < opts.slings.length; si++) {
@@ -218,12 +234,14 @@
         rest: d.rest, active: d.active,
         angle: d.rest, angVel: 0, up: false, rising: false,
         power: 1,
+        seq: 0,                  // v1.5: 이 플리퍼가 실제로 올라간 횟수 (좌우 매칭 계측용)
         hitCount: 0
       });
     }
     return {
       table: table,
       flippers: flippers,
+      flipperSeq: { L: 0, R: 0 },   // v1.5: 좌/우 플리퍼 입력 시퀀스(세로 증가) — 터치 side ↔ 충돌 flipper side 매칭 확인
       balls: [],
       events: [],
       time: 0,
@@ -242,7 +260,7 @@
         targetHits: 0, slingHits: 0, suppressedHits: 0, sensorEnters: 0,
         steps: 0, substeps: 0, lastSubsteps: 0,
         speedClamps: 0, nudges: 0, drains: 0, outOfBounds: 0,
-        safetyHits: 0,
+        safetyHits: 0, kickbackSaves: 0,
         lastFlipperHit: null
       }
     };
@@ -275,14 +293,22 @@
     s.wallHits = 0; s.archHits = 0; s.ballHits = 0; s.bumperHits = 0; s.flipperHits = 0;
     s.targetHits = 0; s.slingHits = 0; s.suppressedHits = 0; s.sensorEnters = 0;
     s.speedClamps = 0; s.nudges = 0; s.drains = 0; s.outOfBounds = 0;
-    s.safetyHits = 0;
+    s.safetyHits = 0; s.kickbackSaves = 0;
     s.lastFlipperHit = null;
     for (var i = 0; i < world.flippers.length; i++) world.flippers[i].hitCount = 0;
   }
 
   function setFlipper(world, side, up) {
     for (var i = 0; i < world.flippers.length; i++) {
-      if (world.flippers[i].side === side) world.flippers[i].up = !!up;
+      if (world.flippers[i].side === side) {
+        var f = world.flippers[i], on = !!up;
+        if (on && !f.up) {
+          if (!world.flipperSeq) world.flipperSeq = { L: 0, R: 0 };
+          world.flipperSeq[side] = (world.flipperSeq[side] || 0) + 1;
+          f.seq = world.flipperSeq[side];
+        }
+        f.up = on;
+      }
     }
   }
 
@@ -475,10 +501,10 @@
       if (inside && !was) {
         world.sensorState[key] = true;
         world.stats.sensorEnters++;
-        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, phase: 'enter', ballId: ball.id, x: ball.x, y: ball.y });
+        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, side: sn.side || null, phase: 'enter', ballId: ball.id, x: ball.x, y: ball.y, vy: ball.vy });
       } else if (!inside && was) {
         world.sensorState[key] = false;
-        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, phase: 'exit', ballId: ball.id, x: ball.x, y: ball.y });
+        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, side: sn.side || null, phase: 'exit', ballId: ball.id, x: ball.x, y: ball.y, vy: ball.vy });
       }
     }
   }
@@ -738,7 +764,8 @@
             x: cp.x, y: cp.y, nx: nx, ny: ny,
             power: -vn, ballId: ball.id,
             // v1.1: 플레이어가 실제로 작동시킨 타격 판정용 (물리 반발은 기존 그대로)
-            up: !!f.up, rising: !!f.rising, active: !!f.up
+            up: !!f.up, rising: !!f.rising, active: !!f.up,
+            flipperSeq: f.seq || 0
           };
           world.stats.lastFlipperHit = ev;
           world.events.push(ev);
@@ -819,6 +846,23 @@
         }
       }
     }
+  }
+
+  /* ---- v1.5 왼쪽 아웃레인 1회성 물리 구제 장치 --------------------------- */
+  /* 공이 왼쪽 아웃레인 하단(채널 안, y>=triggerY)에 닿으면 충전 상태일 때 1회만 위로 강하게 발사한다. */
+  function checkKickback(world, b) {
+    var kb = world.table.kickback;
+    if (!kb || !kb.charged) return;
+    if (b.x > kb.xMax || b.y < kb.triggerY) return;
+    if (b.vy < -120) return;                       // 이미 위로 빠르게 올라가는 중이면 제외
+    kb.charged = false;
+    kb.saves++;
+    b.x = KICKBACK_START_X; b.y = KICKBACK_START_Y;
+    b.vx = KICKBACK_VX;
+    b.vy = -KICKBACK_SPEED;
+    b.still = 0;
+    world.stats.kickbackSaves++;
+    world.events.push({ type: 'kickback', x: kb.cx, y: kb.cy, fromX: kb.cx, fromY: kb.cy, toX: b.x, toY: b.y, ballId: b.id, power: KICKBACK_SPEED });
   }
 
   /* ---- 서브스텝 ---------------------------------------------------------- */
@@ -916,6 +960,9 @@
 
       // 센서(비물리) 진입/이탈
       updateSensors(world, b);
+
+      // v1.5 왼쪽 아웃레인 1회성 구제 장치 (드레인 판정 전에 발동)
+      checkKickback(world, b);
 
       // 드레인
       if (b.y > DRAIN_Y) {
@@ -1107,6 +1154,13 @@
     BRANCH_ARM_TX: BRANCH_ARM_TX,
     BRANCH_ARM_TY: BRANCH_ARM_TY,
     BRANCH_ARM_R: BRANCH_ARM_R,
+    KICKBACK_CX: KICKBACK_CX,
+    KICKBACK_TRIGGER_Y: KICKBACK_TRIGGER_Y,
+    KICKBACK_X_MAX: KICKBACK_X_MAX,
+    KICKBACK_START_X: KICKBACK_START_X,
+    KICKBACK_START_Y: KICKBACK_START_Y,
+    KICKBACK_VX: KICKBACK_VX,
+    KICKBACK_SPEED: KICKBACK_SPEED,
     openLaneGate: openLaneGate,
     isLaneGateOpen: isLaneGateOpen,
     firePlunger: firePlunger,

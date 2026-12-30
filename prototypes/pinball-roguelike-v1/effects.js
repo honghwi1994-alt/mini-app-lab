@@ -92,7 +92,7 @@
     },
     {
       id: 'R21', name: '잭팟 릴레이', grade: 'RARE', tag: '타깃 · 점수',
-      challenge: '8초 안에 타깃 1 → 2 → 3 순서 명중',
+      challenge: '12초 안에 타깃 1 → 2 → 3 순서 명중',
       effect: '즉시 +2,500, 6초간 타깃 점수 3배'
     },
     {
@@ -128,6 +128,9 @@
   var N03_DURATION = 6;       // 와이드 플리퍼 지속 (초)
   var S14_NEED = 5;           // 세이프티 범퍼: 스테이지 내 점수 오브젝트 실제 타격 수
   var S14_DURATION = 30;      // v1.3: 세이프티 범퍼 유지 시간 (초) — collision.TUNE.safetyDuration 과 동일
+  var R21_WINDOW = 12;        // v1.5: 잭팟 릴레이 순서 판정 창 8→12초 (중간 오타 무시)
+  var OBJ_HOLD_SEC = 1.0;     // v1.5: NEXT OBJECTIVE 대표 목표 최소 노출 시간(사소한 값 변화로 안 바뀌게)
+  var OBJ_CLEAR_SEC = 0.6;    // v1.5: 도전 완수 시 CLEAR 표시 시간 (0.4~0.7s)
 
   function defOf(id) { return DEF_BY_ID[id]; }
   function owns(st, id) { return !!st.ownedSet[id]; }
@@ -190,7 +193,9 @@
       cd: {},
       buf: createBuf(),
       tr: initTrackers(),
-      game: { distinctTargets: {}, n08Earned: false }
+      game: { distinctTargets: {}, n08Earned: false },
+      // v1.5 NEXT OBJECTIVE + TARGET LOCK 단일 상태
+      objRev: 0, objClear: null, objHold: null
     };
   }
 
@@ -210,6 +215,9 @@
     st.buf = createBuf();
     st.tr = initTrackers();
     st.game = { distinctTargets: {}, n08Earned: false };
+    st.objRev = (st.objRev || 0) + 1;
+    st.objClear = null;
+    st.objHold = null;
     // S16 라스트 찬스: 스테이지 시작 시 자동 충전 (구제 후에는 이 스테이지에서 재충전 불가)
     if (owns(st, 'S16')) st.buf.lastChance = true;
     // 필드 효과 초기화 (와이드 플리퍼 길이·슬로우 필드 배율도 새 스테이지 기본값으로)
@@ -365,6 +373,11 @@
     run.effectTotals[id] = (run.effectTotals[id] || 0) + 1;
     run.gameStats.effectActivations[id] = (run.gameStats.effectActivations[id] || 0) + 1;
     run.gameStats.effectFires.push({ id: id, t: t });
+    // v1.5: 도전 완수 순간 짧은 CLEAR 표시(0.6s) 후 다음 목표로 전환 — EFFECT ACTIVATED 배너와 분리
+    st.objClear = { id: id, name: def.name, until: t + OBJ_CLEAR_SEC };
+    st.objHold = null;
+    st.objRev = (st.objRev || 0) + 1;
+    run.flashes.push({ kind: 'objectiveClear', id: id, name: def.name, t: t });
     // v1.1 발동 배너: EFFECT ACTIVATED + 효과명 (점수 보너스 표식 ✦ 와는 다른 역할)
     var eb = { kind: 'effect', id: id, name: def.name, kicker: 'EFFECT ACTIVATED', text: def.name, t: t };
     if (C.pushBanner) C.pushBanner(run, eb, 0.3); else run.banners.push(eb);
@@ -400,7 +413,31 @@
   }
 
   /* ---- 실제 물리 충돌만 도전 카운터를 올린다 ------------------------------ */
+  /* v1.5: v1.1~v1.4 onRealHit 본체. 앞뒤로 NEXT OBJECTIVE 진행 피드백 플래시를 감싼다. */
   function onRealHit(run, hit) {
+    var before = getObjective(run);
+    onRealHitCore(run, hit);
+    var st = run.effects;
+    st.objRev = (st.objRev || 0) + 1;
+    var after = getObjective(run);
+    if (after.sig !== before.sig) {
+      if (after.clear) {
+        // CLEAR 플래시는 fire() 에서 이미 넣었다
+      } else {
+        var fx = null, fy = null, w = run.world;
+        if (w && hit.type === 'bumper' && w.table.bumpers[hit.idx]) { fx = w.table.bumpers[hit.idx].x; fy = w.table.bumpers[hit.idx].y; }
+        else if (w && hit.type === 'target' && w.table.targets[hit.idx]) { fx = w.table.targets[hit.idx].x; fy = w.table.targets[hit.idx].y; }
+        else if (w && hit.type === 'sling' && w.table.slings[hit.idx]) { fx = (w.table.slings[hit.idx].ax + w.table.slings[hit.idx].bx) / 2; fy = (w.table.slings[hit.idx].ay + w.table.slings[hit.idx].by) / 2; }
+        else if (hit.type === 'flipper' && w) {
+          var fl = w.flippers[hit.side === 'L' ? 0 : 1];
+          if (fl) { fx = fl.px + Math.cos(fl.angle) * fl.len * 0.55; fy = fl.py + Math.sin(fl.angle) * fl.len * 0.55; }
+        }
+        run.flashes.push({ kind: 'objectiveHit', hitType: hit.type, idx: hit.idx, side: hit.side, x: fx, y: fy, afterType: after.type, t: run.time });
+      }
+    }
+  }
+
+  function onRealHitCore(run, hit) {
     var st = run.effects, t = run.time, buf = st.buf;
     var C = root.PinballCollision;
 
@@ -509,16 +546,16 @@
       }
 
       if (owns(st, 'R21') && !cooling(st, t, 'R21')) {
+        // v1.5 잭팟 릴레이 판정 완화: 순서가 아닌 다른 타깃 접촉은 무시하고 진행 유지(1→3 중간 오타도 next=2 유지,
+        //      2→2 중간 오타도 next=3 유지). 창은 8→12초. 시간이 지났으면 처음부터 다시.
         var r = st.tr.R21;
+        if (r.next > 1 && t - r.start > R21_WINDOW) { r.next = 1; r.start = 0; }
         if (num === 1) {
-          r.next = 2; r.start = t;
-        } else if (r.next > 1) {
-          if (t - r.start <= 8 && num === r.next) {
-            r.next++;
-            if (r.next > 3) fire(run, 'R21');
-          } else {
-            r.next = 1;
-          }
+          if (r.next === 1) { r.next = 2; r.start = t; }
+          // 기대 순서가 2/3일 때 타깃 1을 다시 스쳐도 진행·타이머를 건드리지 않는다
+        } else if (r.next > 1 && num === r.next) {
+          r.next++;
+          if (r.next > 3) fire(run, 'R21');
         }
       }
 
@@ -692,7 +729,7 @@
    *          seq:{kind:'flipper',pattern:[...],lit} | {kind:'target',nums:[1,2,3],lit},
    *          note, score }
    * ------------------------------------------------------------------------ */
-  var WINDOWS = { N01: 5, N03: 5, N05: 5, N08: 0, S11: 7, S13: 6, S17: 7, R19: 7, R20: 4, R21: 8, L26: 8, L27: 8 };
+  var WINDOWS = { N01: 5, N03: 5, N05: 5, N08: 0, S11: 7, S13: 6, S17: 7, R19: 7, R20: 4, R21: 12, L26: 8, L27: 8 };
 
   function inWindow(list, t, w) {
     var out = [];
@@ -1021,8 +1058,8 @@
         it.barFrac = (nx - 1) / 3;
         if (nx > 1) {
           it.state = 'progress';
-          it.timeLeft = Math.max(0, 8 - (t - tr.start)); it.timeTotal = 8;
-          it.score = 2 + 1.0 * ((nx - 1) / 3) + 0.15 * (1 - it.timeLeft / 8);
+          it.timeLeft = Math.max(0, R21_WINDOW - (t - tr.start)); it.timeTotal = R21_WINDOW;
+          it.score = 2 + 1.0 * ((nx - 1) / 3) + 0.15 * (1 - it.timeLeft / R21_WINDOW);
         }
         break;
       }
@@ -1101,95 +1138,334 @@
     return list ? list.items[0] : null;
   }
 
-  /* ---- v1.1 다음 목표 오브젝트 (빨간 점 •) ------------------------------- */
-  function effectNextTargets(run, id) {
-    var st = run.effects, buf = st.buf, t = run.time, tr = st.tr[id] || {};
-    var out = { bumpers: {}, targets: {} };
-    var w = run.world;
-    if (!w) return out;
-    var ts = w.table.targets || [], bs = w.table.bumpers || [];
-    function allBumpers() { for (var i = 0; i < bs.length; i++) out.bumpers[i] = true; }
-    function allTargets() { for (var i = 0; i < ts.length; i++) if ((ts[i].kind || 'target') !== 'boss') out.targets[i] = true; }
-    function remainingBumpers(windowSec) {
-      var d = distinctInWindow(tr.list, t, windowSec);
-      for (var i = 0; i < bs.length; i++) if (!d.keys[bs[i].id]) out.bumpers[i] = true;
-    }
-    function remainingTargets() {
-      for (var i = 0; i < ts.length; i++) {
-        var tg = ts[i];
-        if ((tg.kind || 'target') === 'boss') continue;
-        if (st.game && st.game.distinctTargets[tg.id]) continue;
-        out.targets[i] = true;
-      }
-    }
-    function targetById(tid) {
-      for (var i = 0; i < ts.length; i++) if (ts[i].id === tid) { out.targets[i] = true; return; }
-    }
-    switch (id) {
-      case 'N01': allBumpers(); break;        // 버프 중이든 카운트 중이든 범퍼 A/B/C
-      case 'N02': {
-        if (buf.n02Ready) { allTargets(); break; }
-        var d2t = distinctInWindow(tr.list, t, N02_WINDOW);
-        for (var n2i = 0; n2i < ts.length; n2i++) {
-          var n2tg = ts[n2i];
-          if ((n2tg.kind || 'target') === 'boss') continue;
-          if (!d2t.keys[n2tg.id]) out.targets[n2i] = true;
-        }
-        break;
-      }
-      case 'N03': break;                      // 와이드 플리퍼: 오브젝트 목표 없음
-      case 'N04': break;
-      case 'N06': break;
-      case 'S14': break;
-      case 'S16': break;
-      case 'S11': break;
-      case 'N05': break;                      // 아무 점수 오브젝트나 가능 → 점 표시 없음
-      case 'N08': remainingTargets(); break;
-      case 'S13': if (buf.s13Pending) allBumpers(); else remainingBumpers(6); break;
-      case 'S17': {
-        if (buf.bountyTargetId) targetById(buf.bountyTargetId);
-        else if (tr.lastId && t - (tr.lastT || 0) <= 7) targetById(tr.lastId);
-        break;
-      }
-      case 'R19': if (tr.awaitUntil > t) allTargets(); break;
-      case 'R20': if (buf.r20Pending) allBumpers(); else remainingBumpers(4); break;
-      case 'R21': {
-        var want = tr.next > 1 ? tr.next : 1;
-        for (var i = 0; i < ts.length; i++) if (ts[i].kind !== 'boss' && ts[i].num === want) out.targets[i] = true;
-        break;
-      }
-      case 'L26': {
-        if (t < buf.chaosUntil) break;
-        var arr = inWindow(tr.list, t, 8), bset = {}, tset = {}, nb = 0, nt = 0;
-        for (var k = 0; k < arr.length; k++) {
-          if (arr[k].kind === 'b') { if (!bset[arr[k].key]) { bset[arr[k].key] = true; nb++; } }
-          else if (!tset[arr[k].key]) { tset[arr[k].key] = true; nt++; }
-        }
-        if (nb < 2) for (var bi = 0; bi < bs.length; bi++) if (!bset[bs[bi].id]) out.bumpers[bi] = true;
-        if (nt < 2) for (var ti = 0; ti < ts.length; ti++) if (ts[ti].kind !== 'boss' && !tset[ts[ti].id]) out.targets[ti] = true;
-        break;
-      }
-      case 'L27': if (tr.awaitUntil > t) allTargets(); break;
-    }
+  /* ---- v1.5 NEXT OBJECTIVE + TARGET LOCK 단일 상태 ------------------------- *
+   *  상단 NEXT OBJECTIVE 한 줄 안내와 render.js 필드 TARGET LOCK 이 모두
+   *  getObjective(run) 하나만 구독한다 (대표 목표·유효 대상·유형·진행도 동일).
+   * ------------------------------------------------------------------------ */
+  function objBlank() {
+    return {
+      kicker: 'NEXT OBJECTIVE', id: null, name: '', type: 'none', state: 'idle',
+      text: '', detail: '', timeLeft: null, timeTotal: null, barFrac: 0, urgent: false,
+      targets: { bumpers: {}, targets: {} }, flipper: null, clear: false,
+      targetSource: null, sig: ''
+    };
+  }
+
+  function flipperStates(pattern, lit) {
+    var out = [];
+    for (var i = 0; i < pattern.length; i++) out.push(i < lit ? 'done' : (i === lit ? 'next' : 'wait'));
     return out;
   }
 
-  /* 현재 다음 목표 오브젝트: 진행 중 도전 조건(우선순위)의 다음 대상.
-   * 효과 목표가 없으면 정예전 순차 타깃 규칙의 다음 번호 타깃을 표시한다. */
-  function getNextTargets(run) {
-    var out = { bumpers: {}, targets: {}, source: null };
-    if (!run || !run.world) return out;
-    var hud = getChallengeHud(run);
-    if (hud && hud.state !== 'cd') {
-      var r = effectNextTargets(run, hud.id);
-      out.bumpers = r.bumpers; out.targets = r.targets; out.source = hud.id;
+  function setFlip(o, pattern, states, text) {
+    o.type = 'flipper';
+    o.flipper = { pattern: pattern.slice(), states: states.slice() };
+    o.text = text;
+  }
+
+  function objectiveSig(o) {
+    var tk = [];
+    for (var b in o.targets.bumpers) if (Object.prototype.hasOwnProperty.call(o.targets.bumpers, b)) tk.push('b' + b + ':' + o.targets.bumpers[b].mode + ':' + (o.targets.bumpers[b].badge || ''));
+    for (var t in o.targets.targets) if (Object.prototype.hasOwnProperty.call(o.targets.targets, t)) tk.push('t' + t + ':' + o.targets.targets[t].mode + ':' + (o.targets.targets[t].badge || '') + ':' + (o.targets.targets[t].num || ''));
+    var fl = o.flipper ? o.flipper.pattern.join('') + '/' + o.flipper.states.join(',') : '';
+    return [o.id, o.type, o.state, o.text, o.detail, tk.sort().join('|'), fl].join('~');
+  }
+
+  function fmtGoal(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function objectiveFor(run, it) {
+    var o = objBlank();
+    var st = run.effects, buf = st.buf, t = run.time, tr = st.tr[it.id] || {};
+    var w = run.world, ts = (w.table.targets || []), bs = (w.table.bumpers || []);
+    var id = it.id;
+    o.id = id; o.name = it.name; o.state = it.state;
+    function allBumpers() { for (var k = 0; k < bs.length; k++) o.targets.bumpers[k] = { mode: 'secondary' }; }
+    function allTargets() { for (var k = 0; k < ts.length; k++) if ((ts[k].kind || 'target') !== 'boss') o.targets.targets[k] = { mode: 'secondary' }; }
+    function remainingBumpers(win) {
+      var d = distinctInWindow(tr.list, t, win);
+      for (var k = 0; k < bs.length; k++) if (!d.keys[bs[k].id]) o.targets.bumpers[k] = { mode: 'secondary' };
     }
-    var any = countKeys(out.bumpers) + countKeys(out.targets);
-    if (!any && run.stageKind === 'elite' && run.world) {
-      var ts = run.world.table.targets || [];
-      for (var i = 0; i < ts.length; i++) {
-        if (ts[i].kind !== 'boss' && ts[i].num === run.seqNext) { out.targets[i] = true; out.source = 'ELITE_SEQ'; }
+    function remainingTargets(win) {
+      var d = win ? distinctInWindow(tr.list, t, win) : null;
+      for (var k = 0; k < ts.length; k++) {
+        var tg = ts[k];
+        if ((tg.kind || 'target') === 'boss') continue;
+        if (d ? !d.keys[tg.id] : !(st.game && st.game.distinctTargets[tg.id])) o.targets.targets[k] = { mode: 'secondary' };
       }
+    }
+    function targetIdxById(tid) { for (var k = 0; k < ts.length; k++) if (ts[k].id === tid) return k; return -1; }
+    function targetIdxByNum(n) { for (var k = 0; k < ts.length; k++) if ((ts[k].kind || 'target') !== 'boss' && ts[k].num === n) return k; return -1; }
+
+    switch (id) {
+      case 'N01': {
+        o.type = 'multi';
+        if (buf.n01HitsLeft > 0) { o.text = '범퍼 강화 ' + buf.n01HitsLeft + '회 남음'; o.detail = buf.n01HitsLeft + '/3'; }
+        else { o.text = '범퍼 3회 연속 타격'; o.detail = it.count + '/3'; }
+        allBumpers();
+        break;
+      }
+      case 'N02': {
+        o.type = 'multi';
+        if (buf.n02Ready) { o.text = '타깃 명중 → +300'; o.detail = '대기'; allTargets(); }
+        else {
+          var d2 = distinctInWindow(tr.list, t, N02_WINDOW);
+          o.text = '서로 다른 타깃 2개 명중'; o.detail = d2.count + '/2';
+          remainingTargets(N02_WINDOW);
+        }
+        break;
+      }
+      case 'N03': {
+        if (t < buf.wideFlipUntil) {
+          setFlip(o, ['L', 'R'], ['done', 'done'], '와이드 플리퍼 확장 중');
+          o.detail = Math.max(0, buf.wideFlipUntil - t).toFixed(1) + 's';
+        } else if (tr.side) {
+          var other3 = tr.side === 'L' ? 'R' : 'L';
+          setFlip(o, [tr.side, other3], ['done', 'next'], (other3 === 'L' ? '왼쪽' : '오른쪽') + ' 플리퍼 누르기');
+          o.detail = '1/2';
+        } else {
+          setFlip(o, ['L', 'R'], ['wait', 'wait'], '좌 · 우 플리퍼 각각 사용');
+          o.detail = '0/2';
+        }
+        break;
+      }
+      case 'N04': {
+        if (buf.n04Shield) { o.type = 'none'; o.text = '드레인 1회 구제 준비'; o.detail = ''; }
+        else {
+          var r4 = n04Latest(tr, t);
+          if (r4) {
+            var o4 = r4.side === 'L' ? 'R' : 'L';
+            setFlip(o, [r4.side, o4], ['done', 'next'], (o4 === 'L' ? '왼쪽' : '오른쪽') + ' 플리퍼로 받아내기');
+            o.detail = '1/2';
+          } else {
+            setFlip(o, ['L', 'R'], ['wait', 'wait'], '같은 공으로 좌 · 우 받아내기');
+            o.detail = '0/2';
+          }
+        }
+        break;
+      }
+      case 'N05': o.type = 'none'; o.text = '점수 오브젝트 4회 충돌'; o.detail = it.count + '/4'; break;
+      case 'N06': {
+        if (t < buf.slowUntil) { o.type = 'none'; o.text = '슬로우 필드 −15%'; o.detail = Math.max(0, buf.slowUntil - t).toFixed(1) + 's'; }
+        else {
+          o.type = 'multi';
+          var d6 = distinctInWindow(tr.list, t, N06_WINDOW);
+          o.text = '서로 다른 오브젝트 3개 명중'; o.detail = d6.count + '/3';
+          for (var b6 = 0; b6 < bs.length; b6++) if (!d6.keys[bs[b6].id]) o.targets.bumpers[b6] = { mode: 'secondary' };
+          for (var t6 = 0; t6 < ts.length; t6++) if ((ts[t6].kind || 'target') !== 'boss' && !d6.keys[ts[t6].id]) o.targets.targets[t6] = { mode: 'secondary' };
+        }
+        break;
+      }
+      case 'N08': {
+        if (st.game.n08Earned) { o.type = 'none'; o.text = '타깃 수집가 달성 — 재화 +1'; o.detail = '3/3'; }
+        else { o.type = 'multi'; o.text = '서로 다른 타깃 3개 명중'; o.detail = countKeys(st.game.distinctTargets) + '/3'; remainingTargets(0); }
+        break;
+      }
+      case 'S11': {
+        var mb = buf.multiBall || {};
+        if (t < (mb.until || 0) && (mb.target || 0) >= 2) {
+          setFlip(o, ['L', 'R', 'L'], ['done', 'done', 'done'], '분열 캡슐 멀티볼');
+          o.detail = Math.max(0, mb.until - t).toFixed(1) + 's';
+        } else {
+          var s11 = tr.seq || 0, pat11 = ['L', 'R', 'L'];
+          setFlip(o, pat11, flipperStates(pat11, s11), s11 === 0 ? 'L → R → L 플리퍼' : ((pat11[s11] === 'L' ? '왼쪽' : '오른쪽') + ' 플리퍼 누르기'));
+          o.detail = s11 + '/3';
+        }
+        break;
+      }
+      case 'S13': {
+        o.type = 'multi';
+        if (buf.s13Pending) { o.text = '다음 범퍼 명중 대기'; o.detail = '대기'; allBumpers(); }
+        else { var d13 = distinctInWindow(tr.list, t, 6); o.text = '서로 다른 범퍼 3개 명중'; o.detail = d13.count + '/3'; remainingBumpers(6); }
+        break;
+      }
+      case 'S14': {
+        o.type = 'none';
+        if (buf.safetyBumperSpawned) { o.text = '안전 범퍼 ' + Math.max(0, Math.ceil((buf.safetyUntil || 0) - t)) + 's'; o.detail = ''; }
+        else { o.text = '점수 오브젝트 5회 명중'; o.detail = ((tr && tr.hits) || 0) + '/5'; }
+        break;
+      }
+      case 'S16': { o.type = 'none'; o.text = buf.lastChance ? '드레인 1회 자동 구제 준비' : '자동 구제 사용 완료'; o.detail = ''; break; }
+      case 'S17': {
+        if (buf.bountyTargetId) {
+          var bi = targetIdxById(buf.bountyTargetId);
+          o.type = 'repeat'; o.text = '현상금 타깃 명중'; o.detail = '+1,200';
+          if (bi >= 0) o.targets.targets[bi] = { mode: 'strong', badge: '2/2' };
+        } else if (tr.lastId && t - (tr.lastT || 0) <= 7) {
+          var li = targetIdxById(tr.lastId);
+          o.type = 'repeat'; o.text = '같은 타깃 한 번 더'; o.detail = '1/2';
+          if (li >= 0) o.targets.targets[li] = { mode: 'strong', badge: '1/2' };
+        } else { o.type = 'none'; o.text = '같은 타깃 2회 명중'; o.detail = '0/2'; }
+        break;
+      }
+      case 'R19': {
+        if (t < buf.globalMultUntil) { o.type = 'none'; o.text = '트리플 멀티볼 +30%'; o.detail = Math.max(0, buf.globalMultUntil - t).toFixed(1) + 's'; }
+        else if (tr.awaitUntil > t) { o.type = 'multi'; o.text = '타깃 명중 → 멀티볼'; o.detail = '대기'; allTargets(); }
+        else {
+          var s19 = tr.seq || 0, pat19 = ['L', 'R', 'L'];
+          setFlip(o, pat19, flipperStates(pat19, s19), s19 === 0 ? 'L → R → L 플리퍼' : ((pat19[s19] === 'L' ? '왼쪽' : '오른쪽') + ' 플리퍼 누르기'));
+          o.detail = s19 + '/3';
+        }
+        break;
+      }
+      case 'R20': {
+        o.type = 'multi';
+        if (buf.r20Pending) { o.text = '다음 범퍼 명중 대기'; o.detail = '대기'; allBumpers(); }
+        else { var d20 = distinctInWindow(tr.list, t, 4); o.text = '서로 다른 범퍼 3개 명중'; o.detail = d20.count + '/3'; remainingBumpers(4); }
+        break;
+      }
+      case 'R21': {
+        if (t < buf.targetMultUntil) { o.type = 'none'; o.text = '잭팟 타깃 ×3 점수'; o.detail = Math.max(0, buf.targetMultUntil - t).toFixed(1) + 's'; }
+        else {
+          var nx = tr.next > 1 ? tr.next : 1;
+          var ti21 = targetIdxByNum(nx);
+          o.type = 'seq'; o.text = '다음 타깃: ' + nx + '번'; o.detail = (nx - 1) + '/3';
+          if (ti21 >= 0) o.targets.targets[ti21] = { mode: 'strong', num: String(nx) };
+        }
+        break;
+      }
+      case 'L26': {
+        if (t < buf.chaosUntil) { o.type = 'none'; o.text = '카오스 리액터 ×1.5'; o.detail = Math.max(0, buf.chaosUntil - t).toFixed(1) + 's'; }
+        else {
+          o.type = 'multi';
+          var arr = inWindow(tr.list, t, 8), bset = {}, tset = {}, nb = 0, nt = 0;
+          for (var k26 = 0; k26 < arr.length; k26++) {
+            if (arr[k26].kind === 'b') { if (!bset[arr[k26].key]) { bset[arr[k26].key] = true; nb++; } }
+            else if (!tset[arr[k26].key]) { tset[arr[k26].key] = true; nt++; }
+          }
+          o.text = '범퍼 2 + 타깃 2 명중'; o.detail = (Math.min(nb, 2) + Math.min(nt, 2)) + '/4';
+          if (nb < 2) for (var b26 = 0; b26 < bs.length; b26++) if (!bset[bs[b26].id]) o.targets.bumpers[b26] = { mode: 'secondary' };
+          if (nt < 2) for (var t26 = 0; t26 < ts.length; t26++) if ((ts[t26].kind || 'target') !== 'boss' && !tset[ts[t26].id]) o.targets.targets[t26] = { mode: 'secondary' };
+        }
+        break;
+      }
+      case 'L27': {
+        if (t < buf.prismUntil) { o.type = 'none'; o.text = '프리즘 멀티볼'; o.detail = Math.max(0, buf.prismUntil - t).toFixed(1) + 's'; }
+        else if (tr.awaitUntil > t) { o.type = 'multi'; o.text = '타깃 명중 → 프리즘'; o.detail = '대기'; allTargets(); }
+        else {
+          var s27 = tr.seq || 0, pat27 = ['L', 'R', 'L', 'R'];
+          setFlip(o, pat27, flipperStates(pat27, s27), s27 === 0 ? 'L → R → L → R 플리퍼' : ((pat27[s27] === 'L' ? '왼쪽' : '오른쪽') + ' 플리퍼 누르기'));
+          o.detail = s27 + '/4';
+        }
+        break;
+      }
+    }
+    o.timeLeft = it.timeLeft;
+    o.timeTotal = it.timeTotal;
+    if (o.timeLeft != null && o.timeTotal) o.barFrac = Math.max(0, Math.min(1, o.timeLeft / o.timeTotal));
+    else if (it.barFrac != null) o.barFrac = it.barFrac;
+    o.urgent = o.timeLeft != null && (o.timeLeft <= 2 || o.timeLeft <= 0.25 * (o.timeTotal || 99));
+    return o;
+  }
+
+  function eliteObjective(run) {
+    var o = objBlank();
+    var ts = run.world.table.targets || [];
+    o.id = 'ELITE_SEQ'; o.name = '정예 순차 타깃'; o.type = 'seq';
+    o.state = run.seqNext > 1 ? 'progress' : 'idle';
+    o.text = '다음 타깃: ' + run.seqNext + '번'; o.detail = (run.seqNext - 1) + '/3';
+    o.barFrac = (run.seqNext - 1) / 3;
+    for (var i = 0; i < ts.length; i++) {
+      if ((ts[i].kind || 'target') !== 'boss' && ts[i].num === run.seqNext) o.targets.targets[i] = { mode: 'strong', num: String(run.seqNext) };
+    }
+    return o;
+  }
+
+  function addEliteFallback(run, o) {
+    var ts = run.world.table.targets || [];
+    for (var i = 0; i < ts.length; i++) {
+      if ((ts[i].kind || 'target') !== 'boss' && ts[i].num === run.seqNext) {
+        o.targets.targets[i] = { mode: 'secondary', num: String(run.seqNext) };
+        o.targetSource = 'ELITE_SEQ';
+        return;
+      }
+    }
+  }
+
+  function stageObjective(run) {
+    var o = objBlank();
+    var kind = run.stageKind;
+    if (kind === 'elite') return eliteObjective(run);
+    if (kind === 'boss') {
+      o.id = 'STAGE'; o.name = '보스전'; o.type = 'multi'; o.state = 'progress';
+      o.text = '보스 약점을 맞히기'; o.detail = run.bossHp + '/' + run.bossMaxHp;
+      o.barFrac = run.bossMaxHp ? (1 - run.bossHp / run.bossMaxHp) : 0;
+      var ts = run.world.table.targets || [];
+      for (var i = 0; i < ts.length; i++) if (ts[i].kind === 'boss') o.targets.targets[i] = { mode: 'secondary' };
+      return o;
+    }
+    o.id = 'STAGE'; o.name = '일반전'; o.type = 'none'; o.state = run.score > 0 ? 'progress' : 'idle';
+    var pct = run.goal ? Math.min(100, Math.floor(run.score / run.goal * 100)) : 0;
+    o.text = '목표 ' + fmtGoal(run.goal) + '점 돌파'; o.detail = pct + '%';
+    o.barFrac = run.goal ? Math.min(1, run.score / run.goal) : 0;
+    return o;
+  }
+
+  function buildObjective(run, skipClear) {
+    var st = run.effects, t = run.time;
+    var o;
+    if (!skipClear && st.objClear && t < st.objClear.until) {
+      o = objBlank();
+      o.clear = true; o.type = 'clear'; o.id = st.objClear.id; o.name = st.objClear.name;
+      o.state = 'active'; o.text = 'CLEAR · ' + st.objClear.name; o.detail = '';
+      o.sig = 'clear~' + st.objClear.id;
+      return o;
+    }
+    var items = [];
+    for (var i = 0; i < st.owned.length; i++) items.push(challengeItem(run, st.owned[i]));
+    items.sort(function (a, b) { return (b.score - a.score) || (st.owned.indexOf(a.id) - st.owned.indexOf(b.id)); });
+    // 쿨다운 항목 제외한 최상위 후보
+    var top = null;
+    for (var j = 0; j < items.length; j++) { if (items[j].state !== 'cd') { top = items[j]; break; } }
+    // 최소 노출 시간: 사소한 값 변화로 대표 목표가 바뀌지 않게 (만료 임박·달성 직전은 즉시 교체)
+    var hold = st.objHold;
+    if (top && hold && hold.id && hold.id !== top.id && t - hold.since < OBJ_HOLD_SEC) {
+      var held = null;
+      for (var k = 0; k < items.length; k++) if (items[k].id === hold.id) { held = items[k]; break; }
+      if (held && held.state !== 'cd') {
+        var urgentTop = top.timeLeft != null && (top.timeLeft <= 2 || top.timeLeft <= 0.25 * (top.timeTotal || 99));
+        var oneAway = top.state === 'progress' && top.count === top.target - 1;
+        var heldLive = held.state === 'progress' || held.state === 'active';
+        if (!urgentTop && !oneAway && heldLive) top = held;
+      }
+    }
+    if (top) {
+      if (!hold || hold.id !== top.id) st.objHold = { id: top.id, since: t };
+      o = objectiveFor(run, top);
+    } else {
+      st.objHold = null;
+      o = stageObjective(run);
+    }
+    // 정예전: 효과 목표에 보드 타깃이 없으면 정예 순차 타깃을 보조 락온으로 표시
+    var boardCount = countKeys(o.targets.bumpers) + countKeys(o.targets.targets);
+    if (run.stageKind === 'elite' && o.id !== 'ELITE_SEQ' && boardCount === 0) addEliteFallback(run, o);
+    if (boardCount > 0 && o.targetSource == null) o.targetSource = o.id;
+    o.sig = objectiveSig(o);
+    return o;
+  }
+
+  /* 대표 목표 + 유효 대상 목록 단일 계산 — UI(상단 NEXT OBJECTIVE)와 renderer(TARGET LOCK)가 같은 결과를 구독 */
+  function getObjective(run) {
+    if (!run || !run.world || !run.effects) return objBlank();
+    var st = run.effects;
+    var rev = st.objRev || 0;
+    var c = run._objCache;
+    if (c && c.rev === rev && c.time === run.time && c.game === run.stageKind) return c.val;
+    var val = buildObjective(run);
+    run._objCache = { rev: rev, time: run.time, game: run.stageKind, val: val };
+    return val;
+  }
+
+  /* v1.1~v1.4 호환: 다음 목표 오브젝트(빨간 점) → v1.5 부터 TARGET LOCK 과 같은 단일 계산(buildObjective)을 구독한다.
+   *  CLEAR 연출(0.6s) 중에도 진행 중인 다음 목표의 대상 목록을 그대로 돌려준다(기존 호출 호환). */
+  function getNextTargets(run) {
+    if (!run || !run.world || !run.effects) return { bumpers: {}, targets: {}, source: null };
+    var o = buildObjective(run, true);
+    var out = { bumpers: {}, targets: {}, source: o ? (o.targetSource || o.id) : null };
+    if (o && o.targets) {
+      for (var b in o.targets.bumpers) if (Object.prototype.hasOwnProperty.call(o.targets.bumpers, b)) out.bumpers[b] = true;
+      for (var tg in o.targets.targets) if (Object.prototype.hasOwnProperty.call(o.targets.targets, tg)) out.targets[tg] = true;
     }
     return out;
   }
@@ -1212,6 +1488,7 @@
     getChallengeHud: getChallengeHud,
     getChallengeHudList: getChallengeHudList,
     getNextTargets: getNextTargets,
+    getObjective: getObjective,
     WINDOWS: WINDOWS
   };
 

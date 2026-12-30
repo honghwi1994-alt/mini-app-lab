@@ -35,7 +35,7 @@
     _plungerV: -1,
     _plungerDown: null,
     rewardScreen: null,
-    rewardFocus: 0,
+    rewardFocus: -1,          // v1.5: 처음 열릴 때 포커스 없음(-1) — 모바일엔 순수 등급 색만 보이게
     dbg: { domWrites: 0 },
     bannerQueue: [],
     bannerBusy: false,
@@ -275,6 +275,26 @@
     $('summaryBody').innerHTML = html;
   }
 
+  /* ---- v1.5 NEXT OBJECTIVE: 상단 한 줄 안내 (renderer 의 TARGET LOCK 과 같은 getObjective 상태 구독) ---- */
+  var noEls = null;
+  function updateNextObjective(run) {
+    if (!noEls) noEls = { box: $('nextObj'), text: $('noText'), detail: $('noDetail'), time: $('noTime'), bar: $('noBar') };
+    if (!noEls.box) return;
+    var ob = (run.world && E.getObjective) ? E.getObjective(run) : null;
+    if (!ob) return;
+    var st = ob.clear ? 'clear' : (ob.urgent ? 'urgent' : (ob.type === 'flipper' ? 'flipper' : (ob.state || 'idle')));
+    setAttr(noEls.box, 'data-state', st);
+    var key = (ob.id || '') + '|' + ob.text + '|' + ob.detail + '|' + (ob.state || '') + '|' + ob.type;
+    if (U._noKey !== key) {
+      U._noKey = key;
+      setTxt(noEls.text, ob.text || '');
+      setTxt(noEls.detail, ob.detail || '');
+    }
+    setTxt(noEls.time, ob.timeLeft != null ? Math.max(0, ob.timeLeft).toFixed(1) + 's' : '');
+    var frac = (ob.timeLeft != null && ob.timeTotal) ? (ob.timeLeft / ob.timeTotal) : (ob.barFrac || 0);
+    setScaleX(noEls.bar, frac);
+  }
+
   /* ---- HUD --------------------------------------------------------------- */
   function updateHud(run) {
     var info = G.STAGES[run.gameIndex] || G.STAGES[1];
@@ -334,6 +354,9 @@
 
     // v1.1 하단 HUD: ACTIVE CHALLENGE (CURRENT COMBO 상시 표시 없음)
     updateChallenge(run);
+
+    // v1.5 상단 한 줄 NEXT OBJECTIVE (한글 이름 중심 · 내부 ID 미노출)
+    updateNextObjective(run);
 
     // 배너
     if (run.banners.length) {
@@ -431,24 +454,26 @@
   }
   function applyRewardFocus(scroll) {
     var cards = rewardCards();
-    for (var i = 0; i < cards.length; i++) setClass(cards[i], 'kbdFocus', i === U.rewardFocus);
-    if (scroll && cards[U.rewardFocus] && cards[U.rewardFocus].scrollIntoView) {
+    for (var i = 0; i < cards.length; i++) setClass(cards[i], 'kbdFocus', U.rewardFocus >= 0 && i === U.rewardFocus);
+    if (scroll && U.rewardFocus >= 0 && cards[U.rewardFocus] && cards[U.rewardFocus].scrollIntoView) {
       try { cards[U.rewardFocus].scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ }
     }
   }
   U.resetRewardFocus = function (screen) {
     U.rewardScreen = screen;
-    U.rewardFocus = 0;
+    U.rewardFocus = -1;              // v1.5: 기본 금색 포커스 테두리 없음 — PC 방향키 입력 시에만 활성화
     applyRewardFocus(false);
   };
   U.moveRewardFocus = function (delta) {
     var cards = rewardCards();
     if (!cards.length) return false;
-    U.rewardFocus = (U.rewardFocus + delta + cards.length) % cards.length;
+    if (U.rewardFocus < 0) U.rewardFocus = delta > 0 ? 0 : cards.length - 1;
+    else U.rewardFocus = (U.rewardFocus + delta + cards.length) % cards.length;
     applyRewardFocus(true);
     return true;
   };
   U.getRewardFocusId = function () {
+    if (U.rewardFocus < 0) return null;
     var c = rewardCards()[U.rewardFocus];
     return c ? c.getAttribute('data-id') : null;
   };
@@ -514,7 +539,7 @@
           eEl.item.style.visibility = 'visible';
           eEl.item.setAttribute('data-state', it.state);
           eEl.name.textContent = it.name;
-          eEl.id.textContent = it.id;
+          eEl.id.textContent = '';               // v1.5: ACTIVE CHALLENGE 는 한글 이름 중심 — 내부 ID 숨김
           eEl.count.textContent = it.countText || '';
           eEl.note.textContent = it.note || '';
           eEl.seq.innerHTML = seqHtml(it.seq);
@@ -584,19 +609,10 @@
   }
 
   U.setPlungerCharge = function (v) {
+    // v1.5: 하단 발사 버튼 제거 → DOM 없음. 차지량은 renderer 가 캔버스에 직접 게이지로 그린다.
     var f = Math.max(0, Math.min(1, v || 0));
     var q = Math.round(f * 1000) / 1000;
-    if (U._plungerV !== q) {
-      U._plungerV = q;
-      $('plungerFill').style.transform = 'scaleY(' + q + ')';
-      U.dbg.domWrites++;
-    }
-    var down = f > 0;
-    if (U._plungerDown !== down) {
-      U._plungerDown = down;
-      $('btnPlunger').classList.toggle('down', down);
-      U.dbg.domWrites++;
-    }
+    if (U._plungerV !== q) { U._plungerV = q; }
   };
 
   U.setPaused = function (p) {

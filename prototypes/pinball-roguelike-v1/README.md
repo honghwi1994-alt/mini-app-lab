@@ -1,7 +1,7 @@
-# 핀볼 로그라이크 — 3게임 연속 플레이 프로토타입 (v1.4)
+# 핀볼 로그라이크 — 3게임 연속 플레이 프로토타입 (v1.5)
 
 기존 검증 엔진 [`prototypes/pinball-physics-lab/physics.js`](../pinball-physics-lab/physics.js)를 최소 확장해
-**일반전(3,000점) → 정예전(6,000점) → 보스전(HP 50)** 3게임을 연속으로 플레이하는 프로토타입. (v1.3: 테스트용 목표 하향 · v1.4: iOS 렉 최적화·아웃레인 Y-분기)
+**일반전(3,000점) → 정예전(6,000점) → 보스전(HP 50)** 3게임을 연속으로 플레이하는 프로토타입. (v1.3: 테스트용 목표 하향 · v1.4: iOS 렉 최적화·아웃레인 Y-분기 · v1.5: 10종 통합 패치)
 Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌드 도구 없음, 외부 라이브러리 0, 100% 클라이언트 실행.
 
 > **v1.1 변경 요약** — ① 물리 구조: 중앙 드레인 갭(캡슐 표면 32.4px), 좌우 아웃레인/인레인 레일, 플리퍼 순서 도전은 실제 작동 타격만 인정, 발사 레인 원웨이 게이트, 좌우 절반 터치 조작(발사 버튼만 별도).
@@ -12,6 +12,9 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 > 플리퍼 동적 길이(`FLIP_LEN` 70 → 최대 `74`, 중앙 드레인 갭 32.4px → 최소 25.32px 유지), 세이프티 범퍼 물리체(하단 179,668 r12 · 위쪽 반사), 슬로우 필드(공 물리 시간 배율 0.85, 4초), 드레인 1회 구제(`S16` 우선 → `N04`), `ACTIVE CHALLENGE` 상세 최대 2개 + `+ N개 진행 중` 축약. 시너지 `N03+R19` 제거(5종 유지).
 > 상세: [`reviews/pinball-roguelike-light-6effects-implementation-report.md`](../../reviews/pinball-roguelike-light-6effects-implementation-report.md)
 
+> **v1.5 변경 요약 (10종 통합 패치)** — ① **왼쪽 아웃레인 1회성 물리 구제**: 스테이지당 1회 충전(민트 불빛) → 발동 시 `SAVE!` 팝업/배너/효과음 + 인레인 입구(64,596)로 복귀 발사(vx170, vy−1150) → 소등(어두운 회색) · 다음 스테이지 재충전 · 오른쪽은 그대로 Drain. ② 인레인 생존 피드백 `RETURN!`(1.2s 쿨다운). ③ `PinballTelemetry` 플리퍼 반응 로컬 로그(터치 side·seq·지연ms·급격한 하강·범퍼 이젝트). ④ **`NEXT OBJECTIVE` 한 줄 + 필드 `TARGET LOCK`**(`E.getObjective` 단일 상태 · 빨간 점 완전 대체 · 6유형 · CLEAR 0.6s). ⑤ 하단 버튼 줄 제거 + 공 위 `길게 눌러 발사`/레인 영역(x≥330,y≥610) 직접 차지 발사. ⑥ **판 최대화**: `VIEW_CROP(14..386, 34..800)` + `ACTIVE CHALLENGE` 52px 슬림 → 390×844 scale **0.7056 → 0.8701 (+23.3%)**, 면적 +52.1%. ⑦ 초소형 `ms` 계측기(`SHOW_PERF_HUD = true`, 250ms 갱신). ⑧ 보상 카드 기본 금색 포커스 제거(`focusIdx = -1`, 방향키 ←→↑↓ 시에만). ⑨ `잭팟 릴레이`(R21) 판정 완화(다른 타깃 스침 무시, 8→12초). ⑩ 슬링샷·타깃3·중앙 갭 무변경.
+> 상세: [`reviews/pinball-roguelike-v1-5-report.md`](../../reviews/pinball-roguelike-v1-5-report.md)
+
 > **v1.4 변경 요약 (iOS 렉 최적화 3종 + 아웃레인 Y-분기 + 슬링샷 A/B)** — ① `render.js`: 윤곽선 텍스트(`strokeText`)·점선(`setLineDash`) 전면 제거(어두운 1px 오프셋 `fillText`·얇은 실선 대체), 정적 레이어 오프스크린 캔버스 `bgCanvas` 캐시(리사이즈/테이블 변경 시에만 재구축, 매 프레임 `drawImage` 1회, `bgRebuilds`/`bgHits` 카운터), `dpr` 상한 2→**1.5**. ② `index.html`: `objBar`/`chBar`/`bossBar` CSS `transition` 제거. ③ 옆 아웃레인 **좌우 대칭 Y-분기**: 분리 레일 44/314 · 원형 분기 포스트 PL(44,590) r5 / PR(314,590) r5 (`table.posts`, `collidePosts`) · 깔때기 분기 암 (38,558)→(44,590) `kind 'branch'` → 1,000구 낙하 **아웃레인 23.8% : 인레인 76.2%**(유효 구간 26~78, v1.3 동일 기준 27.0%). ④ 슬링샷 위치 A/B(base/-20/-30, 각 200회): 명백 개선 없음 → **기존 y=404~452 유지**.
 > 상세: [`reviews/pinball-roguelike-v1-4-report.md`](../../reviews/pinball-roguelike-v1-4-report.md)
 
@@ -21,16 +24,16 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 
 | 파일 | 역할 |
 |---|---|
-| `physics.js` | 기존 검증 엔진 + 확장(타깃·슬링샷·접촉 추적·센서·플리퍼 파워·ballId·v1.1 레일/게이트/플리퍼 active 판정·v1.2 동적 플리퍼 길이/세이프티 범퍼/슬로우 필드 시간 배율·v1.3 400×800 세계·MAX_SUBSTEPS 32·removeSafetyBumper·v1.4 Y-분기 `table.posts`/`collidePosts`·분기 암 `branch`·`measureMaxOverlap` 포스트 포함) |
-| `collision.js` | 단계별 테이블 구성, 물리 이벤트 → 점수 출처(base/effect/synergy) 거래·콤보·보스 피해/가상 충돌 처리, 멀티볼 스폰 |
-| `effects.js` | 효과 17종 정의·도전 조건 트래커·자동 발동·버프/쿨다운·생존 구제 소비·HUD 상태(ACTIVE CHALLENGE 상위 2개 + 축약·다음 목표 오브젝트) |
+| `physics.js` | 기존 검증 엔진 + 확장(타깃·슬링샷·접촉 추적·센서·플리퍼 파워·ballId·v1.1 레일/게이트/플리퍼 active 판정·v1.2 동적 플리퍼 길이/세이프티 범퍼/슬로우 필드 시간 배율·v1.3 400×800 세계·MAX_SUBSTEPS 32·removeSafetyBumper·v1.4 Y-분기 `table.posts`/`collidePosts`·분기 암 `branch`·v1.5 왼쪽 아웃레인 구제 장치 `table.kickback`(트리거 y≥742·인레인 복귀 발사)·플리퍼 seq·센서 side/vy·`measureMaxOverlap` 포스트 포함) |
+| `collision.js` | 단계별 테이블 구성, 물리 이벤트 → 점수 출처(base/effect/synergy) 거래·콤보·보스 피해/가상 충돌 처리, 멀티볼 스폰 · v1.5 `kickback`/`outlane`/`inlane` 센서 처리·`kickbackSave`/`inlaneReturn` 플래시·`kickbackStats` 지표·텔레메트리 훅 |
+| `effects.js` | 효과 17종 정의·도전 조건 트래커·자동 발동·버프/쿨다운·생존 구제 소비·HUD 상태(ACTIVE CHALLENGE 상위 2개 + 축약) · v1.5 **`getObjective` NEXT OBJECTIVE + TARGET LOCK 단일 상태**(6유형·CLEAR 0.6s·최소 노출 1.0s)·R21 12초/오타 무시 |
 | `synergy.js` | 시너지 5종 정의와 발동 기록 (v1.2: N03+R19 제거) |
 | `rewards.js` | 효과 보상 3택1(등급 확률), 시설 강화 2택1, 시드 RNG |
-| `game.js` | 3게임 상태 머신(phase), 공 수·드레인·재스폰·단계 종료·보상 전환 (DOM 비의존) |
-| `render.js` | Canvas 2D 렌더링(네온 테이블·범퍼·타깃·보스 약점·파티클·팝업·타격 연출 / v1.3: 파티클 상한 120·`ctx.font` 캐시·멀티볼 팝업 스태거 / v1.4: `strokeText`·`setLineDash` 0건·`fillTextCrisp`·정적 레이어 `bgCanvas` 캐시·dpr 1.5 상한·분기 포스트/암 정적 렌더) |
-| `ui.js` | DOM HUD·오버레이(시작/결과/효과 보상/시설/요약)·효과 칩·배너 (v1.3: 목표 % 바 수정·transform 진행 바·칩 간결화+발동 펄스·보상 카드 키보드 포커스) |
-| `main.js` | 부팅, 멀티터치 + PC 키보드 입력, 고정 1/60s 루프(프레임당 최대 3스텝), Web Audio 효과음(40ms 간격·동시 6발음), 백그라운드 일시정지 |
-| `index.html` | 마크업 + CSS (iOS 스크롤 멈춤 방지 규칙 포함 / v1.4: 진행 바 3종 CSS `transition` 제거) |
+| `game.js` | 3게임 상태 머신(phase), 공 수·드레인·재스폰·단계 종료·보상 전환 (DOM 비의존) · v1.5 `PinballTelemetry`(플리퍼 반응 로컬 로그)·`kickbackStats` |
+| `render.js` | Canvas 2D 렌더링(네온 테이블·범퍼·타깃·보스 약점·파티클·팝업·타격 연출 / v1.3: 파티클 상한 120·`ctx.font` 캐시·멀티볼 팝업 스태거 / v1.4: `strokeText`·`setLineDash` 0건·`fillTextCrisp`·정적 레이어 `bgCanvas` 캐시·dpr 1.5 상한·분기 포스트/암 정적 렌더 / v1.5: `VIEW_CROP` 판 최대화·`TARGET LOCK`(2중 링·셰브론·배지·플리퍼 완료/다음/대기)·구제 장치 불빛·`SAVE!`/`RETURN!`·발사 힌트/게이지 |
+| `ui.js` | DOM HUD·오버레이(시작/결과/효과 보상/시설/요약)·효과 칩·배너 (v1.3: 목표 % 바 수정·transform 진행 바·칩 간결화+발동 펄스 / v1.5: `NEXT OBJECTIVE` 한 줄·보상 카드 `focusIdx -1` 기본·방향키 시에만 활성) |
+| `main.js` | 부팅, 멀티터치 + PC 키보드 입력, 고정 1/60s 루프(프레임당 최대 3스텝), Web Audio 효과음(40ms 간격·동시 6발음), 백그라운드 일시정지 · v1.5 레인 직접 발사(차지/발사)·`kickback`/`return` 효과음·`SHOW_PERF_HUD` ms 계측기·터치 seq 로그 |
+| `index.html` | 마크업 + CSS (iOS 스크롤 멈춤 방지 규칙 포함 / v1.4: 진행 바 3종 CSS `transition` 제거 / v1.5: 하단 `#controls` 삭제·`#nextObj` 22px·`#perfHud`·`#chCard` 52px 슬림) |
 
 로드 순서: `physics.js → collision.js → effects.js → synergy.js → rewards.js → game.js → render.js → ui.js → main.js` (classic `<script>`, 전역 `Pinball*` 네임스페이스).
 
@@ -101,7 +104,7 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 | S17 | 스페셜 | 현상금 타깃 | 7초 안에 같은 타깃 2회 | 그 타깃 다음 적중 +1,200 |
 | R19 | 레어 | 트리플 멀티볼 | 좌→우→좌 후 7초 안에 타깃 | 8초간 공 3개 + 모든 충돌 +30% |
 | R20 | 레어 | 연쇄 폭발 | 4초 안에 서로 다른 범퍼 3개 | 다음 범퍼 충돌 시 다른 범퍼 + 인접 타깃 가상 충돌 |
-| R21 | 레어 | 잭팟 릴레이 | 8초 안에 타깃 1→2→3 | 즉시 +2,500 + 6초간 타깃 3배 |
+| R21 | 레어 | 잭팟 릴레이 | 12초 안에 타깃 1→2→3 (다른 타깃 스침 무시) | 즉시 +2,500 + 6초간 타깃 3배 |
 | L26 | 레전드 | 카오스 리액터 | 8초 안에 서로 다른 범퍼 2 + 타깃 2 | 8초간 실제 점수 오브젝트 충돌마다 가장 가까운 점수 오브젝트 가상 충돌 + 점수 1.5배 |
 | L27 | 레전드 | 프리즘 멀티볼 | 좌→우→좌→우 후 8초 안에 타깃 | 8초간 공 3개 + 충돌마다 가장 가까운 타깃 가상 충돌 |
 
@@ -158,6 +161,10 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 
 ```bash
 NODE=/workspace/.cache/node-local/node-v22.14.0-linux-x64/bin/node
+# v1.5: 59 checks (구제 장치+5지표·RETURN!·NEXT OBJECTIVE/TARGET LOCK 6유형·R21·포커스·레인 발사·perf HUD·텔레메트리)
+$NODE prototypes/pinball-roguelike-v1-tests/test_v15.js
+LD_LIBRARY_PATH=/workspace/.browser-libs/usr/lib/x86_64-linux-gnu:/workspace/.browser-libs/lib/x86_64-linux-gnu \
+  python3 prototypes/pinball-roguelike-v1-tests/pw_v15.py   # Playwright 390×844 실측 + 스크린샷 (tmp/pinball-v1.5/)
 # v1.4: 20 checks (strokeText/setLineDash 0·bgCanvas·dpr 1.5·바 transition 0·Y-분기 1,000구 낙하·슬링샷 A/B)
 $NODE prototypes/pinball-roguelike-v1-tests/test_v14.js
 # v1.3 8종 통합 패치: 75 checks (v1.4 기하 기대값 갱신: 레일 44/314·포스트·분기 암 포함)
@@ -187,6 +194,11 @@ LD_LIBRARY_PATH=/workspace/.cache/libroot/usr/lib/x86_64-linux-gnu:/workspace/.b
 ※ 저장소 `pinball-roguelike-v1-tests/`의 v1.1 원본(`test_stage1.js`·`test_v11_logic.js`)은 N03 구 동작(+500·N03+R19)을 전제하므로 v1.2에서는 위 `test_v12_regression_*` 사본을 기준으로 한다.
 
 ## 알려진 한계 (후속)
+
+- v1.5: iOS 실기 WKWebView 체감 프레임·터치·가독성 미검증 — TARGET LOCK 2~3px 외곽선·배지 10.5px·발사 힌트는 Chromium 헤드리스까지다.
+- v1.5: 구제 복귀는 인레인 입구(64,596)로의 복귀 발사다(아웃레인 채널 위가 슬링샷으로 막혀 수직 킥백은 y≈439에서 되돌아와 드레인). 봇 100스테이지 기준 평균 생존 26.31→28.61s(+8.7%), 구제 0.70회/스테이지, 구제 후 재드레인 92.9%.
+- v1.5: 플리퍼 반응 계측은 로컬 메모리 로그(300개 링)만 — 저장·전송 없음. 실브라우저 터치→플리퍼 작동 14.6~15.1ms(1프레임), 터치→충돌 p50 48.3ms(공 이동 포함). 물리 속도는 바꾸지 않았다.
+- v1.5: 판 최대화로 남은 좌우 ~21px 여백은 세로가 먼저 한계(폭 기준 최대 scale 1.048 은 view 높이 803 필요)라서 남는다 — 월드 빈 띠(x 0~14, 386~400, y 0~34)는 크롭됐다.
 
 - 보스 약점 직접 타격 빈도: 자동 플레이 기준 90초당 4~5회. v1.1에서 중앙 드레인 갭이 뚫려 자동 플레이 봇은 보스전에서 더 자주 드레인된다(봇 기준 3게임 중 보스 클리어 실패 사례 있음 — 실제 사람 조작과 다름, 밸런스 수치는 변경하지 않음).
 - iOS 실기(WebView 터치·오디오·FPS)는 Playwright Chromium 헤드리스로만 검증했다.

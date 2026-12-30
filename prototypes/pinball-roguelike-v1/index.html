@@ -32,8 +32,8 @@
   /* ── HUD ─────────────────────────────────── */
   #hud {
     flex: 0 0 auto;
-    padding: 6px 12px 4px;
-    display: flex; flex-direction: column; gap: 4px;
+    padding: 4px 12px 3px;
+    display: flex; flex-direction: column; gap: 3px;
     position: relative; z-index: 5;
   }
   .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
@@ -64,8 +64,8 @@
   #scoreRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   #scoreVal {
     font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-    font-size: 30px; font-weight: 800; letter-spacing: -.5px; color: #f8fafc;
-    font-variant-numeric: tabular-nums; line-height: 1.05;
+    font-size: 27px; font-weight: 800; letter-spacing: -.5px; color: #f8fafc;
+    font-variant-numeric: tabular-nums; line-height: 1.02;
     text-shadow: 0 0 14px rgba(56,189,248,.45);
   }
   #scoreGoal { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: #7dd3fc; font-weight: 700; }
@@ -80,7 +80,7 @@
   /* v1.3: 상단 효과 칩 — ID + 짧은 이름만, 한 줄 높이로 축소, 3개 초과 시 가로 스크롤(잘림 0) */
   #effectChips {
     display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; max-width: 100%;
-    height: 24px; padding: 2px 1px; touch-action: pan-x; overscroll-behavior: contain;
+    height: 22px; padding: 1px 1px; touch-action: pan-x; overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
   #effectChips::-webkit-scrollbar { display: none; }
@@ -129,45 +129,45 @@
   #banner[data-kind="save"] { border-color: #6ee7b7; color: #d1fae5; box-shadow: 0 0 20px rgba(110,231,183,.55); }
   #banner[data-kind="save"] .bnrKick { color: #6ee7b7; }
 
-  /* ── 하단 HUD: ACTIVE CHALLENGE (v1.2 — 고정 높이 · 상세 최대 2개 + 나머지 축약) ── */
+  /* ── 하단 HUD: ACTIVE CHALLENGE (v1.5 — 슬림: 헤더 1줄 + 상세 최대 2개 한 줄) ── */
   #bottomHud {
     flex: 0 0 auto;
-    padding: 4px 10px 2px;
+    padding: 2px 10px 1px;
     position: relative; z-index: 5;
     pointer-events: none;                 /* 터치 영역을 막지 않는다 */
   }
   #chCard {
-    height: 94px; overflow: hidden;       /* 고정 높이 — 활성 조건 수와 무관하게 늘어나지 않는다 */
-    border-radius: 12px; padding: 4px 10px 5px;
+    height: 52px; overflow: hidden;       /* 고정 높이 — 활성 조건 수와 무관하게 늘어나지 않는다 */
+    border-radius: 10px; padding: 2px 9px 3px;
     background: rgba(10,20,38,.88); border: 1px solid rgba(56,189,248,.30);
-    display: flex; flex-direction: column; gap: 1px; min-width: 0;
+    display: flex; flex-direction: column; gap: 0; min-width: 0;
   }
   #chCard[data-state="active"] { border-color: rgba(253,224,71,.6); box-shadow: 0 0 10px rgba(253,224,71,.18); }
   #chCard[data-state="progress"] { border-color: rgba(125,211,252,.5); }
   #chCard[data-state="cd"] { opacity: .62; }
   #chCard[data-state="spent"] { opacity: .7; }
   #chCard[data-state="none"] .chBarOuter { visibility: hidden; }
-  .chHead { height: 12px; }
-  #chMore { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
-  .chItem { height: 34px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .chHead { height: 11px; }
+  #chMore { margin-left: auto; font-size: 9px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+  .chItem { height: 19px; display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .chItem[data-state="active"] .chName { color: #fef08a; }
   .chItem[data-state="progress"] .chName { color: #f8fafc; }
   .chItem[data-state="cd"] .chName, .chItem[data-state="spent"] .chName { color: #94a3b8; }
-  .chRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: 1px; color: #38bdf8; white-space: nowrap; }
-  .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .chName { font-size: 12.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-  .chId { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 800; color: #64748b; flex: 0 0 auto; }
-  .chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10.5px; font-weight: 800; color: #e0f2fe; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  #chSeq, #chSeqB { display: flex; align-items: center; gap: 3px; margin-left: auto; flex: 0 0 auto; }
-  #chSeq .step, #chSeqB .step { min-width: 18px; padding: 1px 4px; text-align: center; border-radius: 5px; font-size: 10px; font-weight: 900; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
+  .chRow { display: flex; align-items: center; gap: 5px; min-width: 0; height: 11px; }
+  .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8px; font-weight: 900; letter-spacing: .9px; color: #38bdf8; white-space: nowrap; }
+  .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chName { font-size: 11.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  .chId { display: none; }
+  .chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 800; color: #e0f2fe; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #chSeq, #chSeqB { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: 0 0 auto; }
+  #chSeq .step, #chSeqB .step { min-width: 15px; padding: 0 3px; text-align: center; border-radius: 4px; font-size: 9px; font-weight: 900; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
   #chSeq .step.on, #chSeqB .step.on { border-color: #fde047; color: #04111f; background: #fde047; }
   #chSeq .step.next, #chSeqB .step.next { border-color: #7dd3fc; color: #7dd3fc; }
-  #chSeq .arrow, #chSeqB .arrow { font-size: 9px; color: #475569; }
-  .chSub { gap: 7px; }
-  .chBarOuter { flex: 1 1 auto; height: 5px; border-radius: 3px; background: rgba(148,163,184,.18); overflow: hidden; min-width: 28px; }
-  .chBar { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #22d3ee, #fde047); transform-origin: left center; transform: scaleX(0); will-change: transform; }
-  .chNote { flex: 0 1 auto; font-size: 10px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chSeq .arrow, #chSeqB .arrow { font-size: 8px; color: #475569; }
+  .chSub { gap: 5px; }
+  .chBarOuter { flex: 1 1 auto; height: 3px; border-radius: 2px; background: rgba(148,163,184,.18); overflow: hidden; min-width: 28px; }
+  .chBar { display: block; height: 100%; width: 100%; border-radius: 2px; background: linear-gradient(90deg, #22d3ee, #fde047); transform-origin: left center; transform: scaleX(0); will-change: transform; }
+  .chNote { flex: 0 1 auto; font-size: 8px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1; }
   #pausedNote {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9);
@@ -176,40 +176,41 @@
   }
   #pausedNote.show { display: block; }
 
-  /* ── 하단 조작부 (v1.1: 좌/우 절반 터치 + 발사 버튼만) ── */
-  #controls {
-    flex: 0 0 auto;
-    display: flex; align-items: center; gap: 8px;
-    padding: 4px 10px calc(env(safe-area-inset-bottom) + 8px);
-    position: relative; z-index: 5;
-    pointer-events: none;                 /* 터치는 화면 절반 플리퍼로 통과, 발사 버튼만 받는다 */
+  /* ── v1.5 상단 한 줄 NEXT OBJECTIVE 안내 (높이 고정 22px · 한글 이름만 · 개인 내부 ID 숨김) ── */
+  #nextObj {
+    position: relative; flex: 0 0 auto; height: 22px; min-width: 0;
+    display: flex; align-items: center; gap: 6px; padding: 0 8px 2px;
+    border-radius: 8px; overflow: hidden;
+    background: rgba(10,20,38,.9); border: 1px solid rgba(253,224,71,.4);
   }
-  #touchGuide {
-    flex: 1 1 auto; min-width: 0;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  #nextObj .noKick {
+    flex: 0 0 auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 8px; font-weight: 900; letter-spacing: .8px; color: #fde047; white-space: nowrap;
   }
-  #touchGuide .tgSide {
-    flex: 1 1 0; text-align: center;
-    padding: 5px 6px; border-radius: 999px;
-    border: 1px dashed rgba(52,211,153,.38); background: rgba(6,26,20,.42);
-    color: #6ee7b7; font-size: 10.5px; font-weight: 800; letter-spacing: .1px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
+  #noText { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #noDetail { flex: 0 0 auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #fde68a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #noTime { flex: 0 0 auto; min-width: 30px; text-align: right; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #fde047; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #noBar {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; display: block;
+    background: linear-gradient(90deg, #fde047, #fb923c);
+    transform-origin: left center; transform: scaleX(0); will-change: transform;
   }
-  #touchGuide .tgMid { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: #475569; white-space: nowrap; }
-  #btnPlunger {
-    pointer-events: auto;
-    flex: 0 0 auto; width: 92px; height: 54px; border-radius: 16px;
-    border: 2px solid #38bdf8; color: #e0f2fe;
-    background: radial-gradient(circle at 50% 30%, #10294a, #07111f 78%);
-    font-weight: 900; font-size: 13.5px;
-    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px;
-    box-shadow: 0 0 18px rgba(56,189,248,.22);
-    touch-action: none; user-select: none; -webkit-user-select: none;
+  #nextObj[data-state="urgent"] { border-color: #fde047; box-shadow: 0 0 10px rgba(253,224,71,.4); }
+  #nextObj[data-state="urgent"] #noText { color: #fef08a; }
+  #nextObj[data-state="clear"] { border-color: #6ee7b7; box-shadow: 0 0 10px rgba(110,231,183,.45); }
+  #nextObj[data-state="clear"] .noKick { color: #6ee7b7; }
+  #nextObj[data-state="clear"] #noText { color: #d1fae5; }
+  #nextObj[data-state="flipper"] { border-color: rgba(125,211,252,.55); }
+
+  /* ── v1.5 초소형 실시간 ms 계측기 (터치 통과 · 9px 고정폭 모노 · 반투명) ── */
+  #perfHud {
+    position: absolute; right: 5px; top: 4px; z-index: 4; pointer-events: none;
+    padding: 1px 4px; border-radius: 5px; background: rgba(4,10,24,.55);
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; line-height: 1.25;
+    color: #94a3b8; letter-spacing: -.2px; white-space: pre; font-variant-numeric: tabular-nums;
   }
-  #btnPlunger .pbar { width: 12px; height: 30px; border-radius: 6px; background: rgba(148,163,184,.25); overflow: hidden; display: flex; align-items: flex-end; }
-  #btnPlunger .pbar i { display: block; width: 100%; height: 100%; background: linear-gradient(#fde047, #fb923c); border-radius: 6px; transform-origin: bottom center; transform: scaleY(0); will-change: transform; }
-  #btnPlunger.down { border-color: #fde047; box-shadow: 0 0 26px rgba(253,224,71,.5); }
-  #btnPlunger:active { transform: scale(.98); }
+  #perfHud[data-lvl="warn"] { color: #fde047; }
+  #perfHud[data-lvl="bad"] { color: #f87171; }
 
   /* ── 오버레이 화면 ───────────────────────── */
   .overlay {
@@ -298,7 +299,6 @@
 
   @media (max-height: 700px) {
     #scoreVal { font-size: 24px; }
-    #btnPlunger { height: 46px; }
     #hud { padding-top: 3px; }
   }
 </style>
@@ -323,11 +323,19 @@
       <div id="bossOuter"><div id="bossBar"></div></div>
       <span id="bossHpText">50 / 50</span>
     </div>
+    <div id="nextObj" data-state="idle" aria-live="off">
+      <span class="noKick">NEXT OBJECTIVE</span>
+      <span id="noText"></span>
+      <span id="noDetail"></span>
+      <span id="noTime"></span>
+      <i id="noBar"></i>
+    </div>
     <div id="effectChips"><span class="chipEmpty">보유 효과 없음 — 클리어 후 카드 선택</span></div>
   </header>
 
   <main id="stage">
     <canvas id="cv"></canvas>
+    <div id="perfHud" aria-hidden="true"></div>
     <div id="banner" role="status" aria-live="polite"></div>
     <div id="pausedNote">일시정지됨<br><span style="font-weight:600;font-size:12px;color:#fde68a">화면으로 돌아오면 계속됩니다</span></div>
   </main>
@@ -368,14 +376,6 @@
     </div>
   </section>
 
-  <footer id="controls">
-    <div id="touchGuide" aria-hidden="true">
-      <span class="tgSide">◀ 왼쪽 플리퍼</span>
-      <span class="tgSide">오른쪽 플리퍼 ▶</span>
-    </div>
-    <button id="btnPlunger" aria-label="공 발사 버튼 — 누르고 있으면 충전, 떼면 발사"><span class="pbar"><i id="plungerFill"></i></span><span>발사</span></button>
-  </footer>
-
   <!-- 시작 화면 -->
   <section id="screenStart" class="overlay">
     <h1 class="ovTitle">🕹️ 핀볼 로그라이크</h1>
@@ -384,9 +384,10 @@
       <li><b>GAME 1 · 일반전</b> — 목표 3,000점, 공 3개. 클리어하면 <b>효과 카드 3택1</b> + <b>시설 강화 2택1</b>.</li>
       <li><b>GAME 2 · 정예전</b> — 목표 6,000점. <b>장갑 범퍼</b>(1타 장갑 해제 → 2타 파괴 보너스) + <b>순차 타깃 1→2→3</b>. 보상은 레어·레전드만.</li>
       <li><b>GAME 3 · 보스전</b> — 보스 HP 50. 빨간 <b>약점</b>을 실제로 맞히면 HP −10. HP 0이면 승리.</li>
-      <li>화면 <b>왼쪽 절반을 터치하면 왼쪽 플리퍼</b>, <b>오른쪽 절반을 터치하면 오른쪽 플리퍼</b>가 작동한다(양손 동시 멀티터치). 발사는 별도 <b>발사 버튼</b>(누르고 있으면 충전, 떼면 발사). 효과는 도전 조건을 스스로 달성하면 자동 발동한다.</li>
-      <li>범퍼·타깃·슬링샷을 연속으로 맞히면 <b>COMBO</b> 상승(공마다 별도, 플리퍼에 닿으면 초기화). <b>×5 달성 시 즉시 +300</b>, <b>×10 달성 시 즉시 +700</b> 보너스. 하단 <b>ACTIVE CHALLENGE</b>가 진행도와 남은 시간을, 필드의 <b>빨간 점(•)</b>이 다음 목표 오브젝트를 알려 준다.</li>
-      <li><b>PC 키보드</b> — <b>← / →</b> 좌우 플리퍼, <b>Space</b>(또는 ↑) 누르고 있으면 발사 충전·떼면 발사. 시작·결과·요약 화면은 <b>Space / Enter</b>, 보상 카드 선택은 <b>1·2·3</b> 즉시 선택 또는 <b>← / →</b> 포커스 이동 + <b>Space / Enter</b> 확정.</li>
+      <li>화면 <b>왼쪽 절반을 터치하면 왼쪽 플리퍼</b>, <b>오른쪽 절반을 터치하면 오른쪽 플리퍼</b>가 작동한다(양손 동시 멀티터치). <b>공이 발사 레인에 있을 때</b> 공 위 <b>“길게 눌러 발사”</b> 힌트 근처(오른쪽 발사 레인 영역)를 <b>꾹 누르면 스프링 게이지가 차오르고, 떼면 그만큼 발사</b>한다(하단 버튼 줄 없음). 효과는 도전 조건을 스스로 달성하면 자동 발동한다.</li>
+      <li>범퍼·타깃·슬링샷을 연속으로 맞히면 <b>COMBO</b> 상승(공마다 별도, 플리퍼에 닿으면 초기화). <b>×5 달성 시 즉시 +300</b>, <b>×10 달성 시 즉시 +700</b> 보너스. 상단 <b>NEXT OBJECTIVE</b> 한 줄이 지금 할 행동을, 필드의 <b>TARGET LOCK</b>(노란 2중 링·화살표·번호/체크, 플리퍼는 초록 완료·노랑 다음·회색 대기)이 목표 대상을 알려 준다. 하단 <b>ACTIVE CHALLENGE</b>는 보유 조건의 상세 진행률과 남은 시간을 보여 준다.</li>
+      <li><b>왼쪽 아웃레인 1회 구제</b> — 왼쪽 아웃레인 하단 구제 장치가 켜져(민트 불빛) 있으면 스테이지당 1회 공을 인레인으로 튕겨 살린다. 쓰면 불이 꺼지고(어두운 회색) 다음 스테이지에서 다시 켜진다. 오른쪽 아웃레인은 구제 없음. 인레인 갈림길을 넘기면 작은 <b>RETURN!</b> 피드백이 뜬다.</li>
+      <li><b>PC 키보드</b> — <b>← / →</b> 좌우 플리퍼, <b>Space</b>(또는 ↑) 누르고 있으면 발사 충전·떼면 발사. 시작·결과·요약 화면은 <b>Space / Enter</b>, 보상 카드 선택은 <b>1·2·3</b> 즉시 선택 또는 <b>방향키</b>로 포커스 이동 + <b>Space / Enter</b> 확정(방향키를 누르기 전에는 어떤 카드도 테두리 강조되지 않는다).</li>
     </ul>
     <button id="btnStart" class="bigBtn gold">게임 시작</button>
   </section>

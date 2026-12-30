@@ -72,6 +72,8 @@
         case 'combo': tone(784, 0.07, 'triangle', 0.07, 988, 0); tone(1047, 0.07, 'triangle', 0.07, 1319, 0.06); tone(1568, 0.16, 'triangle', 0.08, 0, 0.12); break;
         case 'drain': tone(220, 0.3, 'sawtooth', 0.08, 65); break;
         case 'save': tone(440, 0.1, 'triangle', 0.07, 0, 0); tone(660, 0.1, 'triangle', 0.07, 0, 0.08); tone(880, 0.18, 'triangle', 0.08, 0, 0.16); break;
+        case 'kickback': tone(196, 0.12, 'square', 0.1, 392, 0); tone(523, 0.1, 'triangle', 0.08, 0, 0.06); tone(784, 0.1, 'triangle', 0.08, 0, 0.14); tone(1047, 0.22, 'triangle', 0.09, 0, 0.22); break;
+        case 'return': tone(660, 0.06, 'sine', 0.05, 880, 0); tone(990, 0.09, 'sine', 0.05, 0, 0.05); break;
         case 'safety': tone(520, 0.06, 'triangle', 0.06, 780); break;
         case 'launch': tone(200, 0.18, 'triangle', 0.07, 720); break;
         case 'click': tone(620, 0.04, 'square', 0.03); break;
@@ -128,7 +130,7 @@
     return false;
   }
   function resetPlunger() {
-    plunger.down = false; plunger.charge = 0; plunger.pointerId = null; plunger.keyHeld = false;
+    plunger.down = false; plunger.charge = 0; plunger.pointerId = null; plunger.keyHeld = false; plunger.touch = false;
     UI.setPlungerCharge(0);
   }
   function releaseAll() {
@@ -143,40 +145,22 @@
     return (clientX - rect.left) < rect.width / 2 ? 'L' : 'R';
   }
 
-  // 화면 어디든(좌/우 절반) 터치 = 그쪽 플리퍼. HUD 밴드는 pointer-events:none 이라 막지 않는다.
-  appEl.addEventListener('pointerdown', function (ev) {
-    if (run.phase !== 'playing') return;
-    var t = ev.target;
-    if (t && t.closest && t.closest('#btnPlunger')) return;   // 발사 버튼은 플리퍼 입력과 분리
-    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    ev.preventDefault();
-    var side = sideFromClientX(ev.clientX);
-    press(side, 'p' + ev.pointerId);
-    try { appEl.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
-  }, { passive: false });
-
-  // pointerup / pointercancel / lostpointercapture / 화면 밖 종료 / blur → 입력 고착 방지
-  function upAnywhere(ev) { releasePointer('p' + ev.pointerId); }
-  appEl.addEventListener('pointerup', upAnywhere);
-  appEl.addEventListener('pointercancel', upAnywhere);
-  appEl.addEventListener('lostpointercapture', upAnywhere);
-  root.addEventListener('pointerup', upAnywhere);
-  root.addEventListener('pointercancel', upAnywhere);
-  document.addEventListener('pointerleave', upAnywhere, true);
-  appEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-
-  // 발사 버튼: 누르고 있으면 충전, 떼면 발사 (플리퍼 터치 영역과 분리된 유일한 버튼)
-  var plunger = { down: false, charge: 0, pointerId: null, keyHeld: false };
-  var btnPlunger = document.getElementById('btnPlunger');
-  btnPlunger.addEventListener('pointerdown', function (ev) {
-    ev.preventDefault();
-    try { btnPlunger.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
-    plunger.down = true; plunger.charge = 0.05; plunger.pointerId = ev.pointerId; plunger.keyHeld = false;
-  });
+  /* v1.5: 발사 레인 직접 발사 — 공이 발사 레인에 대기 중일 때만 우측 레인 근처 터치를 발사 입력으로 인식 */
+  function screenToWorld(clientX, clientY) {
+    var v = renderer.view, r = stageEl.getBoundingClientRect();
+    return { x: (clientX - r.left - v.ox) / v.scale, y: (clientY - r.top - v.oy) / v.scale };
+  }
+  function isLaneTouch(ev) {
+    var w = run.world;
+    if (!w || !P.getLaneBall(w)) return false;
+    var p = screenToWorld(ev.clientX, ev.clientY);
+    return p.x >= 330 && p.y >= 610;
+  }
+  var plunger = { down: false, charge: 0, pointerId: null, keyHeld: false, touch: false };
   function firePlungerFromCharge() {
     var power = 850 + plunger.charge * 1250;
     var chargeUsed = plunger.charge;
-    plunger.down = false; plunger.pointerId = null; plunger.keyHeld = false; plunger.charge = 0;
+    plunger.down = false; plunger.pointerId = null; plunger.keyHeld = false; plunger.touch = false; plunger.charge = 0;
     UI.setPlungerCharge(0);
     if (run.phase === 'playing') {
       G.launch(run, power);
@@ -189,10 +173,42 @@
     if (ev && ev.pointerId != null && ev.pointerId !== plunger.pointerId) return;
     firePlungerFromCharge();
   }
-  btnPlunger.addEventListener('pointerup', plungerReleasePointer);
-  btnPlunger.addEventListener('pointercancel', plungerReleasePointer);
-  btnPlunger.addEventListener('lostpointercapture', plungerReleasePointer);
-  btnPlunger.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+  // 화면 어디든(좌/우 절반) 터치 = 그쪽 플리퍼. 단, 발사 레인에 공이 있을 때 우측 레인 영역은 길게 눌러 발사.
+  appEl.addEventListener('pointerdown', function (ev) {
+    if (run.phase !== 'playing') return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    ev.preventDefault();
+    if (isLaneTouch(ev)) {
+      plunger.down = true; plunger.charge = 0.05; plunger.pointerId = ev.pointerId; plunger.keyHeld = false; plunger.touch = true;
+      try { appEl.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+      return;
+    }
+    var side = sideFromClientX(ev.clientX);
+    var w = run.world;
+    var seqBefore = (w && w.flipperSeq) ? (w.flipperSeq[side] || 0) : 0;
+    press(side, 'p' + ev.pointerId);
+    var seqAfter = (w && w.flipperSeq) ? (w.flipperSeq[side] || 0) : 0;
+    if (root.PinballTelemetry) root.PinballTelemetry.touch(run, side, seqBefore, seqAfter, w && w.flipperSeq ? { L: w.flipperSeq.L, R: w.flipperSeq.R } : null);
+    try { appEl.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+  }, { passive: false });
+
+  // pointerup / pointercancel / lostpointercapture / 화면 밖 종료 / blur → 입력 고착 방지 (플리퍼 해제 + 발사 떼기)
+  function upAnywhere(ev) {
+    releasePointer('p' + ev.pointerId);
+    plungerReleasePointer(ev);
+  }
+  appEl.addEventListener('pointerup', upAnywhere);
+  appEl.addEventListener('pointercancel', upAnywhere);
+  appEl.addEventListener('lostpointercapture', upAnywhere);
+  root.addEventListener('pointerup', upAnywhere);
+  root.addEventListener('pointercancel', upAnywhere);
+  // v1.5: 포인터 캡처 중에는 setPointerCapture 가 만든 pointerleave 를 무시 (발사/플리퍼가 즉시 풀리는 것 방지)
+  document.addEventListener('pointerleave', function (ev) {
+    try { if (appEl.hasPointerCapture && appEl.hasPointerCapture(ev.pointerId)) return; } catch (e) { /* noop */ }
+    upAnywhere(ev);
+  }, true);
+  appEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
   /* ── v1.3 PC 키보드: 플레이(←/→ 플리퍼 · Space 차지샷) + 오버레이 전환 + 보상 카드 선택 ── */
   function isSpaceKey(ev) { return ev.key === ' ' || ev.key === 'Spacebar' || ev.code === 'Space'; }
@@ -236,9 +252,14 @@
         dropFocus();
         return;
       }
-      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
         ev.preventDefault();
-        if (!ev.repeat) UI.moveRewardFocus(ev.key === 'ArrowLeft' ? -1 : 1);
+        if (!ev.repeat) UI.moveRewardFocus(-1);
+        return;
+      }
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (!ev.repeat) UI.moveRewardFocus(1);
         return;
       }
       if (ev.key === '1' || ev.key === '2' || ev.key === '3') {
@@ -347,10 +368,52 @@
       else if (f.kind === 'comboMilestone') name = 'combo';
       else if (f.kind === 'bossHit') name = 'bossHit';
       else if (f.kind === 'save') name = 'save';
+      else if (f.kind === 'kickbackSave') name = 'kickback';
+      else if (f.kind === 'inlaneReturn') name = 'return';
       else if (f.kind === 'safetyHit') name = 'safety';
       if (name) { AudioFx.play(name); n++; }
     }
   }
+
+  /* ── v1.5 초소형 실시간 ms 계측기 (SHOW_PERF_HUD 상수 하나로 끔) ──────────── *
+   *  표시: P물리 / R렌더 / UUI ms + M(최근 2초 창 최대 프레임 간격) + FPS + dpr
+   *  · 200~300ms 간격으로만 DOM 텍스트 갱신 (계측기 자체가 렉을 만들지 않게)
+   *  · M > 20ms 노랑, > 33ms 빨강 */
+  var SHOW_PERF_HUD = true;
+  var perfEl = document.getElementById('perfHud');
+  var perf = { P: 0, R: 0, U: 0, M: 0, fps: 0, writes: 0, updates: 0, lastUpd: -1e9, intervals: [], _start: 0 };
+  var perfNow = function () { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); };
+  function perfTick(now, pMs, rMs, uMs) {
+    if (!SHOW_PERF_HUD || !perfEl) return;
+    if (!perf._start) perf._start = now;
+    var it = perf.intervals;
+    it.push({ t: now, ms: it.length ? now - it[it.length - 1].t : 16.7 });
+    while (it.length && now - it[0].t > 2000) it.shift();
+    var m = 0;
+    for (var i = 0; i < it.length; i++) if (it[i].ms > m) m = it[i].ms;
+    var frames = 0;
+    for (i = 0; i < it.length; i++) if (it[i].t > now - 1000) frames++;
+    perf.P = Math.round(pMs * 100) / 100; perf.R = Math.round(rMs * 100) / 100; perf.U = Math.round(uMs * 100) / 100;
+    perf.M = Math.round(m * 10) / 10; perf.fps = frames;
+    if (now - perf.lastUpd >= 250) {
+      perf.lastUpd = now;
+      perf.updates++;
+      var dpr = renderer.view ? renderer.view.dpr : 1;
+      var txt = 'P' + pMs.toFixed(1) + ' R' + rMs.toFixed(1) + ' U' + uMs.toFixed(1) + ' M' + Math.round(m) + ' ' + frames + 'fps d' + dpr;
+      if (perfEl.textContent !== txt) { perfEl.textContent = txt; perf.writes++; }
+      var lvl = m > 33 ? 'bad' : (m > 20 ? 'warn' : 'ok');
+      if (perfEl.getAttribute('data-lvl') !== lvl) perfEl.setAttribute('data-lvl', lvl);
+    }
+  }
+  root.PinballPerf = {
+    SHOW_PERF_HUD: SHOW_PERF_HUD,
+    intervalMs: 250, maxWindowMs: 2000, warnMs: 20, badMs: 33,
+    element: perfEl,
+    stats: function () {
+      return { SHOW_PERF_HUD: SHOW_PERF_HUD, P: perf.P, R: perf.R, U: perf.U, M: perf.M, fps: perf.fps, writes: perf.writes, updates: perf.updates, text: perfEl ? perfEl.textContent : '' };
+    },
+    disable: function () { if (perfEl) perfEl.style.display = 'none'; }
+  };
 
   /* ── 메인 루프 (고정 1/60s · dt 클램프 · 최대 4스텝) ────────────── */
   var last = 0, acc = 0;
@@ -362,6 +425,7 @@
     if (dt < 0) dt = 0;
     if (dt > 0.05) dt = 0.05;
 
+    var tP0 = perfNow();
     if (!paused) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
       if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
@@ -375,20 +439,24 @@
       }
       if (acc > P.DT) acc = P.DT;
       if (plunger.down) plunger.charge = Math.min(1, plunger.charge + dt / 0.9);
-      UI.setPlungerCharge(plunger.down ? plunger.charge : 0);
       if (stepped || run.flashes.length) {
         playSounds(run.flashes);
         renderer.sync(run, Math.min(dt, 0.05));
       }
     }
+    var tP1 = perfNow();
     renderer.draw(run, { plungerCharge: plunger.charge });
+    var tR1 = perfNow();
+    UI.setPlungerCharge(plunger.down ? plunger.charge : 0);
     UI.update(run);
+    var tU1 = perfNow();
+    perfTick(now, tP1 - tP0, tR1 - tP1, tU1 - tR1);
   }
 
   /* 테스트/디버그용 핸들 (Playwright 실측에서 사용) */
   root.PinballApp = {
     getRun: function () { return run; },
-    getPlunger: function () { return { down: plunger.down, charge: plunger.charge, keyHeld: !!plunger.keyHeld }; },
+    getPlunger: function () { return { down: plunger.down, charge: plunger.charge, keyHeld: !!plunger.keyHeld, touch: !!plunger.touch }; },
     keys: { down: keyDown },
     modules: { P: P, C: C, E: E, S: S, R: R, G: G },
     audio: AudioFx,
