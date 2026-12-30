@@ -7,7 +7,7 @@
  *   4. 17개 새 이름 전수 일치 · 시너지 reason/desc 정합성 · 스테이지 서사명
  *   5. minicards: 17개 고유 장면 함수 · LOOP_MS 2100 · 공용 점등 도식/박자 문구 0
  *      · S16만 showTrigger:false · L27 프리즘 빔 1줄 · S13/R20·R19/L27 구분
- *   6. render.js MAX_DPR === 1.0 · 시설 레벨 문양 + BLOOM UP! (별도 시설 HUD 없음)
+ *   6. render.js MAX_DPR === 1.5 · 시설 레벨 문양 + BLOOM UP! (별도 시설 HUD 없음)
  *   7. 버전 v1.6.0
  * ========================================================================== */
 const fs = require('fs');
@@ -510,17 +510,17 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.minicards = sec;
 })();
 
-/* ==================== 6. render.js MAX_DPR = 1.0 · 시설 성장 외형·BLOOM UP! ==================== */
+/* ==================== 6. render.js MAX_DPR = 1.5 · 시설 성장 외형·BLOOM UP! ==================== */
 (function () {
   const sec = {};
   sec.dpr = {
-    const10: /var MAX_DPR = 1\.0;/.test(renderSrc),
+    const15: /var MAX_DPR = 1\.5;/.test(renderSrc),
     usesConst: /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderSrc),
     exposed: /root\.PinballRender = \{ create: create, MAX_DPR: MAX_DPR \}/.test(renderSrc),
     noInline15: !/Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/.test(renderSrc),
     singleConst: (renderSrc.match(/var MAX_DPR = /g) || []).length === 1
   };
-  check('6a. render.js MAX_DPR === 1.0 상수 하나(1.25/1.5 즉시 복귀) · resize 가 MAX_DPR 사용 · PinballRender.MAX_DPR 노출 · 인라인 1.5 제거',
+  check('6a. render.js MAX_DPR === 1.5 (1.0 실기 비교 후 원복 · 상수 하나) · resize 가 MAX_DPR 사용 · PinballRender.MAX_DPR 노출 · 인라인 1.5 제거',
     Object.values(sec.dpr).every(Boolean), sec.dpr);
 
   sec.visuals = {

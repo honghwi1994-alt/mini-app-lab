@@ -8,7 +8,7 @@
  *  · v1.4: iOS WKWebView 최적화 — 윤곽선 텍스트/점선 전면 제거(어두운 1px 오프셋 텍스트·실선 대체),
  *          정적 레이어(bgCanvas) 오프스크린 캐시 + dpr 1.5 상한, Y-분기 포스트·분기 가이드 정적 렌더.
  *  · v1.6.0 STARFALL GARDEN:
- *      - Canvas dpr 상한 MAX_DPR = 1.0 (상수 하나 — 1.25/1.5 즉시 복귀 가능)
+ *      - Canvas dpr 상한 MAX_DPR = 1.5 (1.0 실기 렉 비교 후 원복 — 상수 하나로 관리)
  *      - 시설군 공유 성장 레벨을 시설 자체의 작은 문양(1~3 pips) + 색 단계로 표시 (별도 시설 HUD 없음)
  *      - 레벨업 순간 시설군 전체 짧은 섬광 + 작은 'BLOOM UP!' 팝업 (큰 배너 금지)
  * ========================================================================== */
@@ -20,8 +20,8 @@
   /* v1.5 판 최대화: 월드 400×800 의 빈 여백을 잘라 실제 테이블 외벽(14~386)과 상단 아치 위 여백(34)만 보여준다.
    *  → 같은 화면에서 scale 이 0.7056 → ~0.87 대로 커진다 (좌우 x=0..14 / 386..400 빈 띠 컷팅). */
   var VIEW_CROP = { x0: 14, y0: 34, x1: 386, y1: 800 };
-  /* v1.6.0: Canvas 렌더 dpr 상한 — 실기 렉 비교 실험용 1.0. 상수 하나로 관리(1.25 / 1.5 즉시 복귀 가능) */
-  var MAX_DPR = 1.0;
+  /* v1.6.0: Canvas 렌더 dpr 상한 — 실기 렉 비교 실험용 1.0 에서 1.5 로 원복. 상수 하나로 관리 */
+  var MAX_DPR = 1.5;
 
   function facilityLevel(run, kind) {
     return (run && run.facilityGrowth && run.facilityGrowth[kind] && run.facilityGrowth[kind].lv) || 1;
@@ -88,7 +88,7 @@
     R.resize = function () {
       var rect = stageEl.getBoundingClientRect();
       var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
-      var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);   // v1.6.0: MAX_DPR = 1.0 (실기 렉 비교)
+      var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);   // v1.6.0: MAX_DPR = 1.5 (1.0 실기 비교 후 원복)
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px';
