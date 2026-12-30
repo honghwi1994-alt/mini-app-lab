@@ -377,7 +377,8 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
   // 소멸 후 HUD → 다시 5회 카운트 모드 (0/5)
   const stAfter = E.getStatus(run).find(s => s.id === 'S14');
   sec.hudAfterExpire = stAfter;
-  check('4. 소멸 후 HUD: 다시 "오브젝트 0/5" 카운트 모드', stAfter && stAfter.state !== 'active' && stAfter.text === '오브젝트 0/5', stAfter);
+  // v1.5.1 의도 변경: 개발자 용어 '오브젝트' → '장치'
+  check('4. 소멸 후 HUD: 다시 "장치 0/5" 카운트 모드', stAfter && stAfter.state !== 'active' && stAfter.text === '장치 0/5', stAfter);
 
   // 조건 재달성 → 재생성
   for (let i = 0; i < 5; i++) hitBumper(run, i % 3, b);

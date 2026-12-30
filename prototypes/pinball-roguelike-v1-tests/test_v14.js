@@ -75,7 +75,8 @@ function stripComments(src) {
   for (const k in bars) trans[k] = bars[k] ? /transition/.test(bars[k]) : 'missing';
   const anyTransformTransition = (html.match(/transition\s*:\s*transform[^;]*/g) || []).length;
   sec.cssTransitions = { bars: Object.fromEntries(Object.entries(trans).map(([k, v]) => [k, v === false ? 'none' : v])), transformTransitionsLeft: anyTransformTransition };
-  check('1e. objBar(.barInner)·chBar·#bossBar CSS transition 제거', trans.barInner === false && trans.bossBar === false && trans.chBar === false && anyTransformTransition === 0, sec.cssTransitions);
+  // v1.5.1 의도 변경: #bossBar 는 상단 #objBar 로 통합·삭제 → 남아 있으면 transition 없음이어야 하고, 삭제됐으면 통과
+  check('1e. objBar(.barInner)·chBar CSS transition 제거 (#bossBar 는 v1.5.1 상단 HP 바 통합으로 제거)', trans.barInner === false && (trans.bossBar === false || trans.bossBar === 'missing') && trans.chBar === false && anyTransformTransition === 0, sec.cssTransitions);
 
   out.sections.ios = sec;
 })();

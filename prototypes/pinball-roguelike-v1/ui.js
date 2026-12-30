@@ -89,6 +89,16 @@
 
   U.init = function (handlers) {
     U.handlers = handlers;
+    // v1.5.1 일시정지 버튼 · 오버레이 버튼 (포인터 이벤트가 플리퍼/발사로 새지 않게 stopPropagation)
+    var bp = $('btnPause');
+    if (bp) {
+      bp.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      bp.addEventListener('click', function (ev) { ev.stopPropagation(); if (handlers.onPause) handlers.onPause(); });
+    }
+    var br = $('btnResume');
+    if (br) br.addEventListener('click', function () { if (handlers.onResume) handlers.onResume(); });
+    var bs = $('btnSound');
+    if (bs) bs.addEventListener('click', function () { if (handlers.onToggleSound) { var on = handlers.onToggleSound(); U.setSoundState(on); } });
     $('btnStart').addEventListener('click', function () { handlers.onStart(); });
     $('btnResultNext').addEventListener('click', function () { handlers.onAdvance(); });
     $('btnNewGame').addEventListener('click', function () { handlers.onNewGame(); });
@@ -143,7 +153,7 @@
       if (!act[id]) continue;
       any = true;
       var def = E.defOf(id);
-      html += '<div class="row"><span>' + esc(def ? def.name : id) + ' <span style="color:#64748b">' + esc(id) + '</span></span><b>×' + act[id] + '</b></div>';
+      html += '<div class="row"><span>' + esc(def ? def.name : '효과') + '</span><b>×' + act[id] + '</b></div>';
     }
     if (!any) html += '<div class="none">' + (res.effects.length ? '이번 게임에는 발동하지 않음' : '보유 효과 없음') + '</div>';
     html += '</div>';
@@ -157,7 +167,7 @@
       for (var k in sp) {
         if (!sp[k]) continue;
         var sdef = root.PinballSynergy.byId[k];
-        html += '<div class="row"><span>' + esc(sdef ? sdef.name + ' (' + k + ')' : k) + '</span><b>×' + sp[k] + '</b></div>';
+        html += '<div class="row"><span>' + esc(sdef ? sdef.name : '시너지') + '</span><b>×' + sp[k] + '</b></div>';
       }
     }
     html += '</div>';
@@ -176,6 +186,13 @@
       : '런 요약 보기';
   }
 
+  /* v1.5.1 4등급 뱃지 문구 (레어 ◆ · 레전드 ★) */
+  function gradeBadgeText(grade) {
+    if (grade === 'RARE') return '◆ 레어';
+    if (grade === 'LEGEND') return '★ 레전드';
+    return E.GRADES[grade] || grade;
+  }
+
   function renderRewardEffect(run) {
     var elite = run.rewardMode === 'elite';
     $('rewardEffectTitle').textContent = elite ? '효과 카드 선택 · 정예 보상' : '효과 카드 선택 · 일반 보상';
@@ -186,17 +203,29 @@
     var list = run.rewardChoices || [];
     for (var i = 0; i < list.length; i++) {
       var d = E.defOf(list[i]);
+      if (!d) continue;
+      // v1.5.1 실제 시너지 추천 배지 + 쉬운 이유 1줄 (보유 효과와 짝이 맞는 카드만)
+      var recs = (root.PinballSynergy && root.PinballSynergy.recommendFor) ? root.PinballSynergy.recommendFor(run, d.id) : [];
+      var synHtml = '';
+      if (recs.length) {
+        synHtml = '<div class="synergyRow"><span class="synergyBadge">🔗 시너지 · ' + esc(recs[0].name) + '</span>' +
+          '<span class="synergyReason">' + esc(recs[0].reason) + '</span></div>';
+      }
       html += '<button class="card" data-id="' + d.id + '" data-grade="' + d.grade + '">' +
-        '<div class="cardTop"><span class="gradeBadge">' + esc(E.GRADES[d.grade]) + '</span><span class="cardId">' + d.id + '</span></div>' +
+        '<div class="cardTop"><span class="gradeBadge">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
+        synHtml +
+        '<div class="cardBody"><div class="cardText">' +
         '<div class="cardName">' + esc(d.name) + '</div>' +
         '<div class="cardRow"><span class="lbl">도전</span><span>' + esc(d.challenge) + '</span></div>' +
         '<div class="cardRow"><span class="lbl fx">효과</span><span>' + esc(d.effect) + '</span></div>' +
         '<div class="cardFoot">' + esc(d.tag) + ' · 재발동 대기 ' + d.cooldown + '초</div>' +
+        '</div><canvas class="miniCv" width="92" height="72" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
         '</button>';
     }
     if (!list.length) html = '<div class="listBox none">받을 수 있는 효과가 없다.</div>';
     $('rewardEffectBody').innerHTML = html;
     U.resetRewardFocus('effect');
+    if (root.PinballMiniCards) root.PinballMiniCards.start($('rewardEffectBody'));
   }
 
   function renderRewardFacility(run) {
@@ -205,13 +234,16 @@
     for (var i = 0; i < ids.length; i++) {
       var f = R.facilityDef(ids[i]);
       html += '<button class="card" data-id="' + f.id + '" data-grade="RARE">' +
-        '<div class="cardTop"><span class="gradeBadge">시설 강화</span><span class="cardId">' + (f.id === 'bumper' ? 'A' : 'B') + '</span></div>' +
+        '<div class="cardTop"><span class="gradeBadge">시설 강화</span></div>' +
+        '<div class="cardBody"><div class="cardText">' +
         '<div class="cardName">' + esc(f.name) + '</div>' +
         '<div class="cardRow"><span class="lbl fx">효과</span><span>' + esc(f.desc) + '</span></div>' +
+        '</div><canvas class="miniCv" width="92" height="72" data-kind="facility" data-id="' + f.id + '"></canvas></div>' +
         '</button>';
     }
     $('rewardFacilityBody').innerHTML = html;
     U.resetRewardFocus('facility');
+    if (root.PinballMiniCards) root.PinballMiniCards.start($('rewardFacilityBody'));
   }
 
   function renderSummary(run) {
@@ -259,7 +291,7 @@
     for (var sid in run.synergyTotals) {
       total += run.synergyTotals[sid];
       var s = root.PinballSynergy.byId[sid];
-      rows += '<div class="row"><span>' + esc(s ? s.name + ' (' + sid + ')' : sid) + '</span><b>×' + run.synergyTotals[sid] + '</b></div>';
+      rows += '<div class="row"><span>' + esc(s ? s.name : '시너지') + '</span><b>×' + run.synergyTotals[sid] + '</b></div>';
     }
     if (!total) html += '<div class="none">없음</div>';
     else html += '<div class="row"><span>합계</span><b>' + total + '회</b></div>' + rows;
@@ -273,26 +305,6 @@
     }
 
     $('summaryBody').innerHTML = html;
-  }
-
-  /* ---- v1.5 NEXT OBJECTIVE: 상단 한 줄 안내 (renderer 의 TARGET LOCK 과 같은 getObjective 상태 구독) ---- */
-  var noEls = null;
-  function updateNextObjective(run) {
-    if (!noEls) noEls = { box: $('nextObj'), text: $('noText'), detail: $('noDetail'), time: $('noTime'), bar: $('noBar') };
-    if (!noEls.box) return;
-    var ob = (run.world && E.getObjective) ? E.getObjective(run) : null;
-    if (!ob) return;
-    var st = ob.clear ? 'clear' : (ob.urgent ? 'urgent' : (ob.type === 'flipper' ? 'flipper' : (ob.state || 'idle')));
-    setAttr(noEls.box, 'data-state', st);
-    var key = (ob.id || '') + '|' + ob.text + '|' + ob.detail + '|' + (ob.state || '') + '|' + ob.type;
-    if (U._noKey !== key) {
-      U._noKey = key;
-      setTxt(noEls.text, ob.text || '');
-      setTxt(noEls.detail, ob.detail || '');
-    }
-    setTxt(noEls.time, ob.timeLeft != null ? Math.max(0, ob.timeLeft).toFixed(1) + 's' : '');
-    var frac = (ob.timeLeft != null && ob.timeTotal) ? (ob.timeLeft / ob.timeTotal) : (ob.barFrac || 0);
-    setScaleX(noEls.bar, frac);
   }
 
   /* ---- HUD --------------------------------------------------------------- */
@@ -317,18 +329,10 @@
       for (var i = 0; i < dots.length; i++) dots[i].className = 'ballDot' + (i < run.ballsLeft ? '' : ' off');
     }
 
+    // v1.5.1 보스전: 별도 BOSS HP 줄 제거 → 맨 위 진행 바 자리에 빨간 HP 바로 통합
     var isBoss = run.stageKind === 'boss';
-    setClass($('bossRow'), 'show', isBoss);
-    if (isBoss) {
-      setScaleX($('bossBar'), run.bossHp / run.bossMaxHp);
-      if (run.bossHp !== U.lastBoss || run.bossMaxHp !== U.lastBossMax) {
-        U.lastBoss = run.bossHp; U.lastBossMax = run.bossMaxHp;
-        setTxt($('bossHpText'), run.bossHp + ' / ' + run.bossMaxHp);
-      }
-    }
-
-    // v1.3 버그 수정: 점수 표시(lastScore)와 목표 바 갱신 조건을 분리 —
-    //   예전에는 lastScore 를 먼저 갱신해 아래 조건이 항상 false → 목표 % 바 0% 고정.
+    var objWrap = $('objWrap');
+    setAttr(objWrap, 'data-boss', isBoss ? '1' : '0');
     var objBar = $('objBar');
     if (!isBoss) {
       if (run.score !== U.lastObjScore || run.goal !== U.lastObjGoal) {
@@ -339,8 +343,8 @@
         setTxt($('scoreGoal'), '/ ' + fmt(run.goal));
       }
     } else {
-      setScaleX(objBar, run.bossHp / run.bossMaxHp);
-      setTxt($('objText'), '보스 약점을 맞혀 HP 0으로');
+      setScaleX(objBar, run.bossMaxHp ? run.bossHp / run.bossMaxHp : 0);
+      setTxt($('objText'), 'HP ' + run.bossHp + ' / ' + run.bossMaxHp);
       setTxt($('scoreGoal'), '');
     }
 
@@ -354,9 +358,6 @@
 
     // v1.1 하단 HUD: ACTIVE CHALLENGE (CURRENT COMBO 상시 표시 없음)
     updateChallenge(run);
-
-    // v1.5 상단 한 줄 NEXT OBJECTIVE (한글 이름 중심 · 내부 ID 미노출)
-    updateNextObjective(run);
 
     // 배너
     if (run.banners.length) {
@@ -396,9 +397,9 @@
         el.className = 'chip';
         el.setAttribute('data-id', s.id);
         el.setAttribute('data-grade', s.grade);
-        var cid = document.createElement('span'); cid.className = 'cid'; cid.textContent = s.id;
+        var cdot = document.createElement('span'); cdot.className = 'cdot';
         var cn = document.createElement('span'); cn.className = 'cname'; cn.textContent = s.name;
-        el.appendChild(cid); el.appendChild(cn);
+        el.appendChild(cdot); el.appendChild(cn);
         U.chipEls[s.id] = el;
         box.appendChild(el);
         U.dbg.domWrites++;
@@ -496,11 +497,16 @@
   function seqHtml(seq) {
     if (!seq) return '';
     var labels = seq.kind === 'flipper' ? seq.pattern : seq.nums;
+    var both = !!(seq.both && seq.lit === 0);
     var html = '';
     for (var i = 0; i < labels.length; i++) {
-      if (i) html += '<span class="arrow">→</span>';
-      var cls = i < seq.lit ? 'step on' : (i === seq.lit ? 'step next' : 'step');
-      html += '<span class="' + cls + '">' + esc(String(labels[i])) + '</span>';
+      if (i) html += '<span class="arrow">' + (both ? '/' : '→') + '</span>';
+      var cls, txt = String(labels[i]);
+      if (both) cls = 'step both';
+      else if (i < seq.lit) { cls = 'step done'; txt = txt + '✓'; }
+      else if (i === seq.lit) cls = 'step next';
+      else cls = 'step';
+      html += '<span class="' + cls + '">' + esc(txt) + '</span>';
     }
     return html;
   }
@@ -515,8 +521,8 @@
     }
     var items = (list && list.items) ? list.items : [];
     var key = items.map(function (it) {
-      var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit) : '';
-      return [it.id, it.state, it.countText, it.note, seqKey].join('|');
+      var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit + ':' + (it.seq.both ? 'b' : '')) : '';
+      return [it.id, it.state, it.clear ? 'CLEAR' : '', it.urgent ? 'URGENT' : '', it.countText, it.note, seqKey].join('|');
     }).join('##') + '#' + (list ? list.more : 'none');
     if (key !== U.chKey) {
       U.chKey = key;
@@ -537,12 +543,14 @@
           var it = items[k], eEl = els[k];
           if (!it) { eEl.item.style.visibility = 'hidden'; continue; }
           eEl.item.style.visibility = 'visible';
-          eEl.item.setAttribute('data-state', it.state);
+          // v1.5.1: CLEAR 초록 플래시 · urgent 노랑/주황 강조를 ACTIVE CHALLENGE 항목으로 이동
+          var effState = it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state);
+          eEl.item.setAttribute('data-state', effState);
           eEl.name.textContent = it.name;
           eEl.id.textContent = '';               // v1.5: ACTIVE CHALLENGE 는 한글 이름 중심 — 내부 ID 숨김
-          eEl.count.textContent = it.countText || '';
+          eEl.count.textContent = it.clear ? 'CLEAR ✓' : (it.countText || '');
           eEl.note.textContent = it.note || '';
-          eEl.seq.innerHTML = seqHtml(it.seq);
+          eEl.seq.innerHTML = it.clear ? '' : seqHtml(it.seq);
         }
         $('chMore').textContent = list.more > 0 ? ('+ ' + list.more + '개 진행 중') : '';
       }
@@ -551,6 +559,7 @@
     for (var j = 0; j < 2; j++) {
       var it2 = items[j], el = els[j];
       if (!it2) { setTxt(el.time, ''); setScaleX(el.bar, 0); continue; }
+      if (it2.clear) { setTxt(el.time, ''); setScaleX(el.bar, 1); continue; }
       setTxt(el.time, it2.timeLeft != null ? Math.max(0, it2.timeLeft).toFixed(1) + 's' : '');
       setScaleX(el.bar, it2.barFrac || 0);
     }
@@ -619,12 +628,66 @@
     $('pausedNote').classList.toggle('show', !!p);
   };
 
+  /* ---- v1.5.1 일시정지 오버레이: 보유 효과(미니 캔버스 1.5초 루프) + 시설 강화 + 소리 ON/OFF ---- */
+  U.setSoundState = function (on) {
+    var b = $('btnSound');
+    if (!b) return;
+    b.setAttribute('data-on', on ? 'true' : 'false');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '소리 ON' : '소리 OFF';
+  };
+  U.showPause = function (run) {
+    var body = $('pauseBody');
+    var html = '';
+    var own = (run.effects && run.effects.owned) ? run.effects.owned : [];
+    html += '<div class="ovSection">보유 효과 (' + own.length + ')</div>';
+    if (!own.length) html += '<div class="pauseNone">아직 보유한 효과가 없다 — 게임을 클리어하면 효과 카드를 고른다.</div>';
+    else {
+      for (var i = 0; i < own.length; i++) {
+        var d = E.defOf(own[i]);
+        if (!d) continue;
+        html += '<div class="pauseItem"><canvas class="miniCv" width="92" height="72" data-kind="effect" data-id="' + d.id + '"></canvas>' +
+          '<div class="pText"><div class="pName">' + esc(d.name) + '<span class="pGrade">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
+          '<div class="pDesc">' + esc(d.effect) + '</div></div></div>';
+      }
+    }
+    var facs = run.pickedFacilities || [];
+    html += '<div class="ovSection">시설 강화 (' + facs.length + ')</div>';
+    if (!facs.length) html += '<div class="pauseNone">아직 강화한 시설이 없다.</div>';
+    else {
+      for (var j = 0; j < facs.length; j++) {
+        var f = R.facilityDef(facs[j]);
+        if (!f) continue;
+        html += '<div class="pauseItem"><canvas class="miniCv" width="92" height="72" data-kind="facility" data-id="' + f.id + '"></canvas>' +
+          '<div class="pText"><div class="pName">' + esc(f.name) + '</div>' +
+          '<div class="pDesc">' + esc(f.desc) + '</div></div></div>';
+      }
+    }
+    body.innerHTML = html;
+    var on = true;
+    try {
+      if (root.PinballApp && root.PinballApp.audio && root.PinballApp.audio.isEnabled) on = root.PinballApp.audio.isEnabled();
+    } catch (e) { on = true; }
+    U.setSoundState(on);
+    $('screenPause').classList.remove('hidden');
+    if (root.PinballMiniCards) root.PinballMiniCards.start(body);
+  };
+  U.hidePause = function () {
+    var sp = $('screenPause');
+    if (sp) sp.classList.add('hidden');
+    var body = $('pauseBody');
+    if (body) body.innerHTML = '';
+    if (root.PinballMiniCards) root.PinballMiniCards.stopAll();
+  };
+
   U.update = function (run) {
     var phase = run.phase;
     var key = phase + ':' + run.gameIndex + ':' + (run.lastResult ? run.lastResult.game + ':' + run.lastResult.cleared : '');
     if (key !== U.lastPhaseKey) {
       U.lastPhaseKey = key;
       document.getElementById('app').setAttribute('data-phase', phase);
+      // v1.5.1: 화면이 바뀌면 미니 캔버스 rAF 루프를 반드시 정지 (플레이 중 렉 0)
+      if (root.PinballMiniCards) root.PinballMiniCards.stopAll();
       if (phase === 'intro') { U.rewardScreen = null; showScreen('screenStart'); }
       else if (phase === 'playing') { U.rewardScreen = null; showScreen(''); U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastBoss = -1; U.lastGoal = -1; }
       else if (phase === 'result') { U.rewardScreen = null; renderResult(run); showScreen('screenResult'); }

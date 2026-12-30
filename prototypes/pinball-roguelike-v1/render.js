@@ -584,6 +584,21 @@
       }
     }
 
+    /* v1.5.1 보조 플리퍼 목표: 대표 목표가 다른 효과여도 플리퍼 조건 효과가 요구하는 다음 플리퍼에 연한 노란 동그라미 */
+    function drawFlipperHint(run, side) {
+      var f = run.world.flippers[side === 'L' ? 0 : 1];
+      if (!f) return;
+      var s = R.view.scale || 1;
+      var mx = f.px + Math.cos(f.angle) * f.len * 0.55;
+      var my = f.py + Math.sin(f.angle) * f.len * 0.55;
+      var rad = Math.max(15, 15 / s);
+      var pul = lockPulse(run.time);
+      ctx.beginPath(); ctx.arc(mx, my, rad + 0.8 * pul, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(253,224,71,' + (0.045 + 0.03 * pul).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my, rad + 0.8 * pul, 0, Math.PI * 2);
+      ctx.lineWidth = 2.0 / s; ctx.strokeStyle = 'rgba(253,224,71,' + (0.36 + 0.14 * pul).toFixed(3) + ')'; ctx.stroke();
+    }
+
     function drawTargetLocks(run, obj) {
       if (!obj || !run.world) return;
       var w = run.world, i;
@@ -602,6 +617,17 @@
         }
       }
       if (obj.flipper) drawFlipperLock(run, obj.flipper);
+      // v1.5.1: 대표 목표가 플리퍼가 아니거나 다른 쪽일 때 — 보유한 플리퍼 조건 효과의 다음 플리퍼에 연한 노란 링
+      if (root.PinballEffects && root.PinballEffects.getFlipperHints) {
+        var hints = root.PinballEffects.getFlipperHints(run);
+        var covered = {};
+        if (obj.flipper && obj.flipper.pattern) {
+          for (var fp = 0; fp < obj.flipper.pattern.length; fp++) covered[obj.flipper.pattern[fp]] = true;
+        }
+        for (var hs in hints) {
+          if (Object.prototype.hasOwnProperty.call(hints, hs) && hints[hs] && !covered[hs]) drawFlipperHint(run, hs);
+        }
+      }
     }
 
     /* ---- v1.5 왼쪽 아웃레인 1회성 구제 장치 (충전 = 초록/민트 불빛 · 소모 = 어두운 회색) ---- */

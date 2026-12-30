@@ -55,7 +55,7 @@
   var FLIP_LEN = 70;               // 플리퍼 피벗→끝 기본 길이
   var FLIP_LEN_MAX = 74;           // v1.2 와이드 플리퍼 최대 길이 (rest 캡슐 표면 갭 25.3px > 공 지름 20px)
   var FLIP_LEN_RATE = 40;          // v1.2 플리퍼 길이 확장·복원 속도 (px/s — 4px ≈ 0.1s)
-  var FLIP_UP_ANG_SPEED = 14;      // rad/s — 올릴 때 각속도
+  var FLIP_UP_ANG_SPEED = 19;      // rad/s — 올릴 때 각속도 (v1.5.1: 14→19, 58° 풀 스윙 72ms→~53ms)
   var FLIP_DOWN_ANG_SPEED = 8.5;   // rad/s — 복귀 각속도
 
   /* v1.1 레인/게이트 상수 */

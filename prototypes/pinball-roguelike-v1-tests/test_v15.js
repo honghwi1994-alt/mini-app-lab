@@ -532,7 +532,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     hint: /길게 눌러 발사/.test(renderSrc) && /drawLaneLaunch/.test(renderSrc),
     spaceKey: /isSpaceKey\(ev\) \|\| ev\.key === 'ArrowUp'/.test(mainSrc) && /plunger\.keyHeld/.test(mainSrc),
     fireOnRelease: /function plungerReleasePointer/.test(mainSrc) && /plungerReleasePointer\(ev\)/.test(mainSrc),
-    phaseGuard: /if \(run\.phase !== 'playing'\) return;/.test(mainSrc) && /overlayActionKey/.test(mainSrc)
+    phaseGuard: /if \(run\.phase !== 'playing'( \|\| manualPause)?\) return;/.test(mainSrc) && /overlayActionKey/.test(mainSrc)
   };
   check('6a. 하단 버튼 줄(왼쪽/오른쪽/발사) 완전 제거 · 공 위 "길게 눌러 발사" 힌트 캔버스 렌더',
     sec.launch.noControls && sec.launch.hint, sec.launch);
@@ -552,7 +552,8 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     constOn: /var SHOW_PERF_HUD = true;/.test(mainSrc),
     interval: /now - perf\.lastUpd >= 250/.test(mainSrc) && /intervalMs: 250, maxWindowMs: 2000/.test(mainSrc),
     warnBad: /m > 33 \? 'bad' : \(m > 20 \? 'warn' : 'ok'\)/.test(mainSrc),
-    fmt: /'P' \+ pMs\.toFixed\(1\) \+ ' R' \+ rMs\.toFixed\(1\) \+ ' U' \+ uMs\.toFixed\(1\) \+ ' M' \+ Math\.round\(m\) \+ ' ' \+ frames \+ 'fps d'/.test(mainSrc),
+    // v1.5.1 의도 변경: P/R/U 뒤 괄호로 최근 2초 최대값 Pmax/Rmax/Umax 표시
+    fmt: /'P' \+ pMs\.toFixed\(1\) \+ '\(' \+ pmax\.toFixed\(1\) \+ '\) R' \+ rMs\.toFixed\(1\) \+ '\(' \+ rmax\.toFixed\(1\) \+ '\) U' \+ uMs\.toFixed\(1\) \+ '\(' \+ umax\.toFixed\(1\) \+ '\) M' \+ Math\.round\(m\) \+ ' ' \+ frames \+ 'fps d'/.test(mainSrc),
     css: /#perfHud/.test(html) && /pointer-events:\s*none/.test(html.slice(html.indexOf('#perfHud'))),
     el: /id="perfHud"/.test(html)
   };
@@ -573,14 +574,14 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     JSON.stringify(sec.pos.sl) === JSON.stringify([[26, 404, 72, 452], [332, 404, 286, 452]]) && t3.x === 179 && t3.y === 462 &&
     Math.abs(g0 - 32.39) < 0.05 && Math.abs(gMax - 25.32) < 0.05, sec.pos);
 
-  // 9. 판 최대화 정적: 뷰 크롭 상수 · 하단 카드 슬림 · NEXT OBJECTIVE 고정 높이
+  // 9. 판 최대화 정적: 뷰 크롭 상수 · v1.5.1 ACTIVE CHALLENGE 확대(86px) · NEXT OBJECTIVE 줄 삭제
   sec.max = {
     crop: /var VIEW_CROP = \{ x0: 14, y0: 34, x1: 386, y1: 800 \}/.test(renderSrc) && /Math\.min\(w \/ cw, h \/ ch\)/.test(renderCode),
-    slimCard: /#chCard \{[\s\S]*?height: 52px/.test(html),
-    nextObjH: /#nextObj \{[\s\S]*?height: 22px/.test(html)
+    bigCard: /#chCard \{[\s\S]*?height: 86px/.test(html),
+    noNextObj: !/id="nextObj"/.test(html) && !/#nextObj \{/.test(html)
   };
-  check('9. 판 최대화 기반: VIEW_CROP(14..386, 34..800) 크롭 스케일 · ACTIVE CHALLENGE 52px 슬림 · NEXT OBJECTIVE 22px 고정',
-    sec.max.crop && sec.max.slimCard && sec.max.nextObjH, sec.max);
+  check('9. 판 최대화 기반: VIEW_CROP(14..386, 34..800) 크롭 스케일 · ACTIVE CHALLENGE 86px 확대 · NEXT OBJECTIVE 삭제 (v1.5.1 의도 변경)',
+    sec.max.crop && sec.max.bigCard && sec.max.noNextObj, sec.max);
 
   // 10. 텔레메트리 모듈 (플리퍼 반응 계측) 존재·터치→충돌 지연 기록
   const gSrc = fs.readFileSync(DIR + 'game.js', 'utf8');

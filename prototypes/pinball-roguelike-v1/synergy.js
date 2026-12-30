@@ -18,27 +18,47 @@
     {
       id: 'N01+S13', a: 'N01', b: 'S13',
       name: '충격파 과충전',
-      desc: '충격파 코일 가상 충돌에도 범퍼 점수 +40% 적용'
+      desc: '충격파 코일로 터진 범퍼에도 범퍼 점수 +40%',
+      reason: {
+        a: '충격파 코일과 짝 — 충격파로 터지는 범퍼도 점수 +40%!',
+        b: '범퍼 리듬과 짝 — 충격파로 터지는 범퍼도 점수 +40%!'
+      }
     },
     {
       id: 'S13+R20', a: 'S13', b: 'R20',
       name: '연쇄 확산',
-      desc: '연쇄 폭발 가상 충돌 범위 확대 (다른 범퍼 2 + 가까운 타깃 2)'
+      desc: '연쇄 폭발이 옆 범퍼 2 + 가까운 타깃 2까지 확대',
+      reason: {
+        a: '연쇄 폭발과 짝 — 터질 때 옆 범퍼 2 + 타깃 2까지 확대!',
+        b: '충격파 코일과 짝 — 터질 때 옆 범퍼 2 + 타깃 2까지 확대!'
+      }
     },
     {
       id: 'S11+R19', a: 'S11', b: 'R19',
       name: '분열 연쇄',
-      desc: '멀티볼 상태에서 트리플 멀티볼 발동 시 +1,000'
+      desc: '공 여러 개일 때 트리플 멀티볼 발동 시 +1,000',
+      reason: {
+        a: '트리플 멀티볼과 짝 — 공 여러 개일 때 트리플 멀티볼 발동 시 +1,000!',
+        b: '분열 캡슐과 짝 — 공 여러 개일 때 트리플 멀티볼 발동 시 +1,000!'
+      }
     },
     {
       id: 'S17+R21', a: 'S17', b: 'R21',
       name: '현상금 잭팟',
-      desc: '잭팟 릴레이(타깃 3배) 중 현상금 타깃 적중 시 +1,000'
+      desc: '타깃 3배일 때 현상금 타깃 적중 시 +1,000',
+      reason: {
+        a: '잭팟 릴레이와 짝 — 타깃 3배일 때 현상금 적중 시 +1,000!',
+        b: '현상금 타깃과 짝 — 타깃 3배일 때 현상금 적중 시 +1,000!'
+      }
     },
     {
       id: 'R19+L27', a: 'R19', b: 'L27',
       name: '프리즘 오버드라이브',
-      desc: '프리즘 멀티볼의 타깃 추가 적중마다 +200'
+      desc: '프리즘 멀티볼의 타깃 추가 적중마다 +200',
+      reason: {
+        a: '프리즘 멀티볼과 짝 — 프리즘 타깃 추가 적중마다 +200!',
+        b: '트리플 멀티볼과 짝 — 프리즘 타깃 추가 적중마다 +200!'
+      }
     }
   ];
 
@@ -55,6 +75,22 @@
   function activeIds(run) {
     var out = [];
     for (var k = 0; k < LIST.length; k++) if (has(run, LIST[k].id)) out.push(LIST[k].id);
+    return out;
+  }
+
+  /* v1.5.1 보상 카드 추천: 아직 없는 후보 효과가 현재 보유 효과와 맺는 새 시너지 목록 */
+  function recommendFor(run, candidateId) {
+    var out = [];
+    var own = (run && run.effects && run.effects.ownedSet) || {};
+    if (!candidateId || own[candidateId]) return out;
+    for (var k = 0; k < LIST.length; k++) {
+      var d = LIST[k];
+      if (d.a === candidateId && own[d.b]) {
+        out.push({ id: d.id, name: d.name, reason: d.reason.a, partner: d.b });
+      } else if (d.b === candidateId && own[d.a]) {
+        out.push({ id: d.id, name: d.name, reason: d.reason.b, partner: d.a });
+      }
+    }
     return out;
   }
 
@@ -81,6 +117,7 @@
     byId: BY_ID,
     has: has,
     activeIds: activeIds,
+    recommendFor: recommendFor,
     proc: proc
   };
 

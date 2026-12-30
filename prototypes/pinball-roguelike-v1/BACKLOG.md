@@ -314,3 +314,33 @@
 - iOS 실기 WKWebView 체감 프레임·터치·가독성 미검증 (TARGET LOCK 2~3px 외곽선·배지 10.5px·발사 힌트 10.5px 실기 확인 필요).
 - 봇 시뮬 수치는 봇 플리퍼 정책 기준 · 헤드리스 터치 지연은 마우스 이벤트 기준.
 - NEXT OBJECTIVE 최소 노출 1.0s 히스테리시스의 실플레이 체감은 실기 확인 필요.
+
+## 12. v1.5.1 구현 완료 (2026-12-30) — 15종 UI·시각·연출 패치
+
+상세: [구현·검증 리포트](../../reviews/pinball-roguelike-v1-5-1-report.md) · 직전 커밋 `2c26844`(v1.5).
+
+### 항목별 구현 결과
+1. **계측기 `Pmax/Rmax/Umax`** — 최근 2초 표본 최대값, `P0.1(0.3) R0.2(0.7) U0.0(0.2) M17 60fps d1.5` · 250ms 갱신 유지(1.05s에 4회 쓰기) · `PinballPerf.stats()` 노출.
+2. **`ACTIVE CHALLENGE` 확대 + `urgent`/`CLEAR` 이전** — `#chCard` 52→86px(2개 잘림 0 · item 30px×2+헤더 13px) · 글씨/배지/게이지 확대(이름 13.5px·시간 12px·바 5px·seq 11px) · urgent(≤2s 또는 게이지 ≤25% → 노랑/주황) · 달성 시 `CLEAR ✓` 초록 플래시 0.6s.
+3. **효과 칩 코드명 제거** — `.cid` 삭제 → `.cdot` 등급 점 + 한글 이름만(`분열 캡슐`, `범퍼 리듬`).
+4. **보조 플리퍼 목표 연한 노란 링** — `E.getFlipperHints(run)` · `render.drawFlipperHint`(단일 링 · alpha 0.36~0.50 · 화살표 없음 · 대표 플리퍼가 덮은 쪽 제외) · 실측 픽셀 `[8,15,32]`→`[120,111,49]`.
+5. **쉬운 한글 설명 전면 정리** — 17종 + 시설 2종 지정 문구 일치 · `가상 충돌`·`점수 오브젝트`·`드레인`·`시설 A/B`·`스테이지` 0건(효과 문구·HUD note·대표 목표·결과/요약 ID 표기까지).
+6. **미니 캔버스 17종** — `minicards.js` 92×72 · 1.5초 루프 · dpr 1.5 상한(내부 138×108) · 외부 파일 0 · `start/stopAll` rAF 수명주기(보상/일시정지 열림 때만 구동, 닫힘 시 active 0).
+7. **시설 강화 2종 `전 → 후` 비교 캔버스** — 강화 범퍼(분홍 → 금빛 테두리 +30%) · 타깃 부스터(보라 → 시안 부스터 +30%).
+8. **보스 HP 상단 바 통합** — `#bossRow/#bossBar/#bossHpText` 삭제 · `#objWrap[data-boss="1"]` 빨간 HP 바 + `HP 40 / 50`(scaleX 0.8) · HUD HP 문구 1개.
+9. **`NEXT OBJECTIVE` 줄 삭제** — `#nextObj`·`updateNextObjective` 제거 · TARGET LOCK + 보조 플리퍼 링은 `E.getObjective` 단일 상태 유지.
+10. **우상단 ⏸ + 일시정지 오버레이** — `#btnPause`(플레이 중 [349,2,379,32]) · PC `P`/`Esc` · 즉시 입력 해제·시간 정지 · 보유 효과(3)+시설(1) 미니 루프 · `소리 ON/OFF`(`pinball_sound`·play false) · 계속하기(dt 가드 `last=0;acc=0`·루프 정지) 실측.
+11. **N03·N04 순서 무관 동적 L/R** — 0/2 `L / R`(양쪽 both·next·힌트 L,R) → L 먼저 `L✓ → R` / R 먼저 `R✓ → L`.
+12. **ACTIVE CHALLENGE 순서 고정** — 1~2개 owned 고정 · 3개+ 진행/발동/clear 우선 앞 2칸, 같은 상태끼리 owned 고정, 쿨다운 뒤로.
+13. **`FLIP_UP_ANG_SPEED` 14→19 rad/s** — 58° 스윙 72.3→53.3ms · 실측 4스텝 도달(old 5스텝) · 물리·터널링·봇 회귀 전부 무수정 통과 + 봇 3시드 900스텝 NaN 0.
+14. **시너지 추천 배지** — `S.recommendFor` 5종 양방향 · `🔗 시너지 · {이름}` 민트/시안 + 쉬운 이유 1줄 · 금색 포커스와 색 분리(실측 rgb(153,246,228) vs rgb(253,224,71)).
+15. **4등급 시각 차이** — 노멀 1.5px 회색 / 스페셜 2px 스카이+블루 틴트+광택 뱃지 / 레어 2.5px 보라 그라데이션+`◆ 레어`+글로우 / 레전드 3px 황금·골드 그라데이션+`★ 레전드`+`legendShimmer` · 기본 포커스 −1 유지.
+
+### 테스트 결과 (실행 완료)
+- `test_v151.js` **52 / 0** (신규) · `test_v15.js` 59/0 · `test_v14.js` 20/0 · `test_v13.js` 75/0 · `test_v12_effects.js` 104/0 · `regression_stage1` 59/0 · `regression_v11logic` 54/0 · `regression_3game` 58/0 — 합계 **481 / 0**. 기존 테스트 의도 변경 6건: test_v15 §9(CH 86px·nextObj 삭제) · §6b(manualPause 가드) · §7a(Pmax 형식), test_v12_effects [9](N03 0/2 `L / R`+both), test_v13 §4(S14 `장치 0/5`), test_v14 §1e(#bossBar 통합·삭제).
+- Playwright `pw_v151.py` 390×844: **35 assertions / 0 fail** · 콘솔/페이지 에러 0 · 겹침 0 · 가로 넘침 0 · 스크린샷 `tmp/pinball-v1.5.1/` (`01-play-clean.png`, `02-boss-hp-merged.png`, `03-reward-grades-synergy.png`, `04-facility-compare.png`, `05-pause-overlay.png`, `06-n04-dynamic-lr.png`).
+
+### 미해결 / 후속
+- iOS 실기 WKWebView 미검증: 미니 캔버스 루프 체감(보상/일시정지 화면 한정), 86px CH·92×72 미니 캔버스 글자 가독성, `legendShimmer` 발열, `소리 OFF` 무음 체감, 19 rad/s 플리퍼 손맛.
+- `소리 ON/OFF` 는 미니앱 공유 `localStorage pinball_sound` 값(기기 간 동일).
+- ACTIVE CHALLENGE 3개 이상 정렬에서 대표 목표(`getObjective`)는 기존 점수 기반 선택을 유지 — HUD 표시 순서와 대표 목표가 서로 다른 항목을 가리킬 수 있음(의도: HUD 는 고정 순서, 필드 락온은 진행도 우선).

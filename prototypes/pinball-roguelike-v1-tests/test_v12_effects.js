@@ -751,7 +751,8 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       h1: { state: h1.state, countText: h1.countText, seq: h1.seq, timeLeft: h1.timeLeft },
       h2: { state: h2.state, countText: h2.countText, note: h2.note, timeLeft: h2.timeLeft, seq: h2.seq }
     };
-    check(9, 'N03 HUD: idle 0/2 → L used (L lit, R next, timeLeft) → active 확장 중 6s countdown', h0.countText === '0 / 2 FLIP' && h0.seq.lit === 0 &&
+    // v1.5.1 의도 변경: N03 와 이드 플리퍼는 순서 무관 — 0/2 는 'L / R' 배지 + 양쪽 next (seq.both)
+    check(9, 'N03 HUD: idle L / R (both next) → L used (L lit, R next, timeLeft) → active 확장 중 6s countdown', h0.countText === 'L / R' && h0.seq.lit === 0 && h0.seq.both === true &&
       h1.state === 'progress' && h1.seq.lit === 1 && h1.seq.pattern.join('') === 'LR' && /L 사용 완료/.test(h1.countText) && h1.timeLeft > 4 && h1.timeLeft <= 5 &&
       h2.state === 'active' && h2.timeLeft > 5.5 && h2.timeLeft <= 6 && h2.seq.lit === 2, sec.hud);
     // R 먼저 사용한 경우

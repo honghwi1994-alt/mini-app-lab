@@ -20,6 +20,8 @@
   /* ── Web Audio 효과음 ───────────────────────────────────────────── */
   var AudioFx = (function () {
     var ctx = null, ok = true, lastPlay = {};
+    var enabled = true;
+    try { enabled = root.localStorage.getItem('pinball_sound') !== '0'; } catch (e) { enabled = true; }
     function unlock() {
       try {
         var AC = root.AudioContext || root.webkitAudioContext;
@@ -50,6 +52,7 @@
     var voices = [], st = { played: 0, skippedGap: 0, skippedCap: 0 };
     function nowMs() { return (root.performance && performance.now) ? performance.now() : Date.now(); }
     function play(name) {
+      if (!enabled) return false;
       if (!ok || !ctx) return false;
       var now = nowMs();
       while (voices.length && now - voices[0] > VOICE_WINDOW_MS) voices.shift();
@@ -83,9 +86,18 @@
       }
       return true;
     }
+    function setEnabled(v) {
+      enabled = !!v;
+      try { root.localStorage.setItem('pinball_sound', enabled ? '1' : '0'); } catch (e) { /* noop */ }
+      if (!enabled && ctx && ctx.state === 'running' && ctx.suspend) { try { ctx.suspend(); } catch (e) { /* noop */ } }
+      if (enabled && ctx && ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) { /* noop */ } }
+      return enabled;
+    }
     return {
       unlock: unlock, play: play,
-      state: function () { return { ok: ok, created: !!ctx, state: ctx ? ctx.state : 'none' }; },
+      setEnabled: setEnabled,
+      isEnabled: function () { return enabled; },
+      state: function () { return { ok: ok, created: !!ctx, state: ctx ? ctx.state : 'none', enabled: enabled }; },
       stats: function () { return { played: st.played, skippedGap: st.skippedGap, skippedCap: st.skippedCap, voices: voices.length }; },
       config: { minGapMs: MIN_GAP_MS, maxVoices: MAX_VOICES, voiceWindowMs: VOICE_WINDOW_MS },
       reset: function () { lastPlay = {}; voices = []; st.played = 0; st.skippedGap = 0; st.skippedCap = 0; }
@@ -176,7 +188,7 @@
 
   // 화면 어디든(좌/우 절반) 터치 = 그쪽 플리퍼. 단, 발사 레인에 공이 있을 때 우측 레인 영역은 길게 눌러 발사.
   appEl.addEventListener('pointerdown', function (ev) {
-    if (run.phase !== 'playing') return;
+    if (run.phase !== 'playing' || manualPause) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     if (isLaneTouch(ev)) {
@@ -225,6 +237,15 @@
 
   root.addEventListener('keydown', function (ev) {
     var phase = run.phase;
+
+    // 0) v1.5.1 일시정지 오버레이: Esc / P 로 계속하기 (다른 입력은 차단)
+    if (manualPause) {
+      if (ev.key === 'Escape' || ev.key === 'p' || ev.key === 'P') {
+        ev.preventDefault();
+        if (!ev.repeat) resumeGame();
+      }
+      return;
+    }
 
     // 1) 오버레이 화면 전환: Space / Enter → 시작 · 다음 · 새 게임 (repeat 무시, 누름 상태가 게임으로 새지 않게 가드)
     if (phase === 'intro' || phase === 'result' || phase === 'summary') {
@@ -278,6 +299,13 @@
 
     if (phase !== 'playing') return;
 
+    // 2.5) v1.5.1 PC 일시정지: P / Esc
+    if (ev.key === 'Escape' || ev.key === 'p' || ev.key === 'P') {
+      ev.preventDefault();
+      if (!ev.repeat) pauseGame();
+      return;
+    }
+
     // 3) 플레이 중
     if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = true; syncSide('L'); ev.preventDefault(); }
     else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = true; syncSide('R'); ev.preventDefault(); }
@@ -305,6 +333,9 @@
 
   /* ── UI 핸들러 ──────────────────────────────────────────────────── */
   UI.init({
+    onPause: function () { pauseGame(); },
+    onResume: function () { resumeGame(); },
+    onToggleSound: function () { return toggleSound(); },
     onStart: function () {
       AudioFx.unlock(); AudioFx.play('click');
       resetPlunger();
@@ -334,8 +365,9 @@
     }
   });
 
-  /* ── 배경 전환 일시정지 ─────────────────────────────────────────── */
+  /* ── 배경 전환 일시정지 + v1.5.1 수동 일시정지(⏸ · P · Esc) ──────── */
   var paused = false;
+  var manualPause = false;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       paused = true;
@@ -348,6 +380,28 @@
     }
   });
   root.addEventListener('blur', function () { releaseAll(); });
+
+  function toggleSound() {
+    var on = AudioFx.setEnabled(!AudioFx.isEnabled());
+    if (UI.setSoundState) UI.setSoundState(on);
+    return on;
+  }
+  function pauseGame() {
+    if (run.phase !== 'playing' || manualPause) return false;
+    manualPause = true;
+    releaseAll();
+    AudioFx.play('click');
+    UI.showPause(run);
+    return true;
+  }
+  function resumeGame() {
+    if (!manualPause) return false;
+    manualPause = false;
+    UI.hidePause();
+    last = 0; acc = 0;              // dt 스파이크 가드
+    releaseAll();
+    return true;
+  }
 
   /* ── 사운드 매핑 ────────────────────────────────────────────────── */
   function playSounds(flashes) {
@@ -381,7 +435,7 @@
    *  · M > 20ms 노랑, > 33ms 빨강 */
   var SHOW_PERF_HUD = true;
   var perfEl = document.getElementById('perfHud');
-  var perf = { P: 0, R: 0, U: 0, M: 0, fps: 0, writes: 0, updates: 0, lastUpd: -1e9, intervals: [], _start: 0 };
+  var perf = { P: 0, R: 0, U: 0, Pmax: 0, Rmax: 0, Umax: 0, M: 0, fps: 0, writes: 0, updates: 0, lastUpd: -1e9, intervals: [], samples: [], _start: 0 };
   var perfNow = function () { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); };
   function perfTick(now, pMs, rMs, uMs) {
     if (!SHOW_PERF_HUD || !perfEl) return;
@@ -393,13 +447,24 @@
     for (var i = 0; i < it.length; i++) if (it[i].ms > m) m = it[i].ms;
     var frames = 0;
     for (i = 0; i < it.length; i++) if (it[i].t > now - 1000) frames++;
+    // v1.5.1: 최근 2초 창 P/R/U 최대값 (iOS 단발 스파이크가 JS 안인지 바깥인지 판별용)
+    var sm = perf.samples;
+    sm.push({ t: now, p: pMs, r: rMs, u: uMs });
+    while (sm.length && now - sm[0].t > 2000) sm.shift();
+    var pmax = 0, rmax = 0, umax = 0;
+    for (i = 0; i < sm.length; i++) {
+      if (sm[i].p > pmax) pmax = sm[i].p;
+      if (sm[i].r > rmax) rmax = sm[i].r;
+      if (sm[i].u > umax) umax = sm[i].u;
+    }
     perf.P = Math.round(pMs * 100) / 100; perf.R = Math.round(rMs * 100) / 100; perf.U = Math.round(uMs * 100) / 100;
+    perf.Pmax = Math.round(pmax * 100) / 100; perf.Rmax = Math.round(rmax * 100) / 100; perf.Umax = Math.round(umax * 100) / 100;
     perf.M = Math.round(m * 10) / 10; perf.fps = frames;
     if (now - perf.lastUpd >= 250) {
       perf.lastUpd = now;
       perf.updates++;
       var dpr = renderer.view ? renderer.view.dpr : 1;
-      var txt = 'P' + pMs.toFixed(1) + ' R' + rMs.toFixed(1) + ' U' + uMs.toFixed(1) + ' M' + Math.round(m) + ' ' + frames + 'fps d' + dpr;
+      var txt = 'P' + pMs.toFixed(1) + '(' + pmax.toFixed(1) + ') R' + rMs.toFixed(1) + '(' + rmax.toFixed(1) + ') U' + uMs.toFixed(1) + '(' + umax.toFixed(1) + ') M' + Math.round(m) + ' ' + frames + 'fps d' + dpr;
       if (perfEl.textContent !== txt) { perfEl.textContent = txt; perf.writes++; }
       var lvl = m > 33 ? 'bad' : (m > 20 ? 'warn' : 'ok');
       if (perfEl.getAttribute('data-lvl') !== lvl) perfEl.setAttribute('data-lvl', lvl);
@@ -410,7 +475,7 @@
     intervalMs: 250, maxWindowMs: 2000, warnMs: 20, badMs: 33,
     element: perfEl,
     stats: function () {
-      return { SHOW_PERF_HUD: SHOW_PERF_HUD, P: perf.P, R: perf.R, U: perf.U, M: perf.M, fps: perf.fps, writes: perf.writes, updates: perf.updates, text: perfEl ? perfEl.textContent : '' };
+      return { SHOW_PERF_HUD: SHOW_PERF_HUD, P: perf.P, R: perf.R, U: perf.U, Pmax: perf.Pmax, Rmax: perf.Rmax, Umax: perf.Umax, M: perf.M, fps: perf.fps, writes: perf.writes, updates: perf.updates, text: perfEl ? perfEl.textContent : '' };
     },
     disable: function () { if (perfEl) perfEl.style.display = 'none'; }
   };
@@ -426,7 +491,7 @@
     if (dt > 0.05) dt = 0.05;
 
     var tP0 = perfNow();
-    if (!paused) {
+    if (!paused && !manualPause) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
       if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
       acc += dt;
@@ -458,6 +523,12 @@
     getRun: function () { return run; },
     getPlunger: function () { return { down: plunger.down, charge: plunger.charge, keyHeld: !!plunger.keyHeld, touch: !!plunger.touch }; },
     keys: { down: keyDown },
+    pause: pauseGame,
+    resume: resumeGame,
+    isPaused: function () { return manualPause || paused; },
+    isManualPaused: function () { return manualPause; },
+    toggleSound: toggleSound,
+    setSound: function (on) { var v = AudioFx.setEnabled(!!on); if (UI.setSoundState) UI.setSoundState(v); return v; },
     modules: { P: P, C: C, E: E, S: S, R: R, G: G },
     audio: AudioFx,
     renderer: renderer,
