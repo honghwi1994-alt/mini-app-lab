@@ -30,6 +30,8 @@
       bossShake: 0,
       effectFlash: 0,
       effectColor: '#7dd3fc',
+      comboMilestone: 0,
+      comboMilestoneTimer: 0,
       popups: [],
       rings: [],
       gradBg: null, gradDrain: null,
@@ -162,6 +164,12 @@
           case 'respawn':
             R.ring(run.world.table.laneX, run.world.table.laneRestY, 22, '#7dd3fc', 0.3);
             break;
+          case 'comboMilestone':
+            // ×5 / ×7 콤보 단계: 더 강한 파티클·링
+            R.burst(f.x, f.y, f.count >= 7 ? 24 : 15, ['#fde047', '#fb923c', '#f8fafc', '#f472b6'], 140, 440, 0.65);
+            R.ring(f.x, f.y, f.count >= 7 ? 96 : 66, f.count >= 7 ? '#f59e0b' : '#fde047', 0.45);
+            R.comboMilestone = f.count >= 7 ? 2 : 1;
+            break;
           default: break;
         }
       }
@@ -169,16 +177,49 @@
 
       var ps = run.popups;
       for (var k = 0; k < ps.length; k++) {
-        var np = { x: ps[k].x, y: ps[k].y, text: ps[k].text, color: ps[k].color, big: ps[k].big, age: 0, virtual: ps[k].virtual };
-        // 최근 팝업과 겹치면 위로 쌓아 가독성 유지
-        for (var q = R.popups.length - 1; q >= 0 && q >= R.popups.length - 8; q--) {
-          var op = R.popups[q];
-          if (op.age < 0.5 && Math.abs(op.x - np.x) < 46 && Math.abs((op.y - 20) - np.y) < 16) np.y -= 20;
+        var src = ps[k];
+        var kind = src.kind || 'info';
+        var np = {
+          kind: kind, x: src.x, y: src.y, text: src.text, color: src.color,
+          total: src.total, base: src.base, effect: src.effect, synergy: src.synergy,
+          hasEffect: !!src.hasEffect, hasSynergy: !!src.hasSynergy,
+          combo: src.combo || 0, milestone: src.milestone || 0, virtual: !!src.virtual,
+          ballId: (src.ballId == null ? null : src.ballId), age: 0,
+          life: kind === 'hit' ? 1.0 : 1.15
+        };
+        if (kind === 'hit') {
+          // 같은 공의 직전 팝업은 대체 (연속 타격 시 팝업 누적 방지)
+          for (var q = R.popups.length - 1; q >= 0; q--) {
+            var op = R.popups[q];
+            if (op.kind === 'hit' && np.ballId != null && op.ballId === np.ballId && op.age < 0.55) R.popups.splice(q, 1);
+          }
+          // 최근 팝업과 가까우면 위로 비켜 쌓기 (멀티볼·연쇄 대비)
+          for (var q2 = R.popups.length - 1; q2 >= 0 && q2 >= R.popups.length - 6; q2--) {
+            var o2 = R.popups[q2];
+            if (o2.age < 0.6 && Math.abs(o2.x - np.x) < 64 && Math.abs(o2.y - np.y) < 46) np.y -= 48;
+          }
+          // 화면 경계 안으로 보정
+          np.x = Math.max(58, Math.min(W - 58, np.x));
+          np.y = Math.max(84, Math.min(H - 96, np.y));
+        } else if (kind === 'bossDamage') {
+          np.x = Math.max(56, Math.min(W - 56, np.x));
+        } else {
+          // info 텍스트도 이전 info 팝업과 가깝지 않게 한 번만 비켜 준다
+          for (var q3 = R.popups.length - 1; q3 >= 0; q3--) {
+            var o3 = R.popups[q3];
+            if (o3.kind === 'info' && o3.age < 0.5 && Math.abs(o3.x - np.x) < 46 && Math.abs(o3.y - np.y) < 18) np.y -= 20;
+          }
         }
         R.popups.push(np);
       }
       ps.length = 0;
-      if (R.popups.length > 40) R.popups.splice(0, R.popups.length - 40);
+      // 동시 유지 수 제한: hit 팝업 최대 6개(가장 오래된 것 제거), 전체 14개
+      (function () {
+        var hits = [];
+        for (var i2 = 0; i2 < R.popups.length; i2++) if (R.popups[i2].kind === 'hit') hits.push(i2);
+        while (hits.length > 6) { R.popups.splice(hits.shift(), 1); for (var j2 = 0; j2 < hits.length; j2++) hits[j2]--; }
+        if (R.popups.length > 14) R.popups.splice(0, R.popups.length - 14);
+      })();
 
       // 타이머
       var dec = function (obj) { for (var key in obj) { if (obj[key] > 0) obj[key] = Math.max(0, obj[key] - dt); } };
@@ -209,8 +250,9 @@
       // 팝업
       for (var u = R.popups.length - 1; u >= 0; u--) {
         R.popups[u].age += dt;
-        if (R.popups[u].age > 1.15) R.popups.splice(u, 1);
+        if (R.popups[u].age > (R.popups[u].life || 1.15)) R.popups.splice(u, 1);
       }
+      if (R.comboMilestone > 0) { R.comboMilestoneTimer = (R.comboMilestoneTimer || 0) + dt; if (R.comboMilestoneTimer > 0.5) { R.comboMilestone = 0; R.comboMilestoneTimer = 0; } }
       // 궤적
       if (run.world) {
         var seen = {}, bs = run.world.balls;
@@ -235,7 +277,88 @@
       R.bumperFlash = {}; R.targetFlash = {}; R.slingFlash = {}; R.armorFlash = {};
       R.flipperFlash.L = 0; R.flipperFlash.R = 0; R.laneFlash = 0;
       R.bossFlash = 0; R.bossShake = 0; R.effectFlash = 0;
+      R.comboMilestone = 0; R.comboMilestoneTimer = 0;
     };
+
+    /* v1.1 다음 목표 오브젝트 바로 아래 작은 빨간 점(•) — 시설 강화 외형·장갑 방패와 언어 분리 */
+    function drawNextDot(x, y, time) {
+      var pl = 0.65 + 0.35 * Math.sin(time * 7.5);
+      ctx.beginPath();
+      ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(248,113,113,' + (0.14 + 0.14 * pl).toFixed(3) + ')';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, 3 + 0.35 * pl, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(254,202,202,0.9)';
+      ctx.stroke();
+    }
+
+    /* v1.1 총점 한 줄: 색 + 출처 표식(✦ 이펙트 / ✧ 시너지) */
+    function drawTotalLine(pp, cx, cy, size) {
+      var txt = '+' + pp.total;
+      var col = '#f8fafc';
+      if (pp.hasEffect && !pp.hasSynergy) col = '#fde047';
+      else if (!pp.hasEffect && pp.hasSynergy) col = '#c4b5fd';
+      var fs = size || 12;
+      var font = '800 ' + fs + 'px Pretendard, -apple-system, sans-serif';
+      ctx.font = font;
+      var marks = [];
+      if (pp.hasEffect) marks.push({ t: '✦', c: '#fbbf24' });
+      if (pp.hasSynergy) marks.push({ t: '✧', c: '#c084fc' });
+      var wt = ctx.measureText(txt).width, gap = 3, wm = [], total = wt;
+      for (var m = 0; m < marks.length; m++) {
+        var w2 = ctx.measureText(marks[m].t).width;
+        wm.push(w2); total += gap + w2;
+      }
+      var x0 = cx - total / 2;
+      ctx.textAlign = 'left';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,13,0.9)';
+      ctx.strokeText(txt, x0, cy);
+      ctx.fillStyle = col;
+      ctx.fillText(txt, x0, cy);
+      var x = x0 + wt;
+      for (var k = 0; k < marks.length; k++) {
+        x += gap;
+        ctx.strokeText(marks[k].t, x, cy);
+        ctx.fillStyle = marks[k].c;
+        ctx.fillText(marks[k].t, x, cy);
+        x += wm[k];
+      }
+      ctx.textAlign = 'center';
+    }
+
+    /* v1.1 충돌 피드백: 큰 COMBO ×N(주인공) + 작은 총점 + 출처 표식 */
+    function drawHitPopup(pp) {
+      var age = pp.age;
+      var rise = 20 * Math.min(1, age * 3.2);
+      var cx = pp.x, cy = pp.y - rise;
+      if (pp.combo > 0) {
+        var punch = 1 + 0.55 * Math.exp(-age * 16);              // 확대 → 복귀 펀치
+        if (pp.milestone) punch *= 1.18 + 0.22 * Math.exp(-age * 6);
+        var fontSize = pp.milestone ? 27 : 23;
+        var colCombo = pp.milestone === 7 ? '#fde047' : (pp.milestone ? '#fdba74' : '#f8fafc');
+        var label = '× ' + (pp.combo < 10 ? '0' : '') + pp.combo;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(punch, punch);
+        ctx.font = '900 8.5px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillStyle = 'rgba(125,211,252,0.95)';
+        ctx.fillText('C O M B O', 0, -20);
+        ctx.font = '900 ' + fontSize + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
+        ctx.strokeText(label, 0, 0);
+        ctx.fillStyle = colCombo;
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+        drawTotalLine(pp, cx, cy + 22, 12);
+      } else {
+        // 가상 타격 등 콤보 없는 충돌: 총점·표식만
+        drawTotalLine(pp, cx, cy, pp.virtual ? 11 : 12.5);
+      }
+    }
 
     /* ---- 그리기 ---------------------------------------------------------- */
     R.draw = function (run, opts) {
@@ -289,6 +412,7 @@
         // 테이블 없는 화면(시작/요약)은 배경만
         return;
       }
+      var nt = (root.PinballEffects && root.PinballEffects.getNextTargets) ? root.PinballEffects.getNextTargets(run) : null;
 
       var segs = world.table.segments;
       ctx.lineCap = 'round';
@@ -441,6 +565,8 @@
         ctx.fillStyle = fl > 0 ? '#3b1240' : (armored ? '#bae6fd' : (cracked ? '#fef3c7' : (enhanced ? '#fef3c7' : '#fbcfe8')));
         ctx.font = '700 12px "JetBrains Mono", ui-monospace, Menlo, monospace';
         ctx.fillText(cracked ? '!' : bmp.id, bmp.x, bmp.y + 0.5);
+        // v1.1 다음 목표 표시: 오브젝트 바로 아래 작은 빨간 점
+        if (nt && nt.bumpers && nt.bumpers[i]) drawNextDot(bmp.x, bmp.y + bmp.r + 9, run.time);
       }
 
       // ── 타깃 (일반 번호 타깃 + 보스 약점) ──
@@ -530,6 +656,8 @@
           ctx.closePath();
           ctx.fill(); ctx.stroke();
         }
+        // v1.1 다음 목표 표시: 타깃 바로 아래 작은 빨간 점
+        if (nt && nt.targets && nt.targets[i]) drawNextDot(tg.x, tg.y + tg.r + 9, run.time);
       }
 
       // ── 플리퍼 ──
@@ -617,21 +745,36 @@
         ctx.fill();
       }
 
-      // 점수 팝업
+      // 팝업 (v1.1: 큰 COMBO + 작은 총점 1개 / 보스 HP 피해는 아래 방향)
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (i = 0; i < R.popups.length; i++) {
         var pp = R.popups[i];
-        var age = pp.age / 1.15;
-        var alpha = age < 0.7 ? 1 : Math.max(0, 1 - (age - 0.7) / 0.3);
-        var rise = 26 * Math.min(1, age * 1.4);
+        var life = pp.life || 1.15;
+        var ageN = pp.age / life;
+        var alpha = ageN < 0.68 ? 1 : Math.max(0, 1 - (ageN - 0.68) / 0.32);
         ctx.globalAlpha = alpha;
-        ctx.font = (pp.big ? '800 15px' : '700 11.5px') + ' Pretendard, -apple-system, sans-serif';
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(4,6,13,0.85)';
-        ctx.strokeText(pp.text, pp.x, pp.y - rise);
-        ctx.fillStyle = pp.color || '#fde047';
-        ctx.fillText(pp.text, pp.x, pp.y - rise);
+        if (pp.kind === 'hit') {
+          drawHitPopup(pp);
+        } else if (pp.kind === 'bossDamage') {
+          // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
+          var down = 18 * Math.min(1, pp.age * 2.2);
+          ctx.font = (pp.virtual ? '800 12px' : '900 15px') + ' Pretendard, -apple-system, sans-serif';
+          ctx.lineWidth = 3.4;
+          ctx.strokeStyle = 'rgba(4,6,13,0.9)';
+          ctx.strokeText(pp.text, pp.x, pp.y + down);
+          ctx.fillStyle = pp.color || '#f87171';
+          ctx.fillText(pp.text, pp.x, pp.y + down);
+        } else {
+          // info 텍스트(장갑 해제·순차 단계 등 — 점수 팝업 아님)
+          var rise = 24 * Math.min(1, ageN * 1.4);
+          ctx.font = '800 12.5px Pretendard, -apple-system, sans-serif';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(4,6,13,0.85)';
+          ctx.strokeText(pp.text, pp.x, pp.y - rise);
+          ctx.fillStyle = pp.color || '#fde047';
+          ctx.fillText(pp.text, pp.x, pp.y - rise);
+        }
       }
       ctx.globalAlpha = 1;
 

@@ -93,6 +93,15 @@
     html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + res.currency + '</div></div>';
     html += '</div>';
 
+    // v1.1 점수 출처 내역: 실시간 팝업은 합산 총점 1개만, 상세는 결과 화면에서 기본·이펙트·시너지로 분리
+    if (res.scoreSrc) {
+      html += '<div class="ovSection">점수 구성</div><div class="listBox">' +
+        '<div class="row"><span>기본 점수</span><b>' + fmt(res.scoreSrc.base) + '</b></div>' +
+        '<div class="row"><span>✦ 이펙트 보너스</span><b>+' + fmt(res.scoreSrc.effect) + '</b></div>' +
+        '<div class="row"><span>✧ 시너지 보너스</span><b>+' + fmt(res.scoreSrc.synergy) + '</b></div>' +
+        '</div>';
+    }
+
     html += '<div class="ovSection">발동한 효과</div><div class="listBox">';
     var act = res.activations || {};
     var any = false;
@@ -182,6 +191,14 @@
     html += '<div class="stat"><div class="k">총점</div><div class="v">' + fmt(run.totalScore) + '</div></div>';
     html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + run.currency + '</div></div>';
     html += '</div>';
+
+    if (run.runScoreSrc) {
+      html += '<div class="ovSection">점수 구성 (런 전체)</div><div class="listBox">' +
+        '<div class="row"><span>기본 점수</span><b>' + fmt(run.runScoreSrc.base) + '</b></div>' +
+        '<div class="row"><span>✦ 이펙트 보너스</span><b>+' + fmt(run.runScoreSrc.effect) + '</b></div>' +
+        '<div class="row"><span>✧ 시너지 보너스</span><b>+' + fmt(run.runScoreSrc.synergy) + '</b></div>' +
+        '</div>';
+    }
 
     html += '<div class="ovSection">게임별 기록</div><div class="listBox">';
     for (var i = 0; i < run.gameLog.length; i++) {
@@ -288,32 +305,109 @@
       }
     }
 
+    // v1.1 하단 HUD: ACTIVE CHALLENGE (CURRENT COMBO 상시 표시 없음)
+    updateChallenge(run);
+
     // 배너
     if (run.banners.length) {
-      for (var b = 0; b < run.banners.length; b++) U.bannerQueue.push(run.banners[b]);
+      for (var b = 0; b < run.banners.length; b++) U.enqueueBanner(run.banners[b]);
       run.banners.length = 0;
-      if (U.bannerQueue.length > 3) U.bannerQueue.splice(0, U.bannerQueue.length - 3);
     }
     if (!U.bannerBusy && U.bannerQueue.length) {
       showNextBanner();
     }
   }
 
+  /* ---- v1.1 하단 ACTIVE CHALLENGE 카드 ----------------------------------- */
+  function updateChallenge(run) {
+    var ch = E.getChallengeHud ? E.getChallengeHud(run) : null;
+    var card = $('chCard');
+    if (!ch) {
+      if (U.chKey !== 'none') {
+        U.chKey = 'none';
+        card.setAttribute('data-state', 'none');
+        $('chName').textContent = '보유 효과 없음';
+        $('chId').textContent = '';
+        $('chCount').textContent = '';
+        $('chSeq').innerHTML = '';
+        $('chNote').textContent = '클리어 후 효과를 고르면 도전 조건이 여기 표시된다';
+        $('chTime').textContent = '';
+        $('chBar').style.width = '0%';
+      }
+      return;
+    }
+    var seqKey = ch.seq ? (ch.seq.kind + ':' + (ch.seq.kind === 'flipper' ? ch.seq.pattern.join('') : ch.seq.nums.join('')) + ':' + ch.seq.lit) : '';
+    var key = [ch.id, ch.state, ch.countText, ch.note, seqKey].join('|');
+    if (key !== U.chKey) {
+      U.chKey = key;
+      card.setAttribute('data-state', ch.state);
+      $('chName').textContent = ch.name;
+      $('chId').textContent = ch.id;
+      $('chCount').textContent = ch.countText || '';
+      $('chNote').textContent = ch.note || '';
+      var seqEl = $('chSeq');
+      if (ch.seq) {
+        var labels = ch.seq.kind === 'flipper' ? ch.seq.pattern : ch.seq.nums;
+        var html = '';
+        for (var i = 0; i < labels.length; i++) {
+          if (i) html += '<span class="arrow">→</span>';
+          var cls = i < ch.seq.lit ? 'step on' : (i === ch.seq.lit ? 'step next' : 'step');
+          html += '<span class="' + cls + '">' + esc(String(labels[i])) + '</span>';
+        }
+        seqEl.innerHTML = html;
+      } else {
+        seqEl.innerHTML = '';
+      }
+    }
+    // 시간·게이지 (매 프레임)
+    if (ch.timeLeft != null) {
+      $('chTime').textContent = Math.max(0, ch.timeLeft).toFixed(1) + 's';
+    } else {
+      $('chTime').textContent = '';
+    }
+    $('chBar').style.width = Math.round(Math.max(0, Math.min(1, ch.barFrac || 0)) * 100) + '%';
+  }
+
+  /* ---- 배너 큐: 우선순위(보스 > 시너지 > 효과)와 중복 방지 -------------- */
+  var BANNER_PRIORITY = { bossHit: 3, synergy: 2, effect: 1 };
+  U.enqueueBanner = function (b) {
+    var prio = BANNER_PRIORITY[b.kind] || 0;
+    var key = (b.kind || '') + '|' + (b.text || '');
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (U.lastBannerKey === key && now - (U.lastBannerShownAt || 0) < 500) return;
+    for (var i = 0; i < U.bannerQueue.length; i++) {
+      if (((U.bannerQueue[i].kind || '') + '|' + (U.bannerQueue[i].text || '')) === key) return;
+    }
+    b._prio = prio;
+    var idx = U.bannerQueue.length;
+    for (var j = 0; j < U.bannerQueue.length; j++) {
+      if ((U.bannerQueue[j]._prio || 0) < prio) { idx = j; break; }
+    }
+    U.bannerQueue.splice(idx, 0, b);
+    if (U.bannerQueue.length > 3) U.bannerQueue.length = 3;
+  };
+
   function showNextBanner() {
     var b = U.bannerQueue.shift();
     if (!b) return;
     U.bannerBusy = true;
     var el = $('banner');
-    el.textContent = b.text || '';
+    if (b.kicker) {
+      el.innerHTML = '<span class="bnrKick">' + esc(b.kicker) + '</span><span class="bnrMain">' + esc(b.text || '') + '</span>';
+    } else {
+      el.textContent = b.text || '';
+    }
     el.setAttribute('data-kind', b.kind || 'effect');
     el.classList.add('show');
+    U.lastBannerKey = (b.kind || '') + '|' + (b.text || '');
+    U.lastBannerShownAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     U.bannerTimer = setTimeout(function () {
       el.classList.remove('show');
       U.bannerTimer = setTimeout(function () {
         U.bannerBusy = false;
         if (U.bannerQueue.length) showNextBanner();
       }, 120);
-    }, 1250);
+    }, 1150);
   }
 
   U.setPlungerCharge = function (v) {

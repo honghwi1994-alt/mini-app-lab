@@ -62,21 +62,20 @@
     return out;
   }
 
-  /* 시너지 발동 1회 기록. bonus > 0 이면 점수 지급. */
+  /* 시너지 발동 1회 기록. bonus > 0 이면 점수 지급 — v1.1: 현재 충돌 거래(tx)의 synergy 점수로 합산
+   * (팝업은 충돌당 1개 원칙에 따라 거래가 끝날 때 합산 총점으로 한 번에 표시된다). */
   function proc(run, id, bonus, x, y, text) {
     var def = BY_ID[id];
     if (!def) return 0;
     run.synergyTotals[id] = (run.synergyTotals[id] || 0) + 1;
     run.gameStats.synergyProcs[id] = (run.gameStats.synergyProcs[id] || 0) + 1;
     if (bonus > 0) {
-      run.score += bonus;
-      run.popups.push({
-        x: x == null ? 179 : x, y: y == null ? 200 : y,
-        text: text || (def.name + ' +' + bonus),
-        color: '#a5f3fc', t: run.time, big: true
-      });
+      if (root.PinballCollision && root.PinballCollision.addSynergy) root.PinballCollision.addSynergy(run, bonus);
+      else run.score += bonus;
     }
-    run.banners.push({ kind: 'synergy', id: id, text: '시너지 · ' + def.name, t: run.time });
+    var banner = { kind: 'synergy', id: id, name: def.name, kicker: 'SYNERGY', text: def.name, t: run.time };
+    if (root.PinballCollision && root.PinballCollision.pushBanner) root.PinballCollision.pushBanner(run, banner, 0.6);
+    else run.banners.push(banner);
     run.flashes.push({ kind: 'synergy', id: id, t: run.time });
     return bonus;
   }

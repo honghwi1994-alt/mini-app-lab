@@ -87,33 +87,133 @@
   }
 
   /* ---- 공용 헬퍼 ---------------------------------------------------------- */
-  function award(run, pts, x, y, text, color, virtual) {
+  /* v1.1 점수 출처 집계 (base / effect / synergy) — 한 번의 충돌 = 하나의 "점수 거래(tx)".
+   *  · baseScore    : 오브젝트 기본 점수 × 시설 강화(영구 강화는 기본 점수에 귀속)
+   *                   + 단계 규칙 보너스(정예 장갑 파괴 +600, 정예 순차 +400/+1000)
+   *  · effectBonus  : 보유 효과로 붙은 배수/보너스 (N01 +40%, R19 +30%, R21 타깃 3배,
+   *                   L26 ×1.5, S17 현상금, N03 대기 보너스, N05/R21 즉시 점수)
+   *  · synergyBonus : 시너지 6종으로 붙은 점수
+   *  · total = base + effect + synergy = run.score 증가분
+   *  · 거래가 끝날 때(kEnd) 총점 팝업을 무조건 1개만 낸다. 가상 충돌은 각자 별도 거래.
+   * ------------------------------------------------------------------------ */
+  var txStack = [];
+  function currentTx() { return txStack.length ? txStack[txStack.length - 1] : null; }
+
+  function txBegin(run, opts) {
+    var tx = {
+      x: opts.x, y: opts.y,
+      ballId: (opts.ballId == null ? null : opts.ballId),
+      virtual: !!opts.virtual, cause: opts.cause || null,
+      base: 0, effect: 0, synergy: 0, combo: 0, milestone: 0
+    };
+    txStack.push(tx);
+    return tx;
+  }
+
+  function addScore(run, source, pts) {
     if (!(pts > 0)) return 0;
     run.score += pts;
-    run.popups.push({
-      x: x == null ? 200 : x, y: y == null ? 200 : y,
-      text: (text != null ? text : '+' + pts),
-      color: color || '#fde047',
-      t: run.time,
-      virtual: !!virtual,
-      big: false
-    });
+    if (!run.scoreSrc) run.scoreSrc = { base: 0, effect: 0, synergy: 0 };
+    if (!run.runScoreSrc) run.runScoreSrc = { base: 0, effect: 0, synergy: 0 };
+    run.scoreSrc[source] += pts;
+    run.runScoreSrc[source] += pts;
+    var tx = currentTx();
+    if (tx) tx[source] += pts;
     return pts;
+  }
+
+  function txEnd(run) {
+    var tx = txStack.pop();
+    if (!tx) return null;
+    var total = tx.base + tx.effect + tx.synergy;
+    tx.total = total;
+    if (total > 0) {
+      run.popups.push({
+        kind: 'hit', x: tx.x, y: tx.y, total: total,
+        base: tx.base, effect: tx.effect, synergy: tx.synergy,
+        hasEffect: tx.effect > 0, hasSynergy: tx.synergy > 0,
+        combo: tx.combo, milestone: tx.milestone,
+        virtual: tx.virtual, ballId: tx.ballId, t: run.time
+      });
+    }
+    return tx;
+  }
+
+  /* 기존 award() 시그니처 유지 — 거래 안이면 effect 점수로 합산, 거래 밖이면 단독 팝업 1개 */
+  function award(run, pts, x, y, text, color, virtual) {
+    if (!(pts > 0)) return 0;
+    if (currentTx()) return addScore(run, 'effect', pts);
+    txBegin(run, { x: x == null ? 179 : x, y: y == null ? 200 : y, virtual: !!virtual });
+    addScore(run, 'effect', pts);
+    txEnd(run);
+    return pts;
+  }
+
+  /* 시너지 점수 — 거래 안이면 synergy 점수로 합산(별도 팝업 없음) */
+  function addSynergy(run, pts) {
+    if (!(pts > 0)) return 0;
+    if (currentTx()) return addScore(run, 'synergy', pts);
+    txBegin(run, { x: 179, y: 220 });
+    addScore(run, 'synergy', pts);
+    txEnd(run);
+    return pts;
+  }
+
+  /* ---- v1.1 콤보 (공별 독립) --------------------------------------------- */
+  function registerComboHit(run, ballId) {
+    if (ballId == null) return 0;
+    if (!run.combo) run.combo = {};
+    var n = (run.combo[ballId] || 0) + 1;
+    run.combo[ballId] = n;
+    run.comboLastBallId = ballId;
+    return n;
+  }
+
+  function resetComboForBall(run, ballId) {
+    if (!run.combo || ballId == null) return;
+    if (run.combo[ballId] != null) {
+      delete run.combo[ballId];
+      if (run.comboLastBallId === ballId) run.comboLastBallId = null;
+    }
+  }
+
+  /* HUD/표시용: 가장 최근 유효 충돌 공의 콤보, 없으면 남은 공 중 최고값, 없으면 0 */
+  function getDisplayCombo(run) {
+    var c = run.combo || {}, last = run.comboLastBallId;
+    if (last != null && (c[last] || 0) > 0) return c[last];
+    var best = 0;
+    for (var id in c) { if (c[id] > best) best = c[id]; }
+    return best;
+  }
+
+  function getComboForBall(run, ballId) { return (run.combo && run.combo[ballId]) || 0; }
+  function comboMilestone(n) { return (n === 5 || n === 7) ? n : 0; }
+
+  /* 배너 중복 방지 (같은 kind:id 가 짧은 간격에 반복되면 1개만) */
+  function pushBanner(run, b, minGap) {
+    if (!run.bannerSeen) run.bannerSeen = {};
+    var key = b.kind + ':' + (b.id || b.text || '');
+    var last = run.bannerSeen[key];
+    if (last != null && run.time - last < (minGap == null ? 0.5 : minGap)) return false;
+    run.bannerSeen[key] = run.time;
+    run.banners.push(b);
+    return true;
   }
 
   function damageBoss(run, dmg, virtual, x, y) {
     run.bossHp = Math.max(0, run.bossHp - dmg);
     run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, t: run.time });
+    // 보스 HP 피해 팝업: 약점 아래쪽(아래로 이동) — 총점 팝업(위)과 방향 분리
     run.popups.push({
-      x: x == null ? 179 : x, y: y == null ? 150 : y,
-      text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : ''),
-      color: '#f87171', t: run.time, virtual: !!virtual, big: true
+      kind: 'bossDamage', x: x == null ? 179 : x, y: y == null ? 190 : y,
+      dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : ''),
+      color: '#f87171', t: run.time, virtual: !!virtual
     });
-    run.banners.push({
+    pushBanner(run, {
       kind: 'bossHit',
       text: (virtual ? '약점 가상 타격  -' : '약점 직접 타격  -') + dmg,
       t: run.time
-    });
+    }, 0.3);
   }
 
   /* ---- 물리 이벤트 → 게임 규칙 ------------------------------------------- */
@@ -126,13 +226,13 @@
       var ev = evs[i];
       switch (ev.type) {
         case 'bumper':
-          hitBumper(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power });
+          hitBumper(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power, ballId: ev.ballId });
           break;
         case 'target':
-          hitTarget(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power });
+          hitTarget(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power, ballId: ev.ballId });
           break;
         case 'sling':
-          hitSling(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power });
+          hitSling(run, ev.idx, { virtual: false, x: ev.x, y: ev.y, power: ev.power, ballId: ev.ballId });
           break;
         case 'flipper':
           onFlipper(run, ev);
@@ -161,6 +261,8 @@
 
   function onFlipper(run, ev) {
     run.flashes.push({ kind: 'flipper', side: ev.side, t: run.time });
+    // v1.1 콤보: 해당 공이 플리퍼에 접촉하면 그 공의 콤보만 초기화 (다른 공 콤보는 유지)
+    if (ev.ballId != null) resetComboForBall(run, ev.ballId);
     // v1.1: 플레이어가 실제로 작동시킨 플리퍼 타격(up=true)만 도전 순서에 인정
     root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising });
   }
@@ -169,6 +271,8 @@
     var meta = run.ballMeta[ev.ballId];
     delete run.ballMeta[ev.ballId];
     delete run.dangerBalls[ev.ballId];
+    // v1.1 콤보: 드레인된 공의 콤보 체인 종료 (다른 공 영향 없음)
+    resetComboForBall(run, ev.ballId);
     run.flashes.push({ kind: 'drain', ballId: ev.ballId, t: run.time, x: ev.x, y: ev.y });
     if (meta && !meta.extra) {
       // 기본 공(primary) 드레인만 남은 공 -1. 멀티볼 추가 공(extra)은 독립 드레인.
@@ -186,40 +290,55 @@
     var mods = E.getModifiers(run);
     var virtual = !!opts.virtual;
 
-    var mult = 1;
-    if (mods.n01Active) mult *= TUNE.n01Mult;
-    mult *= mods.globalMult * mods.chaosMult;
-    var synS13 = (opts.cause === 'S13' && S.has(run, 'N01+S13'));
-    if (synS13) mult *= TUNE.synN01S13Mult;
+    // 출처별 집계: base × effect배수 × synergy배수 — 기존 총점 공식·밸런스 동일
     var facMult = run.facilities.bumper ? FACILITY_MULT : 1;
-    var pts = Math.round(BASE_SCORES.bumper * facMult * mult);
+    var synS13 = (opts.cause === 'S13' && S.has(run, 'N01+S13'));
+    var effectMult = 1;
+    if (mods.n01Active) effectMult *= TUNE.n01Mult;
+    effectMult *= mods.globalMult * mods.chaosMult;
+    var synergyMult = synS13 ? TUNE.synN01S13Mult : 1;
+    var basePts = Math.round(BASE_SCORES.bumper * facMult);
+    var effOnly = Math.round(basePts * effectMult);
+    var pts = Math.round(basePts * effectMult * synergyMult);
 
-    // 정예전 장갑 범퍼 — 실제 충돌만: 1타=장갑 해제, 2타=파괴 보너스 후 재장갑
-    var armorNote = null;
+    // 정예전 장갑 범퍼 — 실제 충돌만: 1타=장갑 해제, 2타=파괴 보너스 후 재장갑 (단계 규칙 → base)
+    var armorNote = null, stageBonus = 0;
     if (!virtual && run.stageKind === 'elite') {
       if (run.armor[idx] === 0) {
         run.armor[idx] = 1; armorNote = 'break';
       } else {
         run.armor[idx] = 0; armorNote = 'destroy';
-        pts += TUNE.eliteArmorDestroy;
+        stageBonus = TUNE.eliteArmorDestroy;
       }
     }
 
-    award(run, pts, opts.x != null ? opts.x : b.x, (opts.y != null ? opts.y : b.y) - 8,
-      '+' + pts, virtual ? '#fcd34d' : '#fde047', virtual);
+    var tx = txBegin(run, {
+      x: opts.x != null ? opts.x : b.x,
+      y: opts.y != null ? opts.y - 6 : b.y - 16,
+      ballId: opts.ballId, virtual: virtual, cause: opts.cause
+    });
+    addScore(run, 'base', basePts + stageBonus);
+    addScore(run, 'effect', effOnly - basePts);
+    addScore(run, 'synergy', pts - effOnly);
     run.flashes.push({ kind: 'bumper', idx: idx, virtual: virtual, t: run.time });
 
     if (armorNote) {
       run.flashes.push({ kind: armorNote === 'break' ? 'armorBreak' : 'armorDestroy', idx: idx, t: run.time });
       run.popups.push({
-        x: b.x, y: b.y - 36,
-        text: armorNote === 'break' ? '장갑 해제!' : '장갑 파괴 +' + TUNE.eliteArmorDestroy,
-        color: armorNote === 'break' ? '#7dd3fc' : '#fbbf24', t: run.time, big: true
+        kind: 'info', x: b.x, y: b.y - 40,
+        text: armorNote === 'break' ? '장갑 해제!' : '장갑 파괴!',
+        color: armorNote === 'break' ? '#7dd3fc' : '#fbbf24', t: run.time
       });
     }
     if (synS13) S.proc(run, 'N01+S13', 0, b.x, b.y - 20, '충격파 과충전');
 
-    if (virtual) return;                  // 가상 충돌: 도전 카운터/연쇄 없음
+    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
+
+    // v1.1 콤보: 실제 점수 오브젝트 충돌만 +1 (공별 독립)
+    var cnt = registerComboHit(run, opts.ballId);
+    tx.combo = cnt;
+    tx.milestone = comboMilestone(cnt);
+    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: b.x, y: b.y, t: run.time });
 
     if (mods.n01Active) E.consumeBumperBuff(run);
 
@@ -227,6 +346,7 @@
     procChaosAndPrism(run, b.x, b.y, 'bumper:' + idx);
 
     E.onRealHit(run, { type: 'bumper', idx: idx, id: b.id, x: b.x, y: b.y });
+    txEnd(run);
   }
 
   /* ---- 타깃(일반/보스 약점) 실제/가상 충돌 -------------------------------- */
@@ -240,82 +360,104 @@
     var isBoss = t.kind === 'boss';
 
     var mult = mods.globalMult * mods.chaosMult * (mods.targetMult || 1);
-    var base = BASE_SCORES.target * (run.facilities.target ? FACILITY_MULT : 1);
-    var pts = Math.round(base * mult);
+    var basePts = Math.round(BASE_SCORES.target * (run.facilities.target ? FACILITY_MULT : 1));
+    var pts = Math.round(basePts * mult);
 
-    // 정예전 순차 타깃 1→2→3 (실제 충돌 + 번호 타깃만)
-    var seqNote = null;
+    // 정예전 순차 타깃 1→2→3 (실제 충돌 + 번호 타깃만) — 단계 규칙 보너스 → base
+    var seqNote = null, stageBonus = 0;
     if (!virtual && run.stageKind === 'elite' && !isBoss) {
       if (t.num === run.seqNext) {
-        pts += TUNE.eliteSeqStep;
+        stageBonus += TUNE.eliteSeqStep;
         run.seqNext++;
         if (run.seqNext > 3) {
-          pts += TUNE.eliteSeqComplete;
-          seqNote = '순차 완성! +' + (TUNE.eliteSeqStep + TUNE.eliteSeqComplete);
+          stageBonus += TUNE.eliteSeqComplete;
+          seqNote = '순차 완성!';
           run.seqNext = 1;
         } else {
-          seqNote = '순차 단계 +' + TUNE.eliteSeqStep;
+          seqNote = '순차 단계!';
         }
       } else {
         run.seqNext = (t.num === 1) ? 2 : 1;
       }
     }
 
-    award(run, pts, t.x, t.y - t.r - 8, '+' + pts, isBoss ? '#f87171' : '#f0abfc', virtual);
+    // 보스 약점은 위쪽 고정 좌표(총점 팝업은 위로), HP 피해 팝업은 아래로 분리
+    var tx = txBegin(run, {
+      x: t.x, y: isBoss ? (t.y - t.r - 16) : (t.y - t.r - 10),
+      ballId: opts.ballId, virtual: virtual, cause: opts.cause
+    });
+    addScore(run, 'base', basePts + stageBonus);
+    addScore(run, 'effect', pts - basePts);
     run.flashes.push({ kind: isBoss ? 'bossHit' : 'target', idx: idx, virtual: virtual, t: run.time });
     if (seqNote) {
-      run.popups.push({ x: t.x, y: t.y - 38, text: seqNote, color: '#fbbf24', t: run.time, big: true });
+      run.popups.push({ kind: 'info', x: t.x, y: t.y - 44, text: seqNote, color: '#fbbf24', t: run.time });
     }
 
     var buf = run.effects.buf;
 
-    // S17 현상금 타깃 (번호 타깃, 실제/가상 모두 처리 — 타깃 보상)
+    // S17 현상금 타깃 (번호 타깃, 실제/가상 모두 처리 — 타깃 보상 → effect)
     if (!isBoss && buf.bountyTargetId === t.id) {
       buf.bountyTargetId = null;
-      award(run, TUNE.s17Bounty, t.x, t.y - 46, '현상금 +' + TUNE.s17Bounty, '#fde68a', virtual);
+      addScore(run, 'effect', TUNE.s17Bounty);
       run.flashes.push({ kind: 'bountyClaim', idx: idx, t: run.time });
       if (mods.targetJackpotActive && S.has(run, 'S17+R21')) {
         S.proc(run, 'S17+R21', TUNE.synS17R21, t.x, t.y - 64, '현상금 잭팟 +' + TUNE.synS17R21);
       }
     }
 
-    // N03 좌우 리듬 대기 보너스
+    // N03 좌우 리듬 대기 보너스 → effect
     if (buf.n03Ready && run.time <= buf.n03Until) {
       buf.n03Ready = false;
-      award(run, TUNE.n03Bonus, t.x, t.y - 72, '좌우 리듬 +' + TUNE.n03Bonus, '#86efac', virtual);
+      addScore(run, 'effect', TUNE.n03Bonus);
+      run.flashes.push({ kind: 'n03Bonus', idx: idx, t: run.time });
     }
 
-    // 시너지 N03+R19: 멀티볼 중 타깃 적중 추가 점수
+    // 시너지 N03+R19: 멀티볼 중 타깃 적중 추가 점수 → synergy
     if (mods.multiballActive && S.has(run, 'N03+R19')) {
       S.proc(run, 'N03+R19', TUNE.synN03R19, t.x, t.y - 86, '좌우 리듬 × 멀티볼 +' + TUNE.synN03R19);
     }
-    // 시너지 R19+L27: 프리즘 멀티볼의 타깃 추가 적중 보너스
+    // 시너지 R19+L27: 프리즘 멀티볼의 타깃 추가 적중 보너스 → synergy
     if (virtual && opts.cause === 'L27' && S.has(run, 'R19+L27')) {
       S.proc(run, 'R19+L27', TUNE.synR19L27, t.x, t.y - 100, '프리즘 추가 타격 +' + TUNE.synR19L27);
     }
 
     if (isBoss) {
-      // 보스 약점: 실제 -10 HP / 가상 -2 HP
-      damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x, t.y - t.r - 4);
+      // 보스 약점: 실제 -10 HP / 가상 -2 HP — HP 팝업은 약점 아래쪽으로
+      damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x, t.y + t.r + 18);
     }
 
-    if (virtual) return;                  // 가상 충돌: 도전 카운터/연쇄 없음
+    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
+
+    // v1.1 콤보: 실제 타깃(보스 약점 포함) 충돌만 +1
+    var cnt = registerComboHit(run, opts.ballId);
+    tx.combo = cnt;
+    tx.milestone = comboMilestone(cnt);
+    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: t.x, y: t.y, t: run.time });
 
     procChaosAndPrism(run, t.x, t.y, 'target:' + idx);
 
     if (!isBoss) E.onRealHit(run, { type: 'target', idx: idx, id: t.id, num: t.num });
+    txEnd(run);
   }
 
   /* ---- 슬링샷 충돌 -------------------------------------------------------- */
   function hitSling(run, idx, opts) {
     var E = root.PinballEffects;
     var mods = E.getModifiers(run);
-    var pts = Math.round(BASE_SCORES.sling * mods.globalMult * mods.chaosMult);
-    award(run, pts, opts.x, opts.y - 10, '+' + pts, '#fdba74', false);
+    var basePts = BASE_SCORES.sling;
+    var pts = Math.round(basePts * mods.globalMult * mods.chaosMult);
+    var tx = txBegin(run, { x: opts.x, y: opts.y - 10, ballId: opts.ballId, virtual: !!opts.virtual });
+    addScore(run, 'base', basePts);
+    addScore(run, 'effect', pts - basePts);
     run.flashes.push({ kind: 'sling', idx: idx, t: run.time });
-    if (opts.virtual) return;
+    if (opts.virtual) { txEnd(run); return; }
+    var cnt = registerComboHit(run, opts.ballId);
+    tx.combo = cnt;
+    tx.milestone = comboMilestone(cnt);
+    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: opts.x, y: opts.y, t: run.time });
     procChaosAndPrism(run, opts.x, opts.y, 'sling:' + idx);
     E.onRealHit(run, { type: 'sling', idx: idx });
+    txEnd(run);
   }
 
   /* ---- 대기 중인 범퍼 연쇄(S13 / R20) ------------------------------------ */
@@ -518,7 +660,16 @@
     spawnExtraBall: spawnExtraBall,
     freeSpot: freeSpot,
     award: award,
-    damageBoss: damageBoss
+    damageBoss: damageBoss,
+    // v1.1 점수 출처·콤보·배너
+    addScore: addScore,
+    addSynergy: addSynergy,
+    registerComboHit: registerComboHit,
+    resetComboForBall: resetComboForBall,
+    getDisplayCombo: getDisplayCombo,
+    getComboForBall: getComboForBall,
+    comboMilestone: comboMilestone,
+    pushBanner: pushBanner
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

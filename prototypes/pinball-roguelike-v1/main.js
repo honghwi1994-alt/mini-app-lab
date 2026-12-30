@@ -61,6 +61,7 @@
         case 'multiball': tone(523, 0.09, 'triangle', 0.06, 0, 0); tone(659, 0.09, 'triangle', 0.06, 0, 0.07); tone(784, 0.12, 'triangle', 0.06, 0, 0.14); break;
         case 'effect': tone(660, 0.09, 'triangle', 0.06, 0, 0); tone(880, 0.09, 'triangle', 0.06, 0, 0.07); tone(1100, 0.14, 'triangle', 0.06, 0, 0.14); break;
         case 'synergy': tone(880, 0.08, 'sine', 0.07, 0, 0); tone(1100, 0.08, 'sine', 0.07, 0, 0.06); tone(1320, 0.16, 'sine', 0.07, 0, 0.12); break;
+        case 'combo': tone(784, 0.07, 'triangle', 0.07, 988, 0); tone(1047, 0.07, 'triangle', 0.07, 1319, 0.06); tone(1568, 0.16, 'triangle', 0.08, 0, 0.12); break;
         case 'drain': tone(220, 0.3, 'sawtooth', 0.08, 65); break;
         case 'launch': tone(200, 0.18, 'triangle', 0.07, 720); break;
         case 'click': tone(620, 0.04, 'square', 0.03); break;
@@ -233,6 +234,7 @@
       else if (f.kind === 'multiballSpawn' || f.kind === 'multiball') name = 'multiball';
       else if (f.kind === 'effect') name = 'effect';
       else if (f.kind === 'synergy') name = 'synergy';
+      else if (f.kind === 'comboMilestone') name = 'combo';
       else if (f.kind === 'bossHit') name = 'bossHit';
       if (name) { AudioFx.play(name); n++; }
     }

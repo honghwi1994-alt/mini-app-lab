@@ -291,7 +291,9 @@
     run.effectTotals[id] = (run.effectTotals[id] || 0) + 1;
     run.gameStats.effectActivations[id] = (run.gameStats.effectActivations[id] || 0) + 1;
     run.gameStats.effectFires.push({ id: id, t: t });
-    run.banners.push({ kind: 'effect', id: id, name: def.name, text: def.name + ' 발동!', t: t });
+    // v1.1 발동 배너: EFFECT ACTIVATED + 효과명 (점수 보너스 표식 ✦ 와는 다른 역할)
+    var eb = { kind: 'effect', id: id, name: def.name, kicker: 'EFFECT ACTIVATED', text: def.name, t: t };
+    if (C.pushBanner) C.pushBanner(run, eb, 0.3); else run.banners.push(eb);
     run.flashes.push({ kind: 'effect', id: id, t: t });
   }
 
@@ -388,7 +390,8 @@
         st.game.distinctTargets[tid] = true;
         if (countKeys(st.game.distinctTargets) >= 3) {
           st.game.n08Earned = true;
-          run.banners.push({ kind: 'effect', id: 'N08', name: '타깃 수집가', text: '타깃 수집가 달성! 게임 종료 시 재화 +1', t: t });
+          var nb = { kind: 'effect', id: 'N08', name: '타깃 수집가', kicker: 'EFFECT ACTIVATED', text: '타깃 수집가 — 게임 종료 시 재화 +1', t: t };
+          if (C.pushBanner) C.pushBanner(run, nb, 0.3); else run.banners.push(nb);
           run.flashes.push({ kind: 'effect', id: 'N08', t: t });
         }
       }
@@ -416,71 +419,81 @@
       run.currency += 1;
       run.effectTotals.N08 = (run.effectTotals.N08 || 0) + 1;
       run.gameStats.effectActivations.N08 = (run.gameStats.effectActivations.N08 || 0) + 1;
-      run.banners.push({ kind: 'effect', id: 'N08', name: '타깃 수집가', text: '타깃 수집가 보너스 재화 +1', t: run.time });
+      var gb = { kind: 'effect', id: 'N08', name: '타깃 수집가', kicker: 'BONUS', text: '타깃 수집가 보너스 재화 +1', t: run.time };
+      if (root.PinballCollision && root.PinballCollision.pushBanner) root.PinballCollision.pushBanner(run, gb, 0.1);
+      else run.banners.push(gb);
     }
     st.game.n08Earned = false;
   }
 
-  /* ---- HUD 표시용 진행 상태 ---------------------------------------------- */
+  /* ---- HUD 칩 표시용 진행 상태 (v1.1: 살아 있는 활성 효과가 있으면 쿨다운보다 우선) ---- */
   function getStatus(run) {
     var st = run.effects, buf = st.buf, t = run.time, out = [];
     for (var i = 0; i < st.owned.length; i++) {
       var id = st.owned[i], def = DEF_BY_ID[id], tr = st.tr[id] || {};
       var cd = Math.max(0, (st.cd[id] || 0) - t);
       var state = 'idle', text = '';
-      if (cd > 0) { state = 'cd'; text = Math.ceil(cd) + '초'; }
-      else {
-        switch (id) {
-          case 'N01':
-            if (buf.n01HitsLeft > 0) { state = 'active'; text = '강화 ' + buf.n01HitsLeft + '회'; }
-            else text = '범퍼 ' + (tr.times ? tr.times.length : 0) + '/3';
-            break;
-          case 'N03':
-            if (buf.n03Ready) { state = 'active'; text = '타깃 대기 ' + Math.max(0, buf.n03Until - t).toFixed(1) + 's'; }
-            else text = 'L→R ' + (tr.seq || 0) + '/2';
-            break;
-          case 'N05': text = '충돌 ' + (tr.times ? tr.times.length : 0) + '/4'; break;
-          case 'N08':
-            if (st.game.n08Earned) { state = 'active'; text = '달성!'; }
-            else text = '타깃 ' + countKeys(st.game.distinctTargets) + '/3';
-            break;
-          case 'S11': text = 'L→R→L ' + (tr.seq || 0) + '/3'; break;
-          case 'S13':
-            if (buf.s13Pending) { state = 'active'; text = '다음 범퍼!'; }
-            else text = '서로 다른 범퍼 ' + distinctInList(tr.list, t) + '/3';
-            break;
-          case 'S17':
-            if (buf.bountyTargetId) { state = 'active'; text = buf.bountyTargetId + ' 현상금'; }
-            else text = '같은 타깃 2회';
-            break;
-          case 'R19':
-            if (t < buf.globalMultUntil) { state = 'active'; text = '+30% ' + (buf.globalMultUntil - t).toFixed(1) + 's'; }
-            else if (tr.awaitUntil > t) { state = 'active'; text = '타깃 대기'; }
-            else text = 'L→R→L ' + (tr.seq || 0) + '/3';
-            break;
-          case 'R20': text = '서로 다른 범퍼 ' + distinctInList(tr.list, t) + '/3'; break;
-          case 'R21': text = '타깃 ' + (tr.next > 1 ? (tr.next - 1) + '/3' : '1부터'); break;
-          case 'L26':
-            if (t < buf.chaosUntil) { state = 'active'; text = '×1.5 ' + (buf.chaosUntil - t).toFixed(1) + 's'; }
-            else text = 'B' + countKind(tr.list, t, 'b') + '/2 · T' + countKind(tr.list, t, 't') + '/2';
-            break;
-          case 'L27':
-            if (t < buf.prismUntil) { state = 'active'; text = '프리즘 ' + (buf.prismUntil - t).toFixed(1) + 's'; }
-            else if (tr.awaitUntil > t) { state = 'active'; text = '타깃 대기'; }
-            else text = 'L→R→L→R ' + (tr.seq || 0) + '/4';
-            break;
-        }
+      switch (id) {
+        case 'N01':
+          if (buf.n01HitsLeft > 0) { state = 'active'; text = '강화 ' + buf.n01HitsLeft + '회'; }
+          else text = '범퍼 ' + (tr.times ? tr.times.length : 0) + '/3';
+          break;
+        case 'N03':
+          if (buf.n03Ready) { state = 'active'; text = '타깃 대기 ' + Math.max(0, buf.n03Until - t).toFixed(1) + 's'; }
+          else text = 'L→R ' + (tr.seq || 0) + '/2';
+          break;
+        case 'N05': text = '충돌 ' + (tr.times ? tr.times.length : 0) + '/4'; break;
+        case 'N08':
+          if (st.game.n08Earned) { state = 'active'; text = '달성!'; }
+          else text = '타깃 ' + countKeys(st.game.distinctTargets) + '/3';
+          break;
+        case 'S11':
+          if (t < buf.multiBall.until && buf.multiBall.target >= 2) { state = 'active'; text = '멀티볼 ' + Math.max(0, buf.multiBall.until - t).toFixed(1) + 's'; }
+          else text = 'L→R→L ' + (tr.seq || 0) + '/3';
+          break;
+        case 'S13':
+          if (buf.s13Pending) { state = 'active'; text = '다음 범퍼!'; }
+          else text = '서로 다른 범퍼 ' + distinctInList(tr.list, t, 6) + '/3';
+          break;
+        case 'S17':
+          if (buf.bountyTargetId) { state = 'active'; text = buf.bountyTargetId + ' 현상금'; }
+          else text = '같은 타깃 2회';
+          break;
+        case 'R19':
+          if (t < buf.globalMultUntil) { state = 'active'; text = '+30% ' + (buf.globalMultUntil - t).toFixed(1) + 's'; }
+          else if (tr.awaitUntil > t) { state = 'active'; text = '타깃 대기'; }
+          else text = 'L→R→L ' + (tr.seq || 0) + '/3';
+          break;
+        case 'R20':
+          if (buf.r20Pending) { state = 'active'; text = '다음 범퍼!'; }
+          else text = '서로 다른 범퍼 ' + distinctInList(tr.list, t, 4) + '/3';
+          break;
+        case 'R21':
+          if (t < buf.targetMultUntil) { state = 'active'; text = '타깃 ×3 ' + (buf.targetMultUntil - t).toFixed(1) + 's'; }
+          else text = '타깃 ' + (tr.next > 1 ? (tr.next - 1) + '/3' : '1부터');
+          break;
+        case 'L26':
+          if (t < buf.chaosUntil) { state = 'active'; text = '×1.5 ' + (buf.chaosUntil - t).toFixed(1) + 's'; }
+          else text = 'B' + countKind(tr.list, t, 'b') + '/2 · T' + countKind(tr.list, t, 't') + '/2';
+          break;
+        case 'L27':
+          if (t < buf.prismUntil) { state = 'active'; text = '프리즘 ' + (buf.prismUntil - t).toFixed(1) + 's'; }
+          else if (tr.awaitUntil > t) { state = 'active'; text = '타깃 대기'; }
+          else text = 'L→R→L→R ' + (tr.seq || 0) + '/4';
+          break;
       }
+      if (state !== 'active' && cd > 0) { state = 'cd'; text = Math.ceil(cd) + '초'; }
       out.push({ id: id, name: def.name, grade: def.grade, state: state, text: text });
     }
     return out;
   }
 
-  function distinctInList(list, t) {
+  function distinctInList(list, t, windowSec) {
     if (!list) return 0;
+    var w = windowSec == null ? 8 : windowSec;
     var seen = {}, n = 0;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].t < t - 8) continue;
+      if (list[i].t < t - w) continue;
       if (!seen[list[i].key]) { seen[list[i].key] = true; n++; }
     }
     return n;
@@ -496,6 +509,397 @@
     return n;
   }
 
+  /* ---- v1.1 하단 HUD: ACTIVE CHALLENGE ----------------------------------- *
+   *  보유 효과의 도전 조건 중 "지금 진행 중이거나 달성에 가장 가까운" 조건 하나를
+   *  HUD용 구조로 돌려준다. (CURRENT COMBO 상시 표시는 없다 — 콤보는 충돌 순간 팝업만)
+   *  반환: { id, name, grade, state:'active'|'progress'|'idle'|'cd',
+   *          count, target, countText, timeLeft, timeTotal, barFrac,
+   *          seq:{kind:'flipper',pattern:[...],lit} | {kind:'target',nums:[1,2,3],lit},
+   *          note, score }
+   * ------------------------------------------------------------------------ */
+  var WINDOWS = { N01: 5, N03: 5, N05: 5, N08: 0, S11: 7, S13: 6, S17: 7, R19: 7, R20: 4, R21: 8, L26: 8, L27: 8 };
+
+  function inWindow(list, t, w) {
+    var out = [];
+    if (!list) return out;
+    for (var i = 0; i < list.length; i++) if (list[i].t >= t - w) out.push(list[i]);
+    return out;
+  }
+
+  function distinctInWindow(list, t, w) {
+    var arr = inWindow(list, t, w), seen = {}, keys = {}, n = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (!seen[arr[i].key]) { seen[arr[i].key] = true; keys[arr[i].key] = true; n++; }
+    }
+    return { count: n, keys: keys, arr: arr };
+  }
+
+  function challengeItem(run, id) {
+    var st = run.effects, buf = st.buf, t = run.time, tr = st.tr[id] || {};
+    var def = DEF_BY_ID[id], w = WINDOWS[id] || 5;
+    var cdLeft = Math.max(0, (st.cd[id] || 0) - t);
+    var it = {
+      id: id, name: def.name, grade: def.grade, state: 'idle', cdLeft: cdLeft,
+      count: 0, target: 1, countText: '', timeLeft: null, timeTotal: w, barFrac: 0,
+      seq: null, note: '', score: 0
+    };
+    function winTimes(times) {
+      if (!times) return [];
+      var out = [];
+      for (var i = 0; i < times.length; i++) if (times[i] >= t - w) out.push({ t: times[i] });
+      return out;
+    }
+    // 재발동 대기 중이어도 실제 발동 효과(버프·대기·현상금 등)가 살아 있으면 그 상태를 우선 표시한다.
+    function cdItem() {
+      it.state = 'cd'; it.timeLeft = cdLeft; it.timeTotal = def.cooldown || w;
+      it.countText = '재발동까지 ' + cdLeft.toFixed(1) + 's';
+      it.note = '다음 발동 대기';
+      it.seq = null;
+      it.barFrac = Math.max(0, 1 - cdLeft / (def.cooldown || 1));
+      it.score = -1 - cdLeft;
+      return it;
+    }
+    switch (id) {
+      case 'N01': {
+        if (buf.n01HitsLeft > 0) {
+          it.state = 'active'; it.count = buf.n01HitsLeft; it.target = 3;
+          it.countText = '강화 ' + buf.n01HitsLeft + ' / 3';
+          it.note = '다음 범퍼 점수 +40%'; it.barFrac = buf.n01HitsLeft / 3;
+          it.score = 2.5 + 0.2 * (buf.n01HitsLeft / 3);
+        } else {
+          var a = winTimes(tr.times);
+          it.count = a.length; it.target = 3;
+          it.countText = a.length + ' / 3 HIT';
+          it.note = '범퍼를 연속으로 맞히기';
+          it.barFrac = a.length / 3;
+          if (a.length) {
+            it.state = 'progress';
+            it.timeLeft = Math.max(0, w - (t - a[0].t));
+            it.score = 2 + 1.0 * (a.length / 3) + 0.15 * (1 - it.timeLeft / w);
+          }
+        }
+        break;
+      }
+      case 'N03': {
+        if (buf.n03Ready && t <= buf.n03Until) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.n03Until - t); it.timeTotal = 5;
+          it.countText = '타깃 명중 대기'; it.note = '타깃 적중 시 +500';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: 2 };
+          it.barFrac = it.timeLeft / 5;
+          it.score = 2.85 + 0.2 * (1 - it.timeLeft / 5);
+        } else {
+          var sq = tr.seq || 0;
+          it.count = sq; it.target = 2;
+          it.countText = sq + ' / 2 FLIP';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: sq };
+          it.note = '실제 작동 플리퍼 타격만 인정';
+          it.barFrac = sq / 2;
+          if (sq > 0) {
+            it.state = 'progress';
+            it.timeLeft = Math.max(0, 5 - (t - tr.seqStart));
+            it.score = 2 + 1.0 * (sq / 2) + 0.15 * (1 - it.timeLeft / 5);
+          }
+        }
+        break;
+      }
+      case 'N05': {
+        var a5 = winTimes(tr.times);
+        it.count = a5.length; it.target = 4;
+        it.countText = a5.length + ' / 4 HIT';
+        it.note = '점수 오브젝트 4회 충돌';
+        it.barFrac = a5.length / 4;
+        if (a5.length) {
+          it.state = 'progress'; it.timeLeft = Math.max(0, 5 - (t - a5[0].t));
+          it.score = 2 + 1.0 * (a5.length / 4) + 0.15 * (1 - it.timeLeft / 5);
+        }
+        break;
+      }
+      case 'N08': {
+        var n8 = countKeys(st.game.distinctTargets);
+        it.count = n8; it.target = 3;
+        it.countText = n8 + ' / 3 TARGET';
+        it.barFrac = n8 / 3;
+        if (st.game.n08Earned) {
+          it.state = 'active'; it.countText = '3 / 3 달성';
+          it.note = '게임 종료 시 재화 +1';
+          it.score = 2.4;
+        } else {
+          it.note = '서로 다른 타깃 3개';
+          if (n8 > 0) { it.state = 'progress'; it.score = 2 + 1.0 * (n8 / 3); }
+        }
+        break;
+      }
+      case 'S11': {
+        var mb = buf.multiBall || {};
+        if (t < (mb.until || 0) && (mb.target || 0) >= 2) {
+          it.state = 'active'; it.timeLeft = Math.max(0, mb.until - t); it.timeTotal = 6;
+          it.countText = '멀티볼 ×' + mb.target + ' 진행 중'; it.note = '6초간 공 2개 멀티볼';
+          it.barFrac = Math.max(0, Math.min(1, it.timeLeft / 6)); it.score = 2.5;
+          break;
+        }
+        var s11 = tr.seq || 0;
+        it.count = s11; it.target = 3;
+        it.countText = s11 + ' / 3 FLIP';
+        it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L'], lit: s11 };
+        it.note = '6초간 공 2개 멀티볼';
+        it.barFrac = s11 / 3;
+        if (s11 > 0) {
+          it.state = 'progress';
+          it.timeLeft = Math.max(0, 7 - (t - tr.seqStart));
+          it.score = 2 + 1.0 * (s11 / 3) + 0.15 * (1 - it.timeLeft / 7);
+        }
+        break;
+      }
+      case 'S13': {
+        if (buf.s13Pending) {
+          it.state = 'active'; it.countText = '다음 범퍼 명중 대기';
+          it.note = '인접 범퍼 2개 가상 충돌';
+          it.barFrac = 1; it.score = 2.8;
+        } else {
+          var d13 = distinctInWindow(tr.list, t, 6);
+          it.count = d13.count; it.target = 3;
+          it.countText = d13.count + ' / 3 BUMPER';
+          it.note = '서로 다른 범퍼 3개';
+          it.barFrac = d13.count / 3;
+          if (d13.count) {
+            it.state = 'progress'; it.timeLeft = Math.max(0, 6 - (t - d13.arr[0].t)); it.timeTotal = 6;
+            it.score = 2 + 1.0 * (d13.count / 3) + 0.15 * (1 - it.timeLeft / 6);
+          }
+        }
+        break;
+      }
+      case 'S17': {
+        var lastId = tr.lastId, lastT = tr.lastT || 0;
+        if (buf.bountyTargetId) {
+          it.state = 'active'; it.count = 2; it.target = 2;
+          it.countText = buf.bountyTargetId + ' 명중 대기';
+          it.note = '현상금 +1,200'; it.barFrac = 1; it.score = 2.8;
+        } else if (lastId && t - lastT <= 7) {
+          var num = 0;
+          if (run.world && run.world.table.targets) {
+            for (var i = 0; i < run.world.table.targets.length; i++) {
+              if (run.world.table.targets[i].id === lastId) num = run.world.table.targets[i].num || 0;
+            }
+          }
+          it.state = 'progress'; it.count = 1; it.target = 2;
+          it.countText = '1 / 2 HIT';
+          it.note = (num ? '타깃 ' + num + ' 한 번 더' : '같은 타깃 한 번 더');
+          it.timeLeft = Math.max(0, 7 - (t - lastT)); it.barFrac = 1 / 2;
+          it.score = 2 + 1.0 * 0.5 + 0.15 * (1 - it.timeLeft / 7);
+        } else {
+          it.countText = '0 / 2 HIT'; it.note = '같은 타깃 2회'; it.barFrac = 0;
+        }
+        break;
+      }
+      case 'R19': {
+        if (t < buf.globalMultUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.globalMultUntil - t); it.timeTotal = 8;
+          it.countText = '×1.3 적용 중'; it.note = '모든 충돌 점수 +30%';
+          it.barFrac = it.timeLeft / 8; it.score = 2.6;
+        } else if (tr.awaitUntil > t) {
+          it.state = 'active'; it.timeLeft = tr.awaitUntil - t; it.timeTotal = 7;
+          it.countText = '타깃 명중 대기'; it.note = '8초간 공 3개 + 모든 충돌 +30%';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L'], lit: 3 };
+          it.barFrac = it.timeLeft / 7;
+          it.score = 2.9 + 0.2 * (1 - it.timeLeft / 7);
+        } else {
+          var s19 = tr.seq || 0;
+          it.count = s19; it.target = 3;
+          it.countText = s19 + ' / 3 FLIP';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L'], lit: s19 };
+          it.note = '실제 작동 플리퍼 타격만 인정';
+          it.barFrac = s19 / 3;
+          if (s19 > 0) {
+            it.state = 'progress'; it.timeLeft = Math.max(0, 7 - (t - tr.seqStart));
+            it.score = 2 + 1.0 * (s19 / 3) + 0.15 * (1 - it.timeLeft / 7);
+          }
+        }
+        break;
+      }
+      case 'R20': {
+        if (buf.r20Pending) {
+          it.state = 'active'; it.countText = '다음 범퍼 명중 대기';
+          it.note = '다른 범퍼 + 인접 타깃 가상 충돌';
+          it.barFrac = 1; it.score = 2.8;
+        } else {
+          var d20 = distinctInWindow(tr.list, t, 4);
+          it.count = d20.count; it.target = 3;
+          it.countText = d20.count + ' / 3 BUMPER';
+          it.note = '4초 안에 서로 다른 범퍼 3개';
+          it.barFrac = d20.count / 3;
+          if (d20.count) {
+            it.state = 'progress'; it.timeLeft = Math.max(0, 4 - (t - d20.arr[0].t)); it.timeTotal = 4;
+            it.score = 2 + 1.0 * (d20.count / 3) + 0.15 * (1 - it.timeLeft / 4);
+          }
+        }
+        break;
+      }
+      case 'R21': {
+        if (t < buf.targetMultUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.targetMultUntil - t); it.timeTotal = 6;
+          it.countText = '타깃 ×3 적용 중'; it.note = '6초간 타깃 점수 3배';
+          it.barFrac = Math.max(0, Math.min(1, it.timeLeft / 6)); it.score = 2.6;
+          break;
+        }
+        var nx = tr.next > 1 ? tr.next : 1;
+        it.count = nx - 1; it.target = 3;
+        it.countText = (nx - 1) + ' / 3 TARGET';
+        it.seq = { kind: 'target', nums: [1, 2, 3], lit: nx - 1 };
+        it.note = '다음 차례: 타깃 ' + nx;
+        it.barFrac = (nx - 1) / 3;
+        if (nx > 1) {
+          it.state = 'progress';
+          it.timeLeft = Math.max(0, 8 - (t - tr.start)); it.timeTotal = 8;
+          it.score = 2 + 1.0 * ((nx - 1) / 3) + 0.15 * (1 - it.timeLeft / 8);
+        }
+        break;
+      }
+      case 'L26': {
+        if (t < buf.chaosUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.chaosUntil - t); it.timeTotal = 8;
+          it.countText = '×1.5 적용 중'; it.note = '실제 충돌마다 연쇄 가상 타격';
+          it.barFrac = it.timeLeft / 8; it.score = 2.6;
+        } else {
+          var arr = inWindow(tr.list, t, 8);
+          var bs = {}, ts = {}, nb = 0, nt = 0;
+          for (var k = 0; k < arr.length; k++) {
+            var e = arr[k];
+            if (e.kind === 'b') { if (!bs[e.key]) { bs[e.key] = true; nb++; } }
+            else { if (!ts[e.key]) { ts[e.key] = true; nt++; } }
+          }
+          it.count = Math.min(nb, 2) + Math.min(nt, 2); it.target = 4;
+          it.countText = '범퍼 ' + Math.min(nb, 2) + ' / 2 · 타깃 ' + Math.min(nt, 2) + ' / 2';
+          it.note = '서로 다른 범퍼 2 + 타깃 2';
+          it.barFrac = it.count / 4;
+          if (arr.length) {
+            it.state = 'progress'; it.timeLeft = Math.max(0, 8 - (t - arr[0].t));
+            it.score = 2 + 1.0 * (it.count / 4) + 0.15 * (1 - it.timeLeft / 8);
+          }
+        }
+        break;
+      }
+      case 'L27': {
+        if (t < buf.prismUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.prismUntil - t); it.timeTotal = 8;
+          it.countText = '프리즘 적용 중'; it.note = '충돌마다 가장 가까운 타깃 가상 충돌';
+          it.barFrac = it.timeLeft / 8; it.score = 2.6;
+        } else if (tr.awaitUntil > t) {
+          it.state = 'active'; it.timeLeft = tr.awaitUntil - t; it.timeTotal = 8;
+          it.countText = '타깃 명중 대기'; it.note = '8초간 공 3개 + 타깃 연쇄';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L', 'R'], lit: 4 };
+          it.barFrac = it.timeLeft / 8;
+          it.score = 2.9 + 0.2 * (1 - it.timeLeft / 8);
+        } else {
+          var s27 = tr.seq || 0;
+          it.count = s27; it.target = 4;
+          it.countText = s27 + ' / 4 FLIP';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L', 'R'], lit: s27 };
+          it.note = '실제 작동 플리퍼 타격만 인정';
+          it.barFrac = s27 / 4;
+          if (s27 > 0) {
+            it.state = 'progress'; it.timeLeft = Math.max(0, 8 - (t - tr.seqStart)); it.timeTotal = 8;
+            it.score = 2 + 1.0 * (s27 / 4) + 0.15 * (1 - it.timeLeft / 8);
+          }
+        }
+        break;
+      }
+    }
+    // 쿨다운 중이고 살아 있는 활성 효과도 없으면 재발동 대기 표시
+    if (it.state !== 'active' && cdLeft > 0) return cdItem();
+    return it;
+  }
+
+  /* 보유 효과 전체 후보 중 1개 선택 — 진행 중·달성에 가까운 조건 우선 */
+  function getChallengeHud(run) {
+    var st = run.effects;
+    if (!st || !st.owned.length) return null;
+    var best = null;
+    for (var i = 0; i < st.owned.length; i++) {
+      var it = challengeItem(run, st.owned[i]);
+      if (!best || it.score > best.score) best = it;
+    }
+    return best;
+  }
+
+  /* ---- v1.1 다음 목표 오브젝트 (빨간 점 •) ------------------------------- */
+  function effectNextTargets(run, id) {
+    var st = run.effects, buf = st.buf, t = run.time, tr = st.tr[id] || {};
+    var out = { bumpers: {}, targets: {} };
+    var w = run.world;
+    if (!w) return out;
+    var ts = w.table.targets || [], bs = w.table.bumpers || [];
+    function allBumpers() { for (var i = 0; i < bs.length; i++) out.bumpers[i] = true; }
+    function allTargets() { for (var i = 0; i < ts.length; i++) if ((ts[i].kind || 'target') !== 'boss') out.targets[i] = true; }
+    function remainingBumpers(windowSec) {
+      var d = distinctInWindow(tr.list, t, windowSec);
+      for (var i = 0; i < bs.length; i++) if (!d.keys[bs[i].id]) out.bumpers[i] = true;
+    }
+    function remainingTargets() {
+      for (var i = 0; i < ts.length; i++) {
+        var tg = ts[i];
+        if ((tg.kind || 'target') === 'boss') continue;
+        if (st.game && st.game.distinctTargets[tg.id]) continue;
+        out.targets[i] = true;
+      }
+    }
+    function targetById(tid) {
+      for (var i = 0; i < ts.length; i++) if (ts[i].id === tid) { out.targets[i] = true; return; }
+    }
+    switch (id) {
+      case 'N01': allBumpers(); break;        // 버프 중이든 카운트 중이든 범퍼 A/B/C
+      case 'N03': if (buf.n03Ready && t <= buf.n03Until) allTargets(); break;
+      case 'S11': break;
+      case 'N05': break;                      // 아무 점수 오브젝트나 가능 → 점 표시 없음
+      case 'N08': remainingTargets(); break;
+      case 'S13': if (buf.s13Pending) allBumpers(); else remainingBumpers(6); break;
+      case 'S17': {
+        if (buf.bountyTargetId) targetById(buf.bountyTargetId);
+        else if (tr.lastId && t - (tr.lastT || 0) <= 7) targetById(tr.lastId);
+        break;
+      }
+      case 'R19': if (tr.awaitUntil > t) allTargets(); break;
+      case 'R20': if (buf.r20Pending) allBumpers(); else remainingBumpers(4); break;
+      case 'R21': {
+        var want = tr.next > 1 ? tr.next : 1;
+        for (var i = 0; i < ts.length; i++) if (ts[i].kind !== 'boss' && ts[i].num === want) out.targets[i] = true;
+        break;
+      }
+      case 'L26': {
+        if (t < buf.chaosUntil) break;
+        var arr = inWindow(tr.list, t, 8), bset = {}, tset = {}, nb = 0, nt = 0;
+        for (var k = 0; k < arr.length; k++) {
+          if (arr[k].kind === 'b') { if (!bset[arr[k].key]) { bset[arr[k].key] = true; nb++; } }
+          else if (!tset[arr[k].key]) { tset[arr[k].key] = true; nt++; }
+        }
+        if (nb < 2) for (var bi = 0; bi < bs.length; bi++) if (!bset[bs[bi].id]) out.bumpers[bi] = true;
+        if (nt < 2) for (var ti = 0; ti < ts.length; ti++) if (ts[ti].kind !== 'boss' && !tset[ts[ti].id]) out.targets[ti] = true;
+        break;
+      }
+      case 'L27': if (tr.awaitUntil > t) allTargets(); break;
+    }
+    return out;
+  }
+
+  /* 현재 다음 목표 오브젝트: 진행 중 도전 조건(우선순위)의 다음 대상.
+   * 효과 목표가 없으면 정예전 순차 타깃 규칙의 다음 번호 타깃을 표시한다. */
+  function getNextTargets(run) {
+    var out = { bumpers: {}, targets: {}, source: null };
+    if (!run || !run.world) return out;
+    var hud = getChallengeHud(run);
+    if (hud && hud.state !== 'cd') {
+      var r = effectNextTargets(run, hud.id);
+      out.bumpers = r.bumpers; out.targets = r.targets; out.source = hud.id;
+    }
+    var any = countKeys(out.bumpers) + countKeys(out.targets);
+    if (!any && run.stageKind === 'elite' && run.world) {
+      var ts = run.world.table.targets || [];
+      for (var i = 0; i < ts.length; i++) {
+        if (ts[i].kind !== 'boss' && ts[i].num === run.seqNext) { out.targets[i] = true; out.source = 'ELITE_SEQ'; }
+      }
+    }
+    return out;
+  }
+
   root.PinballEffects = {
     EFFECTS: EFFECTS,
     DEF_BY_ID: DEF_BY_ID,
@@ -509,7 +913,10 @@
     getModifiers: getModifiers,
     onRealHit: onRealHit,
     onGameEnd: onGameEnd,
-    getStatus: getStatus
+    getStatus: getStatus,
+    getChallengeHud: getChallengeHud,
+    getNextTargets: getNextTargets,
+    WINDOWS: WINDOWS
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

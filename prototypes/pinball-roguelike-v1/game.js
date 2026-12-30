@@ -55,6 +55,12 @@
       dangerBalls: {},        // 드레인 위험 센서 안의 공
       virtualDepth: 0,
       suppressedVirtual: 0,
+      // v1.1: 콤보(공별 독립) · 점수 출처 집계 · 배너 중복 방지
+      combo: {},              // ballId → 콤보 수
+      comboLastBallId: null,
+      scoreSrc: { base: 0, effect: 0, synergy: 0 },      // 현재 게임 점수 출처
+      runScoreSrc: { base: 0, effect: 0, synergy: 0 },   // 런 전체 점수 출처
+      bannerSeen: {},
       banners: [], popups: [], flashes: [],
       lastResult: null,
       gameLog: [],
@@ -84,6 +90,10 @@
     run.dangerBalls = {};
     run.respawnAt = 0;
     run.virtualDepth = 0;
+    run.combo = {};
+    run.comboLastBallId = null;
+    run.scoreSrc = { base: 0, effect: 0, synergy: 0 };
+    run.bannerSeen = {};
     run.gameStats = { effectActivations: {}, synergyProcs: {}, effectFires: [] };
     run.world = root.PinballCollision.createStageWorld(info.kind);
     root.PinballEffects.resetForGame(run);
@@ -153,6 +163,7 @@
       label: info.label + ' · ' + info.name,
       cleared: cleared,
       score: run.score,
+      scoreSrc: { base: run.scoreSrc.base, effect: run.scoreSrc.effect, synergy: run.scoreSrc.synergy },
       goal: run.goal,
       bossHp: run.bossHp,
       bossMaxHp: run.bossMaxHp,
