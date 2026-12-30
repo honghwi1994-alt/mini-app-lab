@@ -4,7 +4,7 @@
 > 구현 위치: [`prototypes/pinball-roguelike-v1/`](../prototypes/pinball-roguelike-v1/) (Claude `pinball-roguelike/phase1/`와 분리된 새 폴더)
 > Pickle 미니앱: `0c654c5f-6796-46e3-89fc-91e4f32a9400` (제목 **핀볼 로그라이크**, 아이콘 🕹️, 소스 `mini-apps/pinball-roguelike/index.html` + 동반 JS 9개)
 > display.url: `pickle://mini-app?id=0c654c5f-6796-46e3-89fc-91e4f32a9400`
-> 커밋: `f53b2dc` (본 리포트와 프로토타입) — https://github.com/honghwi1994-alt/mini-app-lab/tree/main/prototypes/pinball-roguelike-v1
+> 커밋: `c1698a8` (본 리포트와 프로토타입) — https://github.com/honghwi1994-alt/mini-app-lab/tree/main/prototypes/pinball-roguelike-v1
 
 ## 0. 결론 요약
 
