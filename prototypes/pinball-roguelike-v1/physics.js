@@ -1,0 +1,825 @@
+/* ============================================================================
+ * physics.js — 핀볼 물리 엔진 (순수 JS · DOM 의존 없음)
+ * ----------------------------------------------------------------------------
+ *  · 좌표계: 400 x 700 고정 월드 (y 아래쪽 증가)
+ *  · 충돌체: 선분(벽·아치·가이드·레인 분리벽), 원(범퍼), 캡슐(회전 플리퍼), 원(공)
+ *  · Fixed Timestep 1/60s 누적기 + 서브스텝 8회
+ *    → 서브스텝당 이동량이 공 반지름의 0.4배를 넘으면 서브스텝을 2배씩 늘려
+ *      최대 64회까지 분할 (고속 공 터널링 방지 · CCD)
+ *  · 회전 플리퍼: 접촉점의 회전 선속도 v = ω × r 를 접촉 법선 성분에 실제 반영
+ *      → 피벗에서 먼 끝부분(|r| 큼)일수록 접선 속도 |ω|·r 이 커져 강하게 튕김
+ *
+ * ── pinball-roguelike-v1 최소 확장 (기존 물리·상수·검증 동작 유지) ──────────
+ *  1. targets   : 실제 공과 충돌하는 원형 타깃(kind 'target' | 'boss'). 범퍼처럼
+ *                 법선 반사 + 최소 킥. boss 약점 타깃도 같은 시스템 재사용.
+ *  2. slings    : kind 'sling' 선분. 일반 벽보다 강한 반발(e) + 최소 킥.
+ *  3. contacts  : 페어(공 id + 대상)별 contact-active 추적. 한 번 닿은 상태에서
+ *                 매 프레임 중복 이벤트를 내지 않고, 분리되면 contactExit +
+ *                 짧은 재무장(cooldown) 뒤에만 다시 이벤트를 낸다.
+ *  4. ballId 보완: 공-공 이벤트(ballId, ballIdB), nudge(ballId).
+ *  5. flipperPower: 런타임 플리퍼 파워 배율(전역 world.flipperPower × 개별 f.power).
+ *  6. sensors   : 물리 반응 없는 사각 센서 영역. 진입/이탈만 sensor 이벤트로 알림
+ *                 (드레인 위험 구역 = kind 'drainDanger').
+ *  ※ 자기장(force)·텔레포트는 이번 3게임에 쓰지 않으므로 넣지 않았다.
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ---- 상수 -------------------------------------------------------------- */
+  var WORLD_W = 400, WORLD_H = 700;
+  var DT = 1 / 60;                 // 고정 시간 간격 (s)
+  var BASE_SUBSTEPS = 8;           // 기본 서브스텝 8회
+  var MAX_SUBSTEPS = 64;           // CCD 추가 분할 상한
+  var CCD_DISP_FACTOR = 0.4;       // 서브스텝당 허용 이동량 = BALL_R * 0.4 (4.0 u)
+  var BALL_R = 10;
+  var WALL_R = 2;                  // 선분 벽 충돌 반지름 (화면 선 두께 4 = 2*WALL_R)
+  var FLIP_R = 8;                  // 플리퍼 캡슐 반지름 (화면 두께 16 = 2*FLIP_R)
+  var GRAVITY = 950;               // 월드 단위/s^2
+  var MAX_SPEED = 2200;            // 공 최대 속도 상한
+  var STALL_SPEED = 16;            // 이 속도 미만이
+  var STALL_TIME = 1.5;            // 1.5초 지속되면 저속 끼임 탈출 넛지
+  var DRAIN_Y = 690;               // 이 y 아래로 가면 드레인
+  var DRAIN_OUT = 760;             // 완전 이탈 안전 컷
+
+  var FLIP_LEN = 70;               // 플리퍼 피벗→끝 길이
+  var FLIP_UP_ANG_SPEED = 14;      // rad/s — 올릴 때 각속도
+  var FLIP_DOWN_ANG_SPEED = 8.5;   // rad/s — 복귀 각속도
+
+  var E_WALL = 0.55;
+  var E_ARCH = 0.50;
+  var E_GUIDE = 0.50;
+  var E_FLIPPER = 0.35;
+  var E_BUMPER = 0.98;
+  var BUMPER_KICK = 440;           // 범퍼 최소 반발 속도 (접선 법선 방향)
+  var E_BALL = 0.95;
+  var IMPACT_MIN = 25;             // 접촉 법선 상대속도가 이보다 클 때만 '충돌'로 집계 (정지 접촉 제외)
+
+  /* ---- v1 확장 상수 ------------------------------------------------------ */
+  var E_TARGET = 0.55;             // 타깃 반발계수
+  var TARGET_KICK = 170;           // 타깃 최소 반발 속도 (법선 방향)
+  var E_SLING = 0.60;              // 슬링샷 반발계수 (벽 0.55보다 강함)
+  var SLING_KICK = 320;            // 슬링샷 최소 반발 속도
+  var CONTACT_COOLDOWN = 0.12;     // 접촉 종료 후 같은 페어 재집계까지의 재무장 시간 (s)
+
+  function deg(d) { return d * Math.PI / 180; }
+
+  /* ---- 테이블 형상 ------------------------------------------------------- */
+  function buildTable() {
+    var segments = [];
+    var archPts = [];
+
+    function seg(ax, ay, bx, by, kind, e, r) {
+      segments.push({
+        ax: ax, ay: ay, bx: bx, by: by,
+        kind: kind,
+        e: (e == null ? E_WALL : e),
+        r: (r == null ? WALL_R : r)
+      });
+    }
+
+    // 좌·우 외벽
+    seg(14, 190, 14, 660, 'wall', E_WALL);
+    seg(386, 190, 386, 660, 'wall', E_WALL);
+
+    // 상단 곡선 아치 레일 (타원: 중심 200,190 / rx 186 / ry 150) — 24개 선분
+    var ARCH_N = 24;
+    var prev = null;
+    for (var i = 0; i <= ARCH_N; i++) {
+      var t = Math.PI * i / ARCH_N;
+      var x = 200 - 186 * Math.cos(t);
+      var y = 190 - 150 * Math.sin(t);
+      archPts.push({ x: x, y: y });
+      if (prev) seg(prev.x, prev.y, x, y, 'arch', E_ARCH);
+      prev = { x: x, y: y };
+    }
+
+    // 우측 발사 레인: 분리벽 + 레인 바닥
+    seg(344, 300, 344, 650, 'divider', E_WALL);
+    seg(344, 660, 386, 660, 'laneFloor', E_WALL);
+
+    // 인레인 / 아웃레인 가이드 (x=179 중심 대칭)
+    seg(58, 470, 108, 580, 'guide', E_GUIDE);
+    seg(300, 470, 250, 580, 'guide', E_GUIDE);
+
+    // 원형 범퍼 3개 (좌상 A / 우상 B / 중앙 C)
+    var bumpers = [
+      { id: 'A', x: 110, y: 255, r: 22, e: E_BUMPER, kick: BUMPER_KICK },
+      { id: 'B', x: 248, y: 255, r: 22, e: E_BUMPER, kick: BUMPER_KICK },
+      { id: 'C', x: 179, y: 360, r: 22, e: E_BUMPER, kick: BUMPER_KICK }
+    ];
+
+    return {
+      segments: segments,
+      archPts: archPts,
+      bumpers: bumpers,
+      targets: [],
+      slings: [],
+      sensors: [],
+      laneX: 365,
+      laneRestY: 660 - WALL_R - BALL_R,  // 648
+      drainY: DRAIN_Y
+    };
+  }
+
+  var FLIP_DEFS = [
+    { side: 'L', px: 116, py: 600, rest: deg(28),  active: deg(-30) },
+    { side: 'R', px: 242, py: 600, rest: deg(152), active: deg(210) }
+  ];
+
+  /* ---- 월드 생성 --------------------------------------------------------- */
+  /* opts (선택): { bumpers, targets, slings, sensors } — 단계별 테이블 구성 */
+  function createWorld(opts) {
+    var table = buildTable();
+    if (opts) {
+      if (opts.bumpers) table.bumpers = opts.bumpers;
+      if (opts.targets) table.targets = opts.targets;
+      if (opts.sensors) table.sensors = opts.sensors;
+      if (opts.slings) {
+        table.slings = opts.slings;
+        for (var si = 0; si < opts.slings.length; si++) {
+          var sl = opts.slings[si];
+          // 슬링샷은 기존 선분 충돌체의 확장 (kind:'sling').
+          table.segments.push({
+            ax: sl.ax, ay: sl.ay, bx: sl.bx, by: sl.by,
+            kind: 'sling', id: sl.id, slidx: si,
+            e: (sl.e == null ? E_SLING : sl.e),
+            r: (sl.r == null ? WALL_R : sl.r),
+            kick: (sl.kick == null ? SLING_KICK : sl.kick)
+          });
+        }
+      }
+    }
+    var flippers = [];
+    for (var i = 0; i < FLIP_DEFS.length; i++) {
+      var d = FLIP_DEFS[i];
+      flippers.push({
+        side: d.side, px: d.px, py: d.py,
+        len: FLIP_LEN, r: FLIP_R,
+        rest: d.rest, active: d.active,
+        angle: d.rest, angVel: 0, up: false,
+        power: 1,
+        hitCount: 0
+      });
+    }
+    return {
+      table: table,
+      flippers: flippers,
+      balls: [],
+      events: [],
+      time: 0,
+      nextBallId: 0,
+      flipperPower: 1,          // 전역 런타임 플리퍼 파워 배율
+      contacts: {},             // 활성 접촉: key → { kind, idx, objId, ballId, serial }
+      rearm: {},                // 재무장 시각: key → world.time
+      sensorState: {},          // 센서 내부 상태: ballId|sensorId → true
+      substepSerial: 0,
+      stats: {
+        wallHits: 0, archHits: 0, ballHits: 0, bumperHits: 0, flipperHits: 0,
+        targetHits: 0, slingHits: 0, suppressedHits: 0, sensorEnters: 0,
+        steps: 0, substeps: 0, lastSubsteps: 0,
+        speedClamps: 0, nudges: 0, drains: 0, outOfBounds: 0,
+        lastFlipperHit: null
+      }
+    };
+  }
+
+  /* ---- 공 생성/제거 ------------------------------------------------------ */
+  function spawnBall(world, x, y, vx, vy) {
+    var b = {
+      id: ++world.nextBallId,
+      x: x, y: y,
+      vx: (vx || 0), vy: (vy || 0),
+      r: BALL_R,
+      alive: true,
+      still: 0
+    };
+    world.balls.push(b);
+    return b;
+  }
+
+  function clearBalls(world) {
+    world.balls.length = 0;
+    world.events.length = 0;
+    world.contacts = {};
+    world.rearm = {};
+    world.sensorState = {};
+  }
+
+  function resetStats(world) {
+    var s = world.stats;
+    s.wallHits = 0; s.archHits = 0; s.ballHits = 0; s.bumperHits = 0; s.flipperHits = 0;
+    s.targetHits = 0; s.slingHits = 0; s.suppressedHits = 0; s.sensorEnters = 0;
+    s.speedClamps = 0; s.nudges = 0; s.drains = 0; s.outOfBounds = 0;
+    s.lastFlipperHit = null;
+    for (var i = 0; i < world.flippers.length; i++) world.flippers[i].hitCount = 0;
+  }
+
+  function setFlipper(world, side, up) {
+    for (var i = 0; i < world.flippers.length; i++) {
+      if (world.flippers[i].side === side) world.flippers[i].up = !!up;
+    }
+  }
+
+  /* 런타임 플리퍼 파워 배율. side 를 주면 그 플리퍼만, null 이면 전역. */
+  function setFlipperPower(world, side, mult) {
+    var m = (mult == null || !isFinite(mult) || mult <= 0) ? 1 : mult;
+    if (side == null) { world.flipperPower = m; return; }
+    for (var i = 0; i < world.flippers.length; i++) {
+      if (world.flippers[i].side === side) world.flippers[i].power = m;
+    }
+  }
+
+  /* ---- 접촉(contact) 추적 ------------------------------------------------ */
+  function contactKey(ball, kind, objId) { return ball.id + '|' + kind + '|' + objId; }
+
+  /* 새 접촉이면 true(이벤트 발행). 지속 접촉이거나 재무장(cooldown) 전이면 false. */
+  function beginContact(world, ball, kind, idx, objId) {
+    var key = contactKey(ball, kind, objId);
+    var active = world.contacts[key];
+    if (!active) {
+      world.contacts[key] = { kind: kind, idx: idx, objId: objId, ballId: ball.id, serial: world.substepSerial };
+      if (world.time >= (world.rearm[key] || 0)) return true;
+      world.stats.suppressedHits++;
+      return false;
+    }
+    active.serial = world.substepSerial;
+    return false;
+  }
+
+  function ballById(world, id) {
+    var bs = world.balls;
+    for (var i = 0; i < bs.length; i++) if (bs[i].id === id) return bs[i];
+    return null;
+  }
+
+  function stillOverlapping(world, ball, c) {
+    var i;
+    if (c.kind === 'bumper') {
+      var b = world.table.bumpers[c.idx];
+      if (!b) return false;
+      var dx = ball.x - b.x, dy = ball.y - b.y, rr = ball.r + b.r + 1.5;
+      return dx * dx + dy * dy < rr * rr;
+    }
+    if (c.kind === 'target') {
+      var t = world.table.targets[c.idx];
+      if (!t) return false;
+      var tx = ball.x - t.x, ty = ball.y - t.y, tr = ball.r + t.r + 1.5;
+      return tx * tx + ty * ty < tr * tr;
+    }
+    if (c.kind === 'sling') {
+      var segs = world.table.segments;
+      for (i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (s.kind !== 'sling' || s.slidx !== c.idx) continue;
+        var cp = closestOnSegment(ball.x, ball.y, s.ax, s.ay, s.bx, s.by);
+        var sx = ball.x - cp.x, sy = ball.y - cp.y, sr = ball.r + s.r + 1.5;
+        return sx * sx + sy * sy < sr * sr;
+      }
+    }
+    return false;
+  }
+
+  /* 매 서브스텝 끝: 떨어진 접촉은 contactExit 를 내고 재무장 시각을 기록 */
+  function updateContacts(world) {
+    var contacts = world.contacts;
+    for (var key in contacts) {
+      if (!Object.prototype.hasOwnProperty.call(contacts, key)) continue;
+      var c = contacts[key];
+      var ball = ballById(world, c.ballId);
+      var still = false;
+      if (ball) {
+        if (c.serial === world.substepSerial) still = true;
+        else still = stillOverlapping(world, ball, c);
+      }
+      if (!still) {
+        delete contacts[key];
+        world.rearm[key] = world.time + CONTACT_COOLDOWN;
+        world.events.push({
+          type: 'contactExit', contactKind: c.kind, idx: c.idx, objId: c.objId, ballId: c.ballId
+        });
+      }
+    }
+  }
+
+  /* ---- 센서(비물리 사각 영역) ------------------------------------------- */
+  function updateSensors(world, ball) {
+    var sns = world.table.sensors;
+    if (!sns || !sns.length) return;
+    for (var i = 0; i < sns.length; i++) {
+      var sn = sns[i];
+      var key = ball.id + '|' + sn.id;
+      var inside = ball.x >= sn.x && ball.x <= sn.x + sn.w && ball.y >= sn.y && ball.y <= sn.y + sn.h;
+      var was = !!world.sensorState[key];
+      if (inside && !was) {
+        world.sensorState[key] = true;
+        world.stats.sensorEnters++;
+        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, phase: 'enter', ballId: ball.id, x: ball.x, y: ball.y });
+      } else if (!inside && was) {
+        world.sensorState[key] = false;
+        world.events.push({ type: 'sensor', sensorId: sn.id, kind: sn.kind, phase: 'exit', ballId: ball.id, x: ball.x, y: ball.y });
+      }
+    }
+  }
+
+  function clearBallSensors(world, ballId) {
+    var pre = ballId + '|';
+    for (var key in world.sensorState) {
+      if (key.indexOf(pre) === 0) delete world.sensorState[key];
+    }
+  }
+
+  /* ---- 기하 헬퍼 --------------------------------------------------------- */
+  function closestOnSegment(px, py, ax, ay, bx, by) {
+    var abx = bx - ax, aby = by - ay;
+    var l2 = abx * abx + aby * aby;
+    var t = l2 > 1e-12 ? ((px - ax) * abx + (py - ay) * aby) / l2 : 0;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    return { x: ax + abx * t, y: ay + aby * t, t: t };
+  }
+
+  /* 서브스텝 수 계산 (고속 공일수록 세분화 = CCD) */
+  function computeSubsteps(maxSpeed, dt) {
+    var n = BASE_SUBSTEPS;
+    var limit = BALL_R * CCD_DISP_FACTOR;
+    while (n < MAX_SUBSTEPS && maxSpeed * dt / n > limit) n *= 2;
+    return n;
+  }
+
+  /* ---- 충돌: 공 vs 선분(벽·아치·가이드·분리벽) --------------------------- */
+  function collideSegments(world, ball) {
+    var segs = world.table.segments;
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      var cp = closestOnSegment(ball.x, ball.y, s.ax, s.ay, s.bx, s.by);
+      var dx = ball.x - cp.x, dy = ball.y - cp.y;
+      var rr = ball.r + s.r;
+      var d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+
+      var d = Math.sqrt(d2);
+      var nx, ny;
+      if (d > 1e-6) {
+        nx = dx / d; ny = dy / d;
+      } else {
+        var abx = s.bx - s.ax, aby = s.by - s.ay;
+        var l = Math.sqrt(abx * abx + aby * aby) || 1;
+        nx = -aby / l; ny = abx / l;
+      }
+      var pen = rr - d;
+      ball.x += nx * pen;
+      ball.y += ny * pen;
+
+      var vn = ball.vx * nx + ball.vy * ny;
+      if (vn < 0) {
+        var j = -(1 + s.e) * vn;
+        ball.vx += j * nx;
+        ball.vy += j * ny;
+        if (s.kind === 'sling') {
+          // 슬링샷: 강한 반발 + 최소 킥 (범퍼와 같은 방식의 법선 킥)
+          var svn2 = ball.vx * nx + ball.vy * ny;
+          if (svn2 < s.kick) {
+            var sadd = s.kick - svn2;
+            ball.vx += sadd * nx;
+            ball.vy += sadd * ny;
+          }
+          world.stats.slingHits++;
+          if (beginContact(world, ball, 'sling', s.slidx, s.id)) {
+            world.events.push({
+              type: 'sling', idx: s.slidx, id: s.id,
+              x: cp.x, y: cp.y, nx: nx, ny: ny,
+              power: -vn, ballId: ball.id
+            });
+          }
+        } else if (-vn > IMPACT_MIN) {
+          world.stats.wallHits++;
+          if (s.kind === 'arch') world.stats.archHits++;
+          if (-vn > 60) {
+            world.events.push({
+              type: 'wall', kind: s.kind,
+              x: cp.x, y: cp.y, nx: nx, ny: ny,
+              power: -vn, ballId: ball.id
+            });
+          }
+        }
+      }
+    }
+  }
+
+  /* ---- 충돌: 공 vs 원형 범퍼 -------------------------------------------- */
+  function collideBumpers(world, ball) {
+    var bs = world.table.bumpers;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var dx = ball.x - b.x, dy = ball.y - b.y;
+      var rr = ball.r + b.r;
+      var d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+
+      var d = Math.sqrt(d2);
+      if (d < 1e-6) { d = 1e-6; dx = 0; dy = -1; }
+      var nx = dx / d, ny = dy / d;
+      var pen = rr - d;
+      ball.x += nx * pen;
+      ball.y += ny * pen;
+
+      var vn = ball.vx * nx + ball.vy * ny;
+      if (vn < 0) {
+        var inVx = ball.vx, inVy = ball.vy;
+        // 법선 방향 반사 + 반발
+        ball.vx -= (1 + b.e) * vn * nx;
+        ball.vy -= (1 + b.e) * vn * ny;
+        // 범퍼 고유 강한 킥 (법선 방향 최소 속도 보장)
+        var vn2 = ball.vx * nx + ball.vy * ny;
+        if (vn2 < b.kick) {
+          var add = b.kick - vn2;
+          ball.vx += add * nx;
+          ball.vy += add * ny;
+        }
+        world.stats.bumperHits++;
+        if (beginContact(world, ball, 'bumper', i, b.id)) {
+          world.events.push({
+            type: 'bumper', idx: i, id: b.id,
+            x: b.x + nx * b.r, y: b.y + ny * b.r,
+            nx: nx, ny: ny, power: -vn, ballId: ball.id,
+            inVx: inVx, inVy: inVy, outVx: ball.vx, outVy: ball.vy
+          });
+        }
+      }
+    }
+  }
+
+  /* ---- 충돌: 공 vs 원형 타깃 (일반 타깃 / 보스 약점) -------------------- */
+  function collideTargets(world, ball) {
+    var ts = world.table.targets;
+    if (!ts || !ts.length) return;
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i];
+      if (t.disabled) continue;
+      var dx = ball.x - t.x, dy = ball.y - t.y;
+      var rr = ball.r + t.r;
+      var d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+
+      var d = Math.sqrt(d2);
+      if (d < 1e-6) { d = 1e-6; dx = 0; dy = -1; }
+      var nx = dx / d, ny = dy / d;
+      var pen = rr - d;
+      ball.x += nx * pen;
+      ball.y += ny * pen;
+
+      var vn = ball.vx * nx + ball.vy * ny;
+      if (vn < 0) {
+        ball.vx -= (1 + t.e) * vn * nx;
+        ball.vy -= (1 + t.e) * vn * ny;
+        var vn2 = ball.vx * nx + ball.vy * ny;
+        if (vn2 < t.kick) {
+          var add = t.kick - vn2;
+          ball.vx += add * nx;
+          ball.vy += add * ny;
+        }
+        world.stats.targetHits++;
+        if (beginContact(world, ball, 'target', i, t.id)) {
+          world.events.push({
+            type: 'target', idx: i, id: t.id, kind: t.kind || 'target',
+            x: t.x + nx * t.r, y: t.y + ny * t.r,
+            nx: nx, ny: ny, power: -vn, ballId: ball.id
+          });
+        }
+      }
+    }
+  }
+
+  /* ---- 충돌: 공 vs 회전 캡슐 플리퍼 ------------------------------------- */
+  function collideFlippers(world, ball) {
+    var fs = world.flippers;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      var tx = f.px + Math.cos(f.angle) * f.len;
+      var ty = f.py + Math.sin(f.angle) * f.len;
+      var cp = closestOnSegment(ball.x, ball.y, f.px, f.py, tx, ty);
+      var dx = ball.x - cp.x, dy = ball.y - cp.y;
+      var rr = ball.r + f.r;
+      var d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+
+      var d = Math.sqrt(d2);
+      var nx, ny;
+      if (d > 1e-6) {
+        nx = dx / d; ny = dy / d;
+      } else {
+        // 중심이 캡슐 축 위에 정확히 겹친 경우: 플리퍼 윗면 방향으로 밀어냄
+        nx = Math.sin(f.angle); ny = -Math.cos(f.angle);
+        var side = (ball.x - f.px) * nx + (ball.y - f.py) * ny;
+        if (side < 0) { nx = -nx; ny = -ny; }
+      }
+      var pen = rr - d;
+      ball.x += nx * pen;
+      ball.y += ny * pen;
+
+      // 접촉점의 강체 회전 속도: v = ω × r  (화면 좌표: y 아래로 증가)
+      var rx = cp.x - f.px, ry = cp.y - f.py;
+      var vsx = -f.angVel * ry;
+      var vsy = f.angVel * rx;
+      // 상대 속도 = 공 속도 - 접촉점 표면 속도
+      var rvx = ball.vx - vsx, rvy = ball.vy - vsy;
+      var vn = rvx * nx + rvy * ny;
+
+      if (vn < 0) {
+        var inSpeed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+        var inVx = ball.vx, inVy = ball.vy;
+        var j = -(1 + E_FLIPPER) * vn;
+        ball.vx += j * nx;
+        ball.vy += j * ny;
+
+        if (-vn > IMPACT_MIN) {
+          var rDist = Math.sqrt(rx * rx + ry * ry);
+          var surf = Math.abs(f.angVel) * rDist;   // 접촉점 접선 속도 |ω|·r
+          var outSpeed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+          var outAngle = Math.atan2(ball.vy, ball.vx) * 180 / Math.PI;
+
+          world.stats.flipperHits++;
+          f.hitCount++;
+          var ev = {
+            type: 'flipper', side: f.side,
+            r: rDist, surf: surf,
+            inSpeed: inSpeed, outSpeed: outSpeed, outAngle: outAngle,
+            inVx: inVx, inVy: inVy, vx: ball.vx, vy: ball.vy,
+            x: cp.x, y: cp.y, nx: nx, ny: ny,
+            power: -vn, ballId: ball.id
+          };
+          world.stats.lastFlipperHit = ev;
+          world.events.push(ev);
+        }
+      }
+    }
+  }
+
+  /* ---- 충돌: 공 vs 공 (등질량) ------------------------------------------ */
+  function collideBalls(world) {
+    var bs = world.balls;
+    for (var i = 0; i < bs.length; i++) {
+      for (var j = i + 1; j < bs.length; j++) {
+        var a = bs[i], b = bs[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var rr = a.r + b.r;
+        var d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr) continue;
+
+        var d = Math.sqrt(d2);
+        var nx, ny;
+        if (d > 1e-6) { nx = dx / d; ny = dy / d; }
+        else { nx = 1; ny = 0; d = 0; }
+        var pen = (rr - d) * 0.5;
+        a.x -= nx * pen; a.y -= ny * pen;
+        b.x += nx * pen; b.y += ny * pen;
+
+        var vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn < 0) {
+          var jimp = -(1 + E_BALL) * vn * 0.5;
+          a.vx -= jimp * nx; a.vy -= jimp * ny;
+          b.vx += jimp * nx; b.vy += jimp * ny;
+          if (-vn > IMPACT_MIN) {
+            world.stats.ballHits++;
+            world.events.push({
+              type: 'ball', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+              nx: nx, ny: ny, power: -vn, ballId: a.id, ballIdB: b.id
+            });
+          }
+        }
+      }
+    }
+  }
+
+  /* ---- 서브스텝 ---------------------------------------------------------- */
+  function updateFlippers(world, h) {
+    var fs = world.flippers;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      var target = f.up ? f.active : f.rest;
+      var diff = target - f.angle;
+      var pw = (f.power == null ? 1 : f.power) * (world.flipperPower == null ? 1 : world.flipperPower);
+      var maxStep = (f.up ? FLIP_UP_ANG_SPEED : FLIP_DOWN_ANG_SPEED) * pw * h;
+      var prev = f.angle;
+      if (Math.abs(diff) <= maxStep) f.angle = target;
+      else f.angle += (diff > 0 ? 1 : -1) * maxStep;
+      f.angVel = (f.angle - prev) / h;
+    }
+  }
+
+  function substep(world, h) {
+    world.substepSerial++;
+    updateFlippers(world, h);
+
+    var bs = world.balls;
+    var i, b;
+
+    // 1) 적분 (세미임플리시트 오일러)
+    for (i = 0; i < bs.length; i++) {
+      b = bs[i];
+      b.vy += GRAVITY * h;
+      b.x += b.vx * h;
+      b.y += b.vy * h;
+    }
+
+    // 2) 공 충돌
+    for (i = 0; i < bs.length; i++) {
+      b = bs[i];
+      collideSegments(world, b);
+      collideBumpers(world, b);
+      collideTargets(world, b);
+      collideFlippers(world, b);
+    }
+    if (bs.length > 1) collideBalls(world);
+
+    // 3) 후처리: 경계 안전, 속도 상한, 저속 정체 탈출, 드레인
+    for (i = 0; i < bs.length; i++) {
+      b = bs[i];
+
+      // 월드 밖 이탈 안전장치 (정상적으론 벽이 막아 0건이어야 함)
+      if (b.x < b.r || b.x > WORLD_W - b.r || b.y < b.r) {
+        world.stats.outOfBounds++;
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.5; }
+        if (b.x > WORLD_W - b.r) { b.x = WORLD_W - b.r; b.vx = -Math.abs(b.vx) * 0.5; }
+        if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.5; }
+      }
+
+      var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (sp > MAX_SPEED) {
+        var k = MAX_SPEED / sp;
+        b.vx *= k; b.vy *= k;
+        sp = MAX_SPEED;
+        world.stats.speedClamps++;
+      }
+
+      // 저속 정체(끼임) 탈출: 레인 안 정지 상태는 제외
+      var inLane = b.x > 350 && b.y > 600;
+      if (!inLane && sp < STALL_SPEED) {
+        b.still += h;
+        if (b.still >= STALL_TIME) {
+          var dir = (b.id % 2 === 0) ? 1 : -1;
+          b.vx += 90 * dir;
+          b.vy -= 160;
+          b.still = 0;
+          world.stats.nudges++;
+          world.events.push({ type: 'nudge', x: b.x, y: b.y, ballId: b.id });
+        }
+      } else if (sp >= STALL_SPEED) {
+        b.still = 0;
+      }
+
+      // 센서(비물리) 진입/이탈
+      updateSensors(world, b);
+
+      // 드레인
+      if (b.y > DRAIN_Y) {
+        b.alive = false;
+        world.stats.drains++;
+        world.events.push({ type: 'drain', x: b.x, y: b.y, ballId: b.id });
+      } else if (b.y > DRAIN_OUT) {
+        b.alive = false;
+      }
+    }
+
+    // 4) 접촉 종료 판정 (이번 서브스텝에 닿지 않은 활성 접촉)
+    updateContacts(world);
+
+    // 5) 죽은 공 제거
+    for (i = bs.length - 1; i >= 0; i--) {
+      if (!bs[i].alive) {
+        clearBallSensors(world, bs[i].id);
+        bs.splice(i, 1);
+      }
+    }
+  }
+
+  /* ---- 고정 시간 간격 1스텝 --------------------------------------------- */
+  function step(world, dt) {
+    if (!dt) dt = DT;
+    var maxSp = 0, bs = world.balls, i;
+    for (i = 0; i < bs.length; i++) {
+      var sp = Math.sqrt(bs[i].vx * bs[i].vx + bs[i].vy * bs[i].vy);
+      if (sp > maxSp) maxSp = sp;
+    }
+    var nSub = computeSubsteps(maxSp, dt);
+    var h = dt / nSub;
+    for (var s = 0; s < nSub; s++) substep(world, h);
+
+    world.time += dt;
+    world.stats.steps++;
+    world.stats.substeps += nSub;
+    world.stats.lastSubsteps = nSub;
+  }
+
+  /* ---- 레인/플런저 ------------------------------------------------------- */
+  function getLaneBall(world) {
+    var bs = world.balls;
+    for (var i = 0; i < bs.length; i++) {
+      if (bs[i].x > 350 && bs[i].y > 615) return bs[i];
+    }
+    return null;
+  }
+
+  function firePlunger(world, speed) {
+    var b = getLaneBall(world);
+    if (!b) return null;
+    var v = Math.max(300, Math.min(MAX_SPEED, speed || 1150));
+    b.vx = (Math.random() * 2 - 1) * 6;   // 매 발사마다 미세한 좌우 편차
+    b.vy = -v;
+    b.still = 0;
+    world.events.push({ type: 'launch', x: b.x, y: b.y, power: v, ballId: b.id });
+    return b;
+  }
+
+  /* ---- 테스트용: 현재 충돌체와의 최대 겹침(관통 깊이) 측정 -------------- */
+  function measureMaxOverlap(world) {
+    var maxPen = 0, bs = world.balls, i, j;
+    for (i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var segs = world.table.segments;
+      for (j = 0; j < segs.length; j++) {
+        var s = segs[j];
+        var cp = closestOnSegment(b.x, b.y, s.ax, s.ay, s.bx, s.by);
+        var d = Math.sqrt((b.x - cp.x) * (b.x - cp.x) + (b.y - cp.y) * (b.y - cp.y));
+        var pen = b.r + s.r - d;
+        if (pen > maxPen) maxPen = pen;
+      }
+      var bm = world.table.bumpers;
+      for (j = 0; j < bm.length; j++) {
+        var bb = bm[j];
+        var d2 = Math.sqrt((b.x - bb.x) * (b.x - bb.x) + (b.y - bb.y) * (b.y - bb.y));
+        var pen2 = b.r + bb.r - d2;
+        if (pen2 > maxPen) maxPen = pen2;
+      }
+      var fs = world.flippers;
+      for (j = 0; j < fs.length; j++) {
+        var f = fs[j];
+        var tx = f.px + Math.cos(f.angle) * f.len;
+        var ty = f.py + Math.sin(f.angle) * f.len;
+        var cp2 = closestOnSegment(b.x, b.y, f.px, f.py, tx, ty);
+        var d3 = Math.sqrt((b.x - cp2.x) * (b.x - cp2.x) + (b.y - cp2.y) * (b.y - cp2.y));
+        var pen3 = b.r + f.r - d3;
+        if (pen3 > maxPen) maxPen = pen3;
+      }
+      var tg = world.table.targets || [];
+      for (j = 0; j < tg.length; j++) {
+        if (tg[j].disabled) continue;
+        var d4 = Math.sqrt((b.x - tg[j].x) * (b.x - tg[j].x) + (b.y - tg[j].y) * (b.y - tg[j].y));
+        var pen4t = b.r + tg[j].r - d4;
+        if (pen4t > maxPen) maxPen = pen4t;
+      }
+    }
+    for (i = 0; i < bs.length; i++) {
+      for (j = i + 1; j < bs.length; j++) {
+        var dd = Math.sqrt((bs[i].x - bs[j].x) * (bs[i].x - bs[j].x) + (bs[i].y - bs[j].y) * (bs[i].y - bs[j].y));
+        var pen4 = bs[i].r + bs[j].r - dd;
+        if (pen4 > maxPen) maxPen = pen4;
+      }
+    }
+    return maxPen;
+  }
+
+  /* ---- 공개 API ---------------------------------------------------------- */
+  root.PinballPhysics = {
+    DT: DT,
+    BASE_SUBSTEPS: BASE_SUBSTEPS,
+    MAX_SUBSTEPS: MAX_SUBSTEPS,
+    CCD_DISP_FACTOR: CCD_DISP_FACTOR,
+    BALL_R: BALL_R,
+    WALL_R: WALL_R,
+    FLIP_R: FLIP_R,
+    FLIP_LEN: FLIP_LEN,
+    FLIP_UP_ANG_SPEED: FLIP_UP_ANG_SPEED,
+    FLIP_DOWN_ANG_SPEED: FLIP_DOWN_ANG_SPEED,
+    GRAVITY: GRAVITY,
+    MAX_SPEED: MAX_SPEED,
+    STALL_SPEED: STALL_SPEED,
+    STALL_TIME: STALL_TIME,
+    DRAIN_Y: DRAIN_Y,
+    WORLD_W: WORLD_W,
+    WORLD_H: WORLD_H,
+    E_WALL: E_WALL,
+    E_FLIPPER: E_FLIPPER,
+    E_BUMPER: E_BUMPER,
+    E_BALL: E_BALL,
+    IMPACT_MIN: IMPACT_MIN,
+    BUMPER_KICK: BUMPER_KICK,
+    E_TARGET: E_TARGET,
+    TARGET_KICK: TARGET_KICK,
+    E_SLING: E_SLING,
+    SLING_KICK: SLING_KICK,
+    CONTACT_COOLDOWN: CONTACT_COOLDOWN,
+    createWorld: createWorld,
+    step: step,
+    spawnBall: spawnBall,
+    clearBalls: clearBalls,
+    resetStats: resetStats,
+    setFlipper: setFlipper,
+    setFlipperPower: setFlipperPower,
+    firePlunger: firePlunger,
+    getLaneBall: getLaneBall,
+    closestOnSegment: closestOnSegment,
+    computeSubsteps: computeSubsteps,
+    measureMaxOverlap: measureMaxOverlap
+  };
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,643 @@
+/* ============================================================================
+ * render.js — Canvas 2D 렌더링 + 연출 (파티클 · 플래시 · 점수 팝업 · 보스 타격)
+ * ----------------------------------------------------------------------------
+ *  · 월드 좌표 400x700 을 stage 영역에 맞춰 스케일(레터박스).
+ *  · game.js 의 run.flashes / run.popups 를 소비해 연출 상태로 바꾼다.
+ *  · 장갑 범퍼: 장갑 상태 = 청록 방패 테두리 / 균열 상태 = 금빛 균열 + 맥동.
+ *  · 강화 범퍼(시설 A): 금빛 강화 테두리 / 타깃 부스터(시설 B): 이중 링.
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var P = root.PinballPhysics;
+  var W = P.WORLD_W, H = P.WORLD_H;
+
+  function create(canvas, stageEl) {
+    var ctx = canvas.getContext('2d');
+
+    var R = {
+      canvas: canvas, ctx: ctx, stageEl: stageEl,
+      view: { w: 0, h: 0, dpr: 1, scale: 1, ox: 0, oy: 0 },
+      particles: [],
+      trails: {},
+      bumperFlash: {},
+      targetFlash: {},
+      slingFlash: {},
+      armorFlash: {},
+      flipperFlash: { L: 0, R: 0 },
+      laneFlash: 0,
+      bossFlash: 0,
+      bossShake: 0,
+      effectFlash: 0,
+      effectColor: '#7dd3fc',
+      popups: [],
+      rings: [],
+      gradBg: null, gradDrain: null,
+      lastTime: 0
+    };
+
+    R.resize = function () {
+      var rect = stageEl.getBoundingClientRect();
+      var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      var pad = 2;
+      var scale = Math.min((w - pad * 2) / W, (h - pad * 2) / H);
+      R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: (w - W * scale) / 2, oy: (h - H * scale) / 2 };
+    };
+
+    R.burst = function (x, y, n, colors, spMin, spMax, life) {
+      if (R.particles.length > 320) return;
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = spMin + Math.random() * (spMax - spMin);
+        R.particles.push({
+          x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+          life: life * (0.6 + Math.random() * 0.6), max: life,
+          size: 2 + Math.random() * 2.6,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    };
+
+    R.ring = function (x, y, maxR, color, life) {
+      R.rings.push({ x: x, y: y, r: 4, maxR: maxR, life: life, max: life, color: color });
+    };
+
+    /* run.flashes / run.popups 소비 + 타이머 감소 */
+    R.sync = function (run, dt) {
+      R.lastTime = run.time;
+      var fl = run.flashes;
+      for (var i = 0; i < fl.length; i++) {
+        var f = fl[i];
+        var b, t;
+        switch (f.kind) {
+          case 'bumper':
+            b = run.world.table.bumpers[f.idx];
+            R.bumperFlash[f.idx] = 0.22;
+            if (b) {
+              if (f.virtual) R.burst(b.x, b.y, 5, ['#fde68a', '#fcd34d'], 60, 160, 0.35);
+              else R.burst(b.x, b.y, 11, ['#fef08a', '#fde047', '#f472b6', '#fbcfe8'], 110, 330, 0.5);
+            }
+            break;
+          case 'target':
+            t = run.world.table.targets[f.idx];
+            R.targetFlash[f.idx] = 0.26;
+            if (t) R.burst(t.x, t.y, f.virtual ? 4 : 9, f.virtual ? ['#f0abfc', '#c4b5fd'] : ['#f0abfc', '#e879f9', '#fdf4ff'], 80, 260, 0.45);
+            break;
+          case 'bossHit':
+            t = run.world.table.targets[f.idx];
+            R.targetFlash[f.idx] = 0.4;
+            R.bossFlash = Math.max(R.bossFlash, 0.45);
+            R.bossShake = Math.max(R.bossShake, f.virtual ? 0.12 : 0.32);
+            if (t) {
+              R.burst(t.x, t.y, f.virtual ? 7 : 20, ['#f87171', '#fca5a5', '#fde047', '#ffffff'], 120, 420, 0.6);
+              R.ring(t.x, t.y, f.virtual ? 52 : 96, '#f87171', 0.4);
+            }
+            break;
+          case 'bossDamage':
+            R.bossFlash = Math.max(R.bossFlash, 0.4);
+            R.bossShake = Math.max(R.bossShake, f.virtual ? 0.1 : 0.3);
+            break;
+          case 'sling':
+            R.slingFlash[f.idx] = 0.2;
+            var s = run.world.table.slings[f.idx];
+            if (s) R.burst((s.ax + s.bx) / 2, (s.ay + s.by) / 2, 7, ['#fdba74', '#fb923c', '#fed7aa'], 90, 260, 0.38);
+            break;
+          case 'flipper':
+            R.flipperFlash[f.side] = 0.13;
+            break;
+          case 'armorBreak':
+            b = run.world.table.bumpers[f.idx];
+            R.armorFlash[f.idx] = 0.4;
+            if (b) {
+              R.burst(b.x, b.y, 12, ['#7dd3fc', '#38bdf8', '#e0f2fe'], 90, 300, 0.55);
+              R.ring(b.x, b.y, 44, '#38bdf8', 0.35);
+            }
+            break;
+          case 'armorDestroy':
+            b = run.world.table.bumpers[f.idx];
+            R.armorFlash[f.idx] = 0.45;
+            if (b) {
+              R.burst(b.x, b.y, 18, ['#fbbf24', '#fde047', '#f97316', '#ffffff'], 120, 380, 0.6);
+              R.ring(b.x, b.y, 58, '#fbbf24', 0.4);
+            }
+            break;
+          case 'shockwave':
+            b = run.world.table.bumpers[f.idx];
+            if (b) { R.ring(b.x, b.y, 120, '#a78bfa', 0.45); R.ring(b.x, b.y, 80, '#e9d5ff', 0.35); }
+            break;
+          case 'chainblast':
+            b = run.world.table.bumpers[f.idx];
+            if (b) { R.ring(b.x, b.y, 130, '#fb923c', 0.45); }
+            break;
+          case 'effect':
+            R.effectFlash = 0.6;
+            R.effectColor = '#7dd3fc';
+            break;
+          case 'synergy':
+            R.effectFlash = 0.6;
+            R.effectColor = '#a5f3fc';
+            break;
+          case 'multiballSpawn':
+            R.ring(f.x, f.y, 36, '#67e8f9', 0.4);
+            R.burst(f.x, f.y, 10, ['#67e8f9', '#a5f3fc', '#ffffff'], 80, 230, 0.45);
+            break;
+          case 'multiball':
+            R.ring(179, 330, 150, '#67e8f9', 0.5);
+            break;
+          case 'launch':
+            R.laneFlash = 0.2;
+            break;
+          case 'drain':
+            if (f.x != null) R.burst(f.x, 688, 12, ['#f87171', '#fca5a5', '#7f1d1d'], 80, 230, 0.5);
+            break;
+          case 'bountyClaim':
+            t = run.world.table.targets[f.idx];
+            if (t) R.burst(t.x, t.y, 14, ['#fde68a', '#fbbf24', '#fff7cc'], 100, 300, 0.55);
+            break;
+          case 'respawn':
+            R.ring(run.world.table.laneX, run.world.table.laneRestY, 22, '#7dd3fc', 0.3);
+            break;
+          default: break;
+        }
+      }
+      fl.length = 0;
+
+      var ps = run.popups;
+      for (var k = 0; k < ps.length; k++) {
+        var np = { x: ps[k].x, y: ps[k].y, text: ps[k].text, color: ps[k].color, big: ps[k].big, age: 0, virtual: ps[k].virtual };
+        // 최근 팝업과 겹치면 위로 쌓아 가독성 유지
+        for (var q = R.popups.length - 1; q >= 0 && q >= R.popups.length - 8; q--) {
+          var op = R.popups[q];
+          if (op.age < 0.5 && Math.abs(op.x - np.x) < 46 && Math.abs((op.y - 20) - np.y) < 16) np.y -= 20;
+        }
+        R.popups.push(np);
+      }
+      ps.length = 0;
+      if (R.popups.length > 40) R.popups.splice(0, R.popups.length - 40);
+
+      // 타이머
+      var dec = function (obj) { for (var key in obj) { if (obj[key] > 0) obj[key] = Math.max(0, obj[key] - dt); } };
+      dec(R.bumperFlash); dec(R.targetFlash); dec(R.slingFlash); dec(R.armorFlash);
+      R.flipperFlash.L = Math.max(0, R.flipperFlash.L - dt);
+      R.flipperFlash.R = Math.max(0, R.flipperFlash.R - dt);
+      R.laneFlash = Math.max(0, R.laneFlash - dt);
+      R.bossFlash = Math.max(0, R.bossFlash - dt);
+      R.bossShake = Math.max(0, R.bossShake - dt);
+      R.effectFlash = Math.max(0, R.effectFlash - dt);
+
+      // 파티클
+      for (var p = R.particles.length - 1; p >= 0; p--) {
+        var pt = R.particles[p];
+        pt.life -= dt;
+        if (pt.life <= 0) { R.particles.splice(p, 1); continue; }
+        pt.vy += 420 * dt;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      }
+      // 링
+      for (var r = R.rings.length - 1; r >= 0; r--) {
+        var rg = R.rings[r];
+        rg.life -= dt;
+        if (rg.life <= 0) { R.rings.splice(r, 1); continue; }
+        var kk = 1 - rg.life / rg.max;
+        rg.r = 4 + (rg.maxR - 4) * kk;
+      }
+      // 팝업
+      for (var u = R.popups.length - 1; u >= 0; u--) {
+        R.popups[u].age += dt;
+        if (R.popups[u].age > 1.15) R.popups.splice(u, 1);
+      }
+      // 궤적
+      if (run.world) {
+        var seen = {}, bs = run.world.balls;
+        for (var bi = 0; bi < bs.length; bi++) {
+          var ball = bs[bi];
+          seen[ball.id] = true;
+          var arr = R.trails[ball.id] || (R.trails[ball.id] = []);
+          var lp = arr[arr.length - 1];
+          if (!lp || Math.abs(lp.x - ball.x) + Math.abs(lp.y - ball.y) > 2.2) {
+            arr.push({ x: ball.x, y: ball.y });
+            if (arr.length > 20) arr.shift();
+          }
+        }
+        for (var tid in R.trails) if (!seen[tid]) delete R.trails[tid];
+      } else {
+        R.trails = {};
+      }
+    };
+
+    R.reset = function () {
+      R.particles.length = 0; R.trails = {}; R.popups.length = 0; R.rings.length = 0;
+      R.bumperFlash = {}; R.targetFlash = {}; R.slingFlash = {}; R.armorFlash = {};
+      R.flipperFlash.L = 0; R.flipperFlash.R = 0; R.laneFlash = 0;
+      R.bossFlash = 0; R.bossShake = 0; R.effectFlash = 0;
+    };
+
+    /* ---- 그리기 ---------------------------------------------------------- */
+    R.draw = function (run, opts) {
+      opts = opts || {};
+      var v = R.view, i;
+      var shakeY = 0, shakeX = 0;
+      if (R.bossShake > 0) {
+        shakeX = (Math.random() * 2 - 1) * 5 * R.bossShake;
+        shakeY = (Math.random() * 2 - 1) * 5 * R.bossShake;
+      }
+      ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+      ctx.fillStyle = '#04060d';
+      ctx.fillRect(0, 0, v.w, v.h);
+
+      ctx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * (v.ox + shakeX), v.dpr * (v.oy + shakeY));
+
+      if (!R.gradBg) {
+        R.gradBg = ctx.createRadialGradient(180, 280, 30, 180, 340, 520);
+        R.gradBg.addColorStop(0, '#0d1830');
+        R.gradBg.addColorStop(0.65, '#080e1d');
+        R.gradBg.addColorStop(1, '#04060d');
+        R.gradDrain = ctx.createLinearGradient(0, 640, 0, 700);
+        R.gradDrain.addColorStop(0, 'rgba(248,113,113,0)');
+        R.gradDrain.addColorStop(1, 'rgba(248,113,113,0.30)');
+      }
+      ctx.fillStyle = R.gradBg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 드레인 위험 구역 (센서 감지 시 더 붉게)
+      var danger = run && run.dangerBalls && Object.keys(run.dangerBalls).length > 0;
+      ctx.globalAlpha = danger ? 0.55 + 0.35 * Math.abs(Math.sin(run.time * 9)) : 0.45;
+      ctx.fillStyle = R.gradDrain;
+      ctx.fillRect(14, 645, 330, 45);
+      ctx.globalAlpha = 1;
+      if (danger) {
+        ctx.strokeStyle = 'rgba(248,113,113,0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(14, 645); ctx.lineTo(344, 645); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 도트 그리드
+      ctx.fillStyle = 'rgba(56,189,248,0.08)';
+      ctx.beginPath();
+      for (var gx = 30; gx < W; gx += 40) for (var gy = 30; gy < H; gy += 40) ctx.rect(gx - 0.8, gy - 0.8, 1.6, 1.6);
+      ctx.fill();
+
+      var world = run ? run.world : null;
+      if (!world) {
+        // 테이블 없는 화면(시작/요약)은 배경만
+        return;
+      }
+
+      var segs = world.table.segments;
+      ctx.lineCap = 'round';
+      // 벽·아치·가이드 (글로우 → 코어)
+      for (i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (s.kind === 'sling') continue;
+        ctx.strokeStyle = s.kind === 'guide' ? 'rgba(167,139,250,0.22)' : 'rgba(56,189,248,0.22)';
+        ctx.lineWidth = s.r * 2 + 7;
+        ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by); ctx.stroke();
+      }
+      for (i = 0; i < segs.length; i++) {
+        var s2 = segs[i];
+        if (s2.kind === 'sling') continue;
+        ctx.strokeStyle = s2.kind === 'guide' ? '#a78bfa' : '#38bdf8';
+        ctx.lineWidth = s2.r * 2;
+        ctx.beginPath(); ctx.moveTo(s2.ax, s2.ay); ctx.lineTo(s2.bx, s2.by); ctx.stroke();
+      }
+
+      // 슬링샷 (주황 네온 + 강한 반발 표시)
+      var sls = world.table.slings;
+      for (i = 0; i < sls.length; i++) {
+        var sl = sls[i];
+        var slf = Math.max(0, Math.min(1, (R.slingFlash[i] || 0) / 0.2));
+        ctx.strokeStyle = slf > 0 ? 'rgba(254,215,170,' + (0.45 + 0.4 * slf).toFixed(3) + ')' : 'rgba(251,146,60,0.25)';
+        ctx.lineWidth = P.WALL_R * 2 + 9 + slf * 5;
+        ctx.beginPath(); ctx.moveTo(sl.ax, sl.ay); ctx.lineTo(sl.bx, sl.by); ctx.stroke();
+        ctx.strokeStyle = slf > 0 ? '#fff7ed' : '#fb923c';
+        ctx.lineWidth = P.WALL_R * 2 + 2;
+        ctx.beginPath(); ctx.moveTo(sl.ax, sl.ay); ctx.lineTo(sl.bx, sl.by); ctx.stroke();
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(sl.ax, sl.ay); ctx.lineTo(sl.bx, sl.by); ctx.stroke();
+      }
+
+      // ── 범퍼 ──
+      var bs = world.table.bumpers;
+      var elite = run.stageKind === 'elite';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (i = 0; i < bs.length; i++) {
+        var bmp = bs[i];
+        var fl = Math.max(0, Math.min(1, (R.bumperFlash[i] || 0) / 0.22));
+        var enhanced = run.facilities && run.facilities.bumper;
+        var armored = elite && run.armor[i] === 0;
+        var cracked = elite && run.armor[i] === 1;
+        var pulse = 0.5 + 0.5 * Math.sin(run.time * 7 + i);
+
+        // 외곽 글로우
+        ctx.beginPath();
+        ctx.arc(bmp.x, bmp.y, bmp.r + 5 + fl * 10, 0, Math.PI * 2);
+        ctx.fillStyle = fl > 0 ? 'rgba(254,240,138,' + (0.16 + 0.35 * fl).toFixed(3) + ')'
+          : (cracked ? 'rgba(251,191,36,' + (0.14 + 0.14 * pulse).toFixed(3) + ')' : 'rgba(244,114,182,0.12)');
+        ctx.fill();
+
+        // 강화 범퍼(시설 A): 금빛 강화 테두리
+        if (enhanced) {
+          ctx.beginPath();
+          ctx.arc(bmp.x, bmp.y, bmp.r + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 몸체
+        ctx.beginPath();
+        ctx.arc(bmp.x, bmp.y, bmp.r, 0, Math.PI * 2);
+        if (fl > 0) ctx.fillStyle = 'rgba(254,240,138,' + (0.35 + 0.45 * fl).toFixed(3) + ')';
+        else if (cracked) ctx.fillStyle = 'rgba(120,53,15,' + (0.75 + 0.25 * pulse).toFixed(3) + ')';
+        else if (armored) ctx.fillStyle = '#0f2740';
+        else ctx.fillStyle = '#3b1240';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = fl > 0 ? '#fef9c3'
+          : cracked ? (pulse > 0.5 ? '#fde047' : '#fbbf24')
+            : armored ? '#7dd3fc' : (enhanced ? '#fbbf24' : '#f472b6');
+        ctx.stroke();
+
+        // 내부 링
+        ctx.beginPath();
+        ctx.arc(bmp.x, bmp.y, bmp.r - 6, 0, Math.PI * 2);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = fl > 0 ? 'rgba(254,249,195,0.9)'
+          : cracked ? 'rgba(254,240,138,0.85)'
+            : armored ? 'rgba(125,211,252,0.8)' : 'rgba(244,114,182,0.55)';
+        ctx.stroke();
+
+        // 정예전 장갑 상태 표시
+        if (armored) {
+          // 방패 테두리 (청록 점선 링 + 상단 방패 문양)
+          ctx.beginPath();
+          ctx.arc(bmp.x, bmp.y, bmp.r + 10, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(125,211,252,0.95)';
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([9, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 작은 방패(육각형)
+          ctx.beginPath();
+          ctx.moveTo(bmp.x, bmp.y - 30);
+          ctx.lineTo(bmp.x + 6, bmp.y - 26);
+          ctx.lineTo(bmp.x + 6, bmp.y - 19);
+          ctx.lineTo(bmp.x, bmp.y - 15);
+          ctx.lineTo(bmp.x - 6, bmp.y - 19);
+          ctx.lineTo(bmp.x - 6, bmp.y - 26);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(56,189,248,0.9)';
+          ctx.fill();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else if (cracked) {
+          // 균열 + 맥동 테두리 ("장갑 해제 — 다음 타격에 파괴 보너스")
+          ctx.beginPath();
+          ctx.arc(bmp.x, bmp.y, bmp.r + 10, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(251,191,36,' + (0.55 + 0.45 * pulse).toFixed(3) + ')';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(bmp.x - 12, bmp.y - 10); ctx.lineTo(bmp.x - 3, bmp.y - 2); ctx.lineTo(bmp.x - 9, bmp.y + 5); ctx.lineTo(bmp.x + 2, bmp.y + 12);
+          ctx.moveTo(bmp.x + 8, bmp.y - 12); ctx.lineTo(bmp.x + 2, bmp.y - 3); ctx.lineTo(bmp.x + 10, bmp.y + 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = fl > 0 ? '#3b1240' : (armored ? '#bae6fd' : (cracked ? '#fef3c7' : (enhanced ? '#fef3c7' : '#fbcfe8')));
+        ctx.font = '700 12px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillText(cracked ? '!' : bmp.id, bmp.x, bmp.y + 0.5);
+      }
+
+      // ── 타깃 (일반 번호 타깃 + 보스 약점) ──
+      var ts = world.table.targets;
+      for (i = 0; i < ts.length; i++) {
+        var tg = ts[i];
+        var tf = Math.max(0, Math.min(1, (R.targetFlash[i] || 0) / 0.26));
+        var isBoss = tg.kind === 'boss';
+        var boost = run.facilities && run.facilities.target;
+
+        if (isBoss) {
+          var bp = 0.5 + 0.5 * Math.sin(run.time * 5);
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r + 9 + bp * 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(248,113,113,' + (0.10 + 0.10 * bp).toFixed(3) + ')';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+          ctx.fillStyle = tf > 0 ? 'rgba(254,202,202,' + (0.4 + 0.5 * tf).toFixed(3) + ')' : '#450a0a';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = tf > 0 ? '#ffffff' : '#f87171';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r - 8, 0, Math.PI * 2);
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = 'rgba(252,165,165,0.9)';
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 중앙 코어 + 십자 조준
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, 6 + bp * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = tf > 0 ? '#ffffff' : '#ef4444';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(254,202,202,0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(tg.x - tg.r - 4, tg.y); ctx.lineTo(tg.x - tg.r + 5, tg.y);
+          ctx.moveTo(tg.x + tg.r - 5, tg.y); ctx.lineTo(tg.x + tg.r + 4, tg.y);
+          ctx.moveTo(tg.x, tg.y - tg.r - 4); ctx.lineTo(tg.x, tg.y - tg.r + 5);
+          ctx.moveTo(tg.x, tg.y + tg.r - 5); ctx.lineTo(tg.x, tg.y + tg.r + 4);
+          ctx.stroke();
+          ctx.fillStyle = '#fecaca';
+          ctx.font = '800 9px Pretendard, -apple-system, sans-serif';
+          ctx.fillText('약점', tg.x, tg.y + tg.r + 12);
+          continue;
+        }
+
+        // 일반 타깃
+        ctx.beginPath();
+        ctx.arc(tg.x, tg.y, tg.r + 5 + tf * 8, 0, Math.PI * 2);
+        ctx.fillStyle = tf > 0 ? 'rgba(240,171,252,' + (0.18 + 0.35 * tf).toFixed(3) + ')' : 'rgba(232,121,249,0.12)';
+        ctx.fill();
+        // 타깃 부스터(시설 B): 이중 링
+        if (boost) {
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.beginPath();
+        ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+        ctx.fillStyle = tf > 0 ? 'rgba(250,232,255,' + (0.55 + 0.4 * tf).toFixed(3) + ')' : '#3b0a45';
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = tf > 0 ? '#fdf4ff' : (boost ? '#fbbf24' : '#e879f9');
+        ctx.stroke();
+        ctx.fillStyle = tf > 0 ? '#3b0a45' : '#f5d0fe';
+        ctx.font = '800 13px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillText(String(tg.num), tg.x, tg.y + 0.5);
+
+        // S17 현상금 표시
+        if (run.effects && run.effects.buf.bountyTargetId === tg.id) {
+          var bob = Math.sin(run.time * 8) * 2;
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(tg.x, tg.y - tg.r - 16 + bob);
+          ctx.lineTo(tg.x + 5, tg.y - tg.r - 10 + bob);
+          ctx.lineTo(tg.x, tg.y - tg.r - 4 + bob);
+          ctx.lineTo(tg.x - 5, tg.y - tg.r - 10 + bob);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+      }
+
+      // ── 플리퍼 ──
+      var fs = world.flippers;
+      for (i = 0; i < fs.length; i++) {
+        var f = fs[i];
+        var tx = f.px + Math.cos(f.angle) * f.len;
+        var ty = f.py + Math.sin(f.angle) * f.len;
+        var ffl = Math.max(0, Math.min(1, R.flipperFlash[f.side] / 0.13));
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = ffl > 0 ? 'rgba(236,252,203,' + (0.3 + 0.3 * ffl).toFixed(3) + ')' : 'rgba(52,211,153,0.22)';
+        ctx.lineWidth = f.r * 2 + 8 + ffl * 4;
+        ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.strokeStyle = ffl > 0 ? '#ecfccb' : '#34d399';
+        ctx.lineWidth = f.r * 2;
+        ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(f.px, f.py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#052e1e'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#6ee7b7'; ctx.stroke();
+      }
+
+      // 플런저 로드
+      var charge = opts.plungerCharge || 0;
+      var lift = charge * 9;
+      ctx.fillStyle = 'rgba(56,189,248,0.22)';
+      ctx.fillRect(356, 664, 18, 22);
+      ctx.fillStyle = charge > 0 ? '#fde047' : '#38bdf8';
+      ctx.fillRect(356, 664 + lift, 18, 6);
+      if (R.laneFlash > 0) {
+        ctx.fillStyle = 'rgba(125,211,252,' + ((R.laneFlash / 0.2) * 0.3).toFixed(3) + ')';
+        ctx.fillRect(346, 618, 38, 40);
+      }
+
+      // 공 궤적
+      ctx.lineCap = 'round';
+      for (var tid in R.trails) {
+        var arr = R.trails[tid];
+        if (!arr || arr.length < 2) continue;
+        for (var k = 1; k < arr.length; k++) {
+          var a0 = k / arr.length;
+          ctx.strokeStyle = 'rgba(125,211,252,' + (a0 * 0.45).toFixed(3) + ')';
+          ctx.lineWidth = 1 + a0 * 4.5;
+          ctx.beginPath(); ctx.moveTo(arr[k - 1].x, arr[k - 1].y); ctx.lineTo(arr[k].x, arr[k].y); ctx.stroke();
+        }
+      }
+
+      // 파티클
+      for (i = 0; i < R.particles.length; i++) {
+        var pt = R.particles[i];
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // 링
+      for (i = 0; i < R.rings.length; i++) {
+        var rg = R.rings[i];
+        ctx.globalAlpha = Math.max(0, rg.life / rg.max) * 0.8;
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // 공 (고대비 흰색 + 글로우)
+      var balls = world.balls;
+      for (i = 0; i < balls.length; i++) {
+        var ball = balls[i];
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r + 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56,189,248,0.20)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = ball.extra ? 'rgba(103,232,249,0.95)' : 'rgba(186,230,253,0.95)';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(ball.x - 3, ball.y - 3, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+
+      // 점수 팝업
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (i = 0; i < R.popups.length; i++) {
+        var pp = R.popups[i];
+        var age = pp.age / 1.15;
+        var alpha = age < 0.7 ? 1 : Math.max(0, 1 - (age - 0.7) / 0.3);
+        var rise = 26 * Math.min(1, age * 1.4);
+        ctx.globalAlpha = alpha;
+        ctx.font = (pp.big ? '800 15px' : '700 11.5px') + ' Pretendard, -apple-system, sans-serif';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(4,6,13,0.85)';
+        ctx.strokeText(pp.text, pp.x, pp.y - rise);
+        ctx.fillStyle = pp.color || '#fde047';
+        ctx.fillText(pp.text, pp.x, pp.y - rise);
+      }
+      ctx.globalAlpha = 1;
+
+      // 보스 타격 붉은 비네트
+      if (R.bossFlash > 0) {
+        var ba = Math.min(0.5, R.bossFlash * 0.9);
+        var gr = ctx.createRadialGradient(200, 350, 180, 200, 350, 430);
+        gr.addColorStop(0, 'rgba(248,113,113,0)');
+        gr.addColorStop(1, 'rgba(248,113,113,' + ba.toFixed(3) + ')');
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, W, H);
+      }
+      // 효과 발동 섬광 테두리
+      if (R.effectFlash > 0) {
+        ctx.strokeStyle = R.effectColor;
+        ctx.globalAlpha = (R.effectFlash / 0.6) * 0.7;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    return R;
+  }
+
+  root.PinballRender = { create: create };
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);

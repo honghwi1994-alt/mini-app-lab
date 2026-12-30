@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>핀볼 로그라이크</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; overflow-x: clip;
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    background: #04060d; color: #e2e8f0;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    position: fixed; inset: 0;
+  }
+  button { font-family: inherit; color: inherit; }
+  #app {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    overscroll-behavior: none;
+  }
+
+  /* ── HUD ─────────────────────────────────── */
+  #hud {
+    flex: 0 0 auto;
+    padding: 6px 12px 4px;
+    display: flex; flex-direction: column; gap: 4px;
+    position: relative; z-index: 5;
+  }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  #gameTag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  #gameNo { font-weight: 900; font-size: 15px; letter-spacing: .4px; color: #7dd3fc; }
+  #gameName { font-weight: 800; font-size: 14px; color: #bae6fd; }
+  #gameNo.elite { color: #fbbf24; }
+  #gameNo.boss { color: #f87171; }
+  #ballsWrap { display: flex; align-items: center; gap: 5px; }
+  #ballsLabel { font-size: 11px; color: #94a3b8; font-weight: 700; }
+  #ballsLeft { display: flex; gap: 4px; }
+  .ballDot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #f8fafc; box-shadow: 0 0 6px rgba(186,230,253,.8);
+  }
+  .ballDot.off { background: rgba(148,163,184,.18); box-shadow: none; }
+
+  #objWrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .barOuter {
+    flex: 1 1 auto; min-width: 0; height: 9px; border-radius: 5px;
+    background: rgba(148,163,184,.18); overflow: hidden;
+  }
+  .barInner { height: 100%; width: 0%; border-radius: 5px; transition: width .12s linear; }
+  #objBar { background: linear-gradient(90deg, #22d3ee, #34d399); }
+  #objText { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: #a5f3fc; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  #scoreRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  #scoreVal {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 30px; font-weight: 800; letter-spacing: -.5px; color: #f8fafc;
+    font-variant-numeric: tabular-nums; line-height: 1.05;
+    text-shadow: 0 0 14px rgba(56,189,248,.45);
+  }
+  #scoreGoal { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: #7dd3fc; font-weight: 700; }
+
+  #bossRow { display: none; align-items: center; gap: 8px; }
+  #bossRow.show { display: flex; }
+  #bossLabel { font-size: 11.5px; font-weight: 900; color: #fca5a5; letter-spacing: .5px; white-space: nowrap; }
+  #bossOuter { flex: 1 1 auto; height: 13px; border-radius: 7px; background: rgba(127,29,29,.45); border: 1px solid rgba(248,113,113,.55); overflow: hidden; }
+  #bossBar { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width .15s ease-out; }
+  #bossHpText { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 800; color: #fecaca; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  #effectChips {
+    display: flex; gap: 5px; overflow-x: auto; min-width: 0; max-width: 100%;
+    padding-bottom: 2px; touch-action: pan-x; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  #effectChips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+    padding: 3px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 700;
+    background: rgba(10,20,38,.9); border: 1px solid rgba(148,163,184,.4); color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .chip .cid { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 800; }
+  .chip .ctext { color: #94a3b8; font-weight: 600; }
+  .chip[data-state="active"] { border-color: #fde047; color: #fef08a; box-shadow: 0 0 8px rgba(253,224,71,.35); }
+  .chip[data-state="active"] .ctext { color: #fde047; }
+  .chip[data-state="cd"] { opacity: .55; }
+  .chip[data-grade="NORMAL"] .cid { color: #cbd5e1; }
+  .chip[data-grade="SPECIAL"] .cid { color: #38bdf8; }
+  .chip[data-grade="RARE"] .cid { color: #c084fc; }
+  .chip[data-grade="LEGEND"] .cid { color: #fbbf24; }
+  .chipEmpty { font-size: 10.5px; color: #64748b; padding: 3px 2px; white-space: nowrap; }
+
+  /* ── 무대 ────────────────────────────────── */
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #banner {
+    position: absolute; left: 50%; top: 8px; transform: translate(-50%, -12px);
+    max-width: 92%; padding: 7px 14px; border-radius: 12px;
+    background: rgba(4,10,24,.92); border: 1px solid #7dd3fc; color: #e0f2fe;
+    font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap;
+    opacity: 0; pointer-events: none; z-index: 6;
+    transition: opacity .14s ease, transform .14s ease;
+    box-shadow: 0 0 18px rgba(56,189,248,.35);
+  }
+  #banner.show { opacity: 1; transform: translate(-50%, 0); }
+  #banner[data-kind="synergy"] { border-color: #a5f3fc; color: #cffafe; box-shadow: 0 0 18px rgba(165,243,252,.45); }
+  #banner[data-kind="bossHit"] { border-color: #f87171; color: #fecaca; box-shadow: 0 0 18px rgba(248,113,113,.45); }
+  #pausedNote {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9);
+    border: 1px solid #facc15; color: #fef08a; font-weight: 800; font-size: 14px;
+    display: none; z-index: 7; text-align: center;
+  }
+  #pausedNote.show { display: block; }
+
+  /* ── 하단 조작부 ─────────────────────────── */
+  #controls {
+    flex: 0 0 auto;
+    display: flex; align-items: stretch; gap: 8px;
+    padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px);
+    position: relative; z-index: 5;
+  }
+  .flipBtn {
+    flex: 1 1 0; min-width: 0; height: 92px; border-radius: 20px;
+    font-size: 19px; font-weight: 900; letter-spacing: .5px;
+    border: 2px solid #34d399; color: #d1fae5;
+    background: radial-gradient(circle at 50% 30%, #0d3b2e, #061a14 78%);
+    box-shadow: 0 0 18px rgba(52,211,153,.22);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .flipBtn .arrow { font-size: 24px; line-height: 1; }
+  .flipBtn .sub { font-size: 10.5px; font-weight: 700; color: #6ee7b7; letter-spacing: .3px; }
+  .flipBtn.down { background: radial-gradient(circle at 50% 35%, #6ee7b7, #10b981 80%); color: #022c22; border-color: #ecfccb; box-shadow: 0 0 26px rgba(110,231,183,.65); }
+  #btnPlunger {
+    flex: 0 0 auto; width: 88px; height: 92px; border-radius: 20px;
+    border: 2px solid #38bdf8; color: #e0f2fe;
+    background: radial-gradient(circle at 50% 30%, #10294a, #07111f 78%);
+    font-weight: 900; font-size: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 0 18px rgba(56,189,248,.22);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #btnPlunger .pbar { width: 14px; height: 34px; border-radius: 7px; background: rgba(148,163,184,.25); overflow: hidden; display: flex; align-items: flex-end; }
+  #btnPlunger .pbar i { display: block; width: 100%; height: 0%; background: linear-gradient(#fde047, #fb923c); border-radius: 7px; }
+  #btnPlunger.down { border-color: #fde047; box-shadow: 0 0 26px rgba(253,224,71,.5); }
+  #btnPlunger:active { transform: scale(.98); }
+
+  /* ── 오버레이 화면 ───────────────────────── */
+  .overlay {
+    position: absolute; inset: 0; z-index: 20;
+    padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);
+    background: radial-gradient(circle at 50% 22%, #0b1a33, #04070f 72%);
+    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column;
+  }
+  .overlay.hidden { display: none; }
+  .ovTitle { font-weight: 900; font-size: 26px; letter-spacing: -.5px; margin: 0 0 4px; color: #f8fafc; text-shadow: 0 0 18px rgba(56,189,248,.6); }
+  .ovTitle.win { color: #fde68a; text-shadow: 0 0 18px rgba(253,224,71,.6); }
+  .ovTitle.fail { color: #fca5a5; text-shadow: 0 0 18px rgba(248,113,113,.55); }
+  .ovSub { font-size: 13.5px; color: #94a3b8; font-weight: 700; margin: 0 0 14px; line-height: 1.45; }
+  .ovSection { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: #7dd3fc; letter-spacing: .3px; }
+  .ruleList { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .ruleList li {
+    padding: 10px 12px; border-radius: 12px; background: rgba(10,20,38,.85);
+    border: 1px solid rgba(56,189,248,.25); font-size: 13px; line-height: 1.45; color: #cbd5e1;
+  }
+  .ruleList b { color: #e0f2fe; }
+  .bigBtn {
+    width: 100%; min-height: 56px; border-radius: 18px; margin-top: 12px;
+    font-size: 17px; font-weight: 900; letter-spacing: .2px;
+    border: 2px solid #7dd3fc; color: #04111f;
+    background: linear-gradient(180deg, #7dd3fc, #38bdf8 55%, #0ea5e9);
+    box-shadow: 0 0 22px rgba(56,189,248,.45);
+    touch-action: manipulation;
+  }
+  .bigBtn.gold { border-color: #fde68a; background: linear-gradient(180deg, #fef08a, #fbbf24 60%, #f59e0b); color: #2b1a04; box-shadow: 0 0 22px rgba(251,191,36,.45); }
+  .bigBtn:active { transform: scale(.98); filter: brightness(1.1); }
+  .bigBtn.ghost { background: rgba(10,20,38,.85); color: #bae6fd; box-shadow: none; }
+
+  .card {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    padding: 13px 14px; margin: 0 0 10px; border-radius: 16px;
+    background: linear-gradient(180deg, #0c1a30, #08111f);
+    border: 2px solid #475569; color: #e2e8f0;
+    touch-action: manipulation;
+  }
+  .card:active { transform: scale(.985); filter: brightness(1.25); }
+  .card[data-grade="NORMAL"] { border-color: #94a3b8; }
+  .card[data-grade="SPECIAL"] { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56,189,248,.25); }
+  .card[data-grade="RARE"] { border-color: #c084fc; box-shadow: 0 0 14px rgba(192,132,252,.3); }
+  .card[data-grade="LEGEND"] { border-color: #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,.4); }
+  .cardTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .gradeBadge { font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; letter-spacing: .4px; background: rgba(148,163,184,.2); color: #cbd5e1; }
+  .card[data-grade="SPECIAL"] .gradeBadge { background: rgba(56,189,248,.2); color: #7dd3fc; }
+  .card[data-grade="RARE"] .gradeBadge { background: rgba(192,132,252,.22); color: #d8b4fe; }
+  .card[data-grade="LEGEND"] .gradeBadge { background: rgba(251,191,36,.22); color: #fde68a; }
+  .cardId { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 800; color: #64748b; }
+  .cardName { font-size: 17px; font-weight: 900; color: #f8fafc; margin-bottom: 6px; }
+  .cardRow { display: flex; gap: 7px; font-size: 12.5px; line-height: 1.4; margin-top: 3px; }
+  .cardRow .lbl { flex: 0 0 auto; width: 30px; font-size: 10.5px; font-weight: 900; color: #7dd3fc; padding-top: 2px; }
+  .cardRow .lbl.fx { color: #fbbf24; }
+  .cardFoot { margin-top: 6px; font-size: 10.5px; color: #64748b; font-weight: 700; }
+
+  .statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+  .stat {
+    padding: 10px 12px; border-radius: 12px; background: rgba(10,20,38,.85);
+    border: 1px solid rgba(148,163,184,.25);
+  }
+  .stat .k { font-size: 11px; color: #94a3b8; font-weight: 700; }
+  .stat .v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 19px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+  .stat .v.small { font-size: 14px; }
+  .listBox { padding: 10px 12px; border-radius: 12px; background: rgba(10,20,38,.85); border: 1px solid rgba(148,163,184,.22); font-size: 12.5px; line-height: 1.6; color: #cbd5e1; }
+  .listBox .row { display: flex; justify-content: space-between; gap: 8px; }
+  .listBox .row b { font-family: 'JetBrains Mono', ui-monospace, monospace; color: #fde047; }
+  .listBox .none { color: #64748b; }
+  .gRow { padding: 9px 0; border-bottom: 1px dashed rgba(148,163,184,.18); }
+  .gRow:last-child { border-bottom: none; }
+  .gRow .gl { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; }
+  .gRow .gs { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .clearYes { color: #6ee7b7; }
+  .clearNo { color: #fca5a5; }
+
+  @media (max-height: 700px) {
+    #scoreVal { font-size: 24px; }
+    .flipBtn, #btnPlunger { height: 78px; }
+    #hud { padding-top: 3px; }
+  }
+</style>
+</head>
+<body>
+<div id="app" data-phase="intro">
+  <header id="hud">
+    <div class="hrow">
+      <div id="gameTag"><span id="gameNo">GAME 1</span><span id="gameName">일반전</span></div>
+      <div id="ballsWrap"><span id="ballsLabel">남은 공</span><span id="ballsLeft"><i class="ballDot"></i><i class="ballDot"></i><i class="ballDot"></i></span></div>
+    </div>
+    <div id="objWrap">
+      <div class="barOuter"><div id="objBar" class="barInner"></div></div>
+      <span id="objText">목표 10,000점</span>
+    </div>
+    <div id="scoreRow">
+      <span id="scoreVal">0</span>
+      <span id="scoreGoal">/ 10,000</span>
+    </div>
+    <div id="bossRow">
+      <span id="bossLabel">BOSS HP</span>
+      <div id="bossOuter"><div id="bossBar"></div></div>
+      <span id="bossHpText">100 / 100</span>
+    </div>
+    <div id="effectChips"><span class="chipEmpty">보유 효과 없음 — 클리어 후 카드 선택</span></div>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <div id="pausedNote">일시정지됨<br><span style="font-weight:600;font-size:12px;color:#fde68a">화면으로 돌아오면 계속됩니다</span></div>
+  </main>
+
+  <footer id="controls">
+    <button id="btnL" class="flipBtn" aria-label="왼쪽 플리퍼"><span class="arrow">◀</span><span>LEFT</span><span class="sub">왼쪽 플리퍼</span></button>
+    <button id="btnPlunger" aria-label="공 발사 버튼 — 누르고 있으면 충전, 떼면 발사"><span class="pbar"><i id="plungerFill"></i></span><span>발사</span></button>
+    <button id="btnR" class="flipBtn" aria-label="오른쪽 플리퍼"><span class="arrow">▶</span><span>RIGHT</span><span class="sub">오른쪽 플리퍼</span></button>
+  </footer>
+
+  <!-- 시작 화면 -->
+  <section id="screenStart" class="overlay">
+    <h1 class="ovTitle">🕹️ 핀볼 로그라이크</h1>
+    <p class="ovSub">3게임 연속 플레이 프로토타입 — 일반전 → 정예전 → 보스전</p>
+    <ul class="ruleList">
+      <li><b>GAME 1 · 일반전</b> — 목표 10,000점, 공 3개. 클리어하면 <b>효과 카드 3택1</b> + <b>시설 강화 2택1</b>.</li>
+      <li><b>GAME 2 · 정예전</b> — 목표 20,000점. <b>장갑 범퍼</b>(1타 장갑 해제 → 2타 파괴 보너스) + <b>순차 타깃 1→2→3</b>. 보상은 레어·레전드만.</li>
+      <li><b>GAME 3 · 보스전</b> — 보스 HP 100. 빨간 <b>약점</b>을 실제로 맞히면 HP −10. HP 0이면 승리.</li>
+      <li>왼쪽·오른쪽 플리퍼 버튼은 <b>양손 엄지 동시 멀티터치</b>. 효과는 도전 조건을 스스로 달성하면 자동 발동한다.</li>
+    </ul>
+    <button id="btnStart" class="bigBtn gold">게임 시작</button>
+  </section>
+
+  <!-- 게임 결과 화면 -->
+  <section id="screenResult" class="overlay hidden">
+    <h2 id="resultTitle" class="ovTitle">GAME 1 클리어!</h2>
+    <p id="resultSub" class="ovSub"></p>
+    <div id="resultBody"></div>
+    <button id="btnResultNext" class="bigBtn">계속</button>
+  </section>
+
+  <!-- 효과 보상 선택 -->
+  <section id="screenRewardEffect" class="overlay hidden">
+    <h2 id="rewardEffectTitle" class="ovTitle">효과 카드 선택</h2>
+    <p id="rewardEffectSub" class="ovSub"></p>
+    <div id="rewardEffectBody"></div>
+  </section>
+
+  <!-- 시설 강화 선택 -->
+  <section id="screenRewardFacility" class="overlay hidden">
+    <h2 class="ovTitle">시설 강화 선택</h2>
+    <p class="ovSub">핀볼 머신을 개조한다 — 2장 중 1장을 고른다. 다음 게임부터 적용된다.</p>
+    <div id="rewardFacilityBody"></div>
+  </section>
+
+  <!-- 런 요약 -->
+  <section id="screenSummary" class="overlay hidden">
+    <h2 id="summaryTitle" class="ovTitle">런 요약</h2>
+    <p id="summarySub" class="ovSub"></p>
+    <div id="summaryBody"></div>
+    <button id="btnNewGame" class="bigBtn gold">새 게임</button>
+  </section>
+</div>
+
+<script src="physics.js"></script>
+<script src="collision.js"></script>
+<script src="effects.js"></script>
+<script src="synergy.js"></script>
+<script src="rewards.js"></script>
+<script src="game.js"></script>
+<script src="render.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
