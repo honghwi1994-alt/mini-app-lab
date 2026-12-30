@@ -402,3 +402,19 @@
 - 플레이/결과/요약 화면이 Pickle 헤더·safe-area에 가려지지 않음.
 - 점수 차트가 실제 집계값과 일치.
 - 자동 회귀 및 390×844 검수 후 iOS WKWebView 실기에서 최종 확인.
+
+
+## 15. v1.5.2 최종 마감 패치 — 완료 (2026-12-30)
+
+상세: [v1.5.2 wrap-up report](../../reviews/pinball-roguelike-v1-5-2-wrapup-report.md)
+
+**8개 확정 항목 모두 구현·검증·배포 완료 (프로토타입 동결).** 코드 버전 `v1.5.2`, 기준 커밋 `ae447e3`.
+
+1. **목표 점수 원복** — GAME 1 `10,000` · GAME 2 `20,000` · 보스 `HP 100` (`game.js STAGES`, `index.html` 시작 규칙·초기 HUD, `bossMaxHp 100`).
+2. **멀티볼 리스폰** — `stepRun` 재장전 조건을 `!primaryAlive(run)` → **`w.balls.length === 0`**. 추가 공이 남아 있으면 기본 공이 빠져도(구제 S16 발동 후에도) 장전하지 않고, 모든 공이 빠진 뒤에만 `ballsLeft·respawnAt` 규칙대로 새 기본 공 1개 장전. S16 → N04 구제 우선순위·공 수 유지 회귀 통과.
+3. **strict owned order** — `getChallengeHudList`의 3개 이상 상태별 정렬(`hudRank`) 제거. 보유 1~17개 전부 `effects.owned` 획득순 고정(상단 칩 `getStatus` 동일), 새 이펙트는 맨 뒤, 상세는 앞 2개 + `+ N개 진행 중`.
+4. **실기 잘림** — `#hud` 106→**90px** · `#chCard` 86→**78px**(내용 72 + 패딩 4 = 76 = clientH) · `#bottomHud` 하단 `safe-area + 6px`. 결과/런 요약 `.overlay.ovFixed` — 본문(`.ovBody`)만 스크롤 + 주요 버튼 하단 고정. 390×712(헤더 98 + 홈 바 34 제외)에서도 하단 HUD 마지막 행·버튼 안 잘림.
+5. **점수 구성 도넛 원그래프** — `ui.js` `pieModel`/`drawPieCanvas`/`drawScorePies` (순수 Canvas 2D · 96×96). 결과·런 요약 모두 항목별 수치 + **합계** 병기, 항목 0·전체 0·단일 100% 안전.
+6. **용어 통일** — 카드/UI 라벨 `도전/효과` → **`트리거/이펙트`**(고정 폭 38px + `white-space: nowrap`, 390px 17종 전부 `lineCount === 1` 실측). 모호한 `터짐` 전수 제거 → **`추가 득점`**. L27 `8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)`.
+7. **17종 구조 통일 + L27 미니 캔버스** — `effects.js` 17종 전부 `{ trigger, effect, showTrigger }`(S16 자동 발동형만 `false` → 카드 트리거 행 숨김·이펙트만). `minicards.js` `LOOPS` 17종 + `drawTriggerBeat` 2박자(`TRIGGER_BEAT 0.38`). L27 교정: 공 3개 → 장치 타격 → 가장 가까운 타깃 **1개**로 꽃 한 줄(sparkLine 1개).
+8. **검증·배포** — 단위/회귀 **524 checks 0 fail**(기존 481 + `test_v152.js` 43) · Playwright 390×844 / 390×712 **50 assertions 0 fail**(콘솔 error 0 · 페이지 에러 0 · 가로 넘침 0). 스크린샷은 사용자 지시(`#70065`)로 촬영·파일 저장 생략. 배포 index.html md5 `16850e30b6c6e1baaee5b2f7c5ac52ee` = pull 일치.

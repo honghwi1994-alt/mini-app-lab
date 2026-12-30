@@ -1,7 +1,10 @@
 /* ============================================================================
- * minicards.js — v1.5.1 보상/일시정지 카드용 미니 캔버스 애니메이션
+ * minicards.js — v1.5.2 보상/일시정지 카드용 미니 캔버스 애니메이션
  * ----------------------------------------------------------------------------
- *  · 효과 17종: 92×72px Canvas 2D, 1.5초 루프 (외부 이미지/영상 없음)
+ *  · 이펙트 17종: 92×72px Canvas 2D, 1.5초 루프 (외부 이미지/영상 없음)
+ *  · 17종 전부 { trigger, effect, showTrigger } 트리거 → 이펙트 2박자 구조(LOOPS)
+ *      - showTrigger:true  → 1박자 트리거 연출(TRIGGER_BEAT) → 2박자 이펙트 연출
+ *      - showTrigger:false → 자동/단순 발동형: 트리거 숨기고 이펙트만 연출
  *  · 시설 강화 2종: '전 → 후' 비교 정적 그림
  *  · dpr 상한 1.5 · 화면(보상/일시정지)이 닫히면 stopAll() 로 rAF 루프 즉시 정지
  * ========================================================================== */
@@ -108,8 +111,103 @@
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
   function seg(p, a, b) { return clamp01((p - a) / (b - a)); }
 
-  /* ── 효과 17종 프레임 ───────────────────────────────────────────── */
+  /* ── v1.5.2 17종 트리거 → 이펙트 2박자 데이터 구조 ─────────────────── *
+   *  effects.js EFFECTS 정의(trigger/effect/showTrigger)를 그대로 구독해
+   *  17종 전부 같은 { trigger, effect, showTrigger } 형태로 통일한다. */
+  var LOOPS = (function () {
+    var out = {}, E = root.PinballEffects, list = (E && E.EFFECTS) ? E.EFFECTS : [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      out[d.id] = { trigger: d.trigger, effect: d.effect, showTrigger: !!d.showTrigger };
+    }
+    return out;
+  })();
+  var TRIGGER_BEAT = 0.38;                // 1.5초 루프 중 트리거 연출 구간 비율
+  var TRIG_GROUP = {
+    N01: 'bumper', S13: 'bumper', R20: 'bumper',
+    L26: 'mix',
+    N02: 'target', N08: 'target', S17: 'target', R21: 'target',
+    N03: 'flip', N04: 'flip', S11: 'flip', R19: 'flip', L27: 'flip',
+    N05: 'hit', N06: 'hit', S14: 'hit'
+  };
+  var FLIP_SEQ = { N03: 'LR', N04: 'LR', S11: 'LRL', R19: 'LRL', L27: 'LRLR' };
+  var HIT_COUNT = { N05: 4, N06: 3, S14: 5 };
+
+  /* 1박자: 트리거(플레이어가 달성해야 하는 조건)를 아이콘 점등으로 보여 준다. */
+  function drawTriggerBeat(ctx, id, q) {
+    clear(ctx);
+    q = clamp01(q);
+    var grp = TRIG_GROUP[id] || 'hit';
+    var i, lit;
+    if (grp === 'flip') {
+      var seq = FLIP_SEQ[id] || 'LR';
+      var idx = Math.min(seq.length - 1, Math.floor(q * seq.length));
+      var act = seq.charAt(idx);
+      for (i = 0; i < 2; i++) {
+        var side = i === 0 ? 'L' : 'R';
+        var on = side === act;
+        var ox = side === 'L' ? 16 : 76, oy = 54;
+        var ang = side === 'L' ? -0.55 : Math.PI + 0.55;
+        if (on) glow(ctx, ox + Math.cos(ang) * 12, oy + Math.sin(ang) * 12, 16, 'rgba(253,224,71,0.9)', 0.5);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = on ? '#fde047' : 'rgba(148,163,184,0.55)'; ctx.lineWidth = on ? 6 : 4.5;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(ang) * 20, oy + Math.sin(ang) * 20); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ox, oy, 3.5, 0, Math.PI * 2); ctx.fillStyle = on ? '#fef08a' : '#64748b'; ctx.fill();
+      }
+      ball(ctx, 46, 22 + 6 * Math.sin(q * Math.PI * 2), 3.6);
+      label(ctx, '트리거', 46, 66, '#7dd3fc', 8);
+      return;
+    }
+    if (grp === 'bumper') {
+      var bx = [22, 46, 70], by = [28, 20, 28];
+      var stepB = Math.min(2, Math.floor(q * 3));
+      for (i = 0; i < 3; i++) bumper(ctx, bx[i], by[i], 8, i <= stepB ? 0.9 : 0, i === stepB ? '#fbbf24' : '#f472b6');
+      label(ctx, '트리거', 46, 64, '#7dd3fc', 8);
+      return;
+    }
+    if (grp === 'target') {
+      var tx = [20, 46, 72];
+      var stepT = Math.min(2, Math.floor(q * 3));
+      for (i = 0; i < 3; i++) target(ctx, tx[i], 24, 20, 16, i + 1, i <= stepT ? 0.9 : 0);
+      label(ctx, '트리거', 46, 64, '#7dd3fc', 8);
+      return;
+    }
+    if (grp === 'mix') {
+      var stepM = Math.min(3, Math.floor(q * 4));
+      bumper(ctx, 20, 26, 8, stepM === 0 ? 0.9 : 0);
+      target(ctx, 46, 22, 18, 14, null, stepM === 1 ? 0.9 : 0);
+      bumper(ctx, 72, 26, 8, stepM === 2 ? 0.9 : 0);
+      target(ctx, 46, 46, 18, 14, null, stepM === 3 ? 0.9 : 0);
+      label(ctx, '트리거', 46, 66, '#7dd3fc', 8);
+      return;
+    }
+    // hit: 범퍼·타깃·막대를 정해진 횟수만큼 차례로 맞힌다
+    var need = HIT_COUNT[id] || 3;
+    var stepH = Math.min(need - 1, Math.floor(q * need));
+    for (i = 0; i < need; i++) {
+      var hx = need === 5 ? 12 + i * 17 : (need === 4 ? 16 + i * 20 : 18 + i * 28);
+      lit = i <= stepH;
+      ctx.beginPath(); ctx.arc(hx, 30, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? '#fde047' : '#1e293b'; ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = lit ? '#fef9c3' : '#64748b'; ctx.stroke();
+    }
+    label(ctx, '트리거', 46, 64, '#7dd3fc', 8);
+  }
+
+  /* ── 이펙트 17종 프레임 ─────────────────────────────────────────── */
+  /* v1.5.2: 2박자 래퍼 — showTrigger:true 는 트리거 연출(TRIGGER_BEAT) 후 이펙트 연출,
+   *  showTrigger:false(S16 라스트 찬스)는 트리거 없이 이펙트만 전체 루프에 보여 준다. */
   function drawEffect(ctx, id, p) {
+    p = p == null ? 0 : p;
+    p = p - Math.floor(p);
+    var lp = LOOPS[id];
+    if (lp && lp.showTrigger) {
+      if (p < TRIGGER_BEAT) { drawTriggerBeat(ctx, id, p / TRIGGER_BEAT); return; }
+      p = (p - TRIGGER_BEAT) / (1 - TRIGGER_BEAT);
+    }
+    drawEffectFrame(ctx, id, p);
+  }
+  function drawEffectFrame(ctx, id, p) {
     clear(ctx);
     switch (id) {
       case 'N01': {   // 범퍼 리듬: 범퍼 3개를 리듬 있게 연속 타격 → +40%
@@ -326,15 +424,24 @@
         if (p > 0.5) label(ctx, '×1.5', 46, 62, '#f0abfc', 12);
         break;
       }
-      case 'L27': {   // 프리즘 멀티볼: 공 3개 + 칠 때마다 타깃도 같이 터짐
+      case 'L27': {   // 프리즘 멀티볼: 공 3개로 늘어나고, 공이 장치를 치면 가장 가까운 타깃 1개로 불꽃이 이어져 추가 득점
         var cols = ['#f8fafc', '#f0abfc', '#67e8f9'];
-        var fl27 = pulse(p, 0.34, 0.12), flB = pulse(p, 0.58, 0.12);
-        sparkLine(ctx, 22, 40, 18, 18, cols[1], p > 0.2 && p < 0.6 ? 0.9 : 0, 1);
-        sparkLine(ctx, 46, 40, 46, 16, cols[2], p > 0.3 && p < 0.66 ? 0.9 : 0, 2);
-        sparkLine(ctx, 70, 40, 74, 18, cols[0], p > 0.44 && p < 0.74 ? 0.9 : 0, 3);
-        target(ctx, 18, 14, 18, 14, 1, fl27); target(ctx, 46, 12, 18, 14, 2, flB); target(ctx, 74, 14, 18, 14, 3, fl27);
-        var w27 = 3 * Math.sin(p * Math.PI * 2);
-        ball(ctx, 22, 46, 4.4, cols[0]); ball(ctx, 46 + w27, 50, 4.4, cols[1]); ball(ctx, 70, 46, 4.4, cols[2]);
+        // 장치(범퍼) 하나를 칠 때마다 가장 가까운 타깃 '하나'만 추가 득점으로 연결된다 (줄 1개)
+        var hitK = pulse(p, 0.42, 0.1), tgtK = pulse(p, 0.58, 0.16);
+        bumper(ctx, 24, 52, 8, hitK, '#fbbf24');
+        target(ctx, 50, 16, 20, 14, null, tgtK);
+        // 불꽃 연결선: 3줄 동시 레이저가 아니라, 장치 → 가장 가까운 타깃 1개로만 이어지는 한 줄
+        sparkLine(ctx, 28, 44, 46, 22, '#fde047', p > 0.44 && p < 0.82 ? 1 : 0, 1);
+        var sp27 = seg(p, 0.1, 0.32);
+        if (p < 0.1) {
+          ball(ctx, 50, 40, 4.4, cols[0]);
+        } else {
+          // 공 1개 → 3개로 분열
+          ball(ctx, lerp(50, 24, sp27), lerp(40, 52, sp27), 4.2, cols[0]);
+          ball(ctx, lerp(50, 68, sp27), lerp(40, 44, sp27), 4.2, cols[1]);
+          ball(ctx, lerp(50, 78, sp27), lerp(40, 20, sp27), 4.2, cols[2]);
+        }
+        if (p > 0.6) label(ctx, '+', 62, 44, '#fde047', 14);
         break;
       }
       default: {
@@ -445,6 +552,9 @@
     LOOP_MS: LOOP_MS,
     W: W,
     H: H,
+    LOOPS: LOOPS,
+    TRIGGER_BEAT: TRIGGER_BEAT,
+    drawTriggerBeat: drawTriggerBeat,
     drawEffect: drawEffect,
     drawFacility: drawFacility,
     start: start,

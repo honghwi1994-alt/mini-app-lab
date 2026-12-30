@@ -524,42 +524,42 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
   out.sections.combo = sec;
 })();
 
-/* ==================== 6. 테스트용 목표 점수 하향 ==================== */
+/* ==================== 6. 목표 점수 원복 (v1.5.2: 10,000 / 20,000 / 보스 HP 100) ==================== */
 (function () {
   const sec = {};
   const s1 = G.STAGES[1], s2 = G.STAGES[2], s3 = G.STAGES[3];
   sec.stages = { g1: s1.goal, g2: s2.goal, g3boss: s3.bossHp };
-  check('6. GAME1 3,000 / GAME2 6,000 / GAME3 보스 HP 50', s1.goal === 3000 && s2.goal === 6000 && s3.bossHp === 50, sec.stages);
+  check('6. GAME1 10,000 / GAME2 20,000 / GAME3 보스 HP 100 (v1.5.2 원복)', s1.goal === 10000 && s2.goal === 20000 && s3.bossHp === 100, sec.stages);
 
-  // GAME 1: 2,999는 미클리어, 3,000에서 클리어
+  // GAME 1: 9,999는 미클리어, 10,000에서 클리어
   const r1 = G.createRun(11); G.startRun(r1);
-  check('6. GAME1 시작 목표 3,000 · bossHp 0', r1.goal === 3000 && r1.stageKind === 'normal', { goal: r1.goal });
-  r1.score = 2999; G.stepRun(r1);
+  check('6. GAME1 시작 목표 10,000 · bossHp 0', r1.goal === 10000 && r1.stageKind === 'normal', { goal: r1.goal });
+  r1.score = 9999; G.stepRun(r1);
   const notYet = r1.phase === 'playing';
-  r1.score = 3000; G.stepRun(r1);
+  r1.score = 10000; G.stepRun(r1);
   sec.g1 = { notYet, phase: r1.phase, cleared: r1.lastResult && r1.lastResult.cleared, goal: r1.lastResult && r1.lastResult.goal };
-  check('6. GAME1 2,999 미클리어 → 3,000 클리어(result)', notYet && r1.phase === 'result' && r1.lastResult.cleared === true && r1.lastResult.goal === 3000, sec.g1);
+  check('6. GAME1 9,999 미클리어 → 10,000 클리어(result)', notYet && r1.phase === 'result' && r1.lastResult.cleared === true && r1.lastResult.goal === 10000, sec.g1);
 
-  // GAME 2: 5,999 미클리어 → 6,000 클리어
+  // GAME 2: 19,999 미클리어 → 20,000 클리어
   const r2 = G.createRun(12); G.startRun(r2);
   G.startStage(r2, 2);
-  check('6. GAME2 시작 목표 6,000 (정예)', r2.goal === 6000 && r2.stageKind === 'elite', { goal: r2.goal });
-  r2.score = 5999; G.stepRun(r2);
+  check('6. GAME2 시작 목표 20,000 (정예)', r2.goal === 20000 && r2.stageKind === 'elite', { goal: r2.goal });
+  r2.score = 19999; G.stepRun(r2);
   const notYet2 = r2.phase === 'playing';
-  r2.score = 6000; G.stepRun(r2);
+  r2.score = 20000; G.stepRun(r2);
   sec.g2 = { notYet2, phase: r2.phase, cleared: r2.lastResult && r2.lastResult.cleared, goal: r2.lastResult && r2.lastResult.goal };
-  check('6. GAME2 5,999 미클리어 → 6,000 클리어(result)', notYet2 && r2.phase === 'result' && r2.lastResult.cleared === true && r2.lastResult.goal === 6000, sec.g2);
+  check('6. GAME2 19,999 미클리어 → 20,000 클리어(result)', notYet2 && r2.phase === 'result' && r2.lastResult.cleared === true && r2.lastResult.goal === 20000, sec.g2);
 
-  // GAME 3: 보스 HP 50 (max 50) — 직접 타격 5회(-10)로 격파
+  // GAME 3: 보스 HP 100 (max 100) — 직접 타격 10회(-10)로 격파
   const r3 = G.createRun(13); G.startRun(r3);
   G.startStage(r3, 3);
   sec.g3start = { bossHp: r3.bossHp, bossMaxHp: r3.bossMaxHp, kind: r3.stageKind };
-  check('6. GAME3 시작 보스 HP 50 / 50', r3.phase === 'playing' && r3.bossHp === 50 && r3.bossMaxHp === 50 && r3.stageKind === 'boss', sec.g3start);
+  check('6. GAME3 시작 보스 HP 100 / 100', r3.phase === 'playing' && r3.bossHp === 100 && r3.bossMaxHp === 100 && r3.stageKind === 'boss', sec.g3start);
   const bossIdx = r3.world.table.targets.findIndex(t => t.kind === 'boss');
   let nHits = 0;
-  while (r3.phase === 'playing' && nHits < 10) { hitTarget(r3, bossIdx); nHits++; }
+  while (r3.phase === 'playing' && nHits < 15) { hitTarget(r3, bossIdx); nHits++; }
   sec.g3end = { hits: nHits, bossHp: r3.bossHp, phase: r3.phase, cleared: r3.lastResult && r3.lastResult.cleared };
-  check('6. 보스 HP 50 → 직접 타격 5회(-10)로 HP 0 · 승리 result', nHits === 5 && r3.bossHp === 0 && r3.phase === 'result' && r3.lastResult.cleared === true, sec.g3end);
+  check('6. 보스 HP 100 → 직접 타격 10회(-10)로 HP 0 · 승리 result', nHits === 10 && r3.bossHp === 0 && r3.phase === 'result' && r3.lastResult.cleared === true, sec.g3end);
 
   out.sections.goals = sec;
 })();

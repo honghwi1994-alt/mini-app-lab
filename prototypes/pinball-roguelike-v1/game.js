@@ -3,8 +3,8 @@
  * ----------------------------------------------------------------------------
  *  phase: intro → playing → result → rewardEffect → rewardFacility → playing …
  *                                        └→ summary (보스전 승리 / 어느 게임 실패)
- *  GAME 1 일반전(3,000점) → 효과 3택1 → 시설 2택1 → GAME 2 정예전(6,000점)
- *       → 효과 3택1(Rare/Legend) → GAME 3 보스전(HP 50 → 0)   ※ v1.3: 테스트용 목표 하향
+ *  GAME 1 일반전(10,000점) → 이펙트 3택1 → 시설 2택1 → GAME 2 정예전(20,000점)
+ *       → 이펙트 3택1(Rare/Legend) → GAME 3 보스전(HP 100 → 0)   ※ v1.5.2: 테스트용 목표 원복
  *  드레인 규칙: 기본 공(primary) 드레인만 남은 공 -1, 멀티볼 추가 공(extra)은
  *  독립적으로 사라질 뿐 남은 공을 깎지 않는다.
  * ========================================================================== */
@@ -14,9 +14,9 @@
   var P = root.PinballPhysics;
 
   var STAGES = {
-    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '일반전', goal: 3000, balls: 3, bossHp: 0 },
-    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '정예전', goal: 6000, balls: 3, bossHp: 0 },
-    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '보스전', goal: 0, balls: 3, bossHp: 50 }
+    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '일반전', goal: 10000, balls: 3, bossHp: 0 },
+    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '정예전', goal: 20000, balls: 3, bossHp: 0 },
+    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '보스전', goal: 0, balls: 3, bossHp: 100 }
   };
 
   function copyObj(o) {
@@ -40,7 +40,7 @@
       goal: 0,
       ballsLeft: 0,
       bossHp: 0,
-      bossMaxHp: 50,
+      bossMaxHp: 100,
       facilities: { bumper: false, target: false },
       currency: 0,
       effects: root.PinballEffects.createState(),
@@ -151,7 +151,9 @@
     if (root.PinballCollision.syncFieldEffects) root.PinballCollision.syncFieldEffects(run);
     // v1.5 플리퍼 반응 계측 (급격한 하강 · 범퍼 직후 이젝트 → 플리퍼 반응/구출 추적)
     if (root.PinballTelemetry && root.PinballTelemetry.onStep) root.PinballTelemetry.onStep(run);
-    if (!primaryAlive(run) && run.ballsLeft > 0 && run.time >= run.respawnAt) {
+    // v1.5.2: 멀티볼 추가 공(extra)이 하나라도 살아 있으면 새 기본 공을 장전하지 않는다.
+    //   모든 공이 빠졌을 때(w.balls.length === 0)만 ballsLeft·respawnAt 규칙대로 새 기본 공 1개 장전.
+    if (w.balls.length === 0 && run.ballsLeft > 0 && run.time >= run.respawnAt) {
       spawnPrimary(run);
     }
     checkEnd(run);

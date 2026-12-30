@@ -389,7 +389,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     const runN = newRunWith([]);
     const oN = E.getObjective(runN);
     sec.normal = { id: oN.id, type: oN.type, text: oN.text, targets: countKeys(oN.targets.targets) + countKeys(oN.targets.bumpers) };
-    check('3h-3. 효과 없는 일반전: 점수 목표 한 줄 안내 · 가짜 링 없음', oN.id === 'STAGE' && oN.type === 'none' && /목표 3,000점/.test(oN.text) && sec.normal.targets === 0, sec.normal);
+    check('3h-3. 효과 없는 일반전: 점수 목표 한 줄 안내 · 가짜 링 없음', oN.id === 'STAGE' && oN.type === 'none' && /목표 10,000점/.test(oN.text) && sec.normal.targets === 0, sec.normal);
   })();
 
   // 3i. 멀티볼 · 가상 충돌 · 스테이지 전환 회귀: 가상 충돌은 도전 카운터/락온 진행을 올리지 않는다
@@ -499,8 +499,8 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
   const oExp2 = E.getObjective(run4);
   sec.expire = { afterExpiredT2: oExp.detail, targets: Object.keys(oExp.targets.targets), afterT3: oExp2.detail, fired: run4.effectTotals.R21 || 0 };
   check('4d. 12초 넘으면 진행 리셋 → 2·3 은 무시(1번부터 다시) · 발동 0', oExp.detail === '0/3' && oExp2.detail === '0/3' && (run4.effectTotals.R21 || 0) === 0, sec.expire);
-  // 4e. 문구 동기화: def challenge 12초 · WINDOWS.R21 12
-  check('4e. 설명 문구·WINDOWS 모두 12초 동기화', /12초/.test(E.defOf('R21').challenge) && E.WINDOWS.R21 === 12, { ch: E.defOf('R21').challenge, w: E.WINDOWS.R21 });
+  // 4e. 문구 동기화: def trigger 12초 · WINDOWS.R21 12 (v1.5.2: challenge → trigger)
+  check('4e. 설명 문구·WINDOWS 모두 12초 동기화', /12초/.test(E.defOf('R21').trigger) && E.WINDOWS.R21 === 12, { tr: E.defOf('R21').trigger, w: E.WINDOWS.R21 });
   out.sections.r21 = sec;
 })();
 
@@ -574,13 +574,13 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     JSON.stringify(sec.pos.sl) === JSON.stringify([[26, 404, 72, 452], [332, 404, 286, 452]]) && t3.x === 179 && t3.y === 462 &&
     Math.abs(g0 - 32.39) < 0.05 && Math.abs(gMax - 25.32) < 0.05, sec.pos);
 
-  // 9. 판 최대화 정적: 뷰 크롭 상수 · v1.5.1 ACTIVE CHALLENGE 확대(86px) · NEXT OBJECTIVE 줄 삭제
+  // 9. 판 최대화 정적: 뷰 크롭 상수 · v1.5.2 ACTIVE CHALLENGE 컴팩트(78px) · NEXT OBJECTIVE 줄 삭제
   sec.max = {
     crop: /var VIEW_CROP = \{ x0: 14, y0: 34, x1: 386, y1: 800 \}/.test(renderSrc) && /Math\.min\(w \/ cw, h \/ ch\)/.test(renderCode),
-    bigCard: /#chCard \{[\s\S]*?height: 86px/.test(html),
+    bigCard: /#chCard \{[\s\S]*?height: 78px/.test(html),
     noNextObj: !/id="nextObj"/.test(html) && !/#nextObj \{/.test(html)
   };
-  check('9. 판 최대화 기반: VIEW_CROP(14..386, 34..800) 크롭 스케일 · ACTIVE CHALLENGE 86px 확대 · NEXT OBJECTIVE 삭제 (v1.5.1 의도 변경)',
+  check('9. 판 최대화 기반: VIEW_CROP(14..386, 34..800) 크롭 스케일 · ACTIVE CHALLENGE 78px 컴팩트(v1.5.2) · NEXT OBJECTIVE 삭제',
     sec.max.crop && sec.max.bigCard && sec.max.noNextObj, sec.max);
 
   // 10. 텔레메트리 모듈 (플리퍼 반응 계측) 존재·터치→충돌 지연 기록

@@ -485,12 +485,12 @@ function flipperHit(run, side) {
   const run = G.createRun(7);
   G.startRun(run);
   const flow = { steps: [] };
-  // GAME 1: 범퍼 반복 타격으로 3,000점 (v1.3 테스트용 목표)
+  // GAME 1: 범퍼 반복 타격으로 10,000점 (v1.5.2 목표 원복)
   let hits = 0;
   while (run.phase === 'playing' && hits < 400) { hitBumper(run, hits % 3); hits++; }
   flow.g1 = { cleared: run.lastResult && run.lastResult.cleared, score: run.lastResult && run.lastResult.score, hits, ballsLeft: run.ballsLeft,
     phase: run.phase, choices: run.rewardChoices ? run.rewardChoices.slice() : null, mode: run.rewardMode };
-  check('G1 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 3000 && run.lastResult.goal === 3000);
+  check('G1 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 10000 && run.lastResult.goal === 10000);
   check('G1 보상 카드 3장(중복 없음 · 일반 확률)', run.rewardChoices.length === 3 && new Set(run.rewardChoices).size === 3 && run.rewardMode === 'normal', run.rewardChoices);
   G.advance(run);
   check('advance → rewardEffect', run.phase === 'rewardEffect');
@@ -524,12 +524,12 @@ function flipperHit(run, side) {
   check('순차 타깃: 순서 어긋남 → 초기화', wrongNext === 1 || wrongNext === 2, flow.seq);
   check('순차 타깃: 1→2→3 진행과 완성 후 초기화', after1 === 2 && after2 === 3 && after3 === 1, flow.seq);
 
-  // 정예전 6,000까지 (v1.3 테스트용 목표)
+  // 정예전 20,000까지 (v1.5.2 목표 원복)
   hits = 0;
   while (run.phase === 'playing' && hits < 600) { hitBumper(run, hits % 3); hits++; }
   flow.g2cleared = { cleared: run.lastResult && run.lastResult.cleared, score: run.lastResult && run.lastResult.score, hits,
     phase: run.phase, mode: run.rewardMode, choices: run.rewardChoices ? run.rewardChoices.slice() : null };
-  check('G2 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 6000 && run.lastResult.goal === 6000);
+  check('G2 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 20000 && run.lastResult.goal === 20000);
   const eliteGrades = run.rewardChoices.map(id => E.defOf(id).grade);
   check('정예 보상: Rare/Legend만 · 3장 중복 없음 · 보유 제외',
     run.rewardChoices.length === 3 && new Set(run.rewardChoices).size === 3 &&
@@ -537,7 +537,7 @@ function flipperHit(run, side) {
   flow.g2reward = { choices: run.rewardChoices.slice(), grades: eliteGrades };
   G.advance(run); G.chooseEffect(run, run.rewardChoices ? run.rewardChoices[0] : null);
   flow.g3 = { phase: run.phase, stageKind: run.stageKind, bossHp: run.bossHp, targets: run.world.table.targets.length, weakKind: run.world.table.targets[3] && run.world.table.targets[3].kind };
-  check('정예 보상 선택 → GAME 3 보스전 시작 (HP 50, 약점 타깃)', run.phase === 'playing' && run.stageKind === 'boss' && run.bossHp === 50 && run.bossMaxHp === 50 && run.world.table.targets[3].kind === 'boss', flow.g3);
+  check('정예 보상 선택 → GAME 3 보스전 시작 (HP 100, 약점 타깃)', run.phase === 'playing' && run.stageKind === 'boss' && run.bossHp === 100 && run.bossMaxHp === 100 && run.world.table.targets[3].kind === 'boss', flow.g3);
 
   // 보스 약점 직접 타격 HP -10
   const hp0 = run.bossHp; hitTarget(run, 3); const hp1 = run.bossHp;

@@ -350,7 +350,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const sep = p && d ? (d.y - p.y) : 0;
     sec.boss = { hpBefore: hp0, hpAfter: run.bossHp, delta: run.score - s0, hits: hits.length, dmg: dmg.length,
       hitY: p && p.y, dmgY: d && d.y, sep, hitTotal: p && p.total, hitCombo: p && p.combo, dmgText: d && d.text, dmgX: d && d.x, hitX: p && p.x };
-    check('boss.hit: 1 score popup above + 1 HP popup below, HP -10', hp0 === 50 && run.bossHp === 40 && hits.length === 1 && dmg.length === 1 && p.total === 300 && d.text === '-10 HP', sec.boss);
+    check('boss.hit: 1 score popup above + 1 HP popup below, HP -10', hp0 === 100 && run.bossHp === 90 && hits.length === 1 && dmg.length === 1 && p.total === 300 && d.text === '-10 HP', sec.boss);
     check('boss.popups vertically separated (no overlap, > 60px)', sep > 60, sec.boss);
     // 가상 보스 타격: 콤보 없는 별도 팝업, HP -2
     run.popups.length = 0;
@@ -359,7 +359,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const vh = run.popups.filter(p => p.kind === 'hit');
     const vd = run.popups.filter(p => p.kind === 'bossDamage');
     sec.bossVirtual = { vh: vh.length, vd: vd.length, combo: vh[0] && vh[0].combo, virtual: vh[0] && vh[0].virtual, dmgText: vd[0] && vd[0].text, hp: run.bossHp };
-    check('boss.virtual hit: combo 0, HP -2 popup text (가상)', vh.length === 1 && vd.length === 1 && vh[0].combo === 0 && vh[0].virtual && vd[0].text === '-2 HP (가상)' && run.bossHp === 38, sec.bossVirtual);
+    check('boss.virtual hit: combo 0, HP -2 popup text (가상)', vh.length === 1 && vd.length === 1 && vh[0].combo === 0 && vh[0].virtual && vd[0].text === '-2 HP (가상)' && run.bossHp === 88, sec.bossVirtual);
   })();
   // B8. 엘리트: 장갑 파괴 +600 · 순차 타깃 보너스는 base 귀속, 팝업은 1개
   (function () {

@@ -144,7 +144,7 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   const sec = { effects: [], forbidden: [] };
   const badRe = /가상|점수 오브젝트|오브젝트|드레인|시설 A|시설 B|스테이지/;
   for (const d of E.EFFECTS) {
-    const txt = [d.challenge, d.effect, d.tag, d.name].join(' | ');
+    const txt = [d.trigger, d.effect, d.tag, d.name].join(' | ');
     if (badRe.test(txt)) sec.forbidden.push({ id: d.id, txt });
   }
   for (const f of R.FACILITIES) {
@@ -152,10 +152,10 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     if (badRe.test(txt)) sec.forbidden.push({ id: f.id, txt });
   }
   const want = {
-    R20: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 같이 터짐',
-    S13: '다음에 범퍼 치면 옆 범퍼 2개도 같이 터짐',
+    R20: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점',
+    S13: '다음에 범퍼 치면 옆 범퍼 2개도 추가 득점',
     L26: '8초간 칠 때마다 가까운 장치 1개 추가 발동 + 점수 1.5배',
-    L27: '8초간 공 3개 + 칠 때마다 가까운 타깃도 같이 터짐',
+    L27: '8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)',
     N04: '공 빠져도 1번 살려 줌',
     S16: '이번 판 첫 번째 공 빠짐 1번 자동 구출',
     S14: '아래 구멍 앞에 안전 범퍼 30초 생성 (끝나면 5회 다시 치면 재생성)',
@@ -208,8 +208,8 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   check('14a. 실제 시너지 5종 자동 매칭 — 양방향 reasons 존재 · 짝 이름이 후보별로 바뀜', ok, sec.pairs);
   const r20 = S.recommendFor(ownedRun(['S13']), 'R20')[0];
   sec.r20 = r20;
-  check('14b. 예시 문구 일치: 연쇄 폭발 카드 + 충격파 코일 보유 → 🔗 시너지 · 연쇄 확산 / "충격파 코일과 짝 — 터질 때 옆 범퍼 2 + 타깃 2까지 확대!"',
-    r20 && r20.name === '연쇄 확산' && r20.reason === '충격파 코일과 짝 — 터질 때 옆 범퍼 2 + 타깃 2까지 확대!', r20);
+  check('14b. 예시 문구 일치: 연쇄 폭발 카드 + 충격파 코일 보유 → 🔗 시너지 · 연쇄 확산 / "충격파 코일과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!"',
+    r20 && r20.name === '연쇄 확산' && r20.reason === '충격파 코일과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!', r20);
   check('14c. 무관한 보유 효과 → 추천 0 · 이미 보유한 후보 → 추천 0',
     S.recommendFor(ownedRun(['N06']), 'R20').length === 0 && S.recommendFor(ownedRun(['S13', 'R20']), 'R20').length === 0, null);
   sec.ui = {
@@ -358,14 +358,14 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   check('2c. 달성 순간 CLEAR 초록 플래시 플래그(0.6s) → 0.6s 후 해제', hClear.clear === true && hClear2.clear === true && hAfter.clear === false, sec.flags);
   // HTML/CSS
   sec.css = {
-    height: /#chCard \{[^}]*height: 86px/.test(htmlSrc),
+    height: /#chCard \{[^}]*height: 78px/.test(htmlSrc),
     urgent: /\.chItem\[data-state="urgent"\]/.test(htmlSrc) && /\.chItem\[data-state="urgent"\] \.chTime \{ color: #fb923c/.test(htmlSrc),
     clear: /\.chItem\[data-state="clear"\]/.test(htmlSrc) && /@keyframes chClear/.test(htmlSrc),
-    fonts: /\.chName \{ font-size: 13\.5px/.test(htmlSrc) && /\.chTime \{[^}]*font-size: 12px/.test(htmlSrc) && /\.chBarOuter \{[^}]*height: 5px/.test(htmlSrc),
+    fonts: /\.chName \{ font-size: 12\.5px/.test(htmlSrc) && /\.chTime \{[^}]*font-size: 11px/.test(htmlSrc) && /\.chBarOuter \{[^}]*height: 4px/.test(htmlSrc),
     seq: /\.step\.done/.test(htmlSrc) && /\.step\.next/.test(htmlSrc) && /\.step\.both/.test(htmlSrc),
     nextObjRemoved: !/id="nextObj"/.test(htmlSrc) && !/updateNextObjective/.test(uiSrc)
   };
-  check('2d. #chCard 86px 확대(2개 잘림 0) · 글씨/배지/게이지 확대 · urgent(노랑/주황)·CLEAR(초록 플래시) CSS', sec.css.height && sec.css.urgent && sec.css.clear && sec.css.fonts && sec.css.seq, sec.css);
+  check('2d. #chCard 78px 컴팩트(v1.5.2 · 2개 잘림 0) · 글씨/게이지 유지 · urgent(노랑/주황)·CLEAR(초록 플래시) CSS', sec.css.height && sec.css.urgent && sec.css.clear && sec.css.fonts && sec.css.seq, sec.css);
   sec.ui = {
     clearState: /var effState = it\.clear \? 'clear' : \(it\.urgent \? 'urgent' : it\.state\)/.test(uiSrc),
     clearText: /it\.clear \? 'CLEAR ✓'/.test(uiSrc),
@@ -376,7 +376,7 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   out.sections.challengeCard = sec;
 })();
 
-/* ==================== 12. ACTIVE CHALLENGE 순서 고정 규칙 ==================== */
+/* ==================== 12. ACTIVE CHALLENGE 순서 고정 규칙 (v1.5.2 strict owned order) ==================== */
 (function () {
   const sec = {};
   // 1~2개: owned 순서 고정
@@ -389,23 +389,47 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   sec.two = { l0, l1, n01State: E.getChallengeHudList(r2).items.find(x => x.id === 'N01').state };
   check('12a. 보유 2개: [N05, N01] — N01 이 active 버프가 되어도 owned 순서 고정 (N05, N01)', l0.join(',') === 'N05,N01' && l1.join(',') === 'N05,N01', sec.two);
 
-  // 3개 이상: 진행/발동 우선 앞 2칸, 같은 상태끼리 owned 순서, 쿨다운 뒤로
+  // 3개 이상(v1.5.2 strict owned order): 상태(progress/active/cd)가 바뀌어도 owned 순서 그대로
   const r3 = newRunWith(['N01', 'N05', 'S17']);
   const b3 = primaryBall(r3);
-  const a0 = E.getChallengeHudList(r3).items.map(x => x.id);
-  hitTarget(r3, 0, b3);                          // S17 progress(idx 2) + N05 1/4 progress(idx 1)
-  const a1 = E.getChallengeHudList(r3).items.map(x => x.id + ':' + x.state);
-  hitBumper(r3, 0, b3);                          // N01 1/3 progress(idx 0) 추가 → 셋 다 진행 중
-  const a2 = E.getChallengeHudList(r3).items.map(x => x.id + ':' + x.state) + '|more=' + E.getChallengeHudList(r3).more;
+  const idsOf = (r) => E.getChallengeHudList(r).items.map(x => x.id).join(',');
+  const stOf = (r, id) => (E.getStatus(r).find(x => x.id === id) || {}).state;
+  const a0 = idsOf(r3);
+  hitTarget(r3, 0, b3);                          // 3번째 S17 progress + N05 progress
+  const a1 = { ids: idsOf(r3), more: E.getChallengeHudList(r3).more, s17progress: !!r3.effects.tr.S17.lastId };
+  hitBumper(r3, 0, b3);                          // 1번째 N01 progress
+  const a2 = idsOf(r3);
   sec.three = { a0, a1, a2 };
-  check('12b. 보유 3개: 진행 중 2개(N05·S17)가 idle(N01)을 제치고 앞 2칸 · 같은 상태는 owned 순서', a1.join(',') === 'N05:progress,S17:progress', sec.three);
-  check('12c. 셋 다 진행 중 → 같은 상태끼리 획득 순서 고정 [N01, N05] · S17 은 3번째(more 1)', a2.indexOf('N01:progress,N05:progress|more=1') === 0, sec.three);
-  // N05 발동(쿨다운) → 쿨다운은 뒤로 (CLEAR 0.6s 이후)
+  check('12b. 보유 3개: 3번째 S17 이 진행(progress)이 되어도 앞 2칸은 owned 순서 [N01, N05] 그대로 · S17 상세는 more 1',
+    a0 === 'N01,N05' && a1.ids === 'N01,N05' && a1.more === 1 && a1.s17progress === true && a2 === 'N01,N05', sec.three);
+  // N05 발동(쿨다운) → 맨 앞 N05 가 쿨다운이어도 자리 유지 (뒤로 밀지 않음)
   hitSling(r3, 0, b3); hitBumper(r3, 1, b3);     // N05 4회 → 발동/쿨다운
   r3.time += 0.7; r3._objCache = null;
-  const a3 = E.getChallengeHudList(r3).items.map(x => x.id + ':' + x.state);
-  sec.cd = a3;
-  check('12d. N05 쿨다운은 뒤로 → 진행 중 2개가 앞 2칸 [N01, S17]', a3.join(',') === 'N01:progress,S17:progress', sec.cd);
+  const a3 = { ids: idsOf(r3), n05: stOf(r3, 'N05') };
+  // N01 도 발동(active) → 그래도 순서 유지
+  hitBumper(r3, 2, b3);
+  r3.time += 0.7; r3._objCache = null;
+  const a4 = { ids: idsOf(r3), n01: stOf(r3, 'N01'), n05: stOf(r3, 'N05') };
+  sec.cd = { a3, a4 };
+  check('12c. 맨 앞 N05 가 쿨다운이 되어도 [N01, N05] 유지 (쿨다운을 뒤로 밀지 않음)',
+    a3.ids === 'N01,N05' && a3.n05 === 'cd' && a4.ids === 'N01,N05', sec.cd);
+  // 보유 5개: 앞 2개는 언제나 owned[0..1], 나머지는 more 3 · 새 이펙트는 맨 뒤에 추가
+  const r5 = newRunWith(['N02', 'S11', 'N05', 'L27', 'S14']);
+  const b5 = primaryBall(r5);
+  const o5 = r5.effects.owned.slice().join(',');
+  const stOrder0 = E.getStatus(r5).map(x => x.id).join(',');
+  flipperHit(r5, 'L', true, b5); flipperHit(r5, 'R', true, b5); flipperHit(r5, 'L', true, b5); // S11 발동 → CLR/CD
+  r5.time += 0.7;
+  const l5 = E.getChallengeHudList(r5);
+  E.addEffect(r5.effects, 'N01');
+  const l5b = E.getChallengeHudList(r5);
+  const stOrder1 = E.getStatus(r5).map(x => x.id).join(',');
+  sec.five = { o5, ids: l5.items.map(x => x.id).join(','), more: l5.more, total: l5.total, afterAdd: l5b.items.map(x => x.id).join(','),
+    ownedAfterAdd: r5.effects.owned.join(','), stOrder0, stOrder1, s11: stOf(r5, 'S11') };
+  check('12d. 보유 5개: S11 이 발동/쿨다운이 되어도 앞 2칸 [N02, S11] · more 3 / getStatus 도 owned 순서 / 새 이펙트 N01 은 맨 뒤 추가',
+    o5 === 'N02,S11,N05,L27,S14' && l5.items.map(x => x.id).join(',') === 'N02,S11' && l5.more === 3 && l5.total === 5 &&
+    stOrder0 === o5 && l5b.items.map(x => x.id).join(',') === 'N02,S11' && r5.effects.owned.join(',') === 'N02,S11,N05,L27,S14,N01' &&
+    stOrder1 === 'N02,S11,N05,L27,S14,N01', sec.five);
   out.sections.orderRule = sec;
 })();
 

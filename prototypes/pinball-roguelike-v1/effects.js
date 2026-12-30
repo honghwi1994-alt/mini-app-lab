@@ -19,91 +19,114 @@
   var GRADES = { NORMAL: '노멀', SPECIAL: '스페셜', RARE: '레어', LEGEND: '레전드' };
   var GRADE_COOLDOWN = { NORMAL: 6, SPECIAL: 8, RARE: 10, LEGEND: 12 };
 
+  /* v1.5.2: 17종 전부 { trigger, effect, showTrigger } 트리거 → 이펙트 2박자 구조로 통일.
+   *   · trigger    : 플레이어가 달성해야 하는 조건
+   *   · effect     : 조건 달성 후 자동으로 일어나는 결과
+   *   · showTrigger: 화면(카드·미니 루프)에 트리거를 함께 노출할지 여부
+   *       - false = 자동/단순 발동형 (트리거 설명을 숨기고 이펙트만 노출)
+   *       - true  = 도전 달성형 (트리거 → 이펙트 2박자 노출) */
   var EFFECTS = [
     {
       id: 'N01', name: '범퍼 리듬', grade: 'NORMAL', tag: '범퍼 · 점수',
-      challenge: '5초 안에 범퍼 3번 치기',
+      showTrigger: true,
+      trigger: '5초 안에 범퍼 3번 치기',
       effect: '다음 범퍼 3번 치는 동안 점수 +40%'
     },
     {
       id: 'N02', name: '타깃 워밍업', grade: 'NORMAL', tag: '타깃 · 점수',
-      challenge: '7초 안에 다른 타깃 2개 맞히기',
+      showTrigger: true,
+      trigger: '7초 안에 다른 타깃 2개 맞히기',
       effect: '다음 타깃 맞히면 +300'
     },
     {
       id: 'N03', name: '와이드 플리퍼', grade: 'NORMAL', tag: '플리퍼 · 조작',
-      challenge: '5초 안에 왼쪽·오른쪽 플리퍼 한 번씩 누르기',
+      showTrigger: true,
+      trigger: '5초 안에 왼쪽·오른쪽 플리퍼 한 번씩 누르기',
       effect: '6초 동안 플리퍼가 길어짐'
     },
     {
       id: 'N04', name: '더블 디펜스', grade: 'NORMAL', tag: '플리퍼 · 생존',
-      challenge: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 둘 다 받기',
+      showTrigger: true,
+      trigger: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 둘 다 받기',
       effect: '공 빠져도 1번 살려 줌'
     },
     {
       id: 'N05', name: '콤보 체인지', grade: 'NORMAL', tag: '콤보 · 점수',
-      challenge: '5초 안에 범퍼·타깃·막대 4번 맞히기',
+      showTrigger: true,
+      trigger: '5초 안에 범퍼·타깃·막대 4번 맞히기',
       effect: '바로 +500'
     },
     {
       id: 'N06', name: '슬로우 필드', grade: 'NORMAL', tag: '조작 · 감속',
-      challenge: '5초 안에 서로 다른 장치 3개 맞히기',
+      showTrigger: true,
+      trigger: '5초 안에 서로 다른 장치 3개 맞히기',
       effect: '4초간 공이 조금 천천히 움직임'
     },
     {
       id: 'N08', name: '타깃 수집가', grade: 'NORMAL', tag: '타깃 · 재화',
-      challenge: '한 게임 안에 타깃 1·2·3 모두 맞히기',
+      showTrigger: true,
+      trigger: '한 게임 안에 타깃 1·2·3 모두 맞히기',
       effect: '게임이 끝나면 보너스 재화 +1'
     },
     {
       id: 'S11', name: '분열 캡슐', grade: 'SPECIAL', tag: '멀티볼 · 플리퍼',
-      challenge: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼 누르기',
+      showTrigger: true,
+      trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼 누르기',
       effect: '6초간 공 2개로 늘어남'
     },
     {
       id: 'S13', name: '충격파 코일', grade: 'SPECIAL', tag: '범퍼 · 연쇄',
-      challenge: '6초 안에 범퍼 A·B·C 모두 맞히기',
-      effect: '다음에 범퍼 치면 옆 범퍼 2개도 같이 터짐'
+      showTrigger: true,
+      trigger: '6초 안에 범퍼 A·B·C 모두 맞히기',
+      effect: '다음에 범퍼 치면 옆 범퍼 2개도 추가 득점'
     },
     {
       id: 'S14', name: '세이프티 범퍼', grade: 'SPECIAL', tag: '생존 · 범퍼',
-      challenge: '한 판에서 범퍼·타깃·막대 5번 맞히기',
+      showTrigger: true,
+      trigger: '한 판에서 범퍼·타깃·막대 5번 맞히기',
       effect: '아래 구멍 앞에 안전 범퍼 30초 생성 (끝나면 5회 다시 치면 재생성)'
     },
     {
       id: 'S16', name: '라스트 찬스', grade: 'SPECIAL', tag: '생존 · 구제',
-      challenge: '판을 시작하면 자동으로 켜짐',
+      showTrigger: false,
+      trigger: '판을 시작하면 자동으로 켜짐',
       effect: '이번 판 첫 번째 공 빠짐 1번 자동 구출'
     },
     {
       id: 'S17', name: '현상금 타깃', grade: 'SPECIAL', tag: '타깃 · 점수',
-      challenge: '7초 안에 같은 타깃 2번 맞히기',
+      showTrigger: true,
+      trigger: '7초 안에 같은 타깃 2번 맞히기',
       effect: '그 타깃에 현상금 — 다음에 맞히면 +1,200'
     },
     {
       id: 'R19', name: '트리플 멀티볼', grade: 'RARE', tag: '멀티볼 · 플리퍼 · 점수',
-      challenge: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼, 이어서 7초 안에 타깃 맞히기',
+      showTrigger: true,
+      trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼, 이어서 7초 안에 타깃 맞히기',
       effect: '8초간 공 3개 + 모든 점수 +30%'
     },
     {
       id: 'R20', name: '연쇄 폭발', grade: 'RARE', tag: '범퍼 · 연쇄',
-      challenge: '4초 안에 범퍼 A·B·C 모두 맞히기',
-      effect: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 같이 터짐'
+      showTrigger: true,
+      trigger: '4초 안에 범퍼 A·B·C 모두 맞히기',
+      effect: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점'
     },
     {
       id: 'R21', name: '잭팟 릴레이', grade: 'RARE', tag: '타깃 · 점수',
-      challenge: '12초 안에 타깃 1 → 2 → 3 순서로 맞히기',
+      showTrigger: true,
+      trigger: '12초 안에 타깃 1 → 2 → 3 순서로 맞히기',
       effect: '바로 +2,500, 6초간 타깃 점수 3배'
     },
     {
       id: 'L26', name: '카오스 리액터', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수',
-      challenge: '8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기',
+      showTrigger: true,
+      trigger: '8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기',
       effect: '8초간 칠 때마다 가까운 장치 1개 추가 발동 + 점수 1.5배'
     },
     {
       id: 'L27', name: '프리즘 멀티볼', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄',
-      challenge: '8초 안에 왼쪽 → 오른쪽 → 왼쪽 → 오른쪽 플리퍼, 이어서 8초 안에 타깃 맞히기',
-      effect: '8초간 공 3개 + 칠 때마다 가까운 타깃도 같이 터짐'
+      showTrigger: true,
+      trigger: '8초 안에 왼쪽 → 오른쪽 → 왼쪽 → 오른쪽 플리퍼, 이어서 8초 안에 타깃 맞히기',
+      effect: '8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)'
     }
   ];
 
@@ -721,9 +744,9 @@
     return n;
   }
 
-  /* ---- v1.1 하단 HUD: ACTIVE CHALLENGE ----------------------------------- *
-   *  보유 효과의 도전 조건 중 "지금 진행 중이거나 달성에 가장 가까운" 조건 하나를
-   *  HUD용 구조로 돌려준다. (CURRENT COMBO 상시 표시는 없다 — 콤보는 충돌 순간 팝업만)
+  /* ---- 하단 HUD: ACTIVE CHALLENGE ------------------------------------------ *
+   *  보유 이펙트의 트리거 조건 하나를 HUD용 구조로 돌려준다.
+   *  (CURRENT COMBO 상시 표시는 없다 — 콤보는 충돌 순간 팝업만)
    *  반환: { id, name, grade, state:'active'|'progress'|'idle'|'cd',
    *          count, target, countText, timeLeft, timeTotal, barFrac,
    *          seq:{kind:'flipper',pattern:[...],lit} | {kind:'target',nums:[1,2,3],lit},
@@ -936,7 +959,7 @@
       case 'S13': {
         if (buf.s13Pending) {
           it.state = 'active'; it.countText = '다음 범퍼 명중 대기';
-          it.note = '다음에 범퍼 치면 옆 범퍼 2개도 같이 터짐';
+          it.note = '다음에 범퍼 치면 옆 범퍼 2개도 추가 득점';
           it.barFrac = 1; it.score = 2.8;
         } else {
           var d13 = distinctInWindow(tr.list, t, 6);
@@ -1031,7 +1054,7 @@
       case 'R20': {
         if (buf.r20Pending) {
           it.state = 'active'; it.countText = '다음 범퍼 명중 대기';
-          it.note = '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 같이 터짐';
+          it.note = '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점';
           it.barFrac = 1; it.score = 2.8;
         } else {
           var d20 = distinctInWindow(tr.list, t, 4);
@@ -1093,11 +1116,11 @@
       case 'L27': {
         if (t < buf.prismUntil) {
           it.state = 'active'; it.timeLeft = Math.max(0, buf.prismUntil - t); it.timeTotal = 8;
-          it.countText = '프리즘 적용 중'; it.note = '칠 때마다 가까운 타깃도 같이 터짐';
+          it.countText = '프리즘 적용 중'; it.note = '칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점 HP −2)';
           it.barFrac = it.timeLeft / 8; it.score = 2.6;
         } else if (tr.awaitUntil > t) {
           it.state = 'active'; it.timeLeft = tr.awaitUntil - t; it.timeTotal = 8;
-          it.countText = '타깃 명중 대기'; it.note = '8초간 공 3개 + 타깃 연쇄';
+          it.countText = '타깃 명중 대기'; it.note = '8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점';
           it.seq = { kind: 'flipper', pattern: ['L', 'R', 'L', 'R'], lit: 4 };
           it.barFrac = it.timeLeft / 8;
           it.score = 2.9 + 0.2 * (1 - it.timeLeft / 8);
@@ -1127,29 +1150,20 @@
     return it;
   }
 
-  /* v1.5.1 ACTIVE CHALLENGE 정렬 규칙
-   *  · 보유 1~2개: 획득한 순서(owned) 고정 — 진행/발동/쿨다운으로 자리가 바뀌지 않는다.
-   *  · 보유 3개 이상: 진행 중/발동 중(CLEAR 포함)을 앞 2칸 우선 배치, 같은 상태끼리는 획득 순서 고정, 쿨다운은 뒤로. */
-  function hudRank(it) {
-    if (!it) return 3;
-    if (it.clear) return 0;
-    if (it.state === 'active' || it.state === 'progress') return 0;
-    if (it.state === 'cd') return 2;
-    return 1;                       // idle / spent
-  }
+  /* v1.5.2 ACTIVE CHALLENGE 정렬 규칙 — strict owned order
+   *  · 보유 수(1~17개)와 무관하게 정렬 기준은 오직 effects.owned 획득순.
+   *  · 진행/발동/CLEAR/쿨다운/재충전 상태가 바뀌어도 칩·행의 위치를 재정렬하지 않는다.
+   *    상태는 각 행 내부의 색·게이지·카운트·타이머로만 표현한다.
+   *  · 새 이펙트는 항상 owned 맨 뒤에 추가된다. 상세 노출은 앞 2개, 나머지는 more 로 축약. */
   function getChallengeHudList(run) {
     var st = run.effects;
     if (!st || !st.owned.length) return null;
-    var order = [];
-    for (var i = 0; i < st.owned.length; i++) {
-      order.push({ it: challengeItem(run, st.owned[i]), idx: i });
-    }
-    if (order.length >= 3) {
-      order.sort(function (a, b) { return (hudRank(a.it) - hudRank(b.it)) || (a.idx - b.idx); });
-    }
     var shown = [];
-    for (var k = 0; k < order.length && k < 2; k++) shown.push(order[k].it);
-    return { items: shown, more: Math.max(0, order.length - shown.length), total: order.length };
+    var total = st.owned.length;
+    for (var i = 0; i < total && shown.length < 2; i++) {
+      shown.push(challengeItem(run, st.owned[i]));
+    }
+    return { items: shown, more: Math.max(0, total - shown.length), total: total };
   }
 
   /* 보유 효과 전체 후보 중 1개 선택 — 진행 중·달성에 가까운 조건 우선 (v1.1 호환) */
