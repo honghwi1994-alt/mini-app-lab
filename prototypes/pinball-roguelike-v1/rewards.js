@@ -1,10 +1,12 @@
 /* ============================================================================
- * rewards.js — 효과 보상 3택1 / 시설 강화 2택1 / 확률 분포
+ * rewards.js — 효과 보상 3택1 / 확률 분포
  * ----------------------------------------------------------------------------
  *  일반 보상(게임1 클리어): NORMAL 55 / SPECIAL 30 / RARE 13 / LEGEND 2 (칸마다)
  *  정예 보상(게임2 클리어): RARE 80 / LEGEND 20 (칸마다 · 레어 이상 보장)
  *  · 중복 제시 없음, 이미 보유한 효과 제외.
  *  · 한 등급 풀이 비면 확률 순으로 다음 등급 풀에서 채운다.
+ *  v1.6.0: 선택형 시설 보상(강화 범퍼 / 타깃 부스터 2택1) 제거 —
+ *          시설은 실제 물리 적중으로 자동 성장한다 (collision.js facilityGrowth).
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -15,19 +17,6 @@
     normal: [['NORMAL', 55], ['SPECIAL', 30], ['RARE', 13], ['LEGEND', 2]],
     elite: [['RARE', 80], ['LEGEND', 20]]
   };
-
-  var FACILITIES = [
-    {
-      id: 'bumper', name: '강화 범퍼',
-      short: '강화 범퍼',
-      desc: '모든 큰 원 범퍼(A·B·C) 점수 +30% — 범퍼에 금빛 테두리가 생김'
-    },
-    {
-      id: 'target', name: '타깃 부스터',
-      short: '타깃 부스터',
-      desc: '모든 숫자 타깃(1·2·3) 점수 +30% — 타깃에 시안 테두리가 생김'
-    }
-  ];
 
   /* 시드 고정 가능한 RNG (mulberry32) */
   function makeRng(seed) {
@@ -93,23 +82,11 @@
     return chosen;
   }
 
-  function facilityChoices() {
-    return ['bumper', 'target'];
-  }
-
-  function facilityDef(id) {
-    for (var i = 0; i < FACILITIES.length; i++) if (FACILITIES[i].id === id) return FACILITIES[i];
-    return null;
-  }
-
   root.PinballRewards = {
     GRADE_WEIGHTS: GRADE_WEIGHTS,
-    FACILITIES: FACILITIES,
     makeRng: makeRng,
     pickGrade: pickGrade,
-    rollEffectCards: rollEffectCards,
-    facilityChoices: facilityChoices,
-    facilityDef: facilityDef
+    rollEffectCards: rollEffectCards
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -267,7 +267,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     check('3a. getObjective 단일 상태(동일 참조) · NEXT OBJECTIVE 문구와 TARGET LOCK 대상이 같은 객체에서 나온다',
       o1 === o2 && o1.id === 'R21' && o1.type === 'seq' && fieldTgt === '1' && ntTgt === '1' && nt.source === 'R21' && /다음 타깃: 2번/.test(uiTxt), sec.single);
     // 내부 ID 미노출 (NEXT OBJECTIVE 문구에 R21 같은 ID 없음)
-    check('3a-2. NEXT OBJECTIVE 문구에 내부 ID(R21 등) 미노출 · 한글 이름 중심', !/R21|N0\d|S1\d|L2\d/.test(o1.text + o1.detail + o1.name) && o1.name === '잭팟 릴레이', { text: o1.text, name: o1.name });
+    check('3a-2. NEXT OBJECTIVE 문구에 내부 ID(R21 등) 미노출 · 한글 이름 중심', !/R21|N0\d|S1\d|L2\d/.test(o1.text + o1.detail + o1.name) && o1.name === '별열매 잭팟', { text: o1.text, name: o1.name });
   })();
 
   // 3b. 순서형(R21): 다음 타깃 1개만 strong + 화살표 + 순서 번호 / 진행 시 이동
@@ -304,7 +304,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     run2.time += 0.7; // CLEAR 이후
     const oAfter = E.getObjective(run2);
     sec.multiAfterFire.afterClear = { type: oAfter.type, clear: oAfter.clear };
-    check('3c-2. 완수 순간 CLEAR 0.6s 표시 후 다음 목표로 전환', oPend.clear === true && /CLEAR · 충격파 코일/.test(oPend.text), sec.multiAfterFire);
+    check('3c-2. 완수 순간 CLEAR 0.6s 표시 후 다음 목표로 전환', oPend.clear === true && /CLEAR · 꽃가루 파동/.test(oPend.text), sec.multiAfterFire);
   })();
 
   // 3d. 반복 적중(S17): 같은 타깃 하나 strong + 1/2 배지, 현상금 대상 strong + 2/2 배지
@@ -342,7 +342,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     flipperHit(run, 'L', true, b);
     const o3 = E.getObjective(run);
     sec.flipper.clear = { clear: o3.clear, text: o3.text };
-    check('3e-3. 플리퍼 순서 완료 → CLEAR · 분열 캡슐', o3.clear === true && /CLEAR · 분열 캡슐/.test(o3.text), sec.flipper.clear);
+    check('3e-3. 플리퍼 순서 완료 → CLEAR · 분열 캡슐', o3.clear === true && /CLEAR · 쌍둥이 별씨앗/.test(o3.text), sec.flipper.clear);
   })();
 
   // 3f. 공간 대상 없음(S16 라스트 찬스 / S14): 가짜 타깃 링 없음
@@ -444,7 +444,7 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     hitTarget(run, 0, b);
     const h = E.getChallengeHud(run);
     sec.hud = { id: h.id, name: h.name, seq: h.seq && h.seq.lit, timeTotal: h.timeTotal, timeLeft: h.timeLeft };
-    check('3k. ACTIVE CHALLENGE: R21 12초 창 · 1/3 진행 · 순서 점등 유지', h.id === 'R21' && h.name === '잭팟 릴레이' && h.seq.lit === 1 && h.timeTotal === 12 && h.timeLeft > 11 && h.timeLeft <= 12, sec.hud);
+    check('3k. ACTIVE CHALLENGE: R21 12초 창 · 1/3 진행 · 순서 점등 유지', h.id === 'R21' && h.name === '별열매 잭팟' && h.seq.lit === 1 && h.timeTotal === 12 && h.timeLeft > 11 && h.timeLeft <= 12, sec.hud);
   })();
 
   out.sections.objective = sec;
@@ -559,9 +559,9 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
   };
   check('7a. SHOW_PERF_HUD=true 상수 · P/R/U/M+FPS+dpr 형식 · 250ms 간격 갱신 · M>20 노랑 >33 빨강 · pointer-events none',
     sec.perf.constOn && sec.perf.interval && sec.perf.warnBad && sec.perf.fmt && sec.perf.css && sec.perf.el, sec.perf);
-  check('7b. v1.4 최적화 유지: strokeText 0 · setLineDash 0 · bgCanvas 캐시 · dpr 1.5 상한 · 바 transition 0',
+  check('7b. v1.4 최적화 유지: strokeText 0 · setLineDash 0 · bgCanvas 캐시 · dpr MAX_DPR 상수(1.0) · 바 transition 0',
     (renderSrc.match(/strokeText/g) || []).length === 0 && (renderSrc.match(/setLineDash/g) || []).length === 0 &&
-    /ctx\.drawImage\(bgCanvas, 0, 0\)/.test(renderCode) && /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/.test(renderCode) &&
+    /ctx\.drawImage\(bgCanvas, 0, 0\)/.test(renderCode) && /var MAX_DPR = 1\.0;/.test(renderCode) && /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderCode) &&
     !/transition\s*:\s*transform/.test(html), null);
 
   // 8. 위치 유지: 슬링샷 y404~452 · 타깃3 y462 · 중앙 드레인 갭 32.39 / N03 25.32

@@ -147,9 +147,10 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     const txt = [d.trigger, d.effect, d.tag, d.name].join(' | ');
     if (badRe.test(txt)) sec.forbidden.push({ id: d.id, txt });
   }
-  for (const f of R.FACILITIES) {
-    const txt = [f.name, f.desc, f.short].join(' | ');
-    if (badRe.test(txt)) sec.forbidden.push({ id: f.id, txt });
+  for (const k of (C.FACILITY_KINDS || [])) {
+    const fm = C.FACILITY_META[k];
+    const txt = [fm.name, fm.obj].join(' | ');
+    if (badRe.test(txt)) sec.forbidden.push({ id: k, txt });
   }
   const want = {
     R20: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점',
@@ -165,11 +166,13 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   for (const id in want) if (E.defOf(id).effect !== want[id]) mism.push({ id, got: E.defOf(id).effect, want: want[id] });
   sec.mism = mism;
   check('5a. 17종 효과 + 시설 2종 설명·도전 문구에 개발자 용어(가상·점수 오브젝트·드레인·시설 A/B·스테이지) 0', sec.forbidden.length === 0 && mism.length === 0, sec);
-  const fb = R.facilityDef('bumper'), ft = R.facilityDef('target');
-  sec.fac = { b: fb.name + ' / ' + fb.desc, t: ft.name + ' / ' + ft.desc };
-  check('5b. 시설 명칭에서 "시설 A ·/시설 B ·" 제거 · 강화 범퍼/타깃 부스터 설명 지정 문구 일치',
-    fb.name === '강화 범퍼' && ft.name === '타깃 부스터' &&
-    /모든 큰 원 범퍼\(A·B·C\) 점수 \+30%/.test(fb.desc) && /모든 숫자 타깃\(1·2·3\) 점수 \+30%/.test(ft.desc), sec.fac);
+  // v1.6.0: 선택형 시설 보상 제거 → 시설군 공유 자동 성장 메타로 대체
+  const fm = C.FACILITY_META, fg = C.FACILITY_GROWTH, fl = C.FACILITY_LV_MULT;
+  sec.fac = { names: [fm.bumper.name, fm.target.name, fm.sling.name], growth: fg, mult: fl };
+  check('5b. 시설 성장 메타(v1.6.0): 별꽃 범퍼·달빛 열매·탄성 덩굴 · 범퍼/타깃 10·25회 · 슬링샷 7·15회 · 배율 ×1.0/1.2/1.4 · 선택형 시설 보상 제거',
+    fm.bumper.name === '별꽃 범퍼' && fm.target.name === '달빛 열매' && fm.sling.name === '탄성 덩굴' &&
+    fg.bumper.lv2 === 10 && fg.bumper.lv3 === 25 && fg.target.lv2 === 10 && fg.target.lv3 === 25 && fg.sling.lv2 === 7 && fg.sling.lv3 === 15 &&
+    fl[1] === 1.0 && fl[2] === 1.2 && fl[3] === 1.4 && !R.FACILITIES && !R.facilityChoices && !R.facilityDef, sec.fac);
   // HUD 문구(도전 카드 note/countText + 대표 목표 text)에 금지 용어 0
   const leaks = [];
   for (const d of E.EFFECTS) {
@@ -208,8 +211,8 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   check('14a. 실제 시너지 5종 자동 매칭 — 양방향 reasons 존재 · 짝 이름이 후보별로 바뀜', ok, sec.pairs);
   const r20 = S.recommendFor(ownedRun(['S13']), 'R20')[0];
   sec.r20 = r20;
-  check('14b. 예시 문구 일치: 연쇄 폭발 카드 + 충격파 코일 보유 → 🔗 시너지 · 연쇄 확산 / "충격파 코일과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!"',
-    r20 && r20.name === '연쇄 확산' && r20.reason === '충격파 코일과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!', r20);
+  check('14b. 예시 문구 일치(v1.6.0 새 이름): 꽃가루 폭풍 카드 + 꽃가루 파동 보유 → 🔗 시너지 · 연쇄 확산 / "꽃가루 파동과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!"',
+    r20 && r20.name === '연쇄 확산' && r20.reason === '꽃가루 파동과 짝 — 추가 득점이 옆 범퍼 2 + 타깃 2까지 확대!', r20);
   check('14c. 무관한 보유 효과 → 추천 0 · 이미 보유한 후보 → 추천 0',
     S.recommendFor(ownedRun(['N06']), 'R20').length === 0 && S.recommendFor(ownedRun(['S13', 'R20']), 'R20').length === 0, null);
   sec.ui = {
@@ -462,14 +465,14 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     pointerGuard: /if \(run\.phase !== 'playing' \|\| manualPause\) return;/.test(mainSrc),
     sound: /localStorage\.getItem\('pinball_sound'\)/.test(mainSrc) && /localStorage\.setItem\('pinball_sound'/.test(mainSrc) && /function setEnabled\(v\)/.test(mainSrc) && /if \(!enabled\) return false;/.test(mainSrc),
     soundUi: /U\.setSoundState = function/.test(uiSrc) && /'소리 ON' : '소리 OFF'/.test(uiSrc),
-    pauseContent: /U\.showPause = function/.test(uiSrc) && /data-kind="effect" data-id="' \+ d\.id/.test(uiSrc) && /data-kind="facility" data-id="' \+ f\.id/.test(uiSrc) && /PinballMiniCards\.start\(body\)/.test(uiSrc),
+    pauseContent: /U\.showPause = function/.test(uiSrc) && /data-kind="effect" data-id="' \+ d\.id/.test(uiSrc) && /FC\.FACILITY_META/.test(uiSrc) && /시설 성장/.test(uiSrc) && /PinballMiniCards\.start\(body\)/.test(uiSrc),
     pauseStop: /U\.hidePause = function[\s\S]{0,220}PinballMiniCards\.stopAll\(\)/.test(uiSrc)
   };
   check('10a. 우상단 ⏸ 버튼(플레이 중 표시) · PC P/Esc 토글 · 누르면 즉시 일시정지+입력 해제 → 오버레이',
     sec.pause.btn && sec.pause.overlay && sec.pause.keys && sec.pause.pauseFn && sec.pause.pointerGuard, sec.pause);
   check('10b. 계속하기: 일시정지 해제 + dt 스파이크 가드(last/acc=0) + 미니 루프 정지 · 프레임 스텝 중단 가드',
     sec.pause.resumeGuard && sec.pause.loopGuard && sec.pause.pauseStop, sec.pause);
-  check('10c. 오버레이: 보유 효과 미니 캔버스 1.5초 루프 + 시설 강화 비교 + 소리 ON/OFF(localStorage 저장 · AudioFx 차단)',
+  check('10c. 오버레이: 보유 효과 미니 캔버스 2.1초 루프 + v1.6.0 시설 성장 레벨 요약 + 소리 ON/OFF(localStorage 저장 · AudioFx 차단)',
     sec.pause.sound && sec.pause.soundUi && sec.pause.pauseContent, sec.pause);
   out.sections.layout = sec;
 })();
@@ -478,19 +481,20 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
 (function () {
   const sec = {};
   const ids = E.EFFECTS.map(d => d.id);
-  const cases = (miniSrc.match(/case '[A-Z]\d+':/g) || []).length;
+  const cases = (miniSrc.match(/^    [A-Z]\d+: function \(ctx, p\) \{/gm) || []).length;
   sec.struct = {
     maxDpr: /var MAX_DPR = 1\.5;/.test(miniSrc) && /Math\.min\(\(root\.devicePixelRatio \|\| 1\), MAX_DPR\)/.test(miniSrc),
-    loopMs: /var LOOP_MS = 1500;/.test(miniSrc),
+    loopMs: /var LOOP_MS = 2100;/.test(miniSrc),
     size: /var W = 92, H = 72;/.test(miniSrc) && /\.miniCv \{[^}]*width: 92px; height: 72px/.test(htmlSrc),
-    cases, allIds: ids.every(id => new RegExp("case '" + id + "':").test(miniSrc)),
-    facility: /function drawFacility\(ctx, id, p\)/.test(miniSrc) && /if \(id === 'bumper'\)/.test(miniSrc) && /target/.test(miniSrc),
+    cases, allIds: ids.every(id => new RegExp('\\n    ' + id + ': function \\(ctx, p\\) \\{').test(miniSrc)),
+    noAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc) && !/1박자|2박자/.test(miniSrc),
     noExternal: !/new Image|https?:\/\//.test(miniSrc),
     stopAll: /function stopAll\(\)[\s\S]{0,260}cancelAnimationFrame/.test(miniSrc)
   };
-  check('6a. minicards.js: 17종 case 전부 구현 · 92×72 · 1.5초 루프 · dpr 1.5 상한 · 외부 이미지/영상 0',
-    sec.struct.allIds && sec.struct.cases >= 17 && sec.struct.loopMs && sec.struct.maxDpr && sec.struct.size && sec.struct.noExternal, sec.struct);
-  check('7a. 시설 강화 2종: bumper(분홍 → 금빛 테두리 +30%) · target(보라 → 시안 부스터 +30%) 비교 캔버스', sec.struct.facility, sec.struct);
+  check('6a. minicards.js: 17종 고유 장면 함수 전부 구현 · 92×72 · 2.1초 루프(LOOP_MS 2100) · dpr 1.5 상한 · 공용 점등 도식/박자 문구 0 · 외부 이미지/영상 0',
+    sec.struct.allIds && sec.struct.cases === 17 && sec.struct.loopMs && sec.struct.maxDpr && sec.struct.size && sec.struct.noAbstraction && sec.struct.noExternal, sec.struct);
+  check('7a. v1.6.0 시설 성장: 선택형 시설 비교 캔버스 제거 · 필드 시설 자체 레벨 문양(drawLvPips) + BLOOM UP! 연출',
+    /function drawLvPips/.test(renderSrc) && /BLOOM UP!/.test(renderSrc) && /bloomUp/.test(renderSrc) && !/drawFacility/.test(miniSrc) && !/run\.facilities/.test(renderSrc), null);
 
   // 실제 로딩: 17종 + 시설 2종이 예외 없이 그려지는지 (모의 2D ctx)
   const calls = { n: 0 };
@@ -498,6 +502,8 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     setTransform() {}, clearRect() {}, fillRect() { calls.n++; }, strokeRect() {}, beginPath() {}, closePath() {},
     moveTo() {}, lineTo() {}, quadraticCurveTo() {}, arc() { calls.n++; }, fill() { calls.n++; }, stroke() { calls.n++; },
     fillText() { calls.n++; }, createRadialGradient() { return { addColorStop() {} }; },
+    save() {}, restore() {}, translate() {}, scale() {}, measureText(t) { return { width: String(t).length * 6 }; },
+    createLinearGradient() { return { addColorStop() {} }; },
     set fillStyle(v) {}, get fillStyle() { return ''; }, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) {},
     set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
   });
@@ -511,10 +517,9 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     let threw = null;
     try {
       for (const id of ids) for (const ph of [0, 0.13, 0.37, 0.61, 0.88]) M.drawEffect(mockCtx(), id, ph);
-      M.drawFacility(mockCtx(), 'bumper', 0.2); M.drawFacility(mockCtx(), 'target', 0.7);
     } catch (e) { threw = String(e); }
     sec.draw = { threw, drawCalls: calls.n, api: !!(M && M.start && M.stopAll) };
-    check('6b. 17종 × 5시점 + 시설 2종 프레임이 예외 없이 그려짐 (Canvas 2D 호출 발생)', threw === null && calls.n > 500, sec.draw);
+    check('6b. 17종 × 5시점 프레임이 예외 없이 그려짐 (Canvas 2D 호출 발생 · v1.6.0 고유 장면)', threw === null && calls.n > 500, sec.draw);
 
     // start/stopAll rAF 수명주기
     const canvas = { isConnected: true, width: 0, height: 0, getContext: () => mockCtx(), getAttribute: (k) => k === 'data-kind' ? 'effect' : 'R20' };
@@ -538,12 +543,12 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   sec.wiring = {
     script: /<script src="minicards\.js"><\/script>\s*<script src="ui\.js"><\/script>/.test(htmlSrc),
     rewardStart: /U\.resetRewardFocus\('effect'\);[\s\S]{0,120}PinballMiniCards\.start\(\$\('rewardEffectBody'\)\)/.test(uiSrc) &&
-      /U\.resetRewardFocus\('facility'\);[\s\S]{0,120}PinballMiniCards\.start\(\$\('rewardFacilityBody'\)\)/.test(uiSrc),
+      !/rewardFacilityBody/.test(uiSrc) && !/screenRewardFacility/.test(htmlSrc),
     phaseStop: /if \(key !== U\.lastPhaseKey\) \{[\s\S]{0,260}PinballMiniCards\.stopAll\(\)/.test(uiSrc),
-    canvasInCards: /<canvas class="miniCv" width="92" height="72" data-kind="effect"/.test(uiSrc) && /<canvas class="miniCv" width="92" height="72" data-kind="facility"/.test(uiSrc),
+    canvasInCards: /<canvas class="miniCv" width="92" height="72" data-kind="effect"/.test(uiSrc) && !/data-kind="facility"/.test(uiSrc),
     vertical3: /rewardChoices/.test(uiSrc) && /\.card \{[^}]*display: block; width: 100%/.test(htmlSrc)
   };
-  check('6d. 배선: 보상 효과/시설 카드에 미니 캔버스 · 열릴 때 start · 화면 전환 시 stopAll · 세로 3장 유지',
+  check('6d. 배선: 보상 효과 카드에 미니 캔버스 · 열릴 때 start · 화면 전환 시 stopAll · 세로 3장 유지 · 시설 보상 화면 제거(v1.6.0)',
     sec.wiring.script && sec.wiring.rewardStart && sec.wiring.phaseStop && sec.wiring.canvasInCards && sec.wiring.vertical3, sec.wiring);
   out.sections.miniCards = sec;
 })();

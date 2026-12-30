@@ -1,5 +1,6 @@
 /* ============================================================================
- * ui.js — DOM HUD · 오버레이 화면(시작/결과/보상/시설/요약) · 배너 · 카드 선택
+ * ui.js — DOM HUD · 오버레이 화면(시작/결과/보상/일시정지/요약) · 배너 · 카드 선택
+ * v1.6.0 STARFALL GARDEN: 시설 보상 화면 제거 · 일시정지에 시설 성장 레벨 요약 추가 · 스테이지 서사명
  * ----------------------------------------------------------------------------
  *  v1.3: 목표 % 바 0% 고정 버그 수정 · 진행 바 transform:scaleX/scaleY 전환 ·
  *        DOM 쓰기 직전 값 비교(setTxt/setScaleX/setClass) · 효과 칩 간결화+발동 펄스 ·
@@ -173,7 +174,7 @@
   };
 
   function showScreen(id) {
-    var ids = ['screenStart', 'screenResult', 'screenRewardEffect', 'screenRewardFacility', 'screenSummary'];
+    var ids = ['screenStart', 'screenResult', 'screenRewardEffect', 'screenSummary'];
     for (var i = 0; i < ids.length; i++) {
       var el = $(ids[i]);
       if (ids[i] === id) el.classList.remove('hidden');
@@ -201,11 +202,6 @@
       var el = ev.target;
       while (el && el !== this && !el.getAttribute('data-id')) el = el.parentNode;
       if (el && el !== this) handlers.onChooseEffect(el.getAttribute('data-id'));
-    });
-    $('rewardFacilityBody').addEventListener('click', function (ev) {
-      var el = ev.target;
-      while (el && el !== this && !el.getAttribute('data-id')) el = el.parentNode;
-      if (el && el !== this) handlers.onChooseFacility(el.getAttribute('data-id'));
     });
   };
 
@@ -323,24 +319,6 @@
     if (root.PinballMiniCards) root.PinballMiniCards.start($('rewardEffectBody'));
   }
 
-  function renderRewardFacility(run) {
-    var html = '';
-    var ids = R.facilityChoices();
-    for (var i = 0; i < ids.length; i++) {
-      var f = R.facilityDef(ids[i]);
-      html += '<button class="card" data-id="' + f.id + '" data-grade="RARE">' +
-        '<div class="cardTop"><span class="gradeBadge">시설 강화</span></div>' +
-        '<div class="cardBody"><div class="cardText">' +
-        '<div class="cardName">' + esc(f.name) + '</div>' +
-        '<div class="cardRow fxRow"><span class="lbl fx">이펙트</span><span>' + esc(f.desc) + '</span></div>' +
-        '</div><canvas class="miniCv" width="92" height="72" data-kind="facility" data-id="' + f.id + '"></canvas></div>' +
-        '</button>';
-    }
-    $('rewardFacilityBody').innerHTML = html;
-    U.resetRewardFocus('facility');
-    if (root.PinballMiniCards) root.PinballMiniCards.start($('rewardFacilityBody'));
-  }
-
   function renderSummary(run) {
     var v = run.victory === true;
     var t = $('summaryTitle');
@@ -388,13 +366,6 @@
     else html += '<div class="row"><span>합계</span><b>' + total + '회</b></div>' + rows;
     html += '</div>';
 
-    if (run.pickedFacilities.length) {
-      html += '<div class="ovSection">시설 강화</div><div class="listBox">' + run.pickedFacilities.map(function (id) {
-        var f = R.facilityDef(id);
-        return '<div class="row"><span>' + esc(f ? f.name : id) + '</span></div>';
-      }).join('') + '</div>';
-    }
-
     $('summaryBody').innerHTML = html;
     U.drawScorePies($('summaryBody'));
   }
@@ -406,7 +377,7 @@
       U.lastGameIndex = run.gameIndex;
       $('gameNo').textContent = info.label;
       $('gameNo').className = info.kind === 'elite' ? 'elite' : (info.kind === 'boss' ? 'boss' : '');
-      $('gameName').textContent = info.name;
+      $('gameName').textContent = info.name + (info.sub ? ' · ' + info.sub : '');
     }
 
     if (run.score !== U.lastScore) {
@@ -541,7 +512,7 @@
 
   /* ---- v1.3 보상 카드 키보드 포커스 (←/→ 이동 · Space/Enter 확정 · 숫자키 즉시 선택) ---- */
   function rewardCards() {
-    var id = U.rewardScreen === 'facility' ? 'rewardFacilityBody' : (U.rewardScreen === 'effect' ? 'rewardEffectBody' : null);
+    var id = U.rewardScreen === 'effect' ? 'rewardEffectBody' : null;
     if (!id) return [];
     return Array.prototype.slice.call($(id).querySelectorAll('.card'));
   }
@@ -720,7 +691,7 @@
     $('pausedNote').classList.toggle('show', !!p);
   };
 
-  /* ---- v1.5.1 일시정지 오버레이: 보유 효과(미니 캔버스 1.5초 루프) + 시설 강화 + 소리 ON/OFF ---- */
+  /* ---- v1.5.1 일시정지 오버레이: 보유 효과(미니 캔버스 2.1초 루프) + v1.6.0 시설 성장 레벨 요약 + 소리 ON/OFF ---- */
   U.setSoundState = function (on) {
     var b = $('btnSound');
     if (!b) return;
@@ -743,17 +714,19 @@
           '<div class="pDesc">' + esc(d.effect) + '</div></div></div>';
       }
     }
-    var facs = run.pickedFacilities || [];
-    html += '<div class="ovSection">시설 강화 (' + facs.length + ')</div>';
-    if (!facs.length) html += '<div class="pauseNone">아직 강화한 시설이 없다.</div>';
-    else {
-      for (var j = 0; j < facs.length; j++) {
-        var f = R.facilityDef(facs[j]);
-        if (!f) continue;
-        html += '<div class="pauseItem"><canvas class="miniCv" width="92" height="72" data-kind="facility" data-id="' + f.id + '"></canvas>' +
-          '<div class="pText"><div class="pName">' + esc(f.name) + '</div>' +
-          '<div class="pDesc">' + esc(f.desc) + '</div></div></div>';
+    // v1.6.0 시설 성장 요약 (선택 보상 없음 — 실제 적중 누적 레벨·다음 배율 안내)
+    var FC = root.PinballCollision;
+    if (FC && FC.FACILITY_META && run.facilityGrowth) {
+      html += '<div class="ovSection">시설 성장</div><div class="listBox">';
+      var fkinds = FC.FACILITY_KINDS || ['bumper', 'target', 'sling'];
+      for (var j = 0; j < fkinds.length; j++) {
+        var fk = fkinds[j], fm = FC.FACILITY_META[fk], fg = run.facilityGrowth[fk] || { hits: 0, lv: 1 };
+        var next = FC.nextThreshold ? FC.nextThreshold(fk, fg.lv) : 0;
+        var multNow = FC.FACILITY_LV_MULT[fg.lv] || 1;
+        var prog = fg.lv >= 3 ? '최고 Lv.3' : (fg.hits + '/' + next + '회 → Lv.' + (fg.lv + 1));
+        html += '<div class="row"><span>' + esc(fm.name) + ' <span style="color:#64748b">' + esc(fm.obj) + '</span></span><b>Lv.' + fg.lv + ' ×' + multNow.toFixed(1) + ' · ' + esc(prog) + '</b></div>';
       }
+      html += '</div>';
     }
     body.innerHTML = html;
     var on = true;
@@ -784,7 +757,6 @@
       else if (phase === 'playing') { U.rewardScreen = null; showScreen(''); U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastBoss = -1; U.lastGoal = -1; }
       else if (phase === 'result') { U.rewardScreen = null; renderResult(run); showScreen('screenResult'); }
       else if (phase === 'rewardEffect') { renderRewardEffect(run); showScreen('screenRewardEffect'); }
-      else if (phase === 'rewardFacility') { renderRewardFacility(run); showScreen('screenRewardFacility'); }
       else if (phase === 'summary') { U.rewardScreen = null; renderSummary(run); showScreen('screenSummary'); }
     }
     updateHud(run);

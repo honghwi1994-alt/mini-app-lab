@@ -1,11 +1,12 @@
 /* ============================================================================
  * effects.js — 효과 17종 (도전 조건 ≠ 효과, 조건 달성 시 자동 발동)
  * ----------------------------------------------------------------------------
- *  NORMAL  N01 범퍼 리듬 / N02 타깃 워밍업 / N03 와이드 플리퍼 / N04 더블 디펜스
- *          N05 콤보 체인지 / N06 슬로우 필드 / N08 타깃 수집가
- *  SPECIAL S11 분열 캡슐 / S13 충격파 코일 / S14 세이프티 범퍼 / S16 라스트 찬스 / S17 현상금 타깃
- *  RARE    R19 트리플 멀티볼 / R20 연쇄 폭발 / R21 잭팟 릴레이
- *  LEGEND  L26 카오스 리액터 / L27 프리즘 멀티볼
+ *  v1.6.0 STARFALL GARDEN — 별빛 정원: 효과 이름 17종을 정원 테마 이름으로 교체 (ID N01~L27 내부 유지)
+ *  NORMAL  N01 별꽃 리듬 / N02 달빛 예열 / N03 꽃잎 날개 / N04 뿌리의 가호
+ *          N05 꽃잎 콤보 / N06 달빛 정적 / N08 별씨앗 수집
+ *  SPECIAL S11 쌍둥이 별씨앗 / S13 꽃가루 파동 / S14 수호 꽃받침 / S16 마지막 꽃잎 / S17 황금 열매 표식
+ *  RARE    R19 삼중 별씨앗 / R20 꽃가루 폭풍 / R21 별열매 잭팟
+ *  LEGEND  L26 별빛 순환 / L27 프리즘 개화
  *
  *  · 도전 카운터는 실제 물리 충돌(onRealHit)로만 올라간다.
  *  · 재발동 대기시간: 노멀 6 / 스페셜 8 / 레어 10 / 레전드 12초 (등급 기준).
@@ -27,103 +28,103 @@
    *       - true  = 도전 달성형 (트리거 → 이펙트 2박자 노출) */
   var EFFECTS = [
     {
-      id: 'N01', name: '범퍼 리듬', grade: 'NORMAL', tag: '범퍼 · 점수',
+      id: 'N01', name: '별꽃 리듬', grade: 'NORMAL', tag: '범퍼 · 점수',
       showTrigger: true,
       trigger: '5초 안에 범퍼 3번 치기',
       effect: '다음 범퍼 3번 치는 동안 점수 +40%'
     },
     {
-      id: 'N02', name: '타깃 워밍업', grade: 'NORMAL', tag: '타깃 · 점수',
+      id: 'N02', name: '달빛 예열', grade: 'NORMAL', tag: '타깃 · 점수',
       showTrigger: true,
       trigger: '7초 안에 다른 타깃 2개 맞히기',
       effect: '다음 타깃 맞히면 +300'
     },
     {
-      id: 'N03', name: '와이드 플리퍼', grade: 'NORMAL', tag: '플리퍼 · 조작',
+      id: 'N03', name: '꽃잎 날개', grade: 'NORMAL', tag: '플리퍼 · 조작',
       showTrigger: true,
       trigger: '5초 안에 왼쪽·오른쪽 플리퍼 한 번씩 누르기',
       effect: '6초 동안 플리퍼가 길어짐'
     },
     {
-      id: 'N04', name: '더블 디펜스', grade: 'NORMAL', tag: '플리퍼 · 생존',
+      id: 'N04', name: '뿌리의 가호', grade: 'NORMAL', tag: '플리퍼 · 생존',
       showTrigger: true,
       trigger: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 둘 다 받기',
       effect: '공 빠져도 1번 살려 줌'
     },
     {
-      id: 'N05', name: '콤보 체인지', grade: 'NORMAL', tag: '콤보 · 점수',
+      id: 'N05', name: '꽃잎 콤보', grade: 'NORMAL', tag: '콤보 · 점수',
       showTrigger: true,
       trigger: '5초 안에 범퍼·타깃·막대 4번 맞히기',
       effect: '바로 +500'
     },
     {
-      id: 'N06', name: '슬로우 필드', grade: 'NORMAL', tag: '조작 · 감속',
+      id: 'N06', name: '달빛 정적', grade: 'NORMAL', tag: '조작 · 감속',
       showTrigger: true,
       trigger: '5초 안에 서로 다른 장치 3개 맞히기',
       effect: '4초간 공이 조금 천천히 움직임'
     },
     {
-      id: 'N08', name: '타깃 수집가', grade: 'NORMAL', tag: '타깃 · 재화',
+      id: 'N08', name: '별씨앗 수집', grade: 'NORMAL', tag: '타깃 · 재화',
       showTrigger: true,
       trigger: '한 게임 안에 타깃 1·2·3 모두 맞히기',
       effect: '게임이 끝나면 보너스 재화 +1'
     },
     {
-      id: 'S11', name: '분열 캡슐', grade: 'SPECIAL', tag: '멀티볼 · 플리퍼',
+      id: 'S11', name: '쌍둥이 별씨앗', grade: 'SPECIAL', tag: '멀티볼 · 플리퍼',
       showTrigger: true,
       trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼 누르기',
       effect: '6초간 공 2개로 늘어남'
     },
     {
-      id: 'S13', name: '충격파 코일', grade: 'SPECIAL', tag: '범퍼 · 연쇄',
+      id: 'S13', name: '꽃가루 파동', grade: 'SPECIAL', tag: '범퍼 · 연쇄',
       showTrigger: true,
       trigger: '6초 안에 범퍼 A·B·C 모두 맞히기',
       effect: '다음에 범퍼 치면 옆 범퍼 2개도 추가 득점'
     },
     {
-      id: 'S14', name: '세이프티 범퍼', grade: 'SPECIAL', tag: '생존 · 범퍼',
+      id: 'S14', name: '수호 꽃받침', grade: 'SPECIAL', tag: '생존 · 범퍼',
       showTrigger: true,
       trigger: '한 판에서 범퍼·타깃·막대 5번 맞히기',
       effect: '아래 구멍 앞에 안전 범퍼 30초 생성 (끝나면 5회 다시 치면 재생성)'
     },
     {
-      id: 'S16', name: '라스트 찬스', grade: 'SPECIAL', tag: '생존 · 구제',
+      id: 'S16', name: '마지막 꽃잎', grade: 'SPECIAL', tag: '생존 · 구제',
       showTrigger: false,
       trigger: '판을 시작하면 자동으로 켜짐',
       effect: '이번 판 첫 번째 공 빠짐 1번 자동 구출'
     },
     {
-      id: 'S17', name: '현상금 타깃', grade: 'SPECIAL', tag: '타깃 · 점수',
+      id: 'S17', name: '황금 열매 표식', grade: 'SPECIAL', tag: '타깃 · 점수',
       showTrigger: true,
       trigger: '7초 안에 같은 타깃 2번 맞히기',
       effect: '그 타깃에 현상금 — 다음에 맞히면 +1,200'
     },
     {
-      id: 'R19', name: '트리플 멀티볼', grade: 'RARE', tag: '멀티볼 · 플리퍼 · 점수',
+      id: 'R19', name: '삼중 별씨앗', grade: 'RARE', tag: '멀티볼 · 플리퍼 · 점수',
       showTrigger: true,
       trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼, 이어서 7초 안에 타깃 맞히기',
       effect: '8초간 공 3개 + 모든 점수 +30%'
     },
     {
-      id: 'R20', name: '연쇄 폭발', grade: 'RARE', tag: '범퍼 · 연쇄',
+      id: 'R20', name: '꽃가루 폭풍', grade: 'RARE', tag: '범퍼 · 연쇄',
       showTrigger: true,
       trigger: '4초 안에 범퍼 A·B·C 모두 맞히기',
       effect: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점'
     },
     {
-      id: 'R21', name: '잭팟 릴레이', grade: 'RARE', tag: '타깃 · 점수',
+      id: 'R21', name: '별열매 잭팟', grade: 'RARE', tag: '타깃 · 점수',
       showTrigger: true,
       trigger: '12초 안에 타깃 1 → 2 → 3 순서로 맞히기',
       effect: '바로 +2,500, 6초간 타깃 점수 3배'
     },
     {
-      id: 'L26', name: '카오스 리액터', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수',
+      id: 'L26', name: '별빛 순환', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수',
       showTrigger: true,
       trigger: '8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기',
       effect: '8초간 칠 때마다 가까운 장치 1개 추가 발동 + 점수 1.5배'
     },
     {
-      id: 'L27', name: '프리즘 멀티볼', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄',
+      id: 'L27', name: '프리즘 개화', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄',
       showTrigger: true,
       trigger: '8초 안에 왼쪽 → 오른쪽 → 왼쪽 → 오른쪽 플리퍼, 이어서 8초 안에 타깃 맞히기',
       effect: '8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)'
@@ -347,7 +348,7 @@
         run.flashes.push({ kind: 'n04Ready', t: t });
         break;
       case 'N05':
-        C.award(run, C.TUNE.n05Bonus, 200, 250, '콤보 체인지 +' + C.TUNE.n05Bonus, '#fde047', false);
+        C.award(run, C.TUNE.n05Bonus, 200, 250, def.name + ' +' + C.TUNE.n05Bonus, '#fde047', false);
         break;
       case 'N06':
         buf.slowUntil = Math.max(buf.slowUntil > t ? buf.slowUntil : 0, t + N06_DURATION);
@@ -424,7 +425,7 @@
     run.gameStats.effectActivations[source] = (run.gameStats.effectActivations[source] || 0) + 1;
     run.gameStats.effectFires.push({ id: source, t: t, save: true });
     var def = DEF_BY_ID[source];
-    var text = source === 'S16' ? '라스트 찬스 구제!' : '더블 디펜스 구제!';
+    var text = def.name + ' 구제!';
     var C = root.PinballCollision;
     if (C && C.pushBanner) C.pushBanner(run, { kind: 'save', id: source, kicker: 'SAVED', text: text, t: t }, 0.2);
     run.popups.push({
@@ -591,7 +592,7 @@
         st.game.distinctTargets[tid] = true;
         if (countKeys(st.game.distinctTargets) >= 3) {
           st.game.n08Earned = true;
-          var nb = { kind: 'effect', id: 'N08', name: '타깃 수집가', kicker: 'EFFECT ACTIVATED', text: '타깃 수집가 — 게임 종료 시 재화 +1', t: t };
+          var nb = { kind: 'effect', id: 'N08', name: '별씨앗 수집', kicker: 'EFFECT ACTIVATED', text: DEF_BY_ID.N08.name + ' — 게임 종료 시 재화 +1', t: t };
           if (C.pushBanner) C.pushBanner(run, nb, 0.3); else run.banners.push(nb);
           run.flashes.push({ kind: 'effect', id: 'N08', t: t });
         }
@@ -620,7 +621,7 @@
       run.currency += 1;
       run.effectTotals.N08 = (run.effectTotals.N08 || 0) + 1;
       run.gameStats.effectActivations.N08 = (run.gameStats.effectActivations.N08 || 0) + 1;
-      var gb = { kind: 'effect', id: 'N08', name: '타깃 수집가', kicker: 'BONUS', text: '타깃 수집가 보너스 재화 +1', t: run.time };
+      var gb = { kind: 'effect', id: 'N08', name: '별씨앗 수집', kicker: 'BONUS', text: DEF_BY_ID.N08.name + ' 보너스 재화 +1', t: run.time };
       if (root.PinballCollision && root.PinballCollision.pushBanner) root.PinballCollision.pushBanner(run, gb, 0.1);
       else run.banners.push(gb);
     }
@@ -1252,7 +1253,7 @@
       }
       case 'N03': {
         if (t < buf.wideFlipUntil) {
-          setFlip(o, ['L', 'R'], ['done', 'done'], '와이드 플리퍼 확장 중');
+          setFlip(o, ['L', 'R'], ['done', 'done'], '꽃잎 날개 확장 중');
           o.detail = Math.max(0, buf.wideFlipUntil - t).toFixed(1) + 's';
         } else if (tr.side) {
           var other3 = tr.side === 'L' ? 'R' : 'L';
@@ -1282,7 +1283,7 @@
       }
       case 'N05': o.type = 'none'; o.text = '범퍼·타깃·막대 4번 맞히기'; o.detail = it.count + '/4'; break;
       case 'N06': {
-        if (t < buf.slowUntil) { o.type = 'none'; o.text = '슬로우 필드 −15%'; o.detail = Math.max(0, buf.slowUntil - t).toFixed(1) + 's'; }
+        if (t < buf.slowUntil) { o.type = 'none'; o.text = '달빛 정적 −15%'; o.detail = Math.max(0, buf.slowUntil - t).toFixed(1) + 's'; }
         else {
           o.type = 'multi';
           var d6 = distinctInWindow(tr.list, t, N06_WINDOW);
@@ -1293,14 +1294,14 @@
         break;
       }
       case 'N08': {
-        if (st.game.n08Earned) { o.type = 'none'; o.text = '타깃 수집가 달성 — 재화 +1'; o.detail = '3/3'; }
+        if (st.game.n08Earned) { o.type = 'none'; o.text = '별씨앗 수집 달성 — 재화 +1'; o.detail = '3/3'; }
         else { o.type = 'multi'; o.text = '서로 다른 타깃 3개 명중'; o.detail = countKeys(st.game.distinctTargets) + '/3'; remainingTargets(0); }
         break;
       }
       case 'S11': {
         var mb = buf.multiBall || {};
         if (t < (mb.until || 0) && (mb.target || 0) >= 2) {
-          setFlip(o, ['L', 'R', 'L'], ['done', 'done', 'done'], '분열 캡슐 멀티볼');
+          setFlip(o, ['L', 'R', 'L'], ['done', 'done', 'done'], '쌍둥이 별씨앗 멀티볼');
           o.detail = Math.max(0, mb.until - t).toFixed(1) + 's';
         } else {
           var s11 = tr.seq || 0, pat11 = ['L', 'R', 'L'];
@@ -1325,7 +1326,7 @@
       case 'S17': {
         if (buf.bountyTargetId) {
           var bi = targetIdxById(buf.bountyTargetId);
-          o.type = 'repeat'; o.text = '현상금 타깃 명중'; o.detail = '+1,200';
+          o.type = 'repeat'; o.text = '황금 열매 표식 명중'; o.detail = '+1,200';
           if (bi >= 0) o.targets.targets[bi] = { mode: 'strong', badge: '2/2' };
         } else if (tr.lastId && t - (tr.lastT || 0) <= 7) {
           var li = targetIdxById(tr.lastId);
@@ -1335,7 +1336,7 @@
         break;
       }
       case 'R19': {
-        if (t < buf.globalMultUntil) { o.type = 'none'; o.text = '트리플 멀티볼 +30%'; o.detail = Math.max(0, buf.globalMultUntil - t).toFixed(1) + 's'; }
+        if (t < buf.globalMultUntil) { o.type = 'none'; o.text = '삼중 별씨앗 +30%'; o.detail = Math.max(0, buf.globalMultUntil - t).toFixed(1) + 's'; }
         else if (tr.awaitUntil > t) { o.type = 'multi'; o.text = '타깃 명중 → 멀티볼'; o.detail = '대기'; allTargets(); }
         else {
           var s19 = tr.seq || 0, pat19 = ['L', 'R', 'L'];
@@ -1351,7 +1352,7 @@
         break;
       }
       case 'R21': {
-        if (t < buf.targetMultUntil) { o.type = 'none'; o.text = '잭팟 타깃 ×3 점수'; o.detail = Math.max(0, buf.targetMultUntil - t).toFixed(1) + 's'; }
+        if (t < buf.targetMultUntil) { o.type = 'none'; o.text = '별열매 잭팟 ×3 점수'; o.detail = Math.max(0, buf.targetMultUntil - t).toFixed(1) + 's'; }
         else {
           var nx = tr.next > 1 ? tr.next : 1;
           var ti21 = targetIdxByNum(nx);
@@ -1361,7 +1362,7 @@
         break;
       }
       case 'L26': {
-        if (t < buf.chaosUntil) { o.type = 'none'; o.text = '카오스 리액터 ×1.5'; o.detail = Math.max(0, buf.chaosUntil - t).toFixed(1) + 's'; }
+        if (t < buf.chaosUntil) { o.type = 'none'; o.text = '별빛 순환 ×1.5'; o.detail = Math.max(0, buf.chaosUntil - t).toFixed(1) + 's'; }
         else {
           o.type = 'multi';
           var arr = inWindow(tr.list, t, 8), bset = {}, tset = {}, nb = 0, nt = 0;
@@ -1376,7 +1377,7 @@
         break;
       }
       case 'L27': {
-        if (t < buf.prismUntil) { o.type = 'none'; o.text = '프리즘 멀티볼'; o.detail = Math.max(0, buf.prismUntil - t).toFixed(1) + 's'; }
+        if (t < buf.prismUntil) { o.type = 'none'; o.text = '프리즘 개화'; o.detail = Math.max(0, buf.prismUntil - t).toFixed(1) + 's'; }
         else if (tr.awaitUntil > t) { o.type = 'multi'; o.text = '타깃 명중 → 프리즘'; o.detail = '대기'; allTargets(); }
         else {
           var s27 = tr.seq || 0, pat27 = ['L', 'R', 'L', 'R'];

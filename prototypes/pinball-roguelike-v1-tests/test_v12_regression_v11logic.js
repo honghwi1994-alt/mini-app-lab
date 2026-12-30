@@ -583,7 +583,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     hitBumper(run, 2, b);    // 3회 → N01 발동
     const banners = run.banners.filter(x => x.kind === 'effect');
     sec.effectBanner = banners.map(x => ({ id: x.id, kicker: x.kicker, text: x.text }));
-    check('fx.activation banner: EFFECT ACTIVATED + name', banners.length === 1 && banners[0].id === 'N01' && banners[0].kicker === 'EFFECT ACTIVATED' && banners[0].text === '범퍼 리듬', sec.effectBanner);
+    check('fx.activation banner: EFFECT ACTIVATED + name', banners.length === 1 && banners[0].id === 'N01' && banners[0].kicker === 'EFFECT ACTIVATED' && banners[0].text === '별꽃 리듬', sec.effectBanner);
     void before;
   })();
   // E2. 점수 보너스(✦)만으로는 발동 배너가 반복되지 않는다

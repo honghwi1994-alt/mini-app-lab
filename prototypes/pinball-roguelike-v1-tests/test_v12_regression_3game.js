@@ -496,19 +496,20 @@ function flipperHit(run, side) {
   check('advance → rewardEffect', run.phase === 'rewardEffect');
   const pick1 = run.rewardChoices[0];
   G.chooseEffect(run, pick1);
-  flow.afterEffectPick = { picked: pick1, phase: run.phase };
-  check('효과 선택 → rewardFacility (시설 2택1)', run.phase === 'rewardFacility' && R.facilityChoices().length === 2);
-  G.chooseFacility(run, 'bumper');
-  flow.g2 = { phase: run.phase, stageKind: run.stageKind, gameIndex: run.gameIndex, balls: run.ballsLeft, armor: run.armor.slice() };
-  check('시설 선택 → GAME 2 정예전 시작', run.phase === 'playing' && run.gameIndex === 2 && run.stageKind === 'elite' && run.ballsLeft === 3);
-  check('강화 범퍼 시설 적용', run.facilities.bumper === true);
+  flow.afterEffectPick = { picked: pick1, phase: run.phase, gameIndex: run.gameIndex, stageKind: run.stageKind };
+  // v1.6.0: 시설 보상 단계(rewardFacility) 제거 — GAME 1 클리어 → 이펙트 3택1 → 곧바로 GAME 2 직행
+  check('효과 선택 → 곧바로 GAME 2 시작 (rewardFacility 제거 · G.chooseFacility 없음)', run.phase === 'playing' && run.gameIndex === 2 && run.stageKind === 'elite' && run.ballsLeft === 3 && !G.chooseFacility, flow.afterEffectPick);
+  flow.g2 = { phase: run.phase, stageKind: run.stageKind, gameIndex: run.gameIndex, balls: run.ballsLeft, armor: run.armor.slice(), bumperGrowth: run.facilityGrowth.bumper };
+  // GAME 1 범퍼 반복 타격으로 시설군이 자동 성장해 Lv.3(×1.4) — 정예전에서도 유지된다
+  check('시설 자동 성장 유지: GAME 1→2 넘어가도 별꽃 범퍼 Lv.3(누적 25+) · ×1.4', run.facilityGrowth.bumper.lv === 3 && run.facilityGrowth.bumper.hits >= 25 && Math.abs(C.facilityMult(run, 'bumper') - 1.4) < 1e-9, run.facilityGrowth);
 
-  // 정예전 장갑 범퍼: 1타 해제, 2타 파괴 보너스+재장갑
+  // 정예전 장갑 범퍼: 1타 해제, 2타 파괴 보너스+재장갑 (기본 150 × 시설 성장 Lv.3 1.4 = 210)
   const a0 = run.score; hitBumper(run, 0); const dArmor1 = run.score - a0; const st1 = run.armor[0];
   const a1 = run.score; hitBumper(run, 0); const dArmor2 = run.score - a1; const st2 = run.armor[0];
-  flow.armor = { d1: dArmor1, stateAfter1: st1, d2: dArmor2, stateAfter2: st2 };
-  check('장갑 범퍼 1타=장갑 해제(강화 범퍼 150×1.3=195)', st1 === 1 && dArmor1 === 195, flow.armor);
-  check('장갑 범퍼 2타=파괴 보너스 +600 후 재장갑', st2 === 0 && dArmor2 === 195 + 600, flow.armor);
+  const bBase = Math.round(150 * C.facilityMult(run, 'bumper'));
+  flow.armor = { d1: dArmor1, stateAfter1: st1, d2: dArmor2, stateAfter2: st2, bBase };
+  check('장갑 범퍼 1타=장갑 해제(기본 150×Lv.3 1.4=210)', st1 === 1 && dArmor1 === bBase && bBase === 210, flow.armor);
+  check('장갑 범퍼 2타=파괴 보너스 +600 후 재장갑', st2 === 0 && dArmor2 === bBase + 600, flow.armor);
 
   // 정예전 순차 타깃 1→2→3 (pick1이 타깃 효과일 수 있으므로 점수 차이를 순차 보너스만 분리해 측정: seqNext 변화로 확인)
   if (run.effects.ownedSet.R21 || run.effects.ownedSet.S17 || run.effects.ownedSet.L26 || run.effects.ownedSet.N08) {

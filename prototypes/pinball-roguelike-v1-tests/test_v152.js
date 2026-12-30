@@ -1,5 +1,5 @@
 /* ============================================================================
- * 핀볼 로그라이크 v1.5.2 — 최종 마감 패치 자동 테스트 (Node v22, DOM 없음)
+ * 핀볼 로그라이크 v1.5.2 — 최종 마감 패치 자동 테스트 (v1.6.0 갱신: 새 이름·스테이지명·고유 미니루프·버전)
  *   1. 목표 점수 원복: GAME 1 10,000 / GAME 2 20,000 / 보스 HP 100
  *   2. 멀티볼 리스폰: w.balls.length === 0 일 때만 새 기본 공 장전 + S16→N04 구제
  *   3. strict owned order: 보유 3~5개에서 상태 변화에도 owned 순서 100% 고정
@@ -14,7 +14,7 @@ const path = require('path');
 const vm = require('vm');
 const { P, C, E, S, R, G, DIR } = require('./load.js');
 
-const OUT_DIR = '/workspace/tmp/pinball-v1.5.2';
+const OUT_DIR = '/workspace/tmp/pinball-v1.6.0';
 try { fs.mkdirSync(OUT_DIR, { recursive: true }); } catch (e) { /* noop */ }
 const read = (f) => fs.readFileSync(DIR + f, 'utf8');
 const htmlSrc = read('index.html');
@@ -77,13 +77,13 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     s1.goal === 10000 && s2.goal === 20000 && s3.bossHp === 100 && G.createRun(1).bossMaxHp === 100, sec.stages);
 
   const r1 = G.createRun(21); G.startRun(r1);
-  const g1start = { goal: r1.goal, name: G.stageInfo(1).name };
+  const g1start = { goal: r1.goal, name: G.stageInfo(1).name, sub: G.stageInfo(1).sub };
   r1.score = 9999; G.stepRun(r1);
   const notYet1 = r1.phase === 'playing';
   r1.score = 10000; G.stepRun(r1);
   const g1end = { phase: r1.phase, cleared: r1.lastResult && r1.lastResult.cleared, goal: r1.lastResult && r1.lastResult.goal };
-  check('1b. GAME1 시작 목표 10,000 · 9,999 미클리어 → 10,000 클리어',
-    g1start.goal === 10000 && g1start.name === '일반전' && notYet1 && g1end.phase === 'result' && g1end.cleared === true && g1end.goal === 10000, { g1start, g1end });
+  check('1b. GAME1 시작 목표 10,000 · 잠든 정원(부제 일반전) · 9,999 미클리어 → 10,000 클리어',
+    g1start.goal === 10000 && g1start.name === '잠든 정원' && g1start.sub === '일반전' && notYet1 && g1end.phase === 'result' && g1end.cleared === true && g1end.goal === 10000, { g1start, g1end });
 
   const r2 = G.createRun(22); G.startRun(r2); G.startStage(r2, 2);
   r2.score = 19999; G.stepRun(r2);
@@ -462,7 +462,7 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
   out.sections.terms = sec;
 })();
 
-/* ==================== 7. 17종 { trigger, effect, showTrigger } 구조 + 미니 루프 ==================== */
+/* ==================== 7. 17종 { trigger, effect, showTrigger } 구조 + v1.6.0 고유 미니루프 ==================== */
 (function () {
   const sec = {};
   const ids = E.EFFECTS.map(d => d.id);
@@ -478,7 +478,7 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
   check('7a. effects.js 17종 전부 { trigger, effect, showTrigger } 형태 (문자열 trigger/effect · boolean showTrigger · legacy challenge 0)',
     E.EFFECTS.length === 17 && shape.every(s => s.hasTrigger && s.hasEffect && s.showTrigger === 'boolean' && !s.legacyChallenge), shape);
   const noTrig = E.EFFECTS.filter(d => !d.showTrigger).map(d => d.id);
-  check('7b. showTrigger:false 는 자동 발동형 S16 라스트 찬스 1종 · 나머지 16종은 도전 달성형(true)',
+  check('7b. showTrigger:false 는 자동 발동형 S16 마지막 꽃잎 1종 · 나머지 16종은 도전 달성형(true)',
     noTrig.join(',') === 'S16' && E.EFFECTS.filter(d => d.showTrigger).length === 16, { noTrig });
 
   // minicards 로드 (rAF 모의)
@@ -488,7 +488,8 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     return {
       _c: c, setTransform: noop, clearRect: noop, fillRect: noop, strokeRect: noop, beginPath: noop, closePath: noop,
       moveTo: noop, lineTo: noop, quadraticCurveTo: noop, arc: noop, fill: noop, stroke: noop, fillText: noop,
-      createRadialGradient: () => ({ addColorStop: noop }),
+      save: noop, restore: noop, translate: noop, scale: noop, measureText: () => ({ width: 20 }),
+      createRadialGradient: () => ({ addColorStop: noop }), createLinearGradient: () => ({ addColorStop: noop }),
       set fillStyle(v) {}, get fillStyle() { return ''; }, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) {},
       set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
     };
@@ -507,9 +508,9 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
       const ks = lp ? Object.keys(lp).sort().join(',') : '';
       return { id, ks, ok: ks === 'effect,showTrigger,trigger' && lp.trigger === E.defOf(id).trigger && lp.effect === E.defOf(id).effect && lp.showTrigger === E.defOf(id).showTrigger };
     });
-    sec.loops = { count: lkeys.length, bad: loopShape.filter(x => !x.ok), beat: M.TRIGGER_BEAT };
-    check('7c. minicards LOOPS: 17종 전부 정확히 { trigger, effect, showTrigger } 3키 · effects.js 정의와 일치 · TRIGGER_BEAT 0.38',
-      lkeys.length === 17 && loopShape.every(x => x.ok) && M.TRIGGER_BEAT === 0.38, sec.loops);
+    sec.loops = { count: lkeys.length, bad: loopShape.filter(x => !x.ok), loopMs: M.LOOP_MS };
+    check('7c. minicards LOOPS: 17종 전부 정확히 { trigger, effect, showTrigger } 3키 · effects.js 정의와 일치 · LOOP_MS 2100 (v1.6.0)',
+      lkeys.length === 17 && loopShape.every(x => x.ok) && M.LOOP_MS === 2100, sec.loops);
 
     let threw = null, calls = 0;
     try {
@@ -522,46 +523,36 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
       }
     } catch (e) { threw = String(e); }
     sec.draw = { threw, calls };
-    check('7d. 17종 × 8시점(트리거 박자 0~0.37 · 이펙트 박자 0.4~0.95 포함) 전부 예외 없이 그림',
-      threw === null && calls > 1000, sec.draw);
+    check('7d. 17종 × 8시점 전부 예외 없이 그림 (v1.6.0 고유 장면 함수 · Canvas 2D 호출)', threw === null && calls > 1000, sec.draw);
 
-    // showTrigger:false(S16) 는 p=0.1 에서도 트리거 연출이 아니라 이펙트 프레임을 그린다 (트리거 숨김)
-    const cS16 = mockCtx(); M.drawEffect(cS16, 'S16', 0.1);
-    const cN01 = mockCtx(); M.drawEffect(cN01, 'N01', 0.1);
-    // S16 은 트리거 라벨('트리거')을 그리지 않고, N01 은 1박자에서 '트리거' 라벨을 그린다
-    const textsOf = (ctx) => { const arr = []; const orig = ctx.fillText; return arr; };
-    let s16TrigLabel = 0, n01TrigLabel = 0;
-    // fillText 계측용 래퍼로 다시 실행
-    function countLabel(id, ph) {
-      let n = 0; const c = mockCtx(); c.fillText = function (t) { if (String(t) === '트리거') n++; };
-      M.drawEffect(c, id, ph); return n;
-    }
-    s16TrigLabel = countLabel('S16', 0.1);
-    n01TrigLabel = countLabel('N01', 0.1);
-    const n01EffectBeat = countLabel('N01', 0.6);
-    sec.beat = { s16TrigLabel, n01TrigLabel, n01EffectBeat };
-    check('7e. 2박자: N01 p=0.1(1박자)에서 "트리거" 표기 · p=0.6(2박자) 트리거 표기 0 · S16(showTrigger:false)은 p=0.1 에서도 트리거 연출 0',
-      n01TrigLabel > 0 && n01EffectBeat === 0 && s16TrigLabel === 0, sec.beat);
+    // 17개 ID 각각 고유 함수 등록
+    const sc = M.SCENES || {};
+    const fnList = Object.values(sc);
+    const uniq = new Set(fnList).size;
+    sec.scenes = { keys: Object.keys(sc).length, uniqueFns: uniq, allFn: fnList.every(f => typeof f === 'function'), idsOk: ids.every(id => typeof sc[id] === 'function') };
+    check('7e. minicards SCENES: 17종 각각 고유 함수 등록 (전부 function · 중복 함수 0)',
+      Object.keys(sc).length === 17 && uniq === 17 && sec.scenes.allFn && sec.scenes.idsOk, sec.scenes);
 
-    // TRIG_GROUP 이 showTrigger true 16종 전부 커버
-    vm.runInThisContext(miniSrc, { filename: 'minicards.js' });
     sec.triggerCoverage = {
-      hasDrawTriggerBeat: /function drawTriggerBeat\(ctx, id, q\)/.test(miniSrc),
-      wrapper: /if \(lp && lp\.showTrigger\) \{/.test(miniSrc),
-      beatSplit: /p = \(p - TRIGGER_BEAT\) \/ \(1 - TRIGGER_BEAT\);/.test(miniSrc)
+      noOldAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc),
+      noBeatText: !/1박자|2박자/.test(miniSrc),
+      loop2100: /var LOOP_MS = 2100;/.test(miniSrc),
+      size92: /var W = 92, H = 72;/.test(miniSrc),
+      stopAll: /function stopAll\(\)/.test(miniSrc)
     };
-    check('7f. drawEffect 래퍼: showTrigger true → p<0.38 트리거 연출, 이후 이펙트 연출로 분할',
-      sec.triggerCoverage.hasDrawTriggerBeat && sec.triggerCoverage.wrapper && sec.triggerCoverage.beatSplit, sec.triggerCoverage);
+    check('7f. minicards: 공용 점등 도식(TRIG_GROUP/FLIP_SEQ/HIT_COUNT/drawTriggerBeat) 제거 · "1박자/2박자" 문자열 0 · 92×72 · stopAll 유지',
+      sec.triggerCoverage.noOldAbstraction && sec.triggerCoverage.noBeatText && sec.triggerCoverage.loop2100 && sec.triggerCoverage.size92 && sec.triggerCoverage.stopAll, sec.triggerCoverage);
 
-    // L27 교정: 케이스 안 sparkLine 호출 1개(한 줄) + "가장 가까운 타깃" 주석/문구
-    const i27 = miniSrc.indexOf("case 'L27': {");
-    const i27end = miniSrc.indexOf('default: {', i27);
+    // L27 프리즘 개화: 무지개 빔 한 줄(prismBeam 1회) · 가장 가까운 타깃 1개(보스 약점) · HP −2
+    const i27 = miniSrc.indexOf('    L27: function (ctx, p) {');
+    const i27end = miniSrc.indexOf('  };\n\n  /* ── 프레임 진입점', i27);
     const block27 = miniSrc.slice(i27, i27end);
-    const sparkCount = (block27.match(/sparkLine\(/g) || []).length;
-    const targetCount = (block27.match(/target\(ctx/g) || []).length;
-    sec.l27 = { sparkCount, targetCount, nearest: /가장 가까운 타깃/.test(block27), singleTarget: /target\(ctx, 50, 16, 20, 14, null, tgtK\)/.test(block27) };
-    check('7g. L27 미니 루프 교정: 불꽃 연결선 sparkLine 정확히 1줄 · 타깃 1개만 점등 · "가장 가까운 타깃" 표현 (3줄 동시 레이저 제거)',
-      sparkCount === 1 && targetCount === 1 && sec.l27.nearest && sec.l27.singleTarget, sec.l27);
+    const beamCount = (block27.match(/prismBeam\(/g) || []).length;
+    const bossCount = (block27.match(/bossWeak\(ctx/g) || []).length;
+    const tgtCount = (block27.match(/target\(ctx/g) || []).length;
+    sec.l27 = { beamCount, bossCount, tgtCount, nearest: /가장 가까운 타깃/.test(block27), hp: /HP −2/.test(block27) };
+    check('7g. L27 미니 루프: 무지개 프리즘 빔 정확히 1줄(prismBeam 1) · 가장 가까운 타깃 1개(보스 약점)로만 · "HP −2" 표시',
+      beamCount === 1 && bossCount >= 1 && bossCount <= 2 && tgtCount >= 1 && sec.l27.nearest && sec.l27.hp, sec.l27);
   } finally {
     if (hadRaf === undefined) delete globalThis.requestAnimationFrame; else globalThis.requestAnimationFrame = hadRaf;
     if (hadCaf === undefined) delete globalThis.cancelAnimationFrame; else globalThis.cancelAnimationFrame = hadCaf;
@@ -569,16 +560,15 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
   out.sections.structure = sec;
 })();
 
-/* ==================== 8. 버전 v1.5.2 ==================== */
+/* ==================== 8. 버전 v1.6.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.5\.2<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.5\.2">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.5\.2<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.5\.2/.test(readmeSrc),
-    no151Title: !/v1\.5\.1\)/.test(readmeSrc.split('\n')[0])
+    title: /<title>핀볼 로그라이크 v1\.6\.0<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.6\.0">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.6\.0<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.6\.0/.test(readmeSrc)
   };
-  check('8. 버전 v1.5.2: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
+  check('8. 버전 v1.6.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
     sec.title && sec.meta && sec.startTop && sec.readme, sec);
   out.sections.version = sec;
 })();

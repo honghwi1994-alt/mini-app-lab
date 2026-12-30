@@ -1,10 +1,12 @@
 /* ============================================================================
  * game.js — 3게임 연속 플레이 상태 머신 (DOM 비의존 · 헤드리스 테스트 가능)
  * ----------------------------------------------------------------------------
- *  phase: intro → playing → result → rewardEffect → rewardFacility → playing …
+ *  phase: intro → playing → result → rewardEffect → playing …
  *                                        └→ summary (보스전 승리 / 어느 게임 실패)
- *  GAME 1 일반전(10,000점) → 이펙트 3택1 → 시설 2택1 → GAME 2 정예전(20,000점)
- *       → 이펙트 3택1(Rare/Legend) → GAME 3 보스전(HP 100 → 0)   ※ v1.5.2: 테스트용 목표 원복
+ *  v1.6.0 STARFALL GARDEN: GAME 1 잠든 정원(10,000점) → 이펙트 3택1 → 곧바로 GAME 2 달빛 정원(20,000점)
+ *       → 이펙트 3택1(Rare/Legend) → GAME 3 별빛 정원(보스 HP 100 → 0)
+ *       ※ 선택형 시설 보상(rewardFacility) 제거 — 시설은 런 내내 실제 적중으로 자동 성장(run.facilityGrowth).
+ *       ※ 목표 10,000 / 20,000 / HP 100 유지.
  *  드레인 규칙: 기본 공(primary) 드레인만 남은 공 -1, 멀티볼 추가 공(extra)은
  *  독립적으로 사라질 뿐 남은 공을 깎지 않는다.
  * ========================================================================== */
@@ -13,11 +15,14 @@
 
   var P = root.PinballPhysics;
 
+  /* v1.6.0 스테이지 서사명 — STARFALL GARDEN: 잠든 정원 → 달빛 정원 → 별빛 정원 (부제 일반전/정예전/보스전 유지) */
   var STAGES = {
-    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '일반전', goal: 10000, balls: 3, bossHp: 0 },
-    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '정예전', goal: 20000, balls: 3, bossHp: 0 },
-    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '보스전', goal: 0, balls: 3, bossHp: 100 }
+    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '잠든 정원', sub: '일반전', goal: 10000, balls: 3, bossHp: 0 },
+    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '달빛 정원', sub: '정예전', goal: 20000, balls: 3, bossHp: 0 },
+    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '별빛 정원', sub: '보스전', goal: 0, balls: 3, bossHp: 100 }
   };
+
+  function C0() { return root.PinballCollision; }
 
   function copyObj(o) {
     var r = {};
@@ -41,7 +46,8 @@
       ballsLeft: 0,
       bossHp: 0,
       bossMaxHp: 100,
-      facilities: { bumper: false, target: false },
+      // v1.6.0 시설군 공유 자동 성장 — 런(GAME 1→2→3) 내내 유지, 런 종료/새 게임 시 초기화
+      facilityGrowth: C0().blankFacilityGrowth(),
       currency: 0,
       effects: root.PinballEffects.createState(),
       effectTotals: {},
@@ -68,7 +74,6 @@
       rewardMode: null,
       victory: null,
       pickedEffects: [],
-      pickedFacilities: [],
       // v1.5: 왼쪽 아웃레인 구제 지표 · RETURN! 쿨다운 · 플리퍼 반응 계측 로그
       kickbackStats: { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 },
       lastReturnAt: null,
@@ -82,6 +87,8 @@
 
   function startStage(run, index) {
     var info = STAGES[index];
+    // v1.6.0: 시설 성장은 스테이지가 바뀌어도 유지한다 (런 종료·새 게임에서만 초기화)
+    if (!run.facilityGrowth) run.facilityGrowth = C0().blankFacilityGrowth();
     run.gameIndex = index;
     run.stageKind = info.kind;
     run.goal = info.goal;
@@ -116,7 +123,11 @@
     return run;
   }
 
-  function startRun(run) { return startStage(run, 1); }
+  /* 새 런 시작 — 시설 성장 초기화 (GAME 1 Lv.1 / 0회) */
+  function startRun(run) {
+    run.facilityGrowth = C0().blankFacilityGrowth();
+    return startStage(run, 1);
+  }
 
   function spawnPrimary(run) {
     var w = run.world;
@@ -226,33 +237,15 @@
     return true;
   }
 
-  /* 효과 카드 3택1 */
+  /* 효과 카드 3택1 — v1.6.0: GAME 1 클리어 후 이펙트 선택 → 곧바로 GAME 2 (시설 보상 단계 없음) */
   function chooseEffect(run, id) {
     if (run.phase !== 'rewardEffect') return false;
     if (!run.rewardChoices || run.rewardChoices.indexOf(id) < 0) return false;
     root.PinballEffects.addEffect(run.effects, id);
     run.pickedEffects.push(id);
-    if (run.gameIndex === 1) {
-      run.rewardChoices = null;
-      run.rewardMode = null;
-      run.phase = 'rewardFacility';
-    } else {
-      run.rewardChoices = null;
-      run.rewardMode = null;
-      startStage(run, 3);
-    }
-    return true;
-  }
-
-  /* 시설 강화 카드 2택1 */
-  function chooseFacility(run, id) {
-    if (run.phase !== 'rewardFacility') return false;
-    if (id !== 'bumper' && id !== 'target') return false;
-    run.facilities[id] = true;
-    run.pickedFacilities.push(id);
     run.rewardChoices = null;
     run.rewardMode = null;
-    startStage(run, 2);
+    startStage(run, run.gameIndex === 1 ? 2 : 3);
     return true;
   }
 
@@ -454,7 +447,6 @@
     stepRun: stepRun,
     advance: advance,
     chooseEffect: chooseEffect,
-    chooseFacility: chooseFacility,
     launch: launch,
     setFlipper: setFlipper,
     primaryAlive: primaryAlive

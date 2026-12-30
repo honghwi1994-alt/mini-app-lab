@@ -8,6 +8,10 @@
  *                       도전 카운터를 올리지 않고, 연쇄를 다시 발생시키지 않는다
  *                       (virtualDepth 상한 1 — 무한 연쇄 차단).
  *  · 물리 충돌체는 만들지 않는다 — 가상 타격은 논리 이벤트다.
+ *  · v1.6.0 STARFALL GARDEN: 시설군 공유 자동 성장(facilityGrowth) —
+ *      범퍼(별꽃) 0/10/25 · 타깃(달빛 열매) 0/10/25 · 슬링샷(탄성 덩굴) 0/7/15회
+ *      → Lv.2 ×1.2 / Lv.3 ×1.4 (기본 점수 base 에만 적용 · 실제 물리 충돌만 누적).
+ *      선택형 시설 보상(+30%)은 제거 — 시설 배율은 성장 레벨 하나로만 관리.
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -20,7 +24,59 @@
     target: 300,
     sling: 75
   };
-  var FACILITY_MULT = 1.3;            // 강화 범퍼 / 타깃 부스터: +30%
+  /* v1.6.0 시설군 공유 자동 성장 — 실제 물리 충돌(!virtual)만 누적.
+   *  · 범퍼 A·B·C(별꽃) / 타깃 1·2·3(달빛 열매): 0 / 10 / 25회 → Lv.1 / 2 / 3
+   *  · 슬링샷 좌·우(탄성 덩굴): 0 / 7 / 15회 → Lv.1 / 2 / 3 (반발력·물리 불변)
+   *  · 점수 배율 Lv.1 ×1.0 / Lv.2 ×1.2 / Lv.3 ×1.4 — 기본 점수(base)에만 곱한다.
+   *    (기존 트리거·이펙트·시너지 배율과 분리 — effect/synergy 집계 오염 없음) */
+  var FACILITY_GROWTH = {
+    bumper: { lv2: 10, lv3: 25 },
+    target: { lv2: 10, lv3: 25 },
+    sling: { lv2: 7, lv3: 15 }
+  };
+  var FACILITY_LV_MULT = { 1: 1.0, 2: 1.2, 3: 1.4 };
+  var FACILITY_KINDS = ['bumper', 'target', 'sling'];
+  var FACILITY_META = {
+    bumper: { name: '별꽃 범퍼', obj: '범퍼 A·B·C', max: 25 },
+    target: { name: '달빛 열매', obj: '타깃 1·2·3', max: 25 },
+    sling: { name: '탄성 덩굴', obj: '슬링샷 좌·우', max: 15 }
+  };
+  function blankFacilityGrowth() {
+    return { bumper: { hits: 0, lv: 1 }, target: { hits: 0, lv: 1 }, sling: { hits: 0, lv: 1 } };
+  }
+  function facilityLvFor(kind, hits) {
+    var g = FACILITY_GROWTH[kind];
+    if (!g) return 1;
+    if (hits >= g.lv3) return 3;
+    if (hits >= g.lv2) return 2;
+    return 1;
+  }
+  function nextThreshold(kind, lv) {
+    var g = FACILITY_GROWTH[kind];
+    if (!g) return 0;
+    return lv === 1 ? g.lv2 : (lv === 2 ? g.lv3 : 0);
+  }
+  function facilityLv(run, kind) {
+    if (!run || !run.facilityGrowth || !run.facilityGrowth[kind]) return 1;
+    return run.facilityGrowth[kind].lv || 1;
+  }
+  function facilityMult(run, kind) {
+    return FACILITY_LV_MULT[facilityLv(run, kind)] || 1;
+  }
+  /* 실제 물리 충돌 1회당 시설군 누적 +1. 레벨이 오르면 bloomUp 플래시(연출) */
+  function growFacility(run, kind) {
+    if (!run.facilityGrowth) run.facilityGrowth = blankFacilityGrowth();
+    var fg = run.facilityGrowth[kind];
+    if (!fg) return null;
+    fg.hits++;
+    var before = fg.lv || 1;
+    var lv = facilityLvFor(kind, fg.hits);
+    fg.lv = lv;
+    if (lv > before) {
+      run.flashes.push({ kind: 'bloomUp', facility: kind, lv: lv, hits: fg.hits, t: run.time });
+    }
+    return { hits: fg.hits, lv: lv, leveled: lv > before };
+  }
 
   var TUNE = {
     n01Mult: 1.4,                     // N01 다음 범퍼 3회 +40%
@@ -381,8 +437,8 @@
     var mods = E.getModifiers(run);
     var virtual = !!opts.virtual;
 
-    // 출처별 집계: base × effect배수 × synergy배수 — 기존 총점 공식·밸런스 동일
-    var facMult = run.facilities.bumper ? FACILITY_MULT : 1;
+    // 출처별 집계: base(기본×시설 성장 배율) × effect배수 × synergy배수
+    var facMult = facilityMult(run, 'bumper');
     var synS13 = (opts.cause === 'S13' && S.has(run, 'N01+S13'));
     var effectMult = 1;
     if (mods.n01Active) effectMult *= TUNE.n01Mult;
@@ -423,7 +479,10 @@
     }
     if (synS13) S.proc(run, 'N01+S13', 0, b.x, b.y - 20, '충격파 과충전');
 
-    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
+    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄·시설 경험치 없음
+
+    // v1.6.0 시설군 자동 성장: 실제 범퍼 충돌만 누적 (이번 타격 점수는 타격 전 레벨 기준)
+    growFacility(run, 'bumper');
 
     // v1.5 계측: 실제 범퍼 충돌 직후 플리퍼 앞으로 튕겨 나오는지 추적
     if (root.PinballTelemetry && root.PinballTelemetry.noteBumperHit) root.PinballTelemetry.noteBumperHit(run, { virtual: false, x: b.x, y: b.y, ballId: opts.ballId });
@@ -452,7 +511,8 @@
     var isBoss = t.kind === 'boss';
 
     var mult = mods.globalMult * mods.chaosMult * (mods.targetMult || 1);
-    var basePts = Math.round(BASE_SCORES.target * (run.facilities.target ? FACILITY_MULT : 1));
+    // v1.6.0: 타깃 1·2·3(달빛 열매)은 시설군 성장 배율 적용 — 보스 약점은 별개(×1.0, 성장 누적 없음)
+    var basePts = Math.round(BASE_SCORES.target * (isBoss ? 1 : facilityMult(run, 'target')));
     var pts = Math.round(basePts * mult);
 
     // 정예전 순차 타깃 1→2→3 (실제 충돌 + 번호 타깃만) — 단계 규칙 보너스 → base
@@ -515,7 +575,10 @@
       damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x, t.y + t.r + 18);
     }
 
-    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
+    if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄·시설 경험치 없음
+
+    // v1.6.0 시설군 자동 성장: 번호 타깃(1·2·3) 실제 충돌만 누적 (보스 약점 제외)
+    if (!isBoss) growFacility(run, 'target');
 
     // v1.1 콤보: 실제 타깃(보스 약점 포함) 충돌만 +1 — v1.3: ×5/×10 마일스톤 즉시 보너스
     var cnt = registerComboHit(run, opts.ballId);
@@ -531,13 +594,15 @@
   function hitSling(run, idx, opts) {
     var E = root.PinballEffects;
     var mods = E.getModifiers(run);
-    var basePts = BASE_SCORES.sling;
+    // v1.6.0: 슬링샷(탄성 덩굴)도 시설군 성장 배율 — 외형·점수만 성장, 반발력/물리는 불변
+    var basePts = Math.round(BASE_SCORES.sling * facilityMult(run, 'sling'));
     var pts = Math.round(basePts * mods.globalMult * mods.chaosMult);
     var tx = txBegin(run, { x: opts.x, y: opts.y - 10, ballId: opts.ballId, virtual: !!opts.virtual });
     addScore(run, 'base', basePts);
     addScore(run, 'effect', pts - basePts);
     run.flashes.push({ kind: 'sling', idx: idx, t: run.time });
     if (opts.virtual) { txEnd(run); return; }
+    growFacility(run, 'sling');
     var cnt = registerComboHit(run, opts.ballId);
     applyComboMilestone(run, tx, cnt, opts.x, opts.y);
     procChaosAndPrism(run, opts.x, opts.y, 'sling:' + idx);
@@ -756,7 +821,16 @@
 
   root.PinballCollision = {
     BASE_SCORES: BASE_SCORES,
-    FACILITY_MULT: FACILITY_MULT,
+    FACILITY_GROWTH: FACILITY_GROWTH,
+    FACILITY_LV_MULT: FACILITY_LV_MULT,
+    FACILITY_KINDS: FACILITY_KINDS,
+    FACILITY_META: FACILITY_META,
+    blankFacilityGrowth: blankFacilityGrowth,
+    facilityLvFor: facilityLvFor,
+    nextThreshold: nextThreshold,
+    facilityLv: facilityLv,
+    facilityMult: facilityMult,
+    growFacility: growFacility,
     TUNE: TUNE,
     createStageWorld: createStageWorld,
     makeBumpers: makeBumpers,

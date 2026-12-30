@@ -734,8 +734,8 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       def: { name: E.defOf('N03').name, effect: E.defOf('N03').effect, challenge: E.defOf('N03').challenge }
     };
     check(9, 'N03 has NO score bonus: target hit during wide flipper = base 300 only (effect 0)', sec.noScore.delta === 300 && sec.noScore.effectDelta === 0 && p && p.total === 300 && p.effect === 0 && !p.hasEffect, sec.noScore);
-    check(9, 'N03 old score state/logic removed (n03Ready/n03Until/n03Bonus/synN03R19 absent) and redefined as 와이드 플리퍼',
-      !sec.noScore.hasN03Ready && !sec.noScore.hasN03Until && !sec.noScore.hasN03Bonus && !sec.noScore.hasN03Syn && /와이드 플리퍼/.test(sec.noScore.def.name), sec.noScore);
+    check(9, 'N03 old score state/logic removed (n03Ready/n03Until/n03Bonus/synN03R19 absent) and redefined as 꽃잎 날개 (v1.6.0 STARFALL GARDEN 이름)',
+      !sec.noScore.hasN03Ready && !sec.noScore.hasN03Until && !sec.noScore.hasN03Bonus && !sec.noScore.hasN03Syn && /꽃잎 날개/.test(sec.noScore.def.name), sec.noScore);
   })();
   // HUD: ACTIVE CHALLENGE 좌우 사용 완료 상태
   (function () {

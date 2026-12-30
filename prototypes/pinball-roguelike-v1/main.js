@@ -78,6 +78,7 @@
         case 'kickback': tone(196, 0.12, 'square', 0.1, 392, 0); tone(523, 0.1, 'triangle', 0.08, 0, 0.06); tone(784, 0.1, 'triangle', 0.08, 0, 0.14); tone(1047, 0.22, 'triangle', 0.09, 0, 0.22); break;
         case 'return': tone(660, 0.06, 'sine', 0.05, 880, 0); tone(990, 0.09, 'sine', 0.05, 0, 0.05); break;
         case 'safety': tone(520, 0.06, 'triangle', 0.06, 780); break;
+        case 'bloom': tone(523, 0.09, 'sine', 0.06, 659, 0); tone(784, 0.14, 'sine', 0.07, 1047, 0.08); break;
         case 'launch': tone(200, 0.18, 'triangle', 0.07, 720); break;
         case 'click': tone(620, 0.04, 'square', 0.03); break;
         case 'win': tone(523, 0.12, 'triangle', 0.07, 0, 0); tone(659, 0.12, 'triangle', 0.07, 0, 0.1); tone(784, 0.12, 'triangle', 0.07, 0, 0.2); tone(1047, 0.3, 'triangle', 0.07, 0, 0.3); break;
@@ -260,14 +261,14 @@
       return;
     }
 
-    // 2) 보상·시설 카드 선택: 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
-    if (phase === 'rewardEffect' || phase === 'rewardFacility') {
+    // 2) 보상 이펙트 카드 선택(v1.6.0: 시설 보상 단계 제거): 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
+    if (phase === 'rewardEffect') {
       if (isSpaceKey(ev) || isEnterKey(ev)) {
         ev.preventDefault();
         if (ev.repeat) return;
         var fid = UI.getRewardFocusId();
         if (fid) {
-          if (phase === 'rewardEffect') UI.handlers.onChooseEffect(fid); else UI.handlers.onChooseFacility(fid);
+          UI.handlers.onChooseEffect(fid);
         }
         resetPlunger();
         dropFocus();
@@ -289,7 +290,7 @@
         var cid = UI.getRewardIdAt(idx);
         if (cid) {
           ev.preventDefault();
-          if (phase === 'rewardEffect') UI.handlers.onChooseEffect(cid); else UI.handlers.onChooseFacility(cid);
+          UI.handlers.onChooseEffect(cid);
           resetPlunger();
           dropFocus();
         }
@@ -351,10 +352,6 @@
     onChooseEffect: function (id) {
       resetPlunger();
       if (G.chooseEffect(run, id)) { AudioFx.play('click'); renderer.reset(); }
-    },
-    onChooseFacility: function (id) {
-      resetPlunger();
-      if (G.chooseFacility(run, id)) { AudioFx.play('click'); renderer.reset(); }
     },
     onNewGame: function () {
       AudioFx.play('click');
@@ -425,6 +422,7 @@
       else if (f.kind === 'kickbackSave') name = 'kickback';
       else if (f.kind === 'inlaneReturn') name = 'return';
       else if (f.kind === 'safetyHit') name = 'safety';
+      else if (f.kind === 'bloomUp') name = 'bloom';
       if (name) { AudioFx.play(name); n++; }
     }
   }
@@ -464,7 +462,8 @@
       perf.lastUpd = now;
       perf.updates++;
       var dpr = renderer.view ? renderer.view.dpr : 1;
-      var txt = 'P' + pMs.toFixed(1) + '(' + pmax.toFixed(1) + ') R' + rMs.toFixed(1) + '(' + rmax.toFixed(1) + ') U' + uMs.toFixed(1) + '(' + umax.toFixed(1) + ') M' + Math.round(m) + ' ' + frames + 'fps d' + dpr;
+      // v1.6.0: dpr 은 소수 한 자리 고정 표시 ('d1.0') — MAX_DPR 1.0 실기 렉 비교 확인용
+      var txt = 'P' + pMs.toFixed(1) + '(' + pmax.toFixed(1) + ') R' + rMs.toFixed(1) + '(' + rmax.toFixed(1) + ') U' + uMs.toFixed(1) + '(' + umax.toFixed(1) + ') M' + Math.round(m) + ' ' + frames + 'fps d' + Number(dpr).toFixed(1);
       if (perfEl.textContent !== txt) { perfEl.textContent = txt; perf.writes++; }
       var lvl = m > 33 ? 'bad' : (m > 20 ? 'warn' : 'ok');
       if (perfEl.getAttribute('data-lvl') !== lvl) perfEl.setAttribute('data-lvl', lvl);
