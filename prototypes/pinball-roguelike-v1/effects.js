@@ -1,14 +1,17 @@
 /* ============================================================================
- * effects.js — 효과 12종 (도전 조건 ≠ 효과, 조건 달성 시 자동 발동)
+ * effects.js — 효과 17종 (도전 조건 ≠ 효과, 조건 달성 시 자동 발동)
  * ----------------------------------------------------------------------------
- *  NORMAL  N01 범퍼 리듬 / N03 좌우 리듬 / N05 콤보 체인지 / N08 타깃 수집가
- *  SPECIAL S11 분열 캡슐 / S13 충격파 코일 / S17 현상금 타깃
+ *  NORMAL  N01 범퍼 리듬 / N02 타깃 워밍업 / N03 와이드 플리퍼 / N04 더블 디펜스
+ *          N05 콤보 체인지 / N06 슬로우 필드 / N08 타깃 수집가
+ *  SPECIAL S11 분열 캡슐 / S13 충격파 코일 / S14 세이프티 범퍼 / S16 라스트 찬스 / S17 현상금 타깃
  *  RARE    R19 트리플 멀티볼 / R20 연쇄 폭발 / R21 잭팟 릴레이
  *  LEGEND  L26 카오스 리액터 / L27 프리즘 멀티볼
  *
  *  · 도전 카운터는 실제 물리 충돌(onRealHit)로만 올라간다.
  *  · 재발동 대기시간: 노멀 6 / 스페셜 8 / 레어 10 / 레전드 12초 (등급 기준).
  *  · 타이머는 게임 시간(run.time, 고정 1/60s 스텝) 기준.
+ *  · v1.2: 라이트 유저용 효과 6종(N02·N04·S14·S16·N06 신규 + N03 와이드 플리퍼 전면 변경).
+ *          생존 구제(S16 → N04)는 기본 공(primary) 드레인이 발생한 시점에만 1회 소비한다.
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -23,14 +26,29 @@
       effect: '다음 범퍼 3회 충돌 점수 +40%'
     },
     {
-      id: 'N03', name: '좌우 리듬', grade: 'NORMAL', tag: '플리퍼 · 점수',
-      challenge: '좌 → 우 플리퍼 실제 타격 후 5초 안에 타깃 명중',
-      effect: '타깃 적중 시 +500'
+      id: 'N02', name: '타깃 워밍업', grade: 'NORMAL', tag: '타깃 · 점수',
+      challenge: '7초 안에 서로 다른 타깃 2개 명중',
+      effect: '다음 타깃 적중 점수 +300'
+    },
+    {
+      id: 'N03', name: '와이드 플리퍼', grade: 'NORMAL', tag: '플리퍼 · 조작',
+      challenge: '좌 · 우 플리퍼를 각각 실제 사용 (5초 안)',
+      effect: '6초 동안 좌우 플리퍼 길이 증가'
+    },
+    {
+      id: 'N04', name: '더블 디펜스', grade: 'NORMAL', tag: '플리퍼 · 생존',
+      challenge: '8초 안에 같은 공으로 좌 · 우 플리퍼 각각 받아내기',
+      effect: '드레인 1회 구제 (1회 소비)'
     },
     {
       id: 'N05', name: '콤보 체인지', grade: 'NORMAL', tag: '콤보 · 점수',
       challenge: '5초 안에 점수 오브젝트 4회 충돌',
       effect: '즉시 +500'
+    },
+    {
+      id: 'N06', name: '슬로우 필드', grade: 'NORMAL', tag: '조작 · 감속',
+      challenge: '5초 안에 서로 다른 점수 오브젝트 3개 명중',
+      effect: '4초 동안 공 속도 15% 감소'
     },
     {
       id: 'N08', name: '타깃 수집가', grade: 'NORMAL', tag: '타깃 · 재화',
@@ -46,6 +64,16 @@
       id: 'S13', name: '충격파 코일', grade: 'SPECIAL', tag: '범퍼 · 연쇄',
       challenge: '6초 안에 서로 다른 범퍼 3개 명중',
       effect: '다음 범퍼 충돌 시 인접 범퍼 2개 가상 충돌'
+    },
+    {
+      id: 'S14', name: '세이프티 범퍼', grade: 'SPECIAL', tag: '생존 · 범퍼',
+      challenge: '한 스테이지에서 점수 오브젝트 5회 명중',
+      effect: '하단 위험 구역에 안전 범퍼 1개 생성'
+    },
+    {
+      id: 'S16', name: '라스트 찬스', grade: 'SPECIAL', tag: '생존 · 구제',
+      challenge: '스테이지 시작 시 자동 충전',
+      effect: '이번 스테이지 첫 드레인 1회 자동 구제'
     },
     {
       id: 'S17', name: '현상금 타깃', grade: 'SPECIAL', tag: '타깃 · 점수',
@@ -87,11 +115,18 @@
   }
 
   var SEQS = {
-    N03: { pattern: ['L', 'R'], window: 5 },
+    // v1.2 N03 와이드 플리퍼는 순서 고정(L→R)이 아니라 좌·우 어느 쪽이든 각각 1회 사용 → 전용 트래커
     S11: { pattern: ['L', 'R', 'L'], window: 7 },
     R19: { pattern: ['L', 'R', 'L'], window: 7 },
     L27: { pattern: ['L', 'R', 'L', 'R'], window: 8 }
   };
+  var N03_USE_WINDOW = 5;     // 좌·우 각각 실제 사용의 인정 창 (초)
+  var N04_WINDOW = 8;         // 같은 공으로 좌·우 받아내기 창 (초)
+  var N02_WINDOW = 7;         // 서로 다른 타깃 2개 창 (초)
+  var N06_WINDOW = 5;         // 서로 다른 점수 오브젝트 3개 창 (초)
+  var N06_DURATION = 4;       // 슬로우 필드 지속 (초)
+  var N03_DURATION = 6;       // 와이드 플리퍼 지속 (초)
+  var S14_NEED = 5;           // 세이프티 범퍼: 스테이지 내 점수 오브젝트 실제 타격 수
 
   function defOf(id) { return DEF_BY_ID[id]; }
   function owns(st, id) { return !!st.ownedSet[id]; }
@@ -100,11 +135,16 @@
   function initTracker(id) {
     switch (id) {
       case 'N01': return { times: [] };
-      case 'N03': return { seq: 0, seqStart: 0 };
+      case 'N02': return { list: [] };
+      case 'N03': return { side: null, t: 0 };
+      case 'N04': return { byBall: {} };
       case 'N05': return { times: [] };
+      case 'N06': return { list: [] };
       case 'N08': return {};
       case 'S11': return { seq: 0, seqStart: 0 };
       case 'S13': return { list: [] };
+      case 'S14': return { hits: 0 };
+      case 'S16': return {};
       case 'S17': return { lastId: null, lastT: 0 };
       case 'R19': return { seq: 0, seqStart: 0, awaitUntil: 0 };
       case 'R20': return { list: [] };
@@ -128,8 +168,12 @@
       targetMultUntil: 0,     // R21: 타깃 3배
       chaosUntil: 0,          // L26
       prismUntil: 0,          // L27
-      n03Until: 0,            // N03 대기 창
-      n03Ready: false,
+      n02Ready: false,        // N02 타깃 워밍업: 다음 타깃 +300 대기
+      wideFlipUntil: 0,       // N03 와이드 플리퍼: 플리퍼 확장 종료 시각
+      n04Shield: false,       // N04 더블 디펜스: 드레인 1회 구제 충전
+      lastChance: false,      // S16 라스트 찬스: 스테이지 첫 드레인 1회 구제 충전
+      slowUntil: 0,           // N06 슬로우 필드: 감속 종료 시각
+      safetyBumperSpawned: false, // S14 세이프티 범퍼: 이번 스테이지에서 생성됨
       s13Pending: false,
       r20Pending: false,
       bountyTargetId: null,   // S17
@@ -152,6 +196,8 @@
     if (!DEF_BY_ID[id] || st.ownedSet[id]) return false;
     st.owned.push(id);
     st.ownedSet[id] = true;
+    // S16 라스트 찬스: 지금 막 보유하면 다음 스테이지 시작 전이라도 충전 상태로 둔다 (resetForGame 에서도 재충전)
+    if (id === 'S16' && st.buf) st.buf.lastChance = true;
     return true;
   }
 
@@ -162,6 +208,10 @@
     st.buf = createBuf();
     st.tr = initTrackers();
     st.game = { distinctTargets: {}, n08Earned: false };
+    // S16 라스트 찬스: 스테이지 시작 시 자동 충전 (구제 후에는 이 스테이지에서 재충전 불가)
+    if (owns(st, 'S16')) st.buf.lastChance = true;
+    // 필드 효과 초기화 (와이드 플리퍼 길이·슬로우 필드 배율도 새 스테이지 기본값으로)
+    if (root.PinballCollision && root.PinballCollision.syncFieldEffects) root.PinballCollision.syncFieldEffects(run);
   }
 
   function consumeBumperBuff(run) {
@@ -251,9 +301,31 @@
       case 'N01':
         buf.n01HitsLeft = 3;
         break;
+      case 'N02':
+        buf.n02Ready = true;                         // 다음 타깃 적중 +300
+        break;
+      case 'N03':
+        // 재발동·지속 갱신: 남은 시간이 있으면 t+6 으로 갱신(6초를 넘겨 누적하지 않음)
+        buf.wideFlipUntil = Math.max(buf.wideFlipUntil > t ? buf.wideFlipUntil : 0, t + N03_DURATION);
+        run.flashes.push({ kind: 'wideFlip', t: t });
+        break;
+      case 'N04':
+        buf.n04Shield = true;                        // 드레인 1회 구제 충전 (중첩 없음)
+        run.flashes.push({ kind: 'n04Ready', t: t });
+        break;
       case 'N05':
         C.award(run, C.TUNE.n05Bonus, 200, 250, '콤보 체인지 +' + C.TUNE.n05Bonus, '#fde047', false);
         break;
+      case 'N06':
+        buf.slowUntil = Math.max(buf.slowUntil > t ? buf.slowUntil : 0, t + N06_DURATION);
+        run.flashes.push({ kind: 'slowField', t: t });
+        break;
+      case 'S14':
+        if (C.spawnSafetyBumper) C.spawnSafetyBumper(run);
+        buf.safetyBumperSpawned = !!run.world.table.safety;
+        break;
+      case 'S16':
+        break;                                      // S16 은 자동 충전(트리거 없음) — 소비는 consumeDrainSave
       case 'S17':
         buf.bountyTargetId = (arg && arg.targetId) || null;
         break;
@@ -295,20 +367,65 @@
     var eb = { kind: 'effect', id: id, name: def.name, kicker: 'EFFECT ACTIVATED', text: def.name, t: t };
     if (C.pushBanner) C.pushBanner(run, eb, 0.3); else run.banners.push(eb);
     run.flashes.push({ kind: 'effect', id: id, t: t });
+    // 필드 효과 즉시 반영 (와이드 플리퍼 길이 목표 · 슬로우 필드 시간 배율 목표)
+    if (C.syncFieldEffects) C.syncFieldEffects(run);
+  }
+
+  /* ---- v1.2 생존 구제: 기본 공 드레인 시점에만 소비 ------------------------ *
+   *  우선순위: S16 라스트 찬스(스테이지 첫 드레인 1회) → N04 더블 디펜스(1회).
+   *  S16 을 먼저 소비해 N04 충전은 그대로 보존한다. 사용한 것은 스테이지 내 재충전 불가.
+   *  반환: 'S16' | 'N04' | null
+   * ------------------------------------------------------------------------ */
+  function consumeDrainSave(run, ev) {
+    var st = run.effects, buf = st.buf, t = run.time;
+    var source = null;
+    if (owns(st, 'S16') && buf.lastChance) { buf.lastChance = false; source = 'S16'; }
+    else if (owns(st, 'N04') && buf.n04Shield) { buf.n04Shield = false; source = 'N04'; }
+    if (!source) return null;
+    run.effectTotals[source] = (run.effectTotals[source] || 0) + 1;
+    run.gameStats.effectActivations[source] = (run.gameStats.effectActivations[source] || 0) + 1;
+    run.gameStats.effectFires.push({ id: source, t: t, save: true });
+    var def = DEF_BY_ID[source];
+    var text = source === 'S16' ? '라스트 찬스 구제!' : '더블 디펜스 구제!';
+    var C = root.PinballCollision;
+    if (C && C.pushBanner) C.pushBanner(run, { kind: 'save', id: source, kicker: 'SAVED', text: text, t: t }, 0.2);
+    run.popups.push({
+      kind: 'save', x: (ev && ev.x != null) ? ev.x : 179, y: 588,
+      text: '구제!', sub: def.name, source: source,
+      color: source === 'S16' ? '#fde68a' : '#6ee7b7', t: t
+    });
+    return source;
   }
 
   /* ---- 실제 물리 충돌만 도전 카운터를 올린다 ------------------------------ */
   function onRealHit(run, hit) {
-    var st = run.effects, t = run.time;
+    var st = run.effects, t = run.time, buf = st.buf;
     var C = root.PinballCollision;
 
     if (hit.type === 'flipper') {
-      // v1.1: 플레이어가 실제로 플리퍼를 작동시킨 타격(f.up === true)만 순서 조건에 인정.
+      // v1.1: 플레이어가 실제로 플리퍼를 작동시킨 타격(f.up === true)만 인정.
       //        물리 반발과 플래시는 정지 플리퍼에서도 그대로 일어나고, 카운터만 올리지 않는다.
       if (hit.active !== true) return;
       var side = hit.side;
+      // v1.2 N03 와이드 플리퍼: 좌·우 플리퍼를 각각 실제 사용 (순서 무관, 5초 안)
       if (owns(st, 'N03') && !cooling(st, t, 'N03')) {
-        if (advanceSeq(st, 'N03', side, t)) { st.buf.n03Ready = true; st.buf.n03Until = t + 5; }
+        var w3 = st.tr.N03 || (st.tr.N03 = initTracker('N03'));
+        if (!w3.side) { w3.side = side; w3.t = t; }
+        else if (w3.side === side) { w3.t = t; }
+        else if (t - w3.t <= N03_USE_WINDOW) { fire(run, 'N03'); }
+        else { w3.side = side; w3.t = t; }
+      }
+      // v1.2 N04 더블 디펜스: 같은 공으로 8초 안에 좌·우 플리퍼 각각 받아내기
+      if (owns(st, 'N04') && !cooling(st, t, 'N04') && hit.ballId != null) {
+        var w4 = st.tr.N04 || (st.tr.N04 = initTracker('N04'));
+        var rec = w4.byBall[hit.ballId];
+        if (rec && rec.side !== side && t - rec.t <= N04_WINDOW) {
+          delete w4.byBall[hit.ballId];
+          fire(run, 'N04');
+        } else {
+          w4.byBall[hit.ballId] = { side: side, t: t };
+          for (var kb in w4.byBall) if (t - w4.byBall[kb].t > N04_WINDOW) delete w4.byBall[kb];
+        }
       }
       if (owns(st, 'S11') && !cooling(st, t, 'S11')) {
         if (advanceSeq(st, 'S11', side, t)) fire(run, 'S11');
@@ -320,6 +437,23 @@
         if (advanceSeq(st, 'L27', side, t)) st.tr.L27.awaitUntil = t + 8;
       }
       return;
+    }
+
+    // v1.2 점수 오브젝트 실제 타격(범퍼·타깃·슬링)만 — 가상 충돌(onRealHit 미호출) 제외
+    var isScoreObj = (hit.type === 'bumper' || hit.type === 'target' || hit.type === 'sling');
+    if (isScoreObj) {
+      // S14 세이프티 범퍼: 한 스테이지에서 실제 점수 오브젝트 5회 타격 → 안전 범퍼 1개 생성 (중복 없음)
+      if (owns(st, 'S14') && !buf.safetyBumperSpawned && !cooling(st, t, 'S14')) {
+        if (!st.tr.S14) st.tr.S14 = initTracker('S14');
+        st.tr.S14.hits++;
+        if (st.tr.S14.hits >= S14_NEED) fire(run, 'S14');
+      }
+      // N06 슬로우 필드: 5초 안에 서로 다른 점수 오브젝트 3개 실제 타격
+      if (owns(st, 'N06') && !cooling(st, t, 'N06')) {
+        var key6 = (hit.type === 'bumper' ? 'b:' : (hit.type === 'target' ? 't:' : 's:')) +
+          (hit.type === 'sling' ? hit.idx : hit.id);
+        if (trackDistinct(st.tr.N06, key6, t, N06_WINDOW) >= 3) fire(run, 'N06');
+      }
     }
 
     // N05 콤보 체인지: 점수 오브젝트(범퍼·타깃·슬링) 4회 / 5초
@@ -349,6 +483,11 @@
 
     if (hit.type === 'target') {
       var tid = hit.id, num = hit.num;
+
+      // v1.2 N02 타깃 워밍업: 7초 안에 서로 다른 타깃 2개 실제 타격 → 다음 타깃 +300 대기
+      if (owns(st, 'N02') && !cooling(st, t, 'N02')) {
+        if (trackDistinct(st.tr.N02, tid, t, N02_WINDOW) >= 2) fire(run, 'N02');
+      }
 
       // 대기 중인 "플리퍼 시퀀스 후 타깃" 효과
       if (owns(st, 'R19') && !cooling(st, t, 'R19') && st.tr.R19.awaitUntil && t <= st.tr.R19.awaitUntil) {
@@ -438,11 +577,23 @@
           if (buf.n01HitsLeft > 0) { state = 'active'; text = '강화 ' + buf.n01HitsLeft + '회'; }
           else text = '범퍼 ' + (tr.times ? tr.times.length : 0) + '/3';
           break;
+        case 'N02':
+          if (buf.n02Ready) { state = 'active'; text = '타깃 대기 +300'; }
+          else text = '타깃 ' + distinctInList(tr.list, t, N02_WINDOW) + '/2';
+          break;
         case 'N03':
-          if (buf.n03Ready) { state = 'active'; text = '타깃 대기 ' + Math.max(0, buf.n03Until - t).toFixed(1) + 's'; }
-          else text = 'L→R ' + (tr.seq || 0) + '/2';
+          if (t < buf.wideFlipUntil) { state = 'active'; text = '와이드 ' + Math.max(0, buf.wideFlipUntil - t).toFixed(1) + 's'; }
+          else text = 'L↔R ' + (tr.side ? 1 : 0) + '/2';
+          break;
+        case 'N04':
+          if (buf.n04Shield) { state = 'active'; text = '구제 대기'; }
+          else text = '좌우 받기 ' + (n04Latest(tr, t) ? '1' : '0') + '/2';
           break;
         case 'N05': text = '충돌 ' + (tr.times ? tr.times.length : 0) + '/4'; break;
+        case 'N06':
+          if (t < buf.slowUntil) { state = 'active'; text = '감속 ' + Math.max(0, buf.slowUntil - t).toFixed(1) + 's'; }
+          else text = '오브젝트 ' + distinctInList(tr.list, t, N06_WINDOW) + '/3';
+          break;
         case 'N08':
           if (st.game.n08Earned) { state = 'active'; text = '달성!'; }
           else text = '타깃 ' + countKeys(st.game.distinctTargets) + '/3';
@@ -454,6 +605,14 @@
         case 'S13':
           if (buf.s13Pending) { state = 'active'; text = '다음 범퍼!'; }
           else text = '서로 다른 범퍼 ' + distinctInList(tr.list, t, 6) + '/3';
+          break;
+        case 'S14':
+          if (buf.safetyBumperSpawned) { state = 'active'; text = '안전 범퍼'; }
+          else text = '오브젝트 ' + ((tr && tr.hits) || 0) + '/5';
+          break;
+        case 'S16':
+          if (buf.lastChance) { state = 'active'; text = '구제 1회'; }
+          else { state = 'spent'; text = '사용 완료'; }
           break;
         case 'S17':
           if (buf.bountyTargetId) { state = 'active'; text = buf.bountyTargetId + ' 현상금'; }
@@ -482,10 +641,22 @@
           else text = 'L→R→L→R ' + (tr.seq || 0) + '/4';
           break;
       }
-      if (state !== 'active' && cd > 0) { state = 'cd'; text = Math.ceil(cd) + '초'; }
+      if (state !== 'active' && state !== 'spent' && cd > 0) { state = 'cd'; text = Math.ceil(cd) + '초'; }
       out.push({ id: id, name: def.name, grade: def.grade, state: state, text: text });
     }
     return out;
+  }
+
+  /* N04 진행 중(8초 안) 가장 최근 공 기록 — HUD 표시용 */
+  function n04Latest(tr, t) {
+    if (!tr || !tr.byBall) return null;
+    var best = null;
+    for (var b in tr.byBall) {
+      if (!Object.prototype.hasOwnProperty.call(tr.byBall, b)) continue;
+      var r = tr.byBall[b];
+      if (t - r.t <= N04_WINDOW && (!best || r.t > best.t)) best = { side: r.side, t: r.t };
+    }
+    return best;
   }
 
   function distinctInList(list, t, windowSec) {
@@ -580,24 +751,73 @@
         }
         break;
       }
-      case 'N03': {
-        if (buf.n03Ready && t <= buf.n03Until) {
-          it.state = 'active'; it.timeLeft = Math.max(0, buf.n03Until - t); it.timeTotal = 5;
-          it.countText = '타깃 명중 대기'; it.note = '타깃 적중 시 +500';
-          it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: 2 };
-          it.barFrac = it.timeLeft / 5;
-          it.score = 2.85 + 0.2 * (1 - it.timeLeft / 5);
+      case 'N02': {
+        if (buf.n02Ready) {
+          it.state = 'active'; it.countText = '타깃 명중 대기'; it.note = '다음 타깃 +300';
+          it.barFrac = 1; it.score = 2.8;
         } else {
-          var sq = tr.seq || 0;
-          it.count = sq; it.target = 2;
-          it.countText = sq + ' / 2 FLIP';
-          it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: sq };
-          it.note = '실제 작동 플리퍼 타격만 인정';
-          it.barFrac = sq / 2;
-          if (sq > 0) {
+          var d2 = distinctInWindow(tr.list, t, N02_WINDOW);
+          it.count = d2.count; it.target = 2;
+          it.countText = d2.count + ' / 2 TARGET';
+          it.note = '7초 안에 서로 다른 타깃 2개';
+          it.barFrac = d2.count / 2;
+          if (d2.count) {
             it.state = 'progress';
-            it.timeLeft = Math.max(0, 5 - (t - tr.seqStart));
-            it.score = 2 + 1.0 * (sq / 2) + 0.15 * (1 - it.timeLeft / 5);
+            it.timeLeft = Math.max(0, N02_WINDOW - (t - d2.arr[0].t)); it.timeTotal = N02_WINDOW;
+            it.score = 2 + 1.0 * (d2.count / 2) + 0.15 * (1 - it.timeLeft / N02_WINDOW);
+          }
+        }
+        break;
+      }
+      case 'N03': {
+        // v1.2 와이드 플리퍼: 좌·우 각각 실제 사용 → 6초 확장
+        if (t < buf.wideFlipUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.wideFlipUntil - t); it.timeTotal = N03_DURATION;
+          it.countText = '플리퍼 확장 중'; it.note = '좌우 플리퍼 길이 증가';
+          it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: 2 };
+          it.barFrac = Math.max(0, Math.min(1, it.timeLeft / N03_DURATION)); it.score = 2.6;
+        } else {
+          var w3 = tr || {};
+          var used = w3.side ? 1 : 0;
+          it.count = used; it.target = 2;
+          if (used) {
+            var other = w3.side === 'L' ? 'R' : 'L';
+            it.countText = w3.side + ' 사용 완료 · ' + other + ' 대기';
+            it.seq = { kind: 'flipper', pattern: [w3.side, other], lit: 1 };
+            it.state = 'progress';
+            it.timeLeft = Math.max(0, N03_USE_WINDOW - (t - w3.t)); it.timeTotal = N03_USE_WINDOW;
+            it.barFrac = 0.5;
+            it.score = 2 + 0.5 + 0.15 * (1 - it.timeLeft / N03_USE_WINDOW);
+          } else {
+            it.countText = '0 / 2 FLIP';
+            it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: 0 };
+            it.barFrac = 0;
+          }
+          it.note = '좌 · 우 플리퍼를 각각 실제 사용';
+        }
+        break;
+      }
+      case 'N04': {
+        if (buf.n04Shield) {
+          it.state = 'active'; it.countText = '구제권 1회 준비됨'; it.note = '드레인 1회 구제';
+          it.barFrac = 1; it.score = 2.9;
+        } else {
+          var r4 = n04Latest(tr, t);
+          if (r4) {
+            var other4 = r4.side === 'L' ? 'R' : 'L';
+            it.state = 'progress'; it.count = 1; it.target = 2;
+            it.countText = r4.side + ' 받기 완료 · ' + other4 + ' 대기';
+            it.seq = { kind: 'flipper', pattern: [r4.side, other4], lit: 1 };
+            it.note = '같은 공으로 한 번 더';
+            it.timeLeft = Math.max(0, N04_WINDOW - (t - r4.t)); it.timeTotal = N04_WINDOW;
+            it.barFrac = 0.5;
+            it.score = 2 + 0.5 + 0.15 * (1 - it.timeLeft / N04_WINDOW);
+          } else {
+            it.count = 0; it.target = 2;
+            it.countText = '0 / 2 FLIP';
+            it.seq = { kind: 'flipper', pattern: ['L', 'R'], lit: 0 };
+            it.note = '8초 안에 같은 공으로 좌 · 우 받기';
+            it.barFrac = 0;
           }
         }
         break;
@@ -611,6 +831,25 @@
         if (a5.length) {
           it.state = 'progress'; it.timeLeft = Math.max(0, 5 - (t - a5[0].t));
           it.score = 2 + 1.0 * (a5.length / 4) + 0.15 * (1 - it.timeLeft / 5);
+        }
+        break;
+      }
+      case 'N06': {
+        if (t < buf.slowUntil) {
+          it.state = 'active'; it.timeLeft = Math.max(0, buf.slowUntil - t); it.timeTotal = N06_DURATION;
+          it.countText = '공 속도 −15%'; it.note = '4초 동안 감속';
+          it.barFrac = Math.max(0, Math.min(1, it.timeLeft / N06_DURATION)); it.score = 2.5;
+        } else {
+          var d6 = distinctInWindow(tr.list, t, N06_WINDOW);
+          it.count = d6.count; it.target = 3;
+          it.countText = d6.count + ' / 3 OBJECT';
+          it.note = '5초 안에 서로 다른 점수 오브젝트 3개';
+          it.barFrac = d6.count / 3;
+          if (d6.count) {
+            it.state = 'progress';
+            it.timeLeft = Math.max(0, N06_WINDOW - (t - d6.arr[0].t)); it.timeTotal = N06_WINDOW;
+            it.score = 2 + 1.0 * (d6.count / 3) + 0.15 * (1 - it.timeLeft / N06_WINDOW);
+          }
         }
         break;
       }
@@ -665,6 +904,30 @@
             it.state = 'progress'; it.timeLeft = Math.max(0, 6 - (t - d13.arr[0].t)); it.timeTotal = 6;
             it.score = 2 + 1.0 * (d13.count / 3) + 0.15 * (1 - it.timeLeft / 6);
           }
+        }
+        break;
+      }
+      case 'S14': {
+        if (buf.safetyBumperSpawned) {
+          it.state = 'active'; it.countText = '안전 범퍼 배치됨'; it.note = '하단에서 위로 반사';
+          it.barFrac = 1; it.score = 2.45;
+        } else {
+          var h14 = (tr && tr.hits) || 0;
+          it.count = h14; it.target = S14_NEED;
+          it.countText = h14 + ' / ' + S14_NEED + ' HIT';
+          it.note = '한 스테이지 점수 오브젝트 5회';
+          it.barFrac = h14 / S14_NEED;
+          if (h14) { it.state = 'progress'; it.score = 2 + 1.0 * (h14 / S14_NEED); }
+        }
+        break;
+      }
+      case 'S16': {
+        if (buf.lastChance) {
+          it.state = 'active'; it.countText = '자동 구제 1회 대기'; it.note = '이번 스테이지 첫 드레인 구제';
+          it.barFrac = 1; it.score = 2.3;
+        } else {
+          it.state = 'spent'; it.countText = '사용 완료'; it.note = '다음 스테이지 시작 시 재충전';
+          it.barFrac = 0; it.score = -0.5;
         }
         break;
       }
@@ -809,16 +1072,24 @@
     return it;
   }
 
-  /* 보유 효과 전체 후보 중 1개 선택 — 진행 중·달성에 가까운 조건 우선 */
-  function getChallengeHud(run) {
+  /* 보유 효과 전체 후보 중 상위 2개 + 나머지 축약 수 — v1.2 ACTIVE CHALLENGE HUD */
+  function getChallengeHudList(run) {
     var st = run.effects;
     if (!st || !st.owned.length) return null;
-    var best = null;
+    var order = [];
     for (var i = 0; i < st.owned.length; i++) {
-      var it = challengeItem(run, st.owned[i]);
-      if (!best || it.score > best.score) best = it;
+      order.push({ it: challengeItem(run, st.owned[i]), idx: i });
     }
-    return best;
+    order.sort(function (a, b) { return (b.it.score - a.it.score) || (a.idx - b.idx); });
+    var shown = [];
+    for (var k = 0; k < order.length && k < 2; k++) shown.push(order[k].it);
+    return { items: shown, more: Math.max(0, order.length - shown.length), total: order.length };
+  }
+
+  /* 보유 효과 전체 후보 중 1개 선택 — 진행 중·달성에 가까운 조건 우선 (v1.1 호환) */
+  function getChallengeHud(run) {
+    var list = getChallengeHudList(run);
+    return list ? list.items[0] : null;
   }
 
   /* ---- v1.1 다음 목표 오브젝트 (빨간 점 •) ------------------------------- */
@@ -847,7 +1118,21 @@
     }
     switch (id) {
       case 'N01': allBumpers(); break;        // 버프 중이든 카운트 중이든 범퍼 A/B/C
-      case 'N03': if (buf.n03Ready && t <= buf.n03Until) allTargets(); break;
+      case 'N02': {
+        if (buf.n02Ready) { allTargets(); break; }
+        var d2t = distinctInWindow(tr.list, t, N02_WINDOW);
+        for (var n2i = 0; n2i < ts.length; n2i++) {
+          var n2tg = ts[n2i];
+          if ((n2tg.kind || 'target') === 'boss') continue;
+          if (!d2t.keys[n2tg.id]) out.targets[n2i] = true;
+        }
+        break;
+      }
+      case 'N03': break;                      // 와이드 플리퍼: 오브젝트 목표 없음
+      case 'N04': break;
+      case 'N06': break;
+      case 'S14': break;
+      case 'S16': break;
       case 'S11': break;
       case 'N05': break;                      // 아무 점수 오브젝트나 가능 → 점 표시 없음
       case 'N08': remainingTargets(); break;
@@ -910,11 +1195,13 @@
     addEffect: addEffect,
     resetForGame: resetForGame,
     consumeBumperBuff: consumeBumperBuff,
+    consumeDrainSave: consumeDrainSave,
     getModifiers: getModifiers,
     onRealHit: onRealHit,
     onGameEnd: onGameEnd,
     getStatus: getStatus,
     getChallengeHud: getChallengeHud,
+    getChallengeHudList: getChallengeHudList,
     getNextTargets: getNextTargets,
     WINDOWS: WINDOWS
   };

@@ -30,6 +30,11 @@
       bossShake: 0,
       effectFlash: 0,
       effectColor: '#7dd3fc',
+      safetyFlash: 0,
+      saveFlash: 0,
+      saveColor: '#6ee7b7',
+      wideFlash: 0,
+      slowFlash: 0,
       comboMilestone: 0,
       comboMilestoneTimer: 0,
       popups: [],
@@ -170,6 +175,44 @@
             R.ring(f.x, f.y, f.count >= 7 ? 96 : 66, f.count >= 7 ? '#f59e0b' : '#fde047', 0.45);
             R.comboMilestone = f.count >= 7 ? 2 : 1;
             break;
+          case 'safetySpawn':
+            R.ring(f.x, f.y, 78, '#6ee7b7', 0.55);
+            R.ring(f.x, f.y, 46, '#a7f3d0', 0.4);
+            R.burst(f.x, f.y, 16, ['#6ee7b7', '#a7f3d0', '#ffffff'], 90, 300, 0.55);
+            break;
+          case 'safetyHit':
+            R.safetyFlash = 0.3;
+            R.burst(f.x, f.y, 14, ['#6ee7b7', '#a7f3d0', '#ecfdf5'], 120, 360, 0.5);
+            R.ring(f.x, f.y, 54, '#6ee7b7', 0.35);
+            break;
+          case 'save':
+            R.saveFlash = 0.7;
+            R.saveColor = f.source === 'S16' ? '#fde68a' : '#6ee7b7';
+            R.ring(f.x != null ? f.x : 179, 684, 150, R.saveColor, 0.55);
+            R.ring(f.x != null ? f.x : 179, 600, 110, R.saveColor, 0.45);
+            R.burst(f.x != null ? f.x : 179, 684, 26, [R.saveColor, '#ffffff', '#bae6fd'], 120, 420, 0.7);
+            break;
+          case 'wideFlip':
+            R.wideFlash = 0.6;
+            for (var wi = 0; wi < run.world.flippers.length; wi++) {
+              var wf = run.world.flippers[wi];
+              R.ring(wf.px + Math.cos(wf.angle) * wf.len, wf.py + Math.sin(wf.angle) * wf.len, 46, '#fde047', 0.4);
+            }
+            break;
+          case 'slowField':
+            R.slowFlash = 0.6;
+            R.ring(179, 420, 190, '#7dd3fc', 0.55);
+            break;
+          case 'n04Ready':
+            R.ring(179, 610, 70, '#6ee7b7', 0.45);
+            break;
+          case 'n02Bonus':
+            t = run.world.table.targets[f.idx];
+            if (t) {
+              R.burst(t.x, t.y, 12, ['#fde68a', '#fbbf24', '#fff7cc'], 100, 300, 0.5);
+              R.ring(t.x, t.y, 46, '#fde047', 0.35);
+            }
+            break;
           default: break;
         }
       }
@@ -180,7 +223,7 @@
         var src = ps[k];
         var kind = src.kind || 'info';
         var np = {
-          kind: kind, x: src.x, y: src.y, text: src.text, color: src.color,
+          kind: kind, x: src.x, y: src.y, text: src.text, color: src.color, sub: src.sub, source: src.source,
           total: src.total, base: src.base, effect: src.effect, synergy: src.synergy,
           hasEffect: !!src.hasEffect, hasSynergy: !!src.hasSynergy,
           combo: src.combo || 0, milestone: src.milestone || 0, virtual: !!src.virtual,
@@ -230,6 +273,10 @@
       R.bossFlash = Math.max(0, R.bossFlash - dt);
       R.bossShake = Math.max(0, R.bossShake - dt);
       R.effectFlash = Math.max(0, R.effectFlash - dt);
+      R.safetyFlash = Math.max(0, R.safetyFlash - dt);
+      R.saveFlash = Math.max(0, R.saveFlash - dt);
+      R.wideFlash = Math.max(0, R.wideFlash - dt);
+      R.slowFlash = Math.max(0, R.slowFlash - dt);
 
       // 파티클
       for (var p = R.particles.length - 1; p >= 0; p--) {
@@ -277,6 +324,7 @@
       R.bumperFlash = {}; R.targetFlash = {}; R.slingFlash = {}; R.armorFlash = {};
       R.flipperFlash.L = 0; R.flipperFlash.R = 0; R.laneFlash = 0;
       R.bossFlash = 0; R.bossShake = 0; R.effectFlash = 0;
+      R.safetyFlash = 0; R.saveFlash = 0; R.wideFlash = 0; R.slowFlash = 0;
       R.comboMilestone = 0; R.comboMilestoneTimer = 0;
     };
 
@@ -413,6 +461,33 @@
         return;
       }
       var nt = (root.PinballEffects && root.PinballEffects.getNextTargets) ? root.PinballEffects.getNextTargets(run) : null;
+      var eBuf = run.effects ? run.effects.buf : null;
+      var wideActive = !!(eBuf && run.time < eBuf.wideFlipUntil);
+      var slowActive = !!(eBuf && run.time < eBuf.slowUntil);
+      var n02Ready = !!(eBuf && eBuf.n02Ready);
+      var lastChanceOn = !!(eBuf && eBuf.lastChance && run.effects.ownedSet && run.effects.ownedSet.S16);
+      var n04On = !!(eBuf && eBuf.n04Shield && run.effects.ownedSet && run.effects.ownedSet.N04);
+      var safetyOn = world.table.safety;
+
+      // v1.2 슬로우 필드: 옅은 청록 틴트 + 천천히 내려가는 스캔라인 (과하지 않게)
+      if (slowActive) {
+        var saAlpha = 0.05 + 0.02 * Math.sin(run.time * 5);
+        ctx.fillStyle = 'rgba(56,189,248,' + saAlpha.toFixed(3) + ')';
+        ctx.fillRect(14, 44, 330, 646);
+        ctx.strokeStyle = 'rgba(125,211,252,0.30)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 6]);
+        ctx.strokeRect(16, 46, 326, 642); ctx.setLineDash([]);
+        var slShift = (run.time * 46) % 60;
+        ctx.strokeStyle = 'rgba(186,230,253,0.11)'; ctx.lineWidth = 2;
+        for (var sline = 0; sline < 10; sline++) {
+          var syLine = 60 + ((sline * 60 + slShift) % 610);
+          ctx.beginPath(); ctx.moveTo(20, syLine); ctx.lineTo(340, syLine); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(186,230,253,0.9)';
+        ctx.font = '900 9px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillText('S L O W', 179, 92);
+        ctx.font = '800 7px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillText('−15%', 179, 102);
+      }
 
       var segs = world.table.segments;
       ctx.lineCap = 'round';
@@ -638,6 +713,17 @@
         ctx.lineWidth = 2.4;
         ctx.strokeStyle = tf > 0 ? '#fdf4ff' : (boost ? '#fbbf24' : '#e879f9');
         ctx.stroke();
+        // v1.2 N02 타깃 워밍업 대기: 모든 타깃에 금빛 점선 링 (다음 타깃 +300)
+        if (n02Ready) {
+          var npulse = 0.55 + 0.45 * Math.sin(run.time * 8);
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r + 9 + 1.5 * npulse, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(253,224,71,' + (0.55 + 0.4 * npulse).toFixed(3) + ')';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         ctx.fillStyle = tf > 0 ? '#3b0a45' : '#f5d0fe';
         ctx.font = '800 13px "JetBrains Mono", ui-monospace, Menlo, monospace';
         ctx.fillText(String(tg.num), tg.x, tg.y + 0.5);
@@ -660,7 +746,7 @@
         if (nt && nt.targets && nt.targets[i]) drawNextDot(tg.x, tg.y + tg.r + 9, run.time);
       }
 
-      // ── 플리퍼 ──
+      // ── 플리퍼 (v1.2: N03 와이드 플리퍼 — f.len 그대로 그려 충돌체와 동기화) ──
       var fs = world.flippers;
       for (i = 0; i < fs.length; i++) {
         var f = fs[i];
@@ -668,16 +754,81 @@
         var ty = f.py + Math.sin(f.angle) * f.len;
         var ffl = Math.max(0, Math.min(1, R.flipperFlash[f.side] / 0.13));
         ctx.lineCap = 'round';
-        ctx.strokeStyle = ffl > 0 ? 'rgba(236,252,203,' + (0.3 + 0.3 * ffl).toFixed(3) + ')' : 'rgba(52,211,153,0.22)';
+        if (wideActive) {
+          var wp = 0.6 + 0.4 * Math.sin(run.time * 9 + (f.side === 'L' ? 0 : 1.4));
+          // 확장 글로우
+          ctx.strokeStyle = 'rgba(253,224,71,' + (0.26 + 0.16 * wp).toFixed(3) + ')';
+          ctx.lineWidth = f.r * 2 + 12 + 3 * wp;
+          ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke();
+          // 확장분 외곽선 (기본 길이 70 이후 구간 강조)
+          var bx0 = f.px + Math.cos(f.angle) * 70, by0 = f.py + Math.sin(f.angle) * 70;
+          ctx.strokeStyle = 'rgba(254,240,138,' + (0.5 + 0.3 * wp).toFixed(3) + ')';
+          ctx.lineWidth = f.r * 2 + 5;
+          ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(tx, ty); ctx.stroke();
+        }
+        ctx.strokeStyle = ffl > 0 ? 'rgba(236,252,203,' + (0.3 + 0.3 * ffl).toFixed(3) + ')' : (wideActive ? 'rgba(253,224,71,0.30)' : 'rgba(52,211,153,0.22)');
         ctx.lineWidth = f.r * 2 + 8 + ffl * 4;
         ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke();
-        ctx.strokeStyle = ffl > 0 ? '#ecfccb' : '#34d399';
+        ctx.strokeStyle = ffl > 0 ? '#ecfccb' : (wideActive ? '#fde047' : '#34d399');
         ctx.lineWidth = f.r * 2;
         ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke();
+        if (wideActive) {
+          // 끝단 캡 + 확장 방향 표시
+          ctx.beginPath(); ctx.arc(tx, ty, f.r * 0.62, 0, Math.PI * 2);
+          ctx.fillStyle = '#fef9c3'; ctx.fill();
+          ctx.lineWidth = 1.4; ctx.strokeStyle = '#b45309'; ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(f.px, f.py, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = '#052e1e'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#6ee7b7'; ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = wideActive ? '#fde047' : '#6ee7b7'; ctx.stroke();
+      }
+
+      // ── v1.2 세이프티 범퍼 (하단 위험 구역 · 위로 반사) ──
+      if (safetyOn) {
+        var sfA = Math.max(0, Math.min(1, R.safetyFlash / 0.3));
+        var sfP = 0.5 + 0.5 * Math.sin(run.time * 6);
+        ctx.beginPath();
+        ctx.arc(safetyOn.x, safetyOn.y, safetyOn.r + 6 + sfA * 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(110,231,183,' + (0.14 + 0.10 * sfP + 0.30 * sfA).toFixed(3) + ')';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(safetyOn.x, safetyOn.y, safetyOn.r, 0, Math.PI * 2);
+        ctx.fillStyle = sfA > 0 ? 'rgba(209,250,229,' + (0.55 + 0.4 * sfA).toFixed(3) + ')' : '#064e3b';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = sfA > 0 ? '#ffffff' : '#6ee7b7';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(safetyOn.x, safetyOn.y, safetyOn.r - 4.5, 0, Math.PI * 2);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(167,243,208,0.9)';
+        ctx.stroke();
+        ctx.fillStyle = sfA > 0 ? '#064e3b' : '#a7f3d0';
+        ctx.font = '800 10px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        ctx.fillText('▲', safetyOn.x, safetyOn.y + 0.5);
+      }
+
+      // ── v1.2 생존 구제 충전 배지 (라스트 찬스 금색 · 더블 디펜스 청록) ──
+      function drawSaveBadge(bx, by, col, on) {
+        var bp = on ? (0.7 + 0.3 * Math.sin(run.time * 6)) : 0.18;
+        ctx.globalAlpha = bp;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 7.5); ctx.lineTo(bx + 5.5, by - 5); ctx.lineTo(bx + 5.5, by + 0.5);
+        ctx.lineTo(bx, by + 6.5); ctx.lineTo(bx - 5.5, by + 0.5); ctx.lineTo(bx - 5.5, by - 5); ctx.closePath();
+        ctx.fillStyle = on ? col : '#334155';
+        ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(4,6,13,0.9)'; ctx.stroke();
+        if (on) {
+          ctx.fillStyle = '#04111f';
+          ctx.font = '900 7px Pretendard, -apple-system, sans-serif';
+          ctx.fillText('S', bx, by - 0.5);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (lastChanceOn || n04On || (run.effects.ownedSet && (run.effects.ownedSet.S16 || run.effects.ownedSet.N04))) {
+        drawSaveBadge(130, 672, '#fde047', lastChanceOn);
+        drawSaveBadge(228, 672, '#6ee7b7', n04On);
       }
 
       // 플런저 로드
@@ -756,6 +907,26 @@
         ctx.globalAlpha = alpha;
         if (pp.kind === 'hit') {
           drawHitPopup(pp);
+        } else if (pp.kind === 'save') {
+          // v1.2 생존 구제 성공 순간: 큰 '구제!' + 효과명
+          var saveUp = 12 * Math.min(1, pp.age * 4);
+          var saveScale = 1 + 0.55 * Math.exp(-pp.age * 10);
+          ctx.save();
+          ctx.translate(pp.x, pp.y - saveUp);
+          ctx.scale(saveScale, saveScale);
+          ctx.font = '900 26px Pretendard, -apple-system, sans-serif';
+          ctx.lineWidth = 4.6; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
+          ctx.strokeText(pp.text, 0, 0);
+          ctx.fillStyle = pp.color || '#6ee7b7';
+          ctx.fillText(pp.text, 0, 0);
+          if (pp.sub) {
+            ctx.font = '800 12px Pretendard, -apple-system, sans-serif';
+            ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(4,6,13,0.9)';
+            ctx.strokeText(pp.sub, 0, 19);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(pp.sub, 0, 19);
+          }
+          ctx.restore();
         } else if (pp.kind === 'bossDamage') {
           // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
           var down = 18 * Math.min(1, pp.age * 2.2);
@@ -792,6 +963,14 @@
         ctx.strokeStyle = R.effectColor;
         ctx.globalAlpha = (R.effectFlash / 0.6) * 0.7;
         ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.globalAlpha = 1;
+      }
+      // v1.2 생존 구제 성공 테두리 섬광
+      if (R.saveFlash > 0) {
+        ctx.strokeStyle = R.saveColor;
+        ctx.globalAlpha = (R.saveFlash / 0.7) * 0.85;
+        ctx.lineWidth = 8;
         ctx.strokeRect(3, 3, W - 6, H - 6);
         ctx.globalAlpha = 1;
       }

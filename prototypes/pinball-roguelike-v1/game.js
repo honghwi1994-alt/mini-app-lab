@@ -136,6 +136,8 @@
     run.gameTime += P.DT;
     P.step(w, P.DT);
     root.PinballCollision.resolveEvents(run);
+    // v1.2 필드 효과 동기화: N03 와이드 플리퍼 길이 · N06 슬로우 필드 시간 배율 (매 스텝)
+    if (root.PinballCollision.syncFieldEffects) root.PinballCollision.syncFieldEffects(run);
     if (!primaryAlive(run) && run.ballsLeft > 0 && run.time >= run.respawnAt) {
       spawnPrimary(run);
     }

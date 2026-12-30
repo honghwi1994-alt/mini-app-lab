@@ -318,62 +318,98 @@
     }
   }
 
-  /* ---- v1.1 하단 ACTIVE CHALLENGE 카드 ----------------------------------- */
-  function updateChallenge(run) {
-    var ch = E.getChallengeHud ? E.getChallengeHud(run) : null;
-    var card = $('chCard');
-    if (!ch) {
-      if (U.chKey !== 'none') {
-        U.chKey = 'none';
-        card.setAttribute('data-state', 'none');
-        $('chName').textContent = '보유 효과 없음';
-        $('chId').textContent = '';
-        $('chCount').textContent = '';
-        $('chSeq').innerHTML = '';
-        $('chNote').textContent = '클리어 후 효과를 고르면 도전 조건이 여기 표시된다';
-        $('chTime').textContent = '';
-        $('chBar').style.width = '0%';
-      }
-      return;
+  /* ---- v1.2 하단 ACTIVE CHALLENGE 카드: 상세 최대 2개 + 나머지 '+N개 진행 중' 축약 ---- */
+  var CH_IDS = [
+    { item: 'chItem0', name: 'chName', id: 'chId', count: 'chCount', seq: 'chSeq', time: 'chTime', bar: 'chBar', note: 'chNote' },
+    { item: 'chItemB', name: 'chNameB', id: 'chIdB', count: 'chCountB', seq: 'chSeqB', time: 'chTimeB', bar: 'chBarB', note: 'chNoteB' }
+  ];
+  function seqHtml(seq) {
+    if (!seq) return '';
+    var labels = seq.kind === 'flipper' ? seq.pattern : seq.nums;
+    var html = '';
+    for (var i = 0; i < labels.length; i++) {
+      if (i) html += '<span class="arrow">→</span>';
+      var cls = i < seq.lit ? 'step on' : (i === seq.lit ? 'step next' : 'step');
+      html += '<span class="' + cls + '">' + esc(String(labels[i])) + '</span>';
     }
-    var seqKey = ch.seq ? (ch.seq.kind + ':' + (ch.seq.kind === 'flipper' ? ch.seq.pattern.join('') : ch.seq.nums.join('')) + ':' + ch.seq.lit) : '';
-    var key = [ch.id, ch.state, ch.countText, ch.note, seqKey].join('|');
+    return html;
+  }
+  function setTxt(el, v) {
+    v = v == null ? '' : String(v);
+    if (el._v !== v) { el._v = v; el.textContent = v; }
+  }
+  function setBar(el, frac) {
+    var p = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100);
+    if (el._p !== p) { el._p = p; el.style.width = p + '%'; }
+  }
+  function updateChallenge(run) {
+    var list = E.getChallengeHudList ? E.getChallengeHudList(run) : null;
+    var card = $('chCard');
+    var els = U._chEls;
+    if (!els) {
+      els = U._chEls = CH_IDS.map(function (c) {
+        return { item: $(c.item), name: $(c.name), id: $(c.id), count: $(c.count), seq: $(c.seq), time: $(c.time), bar: $(c.bar), note: $(c.note) };
+      });
+    }
+    var items = (list && list.items) ? list.items : [];
+    var key = items.map(function (it) {
+      var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit) : '';
+      return [it.id, it.state, it.countText, it.note, seqKey].join('|');
+    }).join('##') + '#' + (list ? list.more : 'none');
     if (key !== U.chKey) {
       U.chKey = key;
-      card.setAttribute('data-state', ch.state);
-      $('chName').textContent = ch.name;
-      $('chId').textContent = ch.id;
-      $('chCount').textContent = ch.countText || '';
-      $('chNote').textContent = ch.note || '';
-      var seqEl = $('chSeq');
-      if (ch.seq) {
-        var labels = ch.seq.kind === 'flipper' ? ch.seq.pattern : ch.seq.nums;
-        var html = '';
-        for (var i = 0; i < labels.length; i++) {
-          if (i) html += '<span class="arrow">→</span>';
-          var cls = i < ch.seq.lit ? 'step on' : (i === ch.seq.lit ? 'step next' : 'step');
-          html += '<span class="' + cls + '">' + esc(String(labels[i])) + '</span>';
-        }
-        seqEl.innerHTML = html;
+      if (!items.length) {
+        card.setAttribute('data-state', 'none');
+        els[0].item.style.visibility = 'visible';
+        els[0].item.setAttribute('data-state', 'none');
+        els[0].name.textContent = '보유 효과 없음';
+        els[0].id.textContent = '';
+        els[0].count.textContent = '';
+        els[0].seq.innerHTML = '';
+        els[0].note.textContent = '클리어 후 효과를 고르면 도전 조건이 여기 표시된다';
+        els[1].item.style.visibility = 'hidden';
+        $('chMore').textContent = '';
       } else {
-        seqEl.innerHTML = '';
+        card.setAttribute('data-state', items[0].state);
+        for (var k = 0; k < 2; k++) {
+          var it = items[k], eEl = els[k];
+          if (!it) { eEl.item.style.visibility = 'hidden'; continue; }
+          eEl.item.style.visibility = 'visible';
+          eEl.item.setAttribute('data-state', it.state);
+          eEl.name.textContent = it.name;
+          eEl.id.textContent = it.id;
+          eEl.count.textContent = it.countText || '';
+          eEl.note.textContent = it.note || '';
+          eEl.seq.innerHTML = seqHtml(it.seq);
+        }
+        $('chMore').textContent = list.more > 0 ? ('+ ' + list.more + '개 진행 중') : '';
       }
     }
-    // 시간·게이지 (매 프레임)
-    if (ch.timeLeft != null) {
-      $('chTime').textContent = Math.max(0, ch.timeLeft).toFixed(1) + 's';
-    } else {
-      $('chTime').textContent = '';
+    // 시간·게이지는 매 프레임 — 값이 바뀔 때만 DOM 반영 (변경 체크)
+    for (var j = 0; j < 2; j++) {
+      var it2 = items[j], el = els[j];
+      if (!it2) { setTxt(el.time, ''); setBar(el.bar, 0); continue; }
+      setTxt(el.time, it2.timeLeft != null ? Math.max(0, it2.timeLeft).toFixed(1) + 's' : '');
+      setBar(el.bar, it2.barFrac || 0);
     }
-    $('chBar').style.width = Math.round(Math.max(0, Math.min(1, ch.barFrac || 0)) * 100) + '%';
   }
 
   /* ---- 배너 큐: 우선순위(보스 > 시너지 > 효과)와 중복 방지 -------------- */
-  var BANNER_PRIORITY = { bossHit: 3, synergy: 2, effect: 1 };
+  var BANNER_PRIORITY = { save: 4, bossHit: 3, synergy: 2, effect: 1 };
   U.enqueueBanner = function (b) {
     var prio = BANNER_PRIORITY[b.kind] || 0;
     var key = (b.kind || '') + '|' + (b.text || '');
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (b.kind === 'save') {
+      // v1.2 생존 구제는 발동 순간 즉시 보여준다 — 이전 EFFECT 배너·대기열을 밀어낸다
+      U.bannerQueue.length = 0;
+      U.lastBannerKey = null;
+      if (U.bannerBusy) {
+        if (U.bannerTimer) { clearTimeout(U.bannerTimer); U.bannerTimer = null; }
+        $('banner').classList.remove('show');
+        U.bannerBusy = false;
+      }
+    }
     if (U.lastBannerKey === key && now - (U.lastBannerShownAt || 0) < 500) return;
     for (var i = 0; i < U.bannerQueue.length; i++) {
       if (((U.bannerQueue[i].kind || '') + '|' + (U.bannerQueue[i].text || '')) === key) return;

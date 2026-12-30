@@ -24,7 +24,7 @@
 
   var TUNE = {
     n01Mult: 1.4,                     // N01 다음 범퍼 3회 +40%
-    n03Bonus: 500,                    // N03 좌우 리듬 타깃 +500
+    n02Bonus: 300,                    // v1.2 N02 타깃 워밍업: 다음 타깃 적중 +300 (effect)
     r19GlobalMult: 1.3,               // R19 모든 충돌 +30%
     r21TargetMult: 3,                 // R21 타깃 3배
     r21Instant: 2500,                 // R21 즉시 +2,500
@@ -37,10 +37,19 @@
     bossDirectDamage: 10,             // 보스 약점 실제 충돌 HP -10
     bossVirtualDamage: 2,             // 보스 약점 가상 타격 HP -2 (직접의 20%)
     synN01S13Mult: 1.4,               // 시너지 N01+S13: 충격파 가상 범퍼 +40%
-    synN03R19: 300,                   // 시너지 N03+R19
     synS11R19: 1000,                  // 시너지 S11+R19
     synS17R21: 1000,                  // 시너지 S17+R21
-    synR19L27: 200                    // 시너지 R19+L27
+    synR19L27: 200,                   // 시너지 R19+L27
+    // v1.2 라이트 유저 효과 6종
+    wideFlipBonus: 4,                 // N03 와이드 플리퍼: 길이 70 → 74 (+4px, 최대 갭 25.3px 유지)
+    wideFlipDuration: 6,              // 6초 지속
+    n04Window: 8,                     // N04 더블 디펜스: 같은 공 좌·우 받아내기 8초
+    safetyHitsNeeded: 5,              // S14 세이프티 범퍼: 스테이지 내 점수 오브젝트 5회
+    safetyPos: { x: 179, y: 668, r: 12 }, // 하단 위험 구역(645~690) 중앙, 플리퍼 스윕과 분리
+    slowObjectsNeeded: 3,             // N06 슬로우 필드: 5초 안에 서로 다른 점수 오브젝트 3개
+    slowWindow: 5,
+    slowDuration: 4,                  // 4초 지속
+    slowFieldFactor: 0.85             // 공 속도 15% 감소
   };
 
   /* ---- 단계별 테이블 구성 ------------------------------------------------- */
@@ -240,6 +249,10 @@
         case 'drain':
           onDrain(run, ev);
           break;
+        case 'safety':
+          // v1.2 세이프티 범퍼: 점수·콤보·도전 카운터 없음 — 반사 연출만
+          run.flashes.push({ kind: 'safetyHit', x: ev.x, y: ev.y, power: ev.power, ballId: ev.ballId, t: run.time });
+          break;
         case 'sensor':
           if (ev.kind === 'drainDanger') {
             if (ev.phase === 'enter') run.dangerBalls[ev.ballId] = true;
@@ -264,7 +277,8 @@
     // v1.1 콤보: 해당 공이 플리퍼에 접촉하면 그 공의 콤보만 초기화 (다른 공 콤보는 유지)
     if (ev.ballId != null) resetComboForBall(run, ev.ballId);
     // v1.1: 플레이어가 실제로 작동시킨 플리퍼 타격(up=true)만 도전 순서에 인정
-    root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising });
+    // v1.2: N04 더블 디펜스(같은 공 좌·우 받아내기)를 위해 ballId도 전달
+    root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising, ballId: ev.ballId });
   }
 
   function onDrain(run, ev) {
@@ -273,12 +287,23 @@
     delete run.dangerBalls[ev.ballId];
     // v1.1 콤보: 드레인된 공의 콤보 체인 종료 (다른 공 영향 없음)
     resetComboForBall(run, ev.ballId);
-    run.flashes.push({ kind: 'drain', ballId: ev.ballId, t: run.time, x: ev.x, y: ev.y });
     if (meta && !meta.extra) {
+      // v1.2 생존 구제: 기본 공 드레인 시점에만 소비. 라스트 찬스(S16) 우선 → N04 더블 디펜스.
+      //   추가 공(extra) 드레인은 공 수를 깎지 않으므로 구제를 소비하지 않는다.
+      var E2 = root.PinballEffects;
+      var save = (E2 && E2.consumeDrainSave) ? E2.consumeDrainSave(run, ev) : null;
+      if (save) {
+        run.respawnAt = run.time + 0.35;      // 남은 공 수 유지 → 즉시 기본 공 재스폰
+        run.flashes.push({ kind: 'save', source: save, x: ev.x, y: ev.y, t: run.time });
+        return;
+      }
+      run.flashes.push({ kind: 'drain', ballId: ev.ballId, t: run.time, x: ev.x, y: ev.y });
       // 기본 공(primary) 드레인만 남은 공 -1. 멀티볼 추가 공(extra)은 독립 드레인.
       run.ballsLeft = Math.max(0, run.ballsLeft - 1);
       run.respawnAt = run.time + 0.5;
+      return;
     }
+    run.flashes.push({ kind: 'drain', ballId: ev.ballId, t: run.time, x: ev.x, y: ev.y });
   }
 
   /* ---- 범퍼 실제/가상 충돌 ------------------------------------------------ */
@@ -405,17 +430,14 @@
       }
     }
 
-    // N03 좌우 리듬 대기 보너스 → effect
-    if (buf.n03Ready && run.time <= buf.n03Until) {
-      buf.n03Ready = false;
-      addScore(run, 'effect', TUNE.n03Bonus);
-      run.flashes.push({ kind: 'n03Bonus', idx: idx, t: run.time });
+    // N03 좌우 리듬(와이드 플리퍼)은 점수 보너스가 없다 — v1.2에서 타깃 +500 및 n03Ready 제거.
+    // N02 타깃 워밍업: 다음 타깃 적중 점수 +300 → effect (번호 타깃만, 실제·가상 모두 소비)
+    if (!isBoss && buf.n02Ready) {
+      buf.n02Ready = false;
+      addScore(run, 'effect', TUNE.n02Bonus);
+      run.flashes.push({ kind: 'n02Bonus', idx: idx, t: run.time });
     }
 
-    // 시너지 N03+R19: 멀티볼 중 타깃 적중 추가 점수 → synergy
-    if (mods.multiballActive && S.has(run, 'N03+R19')) {
-      S.proc(run, 'N03+R19', TUNE.synN03R19, t.x, t.y - 86, '좌우 리듬 × 멀티볼 +' + TUNE.synN03R19);
-    }
     // 시너지 R19+L27: 프리즘 멀티볼의 타깃 추가 적중 보너스 → synergy
     if (virtual && opts.cause === 'L27' && S.has(run, 'R19+L27')) {
       S.proc(run, 'R19+L27', TUNE.synR19L27, t.x, t.y - 100, '프리즘 추가 타격 +' + TUNE.synR19L27);
@@ -638,6 +660,26 @@
     run.flashes.push({ kind: 'multiball', target: mb.target, t: run.time });
   }
 
+  /* ---- v1.2 필드 효과 동기화: 와이드 플리퍼 길이 · 슬로우 필드 시간 배율 ------ */
+  function syncFieldEffects(run) {
+    if (!run || !run.world) return;
+    var P2 = root.PinballPhysics;
+    var st = run.effects, t = run.time, buf = st.buf;
+    var wide = !!(st.ownedSet.N03 && buf && t < buf.wideFlipUntil);
+    P2.setFlipperLength(run.world, P2.FLIP_LEN + (wide ? TUNE.wideFlipBonus : 0));
+    var slow = !!(st.ownedSet.N06 && buf && t < buf.slowUntil);
+    P2.setBallTimeScale(run.world, slow ? TUNE.slowFieldFactor : 1);
+  }
+
+  /* ---- v1.2 세이프티 범퍼 생성 (중복·중첩 방지) -------------------------- */
+  function spawnSafetyBumper(run) {
+    if (!run || !run.world) return null;
+    if (run.world.table.safety) return null;     // 이미 있으면 다시 만들지 않는다
+    var s = P.addSafetyBumper(run.world, TUNE.safetyPos.x, TUNE.safetyPos.y, TUNE.safetyPos.r);
+    run.flashes.push({ kind: 'safetySpawn', x: s.x, y: s.y, t: run.time });
+    return s;
+  }
+
   root.PinballCollision = {
     BASE_SCORES: BASE_SCORES,
     FACILITY_MULT: FACILITY_MULT,
@@ -658,6 +700,8 @@
     activateMultiball: activateMultiball,
     isMultiballActive: isMultiballActive,
     spawnExtraBall: spawnExtraBall,
+    syncFieldEffects: syncFieldEffects,
+    spawnSafetyBumper: spawnSafetyBumper,
     freeSpot: freeSpot,
     award: award,
     damageBoss: damageBoss,

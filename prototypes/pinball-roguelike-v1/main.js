@@ -63,6 +63,8 @@
         case 'synergy': tone(880, 0.08, 'sine', 0.07, 0, 0); tone(1100, 0.08, 'sine', 0.07, 0, 0.06); tone(1320, 0.16, 'sine', 0.07, 0, 0.12); break;
         case 'combo': tone(784, 0.07, 'triangle', 0.07, 988, 0); tone(1047, 0.07, 'triangle', 0.07, 1319, 0.06); tone(1568, 0.16, 'triangle', 0.08, 0, 0.12); break;
         case 'drain': tone(220, 0.3, 'sawtooth', 0.08, 65); break;
+        case 'save': tone(440, 0.1, 'triangle', 0.07, 0, 0); tone(660, 0.1, 'triangle', 0.07, 0, 0.08); tone(880, 0.18, 'triangle', 0.08, 0, 0.16); break;
+        case 'safety': tone(520, 0.06, 'triangle', 0.06, 780); break;
         case 'launch': tone(200, 0.18, 'triangle', 0.07, 720); break;
         case 'click': tone(620, 0.04, 'square', 0.03); break;
         case 'win': tone(523, 0.12, 'triangle', 0.07, 0, 0); tone(659, 0.12, 'triangle', 0.07, 0, 0.1); tone(784, 0.12, 'triangle', 0.07, 0, 0.2); tone(1047, 0.3, 'triangle', 0.07, 0, 0.3); break;
@@ -236,6 +238,8 @@
       else if (f.kind === 'synergy') name = 'synergy';
       else if (f.kind === 'comboMilestone') name = 'combo';
       else if (f.kind === 'bossHit') name = 'bossHit';
+      else if (f.kind === 'save') name = 'save';
+      else if (f.kind === 'safetyHit') name = 'safety';
       if (name) { AudioFx.play(name); n++; }
     }
   }

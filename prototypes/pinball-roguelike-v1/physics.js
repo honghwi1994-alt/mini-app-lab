@@ -52,7 +52,9 @@
   var DRAIN_Y = 690;               // 이 y 아래로 가면 드레인
   var DRAIN_OUT = 760;             // 완전 이탈 안전 컷
 
-  var FLIP_LEN = 70;               // 플리퍼 피벗→끝 길이
+  var FLIP_LEN = 70;               // 플리퍼 피벗→끝 기본 길이
+  var FLIP_LEN_MAX = 74;           // v1.2 와이드 플리퍼 최대 길이 (rest 캡슐 표면 갭 25.3px > 공 지름 20px)
+  var FLIP_LEN_RATE = 40;          // v1.2 플리퍼 길이 확장·복원 속도 (px/s — 4px ≈ 0.1s)
   var FLIP_UP_ANG_SPEED = 14;      // rad/s — 올릴 때 각속도
   var FLIP_DOWN_ANG_SPEED = 8.5;   // rad/s — 복귀 각속도
 
@@ -149,6 +151,7 @@
       targets: [],
       slings: [],
       sensors: [],
+      safety: null,             // v1.2 세이프티 범퍼 (addSafetyBumper 시 생성)
       laneX: 365,
       laneRestY: 660 - WALL_R - BALL_R,  // 648
       drainY: DRAIN_Y,
@@ -206,6 +209,10 @@
       time: 0,
       nextBallId: 0,
       flipperPower: 1,          // 전역 런타임 플리퍼 파워 배율
+      flipperLenTarget: FLIP_LEN, // v1.2 와이드 플리퍼: 목표 길이 (FLIP_LEN~FLIP_LEN_MAX, f.len 이 서서히 따라간다)
+      ballTimeScale: 1,         // v1.2 슬로우 필드: 공 물리 시간 배율 (1=정상, 0.85=15% 감속)
+      ballTimeScaleTarget: 1,
+      ballTimeScaleRamp: 1.0,   // 배율 변화 속도 (/s — 0.15 변화 ≈ 0.15s)
       contacts: {},             // 활성 접촉: key → { kind, idx, objId, ballId, serial }
       rearm: {},                // 재무장 시각: key → world.time
       sensorState: {},          // 센서 내부 상태: ballId|sensorId → true
@@ -215,6 +222,7 @@
         targetHits: 0, slingHits: 0, suppressedHits: 0, sensorEnters: 0,
         steps: 0, substeps: 0, lastSubsteps: 0,
         speedClamps: 0, nudges: 0, drains: 0, outOfBounds: 0,
+        safetyHits: 0,
         lastFlipperHit: null
       }
     };
@@ -247,6 +255,7 @@
     s.wallHits = 0; s.archHits = 0; s.ballHits = 0; s.bumperHits = 0; s.flipperHits = 0;
     s.targetHits = 0; s.slingHits = 0; s.suppressedHits = 0; s.sensorEnters = 0;
     s.speedClamps = 0; s.nudges = 0; s.drains = 0; s.outOfBounds = 0;
+    s.safetyHits = 0;
     s.lastFlipperHit = null;
     for (var i = 0; i < world.flippers.length; i++) world.flippers[i].hitCount = 0;
   }
@@ -292,6 +301,52 @@
         b.laneArmed = false;
       }
     }
+  }
+
+  /* ---- v1.2 와이드 플리퍼: 동적 길이 -------------------------------------- */
+  /* 목표 길이를 정하면 updateFlippers 가 f.len 을 FLIP_LEN_RATE 로 서서히 맞춘다.
+   * 충돌(collideFlippers · measureMaxOverlap)과 렌더(render.js)가 모두 f.len 을 읽는다. */
+  function setFlipperLength(world, len) {
+    var v = Number(len);
+    if (!isFinite(v)) v = FLIP_LEN;
+    if (v < FLIP_LEN) v = FLIP_LEN;
+    if (v > FLIP_LEN_MAX) v = FLIP_LEN_MAX;
+    world.flipperLenTarget = v;
+  }
+
+  /* rest 자세에서 좌우 플리퍼 캡슐 표면 사이 중앙 드레인 갭(px) */
+  function drainGapForLen(len) {
+    var l = FLIP_DEFS[0], r = FLIP_DEFS[1];
+    var lx = l.px + Math.cos(l.rest) * len;
+    var rx = r.px + Math.cos(r.rest) * len;
+    return (rx - lx) - 2 * FLIP_R;
+  }
+
+  function measureDrainGap(world) {
+    var fs = world.flippers;
+    var lx = fs[0].px + Math.cos(fs[0].rest) * fs[0].len;
+    var rx = fs[1].px + Math.cos(fs[1].rest) * fs[1].len;
+    return (rx - lx) - 2 * FLIP_R;
+  }
+
+  /* ---- v1.2 슬로우 필드: 공 물리 시간 배율 -------------------------------- */
+  function setBallTimeScale(world, target) {
+    var v = Number(target);
+    if (!isFinite(v)) v = 1;
+    if (v < 0.5) v = 0.5;
+    if (v > 1) v = 1;
+    world.ballTimeScaleTarget = v;
+  }
+
+  /* ---- v1.2 세이프티 범퍼 (하단 위험 구역 안전 범퍼) ---------------------- */
+  function addSafetyBumper(world, x, y, r) {
+    if (world.table.safety) return world.table.safety;   // 중복·중첩 방지: 1개만
+    var s = {
+      x: (x == null ? 179 : x), y: (y == null ? 668 : y), r: (r == null ? 12 : r),
+      e: 0.9, kick: 380
+    };
+    world.table.safety = s;
+    return s;
   }
 
   /* 런타임 플리퍼 파워 배율. side 를 주면 그 플리퍼만, null 이면 전역. */
@@ -349,6 +404,12 @@
         var sx = ball.x - cp.x, sy = ball.y - cp.y, sr = ball.r + s.r + 1.5;
         return sx * sx + sy * sy < sr * sr;
       }
+    }
+    if (c.kind === 'safety') {
+      var sb = world.table.safety;
+      if (!sb) return false;
+      var bx2 = ball.x - sb.x, by2 = ball.y - sb.y, br2 = ball.r + sb.r + 1.5;
+      return bx2 * bx2 + by2 * by2 < br2 * br2;
     }
     return false;
   }
@@ -593,9 +654,11 @@
       ball.y += ny * pen;
 
       // 접촉점의 강체 회전 속도: v = ω × r  (화면 좌표: y 아래로 증가)
+      // v1.2 슬로우 필드: 공 물리 시간(ballTimeScale) 기준으로 환산해 실제 상대속도 유지
+      var tScaleF = (world.ballTimeScale == null) ? 1 : world.ballTimeScale;
       var rx = cp.x - f.px, ry = cp.y - f.py;
-      var vsx = -f.angVel * ry;
-      var vsy = f.angVel * rx;
+      var vsx = -f.angVel * ry / tScaleF;
+      var vsy = f.angVel * rx / tScaleF;
       // 상대 속도 = 공 속도 - 접촉점 표면 속도
       var rvx = ball.vx - vsx, rvy = ball.vy - vsy;
       var vn = rvx * nx + rvy * ny;
@@ -628,6 +691,44 @@
           world.stats.lastFlipperHit = ev;
           world.events.push(ev);
         }
+      }
+    }
+  }
+
+  /* ---- v1.2 충돌: 공 vs 세이프티 범퍼 (위쪽 반사) ----------------------- */
+  function collideSafety(world, ball) {
+    var s = world.table.safety;
+    if (!s) return;
+    var dx = ball.x - s.x, dy = ball.y - s.y;
+    var rr = ball.r + s.r;
+    var d2 = dx * dx + dy * dy;
+    if (d2 >= rr * rr) return;
+    var d = Math.sqrt(d2);
+    if (d < 1e-6) { d = 1e-6; dx = 0; dy = -1; }
+    var nx = dx / d, ny = dy / d;
+    var pen = rr - d;
+    ball.x += nx * pen;
+    ball.y += ny * pen;
+    var vn = ball.vx * nx + ball.vy * ny;
+    if (vn < 0) {
+      ball.vx -= (1 + s.e) * vn * nx;
+      ball.vy -= (1 + s.e) * vn * ny;
+      var vn2 = ball.vx * nx + ball.vy * ny;
+      if (vn2 < s.kick) {
+        var add = s.kick - vn2;
+        ball.vx += add * nx;
+        ball.vy += add * ny;
+      }
+      // 위쪽 반사 보장: 아래로 향하는 성분이 남지 않게
+      if (ball.vy > -320) ball.vy = -320;
+      // 정중앙 수직 반사로 제자리 튕김 고착을 막기 위해 좌우로 살짝 편향
+      if (Math.abs(ball.vx) < 60) ball.vx += (ball.id % 2 === 0 ? 1 : -1) * 95;
+      world.stats.safetyHits++;
+      if (beginContact(world, ball, 'safety', 0, 'SAFE')) {
+        world.events.push({
+          type: 'safety', x: s.x + nx * s.r, y: s.y + ny * s.r,
+          nx: nx, ny: ny, power: -vn, ballId: ball.id
+        });
       }
     }
   }
@@ -684,6 +785,13 @@
       // 상승 중(작동 방향으로 실제 회전 중) 여부 — 정지 상태 플리퍼와 구분
       f.rising = !!f.up && (f.angle !== f.active) &&
                  ((f.active - f.rest) * f.angVel > 0);
+      // v1.2 동적 길이: 목표 길이로 서서히 확장/복원 (f.len 을 충돌·렌더가 함께 읽는다)
+      var lenT = (world.flipperLenTarget == null) ? FLIP_LEN : world.flipperLenTarget;
+      if (f.len !== lenT) {
+        var dl = FLIP_LEN_RATE * h;
+        if (Math.abs(lenT - f.len) <= dl) f.len = lenT;
+        else f.len += (lenT > f.len ? dl : -dl);
+      }
     }
   }
 
@@ -691,15 +799,19 @@
     world.substepSerial++;
     updateFlippers(world, h);
 
+    // v1.2 슬로우 필드: 공 물리 시간만 배율만큼 느리게 (속도 벡터는 그대로 → 종료 시 급변 없음)
+    var tScale = (world.ballTimeScale == null) ? 1 : world.ballTimeScale;
+    var bh = h * tScale;
+
     var bs = world.balls;
     var i, b;
 
     // 1) 적분 (세미임플리시트 오일러)
     for (i = 0; i < bs.length; i++) {
       b = bs[i];
-      b.vy += GRAVITY * h;
-      b.x += b.vx * h;
-      b.y += b.vy * h;
+      b.vy += GRAVITY * bh;
+      b.x += b.vx * bh;
+      b.y += b.vy * bh;
     }
 
     // 2) 공 충돌
@@ -709,6 +821,7 @@
       collideBumpers(world, b);
       collideTargets(world, b);
       collideFlippers(world, b);
+      collideSafety(world, b);
     }
     if (bs.length > 1) collideBalls(world);
 
@@ -779,6 +892,15 @@
   /* ---- 고정 시간 간격 1스텝 --------------------------------------------- */
   function step(world, dt) {
     if (!dt) dt = DT;
+    // v1.2 슬로우 필드 배율을 목표값으로 부드럽게 이동 (한 스텝에 1.0/ramp 초)
+    var tsT = (world.ballTimeScaleTarget == null) ? 1 : world.ballTimeScaleTarget;
+    var tsC = (world.ballTimeScale == null) ? 1 : world.ballTimeScale;
+    if (tsC !== tsT) {
+      var amt = (world.ballTimeScaleRamp || 1) * dt;
+      if (Math.abs(tsT - tsC) <= amt) tsC = tsT;
+      else tsC += (tsT > tsC ? 1 : -1) * amt;
+      world.ballTimeScale = tsC;
+    }
     var maxSp = 0, bs = world.balls, i;
     for (i = 0; i < bs.length; i++) {
       var sp = Math.sqrt(bs[i].vx * bs[i].vx + bs[i].vy * bs[i].vy);
@@ -858,6 +980,12 @@
         var pen4t = b.r + tg[j].r - d4;
         if (pen4t > maxPen) maxPen = pen4t;
       }
+      var sf = world.table.safety;
+      if (sf) {
+        var d5 = Math.sqrt((b.x - sf.x) * (b.x - sf.x) + (b.y - sf.y) * (b.y - sf.y));
+        var pen5 = b.r + sf.r - d5;
+        if (pen5 > maxPen) maxPen = pen5;
+      }
     }
     for (i = 0; i < bs.length; i++) {
       for (j = i + 1; j < bs.length; j++) {
@@ -879,6 +1007,8 @@
     WALL_R: WALL_R,
     FLIP_R: FLIP_R,
     FLIP_LEN: FLIP_LEN,
+    FLIP_LEN_MAX: FLIP_LEN_MAX,
+    FLIP_LEN_RATE: FLIP_LEN_RATE,
     FLIP_UP_ANG_SPEED: FLIP_UP_ANG_SPEED,
     FLIP_DOWN_ANG_SPEED: FLIP_DOWN_ANG_SPEED,
     GRAVITY: GRAVITY,
@@ -906,6 +1036,11 @@
     resetStats: resetStats,
     setFlipper: setFlipper,
     setFlipperPower: setFlipperPower,
+    setFlipperLength: setFlipperLength,
+    drainGapForLen: drainGapForLen,
+    measureDrainGap: measureDrainGap,
+    setBallTimeScale: setBallTimeScale,
+    addSafetyBumper: addSafetyBumper,
     openLaneGate: openLaneGate,
     isLaneGateOpen: isLaneGateOpen,
     firePlunger: firePlunger,

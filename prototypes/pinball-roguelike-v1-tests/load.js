@@ -5,5 +5,5 @@ const DIR = path.resolve(__dirname, '../pinball-roguelike-v1') + path.sep;
   vm.runInThisContext(fs.readFileSync(DIR + f, 'utf8'), { filename: f }));
 module.exports = {
   P: globalThis.PinballPhysics, C: globalThis.PinballCollision, E: globalThis.PinballEffects,
-  S: globalThis.PinballSynergy, R: globalThis.PinballRewards, G: globalThis.PinballGame
+  S: globalThis.PinballSynergy, R: globalThis.PinballRewards, G: globalThis.PinballGame, DIR
 };

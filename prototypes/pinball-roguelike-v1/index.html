@@ -118,8 +118,10 @@
   #banner[data-kind="synergy"] .bnrKick { color: #a5f3fc; }
   #banner[data-kind="synergy"] { border-color: #a5f3fc; color: #cffafe; box-shadow: 0 0 18px rgba(165,243,252,.45); }
   #banner[data-kind="bossHit"] { border-color: #f87171; color: #fecaca; box-shadow: 0 0 18px rgba(248,113,113,.45); }
+  #banner[data-kind="save"] { border-color: #6ee7b7; color: #d1fae5; box-shadow: 0 0 20px rgba(110,231,183,.55); }
+  #banner[data-kind="save"] .bnrKick { color: #6ee7b7; }
 
-  /* ── 하단 HUD: ACTIVE CHALLENGE (v1.1 — CURRENT COMBO 상시 표시 없음) ── */
+  /* ── 하단 HUD: ACTIVE CHALLENGE (v1.2 — 고정 높이 · 상세 최대 2개 + 나머지 축약) ── */
   #bottomHud {
     flex: 0 0 auto;
     padding: 4px 10px 2px;
@@ -127,28 +129,37 @@
     pointer-events: none;                 /* 터치 영역을 막지 않는다 */
   }
   #chCard {
-    border-radius: 12px; padding: 5px 10px 6px;
+    height: 94px; overflow: hidden;       /* 고정 높이 — 활성 조건 수와 무관하게 늘어나지 않는다 */
+    border-radius: 12px; padding: 4px 10px 5px;
     background: rgba(10,20,38,.88); border: 1px solid rgba(56,189,248,.30);
-    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    display: flex; flex-direction: column; gap: 1px; min-width: 0;
   }
   #chCard[data-state="active"] { border-color: rgba(253,224,71,.6); box-shadow: 0 0 10px rgba(253,224,71,.18); }
   #chCard[data-state="progress"] { border-color: rgba(125,211,252,.5); }
   #chCard[data-state="cd"] { opacity: .62; }
+  #chCard[data-state="spent"] { opacity: .7; }
   #chCard[data-state="none"] .chBarOuter { visibility: hidden; }
-  .chRow { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .chHead { height: 12px; }
+  #chMore { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+  .chItem { height: 34px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .chItem[data-state="active"] .chName { color: #fef08a; }
+  .chItem[data-state="progress"] .chName { color: #f8fafc; }
+  .chItem[data-state="cd"] .chName, .chItem[data-state="spent"] .chName { color: #94a3b8; }
+  .chRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: 1px; color: #38bdf8; white-space: nowrap; }
-  #chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #chName { font-size: 13.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #chId { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #64748b; }
-  #chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 800; color: #e0f2fe; white-space: nowrap; }
-  #chSeq { display: flex; align-items: center; gap: 3px; margin-left: auto; flex: 0 0 auto; }
-  #chSeq .step { min-width: 18px; padding: 1px 4px; text-align: center; border-radius: 5px; font-size: 10px; font-weight: 900; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
-  #chSeq .step.on { border-color: #fde047; color: #04111f; background: #fde047; }
-  #chSeq .step.next { border-color: #7dd3fc; color: #7dd3fc; }
-  #chSeq .arrow { font-size: 9px; color: #475569; }
+  .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chName { font-size: 12.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  .chId { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 800; color: #64748b; flex: 0 0 auto; }
+  .chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10.5px; font-weight: 800; color: #e0f2fe; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #chSeq, #chSeqB { display: flex; align-items: center; gap: 3px; margin-left: auto; flex: 0 0 auto; }
+  #chSeq .step, #chSeqB .step { min-width: 18px; padding: 1px 4px; text-align: center; border-radius: 5px; font-size: 10px; font-weight: 900; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
+  #chSeq .step.on, #chSeqB .step.on { border-color: #fde047; color: #04111f; background: #fde047; }
+  #chSeq .step.next, #chSeqB .step.next { border-color: #7dd3fc; color: #7dd3fc; }
+  #chSeq .arrow, #chSeqB .arrow { font-size: 9px; color: #475569; }
+  .chSub { gap: 7px; }
   .chBarOuter { flex: 1 1 auto; height: 5px; border-radius: 3px; background: rgba(148,163,184,.18); overflow: hidden; min-width: 28px; }
-  #chBar { display: block; height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #22d3ee, #fde047); transition: width .1s linear; }
-  #chNote { flex: 0 1 auto; font-size: 10px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chBar { display: block; height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #22d3ee, #fde047); transition: width .1s linear; }
+  .chNote { flex: 0 1 auto; font-size: 10px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #pausedNote {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9);
@@ -304,22 +315,38 @@
     <div id="pausedNote">일시정지됨<br><span style="font-weight:600;font-size:12px;color:#fde68a">화면으로 돌아오면 계속됩니다</span></div>
   </main>
 
-  <!-- 하단 HUD: ACTIVE CHALLENGE만 (CURRENT COMBO 상시 표시 없음 — 콤보는 충돌 순간 팝업으로만) -->
+  <!-- 하단 HUD: ACTIVE CHALLENGE (고정 높이 · 상세 최대 2개 + 나머지 축약) -->
   <section id="bottomHud" aria-live="off">
     <div id="chCard" data-state="idle">
-      <div class="chRow">
+      <div class="chRow chHead">
         <span class="chKicker">ACTIVE CHALLENGE</span>
-        <span id="chTime"></span>
+        <span id="chMore"></span>
       </div>
-      <div class="chRow">
-        <span id="chName">보유 효과 없음</span>
-        <span id="chId"></span>
-        <span id="chCount"></span>
-        <span id="chSeq"></span>
+      <div class="chItem" id="chItem0" data-state="idle">
+        <div class="chRow">
+          <span id="chName" class="chName">보유 효과 없음</span>
+          <span id="chId" class="chId"></span>
+          <span id="chCount" class="chCount"></span>
+          <span id="chSeq"></span>
+          <span id="chTime" class="chTime"></span>
+        </div>
+        <div class="chRow chSub">
+          <div class="chBarOuter"><i id="chBar" class="chBar"></i></div>
+          <span id="chNote" class="chNote"></span>
+        </div>
       </div>
-      <div class="chRow">
-        <div class="chBarOuter"><i id="chBar"></i></div>
-        <span id="chNote"></span>
+      <div class="chItem" id="chItemB" data-state="idle">
+        <div class="chRow">
+          <span id="chNameB" class="chName"></span>
+          <span id="chIdB" class="chId"></span>
+          <span id="chCountB" class="chCount"></span>
+          <span id="chSeqB"></span>
+          <span id="chTimeB" class="chTime"></span>
+        </div>
+        <div class="chRow chSub">
+          <div class="chBarOuter"><i id="chBarB" class="chBar"></i></div>
+          <span id="chNoteB" class="chNote"></span>
+        </div>
       </div>
     </div>
   </section>
