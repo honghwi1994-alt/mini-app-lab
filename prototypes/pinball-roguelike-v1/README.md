@@ -1,7 +1,7 @@
-# 핀볼 로그라이크 — 3게임 연속 플레이 프로토타입 (v1.3)
+# 핀볼 로그라이크 — 3게임 연속 플레이 프로토타입 (v1.4)
 
 기존 검증 엔진 [`prototypes/pinball-physics-lab/physics.js`](../pinball-physics-lab/physics.js)를 최소 확장해
-**일반전(3,000점) → 정예전(6,000점) → 보스전(HP 50)** 3게임을 연속으로 플레이하는 프로토타입. (v1.3: 테스트용 목표 하향)
+**일반전(3,000점) → 정예전(6,000점) → 보스전(HP 50)** 3게임을 연속으로 플레이하는 프로토타입. (v1.3: 테스트용 목표 하향 · v1.4: iOS 렉 최적화·아웃레인 Y-분기)
 Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌드 도구 없음, 외부 라이브러리 0, 100% 클라이언트 실행.
 
 > **v1.1 변경 요약** — ① 물리 구조: 중앙 드레인 갭(캡슐 표면 32.4px), 좌우 아웃레인/인레인 레일, 플리퍼 순서 도전은 실제 작동 타격만 인정, 발사 레인 원웨이 게이트, 좌우 절반 터치 조작(발사 버튼만 별도).
@@ -12,22 +12,25 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 > 플리퍼 동적 길이(`FLIP_LEN` 70 → 최대 `74`, 중앙 드레인 갭 32.4px → 최소 25.32px 유지), 세이프티 범퍼 물리체(하단 179,668 r12 · 위쪽 반사), 슬로우 필드(공 물리 시간 배율 0.85, 4초), 드레인 1회 구제(`S16` 우선 → `N04`), `ACTIVE CHALLENGE` 상세 최대 2개 + `+ N개 진행 중` 축약. 시너지 `N03+R19` 제거(5종 유지).
 > 상세: [`reviews/pinball-roguelike-light-6effects-implementation-report.md`](../../reviews/pinball-roguelike-light-6effects-implementation-report.md)
 
+> **v1.4 변경 요약 (iOS 렉 최적화 3종 + 아웃레인 Y-분기 + 슬링샷 A/B)** — ① `render.js`: 윤곽선 텍스트(`strokeText`)·점선(`setLineDash`) 전면 제거(어두운 1px 오프셋 `fillText`·얇은 실선 대체), 정적 레이어 오프스크린 캔버스 `bgCanvas` 캐시(리사이즈/테이블 변경 시에만 재구축, 매 프레임 `drawImage` 1회, `bgRebuilds`/`bgHits` 카운터), `dpr` 상한 2→**1.5**. ② `index.html`: `objBar`/`chBar`/`bossBar` CSS `transition` 제거. ③ 옆 아웃레인 **좌우 대칭 Y-분기**: 분리 레일 44/314 · 원형 분기 포스트 PL(44,590) r5 / PR(314,590) r5 (`table.posts`, `collidePosts`) · 깔때기 분기 암 (38,558)→(44,590) `kind 'branch'` → 1,000구 낙하 **아웃레인 23.8% : 인레인 76.2%**(유효 구간 26~78, v1.3 동일 기준 27.0%). ④ 슬링샷 위치 A/B(base/-20/-30, 각 200회): 명백 개선 없음 → **기존 y=404~452 유지**.
+> 상세: [`reviews/pinball-roguelike-v1-4-report.md`](../../reviews/pinball-roguelike-v1-4-report.md)
+
 > **v1.3 변경 요약 (8종 통합 패치)** — ① 게임판 400×800 세로 확장(+100px, 하단 구조물만 이동 · 상단 오브젝트 고정), 중앙 드레인 갭 32.39px/25.32px 유지. ② 아웃레인 레일 44→40 / 314→318, 인레인 입구 74→78 → 아웃레인 통과 폭 22px : 인레인 입구 38px. ③ 목표 `%` 바 0% 고정 버그 수정. ④ iPhone WebView 최적화(진행 바 `transform:scaleX/scaleY` + DOM 값 비교, `MAX_SUBSTEPS` 64→32·프레임당 3스텝 상한, Web Audio 40ms 간격·동시 6발음 상한, 파티클 320→120·`ctx.font` 캐시). ⑤ `S14` 세이프티 범퍼 30초 한시 유지 + 5회 재달성 시 재생성. ⑥ 콤보 마일스톤 즉시 보너스(×5 +300 / ×10 +700, `effectBonus`·단일 팝업 `✦`). ⑦ 테스트용 목표 하향(3,000 / 6,000 / 보스 HP 50). ⑧ PC 키보드 풀 지원(←/→, Space 차지샷, 오버레이 Space/Enter, 보상 카드 1·2·3 + ←→ + Space/Enter) + 상단 효과 칩 간결화(ID+이름, 3개 초과 가로 스크롤, 발동 칩 펄스) + 멀티볼 팝업 스태거 오프셋·과밀 조기 페이드.
 
 ## 파일 구성
 
 | 파일 | 역할 |
 |---|---|
-| `physics.js` | 기존 검증 엔진 + 확장(타깃·슬링샷·접촉 추적·센서·플리퍼 파워·ballId·v1.1 레일/게이트/플리퍼 active 판정·v1.2 동적 플리퍼 길이/세이프티 범퍼/슬로우 필드 시간 배율·v1.3 400×800 세계·아웃레인/인레인 완화·MAX_SUBSTEPS 32·removeSafetyBumper) |
+| `physics.js` | 기존 검증 엔진 + 확장(타깃·슬링샷·접촉 추적·센서·플리퍼 파워·ballId·v1.1 레일/게이트/플리퍼 active 판정·v1.2 동적 플리퍼 길이/세이프티 범퍼/슬로우 필드 시간 배율·v1.3 400×800 세계·MAX_SUBSTEPS 32·removeSafetyBumper·v1.4 Y-분기 `table.posts`/`collidePosts`·분기 암 `branch`·`measureMaxOverlap` 포스트 포함) |
 | `collision.js` | 단계별 테이블 구성, 물리 이벤트 → 점수 출처(base/effect/synergy) 거래·콤보·보스 피해/가상 충돌 처리, 멀티볼 스폰 |
 | `effects.js` | 효과 17종 정의·도전 조건 트래커·자동 발동·버프/쿨다운·생존 구제 소비·HUD 상태(ACTIVE CHALLENGE 상위 2개 + 축약·다음 목표 오브젝트) |
 | `synergy.js` | 시너지 5종 정의와 발동 기록 (v1.2: N03+R19 제거) |
 | `rewards.js` | 효과 보상 3택1(등급 확률), 시설 강화 2택1, 시드 RNG |
 | `game.js` | 3게임 상태 머신(phase), 공 수·드레인·재스폰·단계 종료·보상 전환 (DOM 비의존) |
-| `render.js` | Canvas 2D 렌더링(네온 테이블·범퍼·타깃·보스 약점·파티클·팝업·타격 연출 / v1.3: 파티클 상한 120·`ctx.font` 캐시·세이프티 마지막 5초 깜빡임·멀티볼 팝업 스태거/조기 페이드) |
+| `render.js` | Canvas 2D 렌더링(네온 테이블·범퍼·타깃·보스 약점·파티클·팝업·타격 연출 / v1.3: 파티클 상한 120·`ctx.font` 캐시·멀티볼 팝업 스태거 / v1.4: `strokeText`·`setLineDash` 0건·`fillTextCrisp`·정적 레이어 `bgCanvas` 캐시·dpr 1.5 상한·분기 포스트/암 정적 렌더) |
 | `ui.js` | DOM HUD·오버레이(시작/결과/효과 보상/시설/요약)·효과 칩·배너 (v1.3: 목표 % 바 수정·transform 진행 바·칩 간결화+발동 펄스·보상 카드 키보드 포커스) |
 | `main.js` | 부팅, 멀티터치 + PC 키보드 입력, 고정 1/60s 루프(프레임당 최대 3스텝), Web Audio 효과음(40ms 간격·동시 6발음), 백그라운드 일시정지 |
-| `index.html` | 마크업 + CSS (iOS 스크롤 멈춤 방지 규칙 포함) |
+| `index.html` | 마크업 + CSS (iOS 스크롤 멈춤 방지 규칙 포함 / v1.4: 진행 바 3종 CSS `transition` 제거) |
 
 로드 순서: `physics.js → collision.js → effects.js → synergy.js → rewards.js → game.js → render.js → ui.js → main.js` (classic `<script>`, 전역 `Pinball*` 네임스페이스).
 
@@ -44,7 +47,7 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 
 ### v1.1 물리 구조
 - **중앙 드레인 갭**: 플리퍼 피벗 x=93 / 265(x=179 중심 대칭), `FLIP_LEN=70`, rest 28°/152°, `FLIP_R=8` → rest 끝단 캡슐 표면 간격 **32.4px**(목표 26~38px, 공 지름 20). 작동(`up=true`) 시 끝단이 위로 쓸어올려 공을 세이브한다.
-- **아웃레인 / 인레인 (v1.3: 하단 +100, 옆 드레인 완화)**: 좌우 대칭 레일. 아웃레인 = 왼쪽 외벽(14)~레일(40, 600~750) / 오른쪽 레일(318)~분리벽(344) → 통과 폭 **22px**(벽·레일 표면 간, 공 지름 20px 통과) → 그대로 드레인. 인레인 = 레일(40)~입구 가이드(78,590)-(90,636) 사이(중심선 **38px**)로 들어와 바닥 레일(46,656)-(98,690)을 타고 플리퍼 안쪽(베이스)으로 복귀. (v1.2: 레일 44/314, 입구 74/284, y 500~650)
+- **아웃레인 / 인레인 (v1.4: 좌우 대칭 Y-분기)**: 아웃레인 = 왼쪽 외벽(14)~분리 레일(44, 590~750) / 오른쪽 레일(314)~분리벽(344) → 통과 폭 **26px**(포스트 옆 23px, 공 지름 20px) → 그대로 드레인. 분리 레일 상단에 **원형 분기 포스트** PL(44,590) r5 / PR(314,590) r5 와, 포스트에서 위-바깥으로 뻗은 **깔때기 분기 암** (38,558)→(44,590) / (320,558)→(314,590) r1.5. 암 윗끝 표면(x=36.5) 왼쪽으로 떨어지면 외벽과의 20.5px 틈으로 **아웃레인**, 오른쪽은 암을 타고 포스트를 넘어 **인레인**(포스트~입구 가이드(78,590)-(90,636), 중심선 34px) → 바닥 레일(46,656)-(98,690) → 플리퍼 베이스로 복귀. (v1.3: 레일 40/318, 입구 78, 통과 폭 22px)
 - **플리퍼 순서 조건은 실제 작동 타격만**: 물리 반발은 그대로이고, 플리퍼 이벤트에 `up/rising/active`를 실어 `f.up === true`인 타격만 N03·S11·R19·L27 순서 카운트에 인정한다. 정지 플리퍼에 부딪힌 것은 물리·이펙트 플래시만 일어나고 카운트 0.
 - **발사 레인 원웨이 게이트**: 새 기본 공 스폰 시 `openLaneGate()`로 열리고, 발사한 공이 레인을 빠져나가 메인 필드로 나가면 자동 폐쇄(경사 게이트가 역진입 공을 필드로 되튕김). 다음 기본 공 스폰에서만 재개방.
 
@@ -137,6 +140,11 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 
 **미포함(억지로 흉내 내지 않음)**: 자기장(force 훅)·텔레포트·리턴 레일·스피너 — 후속.
 
+### v1.4 변경
+14. **Y-분기 구조**: `OUTLANE_RAIL_X` 40→**44**(우측 314), `BRANCH_POST_Y` 590 · `BRANCH_POST_R` 5 · `BRANCH_ARM_TX` 38 · `BRANCH_ARM_TY` 558 · `BRANCH_ARM_R` 1.5 · `BRANCH_POST_E` 0.50. `buildTable()` 이 `table.posts = [{PL, PR}]` 와 `kind:'branch'` 선분 2개를 만든다. `collidePosts`(원형 반사, 점수·이벤트 없음)가 매 서브스텝 `collideSegments` 다음에 실행, `measureMaxOverlap` 에 포스트 포함.
+15. **iOS 렌더 최적화**: 정적 레이어 `bgCanvas`(그라디언트·도트 그리드·벽·아치·레일·분기 포스트/암) → `ensureStaticLayer` 가 뷰 크기·테이블 변경 시에만 재구축(`bgRebuilds`), 매 프레임 `drawImage` 1회(`bgHits`). `fillTextCrisp`(어두운 1px 오프셋 fillText)로 윤곽선 텍스트 대체, 점선은 실선·알파로. `dpr` 상한 1.5.
+16. **슬링샷**: `collision.js makeSlings()` 좌표 유지(y 404~452) — A/B 결과 참조.
+
 ### v1.3 변경
 11. **세계 크기**: `WORLD_H` 700→800, `DRAIN_Y` 790, `DRAIN_OUT` 860, `FLIP_DEFS.py` 700, `laneRestY` 748, 발사 레인 바닥 y 760. 상단 오브젝트(범퍼·타깃·슬링·게이트)는 좌표 불변 → 타깃 3(462+12)↔플리퍼(700) 공백 **226px**.
 12. **아웃레인/인레인**: `OUTLANE_RAIL_X` 40(우측 318), 인레인 입구 78/280 — 통과 폭 22px(중심 대역 26~28), 인레인 입구 중심선 38px. `measureDrainGap` 32.39px(70) / 25.32px(74) 불변.
@@ -150,8 +158,12 @@ Pickle 정적 미니앱(다중 파일 폴더 업로드)으로 배포된다. 빌�
 
 ```bash
 NODE=/workspace/.cache/node-local/node-v22.14.0-linux-x64/bin/node
-# v1.3 8종 통합 패치: 72 checks (기하·아웃레인/인레인·터널링·S14 30초·콤보 마일스톤·목표·효과/시너지 목록)
+# v1.4: 20 checks (strokeText/setLineDash 0·bgCanvas·dpr 1.5·바 transition 0·Y-분기 1,000구 낙하·슬링샷 A/B)
+$NODE prototypes/pinball-roguelike-v1-tests/test_v14.js
+# v1.3 8종 통합 패치: 75 checks (v1.4 기하 기대값 갱신: 레일 44/314·포스트·분기 암 포함)
 $NODE prototypes/pinball-roguelike-v1-tests/test_v13.js
+# 슬링샷 위치 A/B 재실행 (N 조건당 발사 수, 기본 240)
+N=200 $NODE prototypes/pinball-roguelike-v1-tests/ab_slingshot_v14.js
 # v1.2 회귀 (v1.3 좌표·목표·마일스톤에 맞춰 갱신): 104 + 59 + 54 + 58 checks
 $NODE prototypes/pinball-roguelike-v1-tests/test_v12_effects.js
 $NODE prototypes/pinball-roguelike-v1-tests/test_v12_regression_stage1.js
@@ -159,7 +171,9 @@ $NODE prototypes/pinball-roguelike-v1-tests/test_v12_regression_v11logic.js
 $NODE prototypes/pinball-roguelike-v1-tests/test_v12_regression_3game.js
 LD_LIBRARY_PATH=/workspace/.cache/libroot/usr/lib/x86_64-linux-gnu:/workspace/.browser-libs/usr/lib/x86_64-linux-gnu:/workspace/.libs/root/usr/lib/x86_64-linux-gnu \
   PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright \
-  python3 prototypes/pinball-roguelike-v1-tests/pw_v13.py   # Playwright 390×844 실측 + 스크린샷 (tmp/pinball-v1.3/)
+  python3 prototypes/pinball-roguelike-v1-tests/pw_v14.py   # Playwright 390×844 실측 + 스크린샷 (tmp/pinball-v1.4/)
+LD_LIBRARY_PATH=/workspace/.browser-libs/usr/lib/x86_64-linux-gnu:/workspace/.browser-libs/lib/x86_64-linux-gnu \
+  python3 prototypes/pinball-roguelike-v1-tests/pw_v13.py   # (v1.3 기준 스크린샷 — 기하 갱신 전 기록)
 ```
 # v1.2 라이트 유저 효과 6종 (필수 15항목 + HUD): 104 checks
 $NODE tmp/pinball-v1.2-effects/test_v12_effects.js
@@ -182,4 +196,7 @@ LD_LIBRARY_PATH=/workspace/.cache/libroot/usr/lib/x86_64-linux-gnu:/workspace/.b
 - v1.2: 생존 구제(라스트 찬스·더블 디펜스)는 드레인된 공을 되살리지 않고 발사 레인에 새 기본 공을 재스폰한다(0.35초 뒤).
 - v1.3: 아웃레인 통과 폭을 22px로 줄이면 충돌 반지름(벽 2 + 레일 2 + 공 10) 때문에 레일 중심 x=36(중심선 22px)이면 공 지름 20px가 물리적으로 못 들어간다 → **x=40(통과 폭 22px, 중심선 26px)** 으로 확정했고, 인레인 입구를 78(중심선 38px)로 넓혔다. 정적 중심선 비율 26:38 = 41:59.
 - v1.3: 균일 낙하 실측(외벽~인레인 입구 구간) 아웃레인 40.3% : 인레인 59.7% (v1.2 46.7 : 53.3). 레일 상단 캡에 맞은 공이 왼쪽으로 튕겨 아웃레인으로 갈 수 있어 정적 비율보다 아웃레인이 다소 높게 잡힌다 — 추가 완화가 필요하면 레일 상단 베벨/킥백(후속 검토).
+- v1.4: 옆 아웃레인 비율은 유효 진입 구간(공 중심 26~78) 기준 아웃레인 23.8% : 인레인 76.2% (v1.3 동일 기준 27.0%). v1.3 문헌 값 그대로의 17~78 기준(외벽 안쪽 스폰 9지점 포함)은 35.0% (v1.3 37.8%) — 20px 공과 벽 사이 최소 20px 틈 때문에 분기점을 x≈36~38 왼쪽으로 더 옮길 수 없다.
+- v1.4: 슬링샷 상향(-20/-30px)은 봇 실험에서 명백한 개선이 없어 기존 y=404~452 유지(리포트 §3).
+- v1.4: iOS 실기 WKWebView 체감 프레임·터치는 여전히 미검증 — dpr 1.5·bgCanvas 캐시·전환 제거는 Chromium 헤드리스 실측까지다.
 - v1.3: 세이프티 범퍼 30초 만료는 `collision.syncFieldEffects` 가 매 스텝 확인하고 `physics.removeSafetyBumper` 로 제거한다. 30초 만료 시점에는 재발동 대기(8초)가 이미 지나 있어 5회 재달성 즉시 재생성된다(구현상 불가피하게 조기 만료된 경우에만 쿨다운이 남는다).

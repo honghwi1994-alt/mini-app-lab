@@ -134,6 +134,8 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
       laneFloorY: laneFloor.ay,
       outlaneSegs: outlane.map(s => [s.ax, s.ay, s.bx, s.by]),
       inlaneSegs: inlane.map(s => [s.ax, s.ay, s.bx, s.by]),
+      branchSegs: t.segments.filter(s => s.kind === 'branch').map(s => [s.ax, s.ay, s.bx, s.by, s.r]),
+      posts: (t.posts || []).map(p => [p.id, p.x, p.y, p.r]),
       wallBottoms: walls.map(s => Math.max(s.ay, s.by)),
       danger: danger ? [danger.x, danger.y, danger.w, danger.h] : null,
       maxSubsteps: P.MAX_SUBSTEPS
@@ -142,7 +144,10 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
     check('1a. DRAIN_Y 790 / FLIP py 700 (+100)', P.DRAIN_Y === 790 && f0.py === 700 && f1.py === 700, [P.DRAIN_Y, f0.py, f1.py]);
     check('1a. 타깃 3 ↔ 플리퍼 공백 226px (462+12 → 700)', Math.abs((f0.py - (t3.y + t3.r)) - 226) < 1e-9, sec.dims.target3ToFlipperGap);
     check('1a. laneRestY 748 · laneFloor 760 · divider 300~750', t.laneRestY === 748 && laneFloor.ay === 760 && divider.by === 750, sec.dims);
-    check('1a. 외벽 하단 760 · outlane 600~750 · inlane 입구 y 590 · 바닥 656~690', Math.min(...sec.dims.wallBottoms) === 760 && outlane.every(s => s.ay === 600 && s.by === 750) && inlane.some(s => s.ay === 590) && inlane.some(s => s.ay === 656 && s.by === 690), sec.dims);
+    // v1.4: 레일 상단에 분기 포스트(44/314, y590, r5)를 얹어 outlane 레일은 590~750
+    check('1a. 외벽 하단 760 · outlane 590~750 · inlane 입구 y 590 · 바닥 656~690', Math.min(...sec.dims.wallBottoms) === 760 && outlane.every(s => s.ay === 590 && s.by === 750) && inlane.some(s => s.ay === 590) && inlane.some(s => s.ay === 656 && s.by === 690), sec.dims);
+    check('1a. v1.4 Y-분기 포스트 좌우 대칭 (PL 44,590 r5 / PR 314,590 r5)', JSON.stringify(sec.dims.posts) === JSON.stringify([['PL', 44, 590, 5], ['PR', 314, 590, 5]]), sec.dims.posts);
+    check('1a. v1.4 분기 암(깔때기 가이드) 좌우 대칭 (38,558)→(44,590) r1.5', JSON.stringify(sec.dims.branchSegs) === JSON.stringify([[38, 558, 44, 590, 1.5], [320, 558, 314, 590, 1.5]]), sec.dims.branchSegs);
     check('1a. drainDanger 센서 y 745 h 45 (745~790)', danger && danger.y === 745 && danger.h === 45, sec.dims.danger);
     // 상단 오브젝트는 기존 자리 그대로
     const bm = t.bumpers.map(b => [b.id, b.x, b.y]);
@@ -170,23 +175,27 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
 
   // 1c. 아웃레인/인레인 폭 및 비율
   (function () {
-    const railX = P.OUTLANE_RAIL_X;                     // 40
+    // v1.4: 레일 44/314 · 분기 포스트(y590 r5) 옆 통과 폭 23px · 레일 아래 통과 폭 26px
+    const railX = P.OUTLANE_RAIL_X;                     // 44
     const wallX = 14, guideTopX = 78, center = 179;
-    const outClear = (railX - P.WALL_R) - (wallX + P.WALL_R);          // 22
-    const outCenterW = railX - wallX;                                  // 26
-    const inClear = (guideTopX - P.WALL_R) - (railX + P.WALL_R);       // 34
-    const inCenterW = guideTopX - railX;                               // 38
+    const outClear = (railX - P.WALL_R) - (wallX + P.WALL_R);          // 26
+    const outClearAtPost = (railX - P.BRANCH_POST_R) - (wallX + P.WALL_R);  // 23
+    const outCenterW = railX - wallX;                                  // 30
+    const inClear = (guideTopX - P.WALL_R) - (railX + P.WALL_R);       // 30
+    const inCenterW = guideTopX - railX;                               // 34
+    const armClearAtTip = (P.BRANCH_ARM_TX - P.BRANCH_ARM_R) - (wallX + P.WALL_R);  // 20.5
     sec.widths = {
-      railX, rightRailX: 358 - railX, outClear, outCenterW, inClear, inCenterW,
+      railX, rightRailX: 358 - railX, outClear, outClearAtPost, outCenterW, inClear, inCenterW, armClearAtTip,
       outShareCenterPct: +(outCenterW / (outCenterW + inCenterW) * 100).toFixed(1),
       inShareCenterPct: +(inCenterW / (outCenterW + inCenterW) * 100).toFixed(1),
-      oldOutCenterW: 30, oldInCenterW: 30, ballDia: P.BALL_R * 2
+      ballDia: P.BALL_R * 2
     };
-    check('1c. 아웃레인 통과 폭 22px (공 20px 통과 가능, 벽·레일 표면 간)', outClear === 22 && outClear > P.BALL_R * 2, sec.widths);
-    check('1c. 인레인 입구 중심선 38px (아웃레인 26px) → 아웃:인 ≈ 41:59', outCenterW === 26 && inCenterW === 38 && Math.abs(sec.widths.outShareCenterPct - 40.6) < 0.2, sec.widths);
+    check('1c. 아웃레인 통과 폭 26px (공 20px 통과 가능, 벽·레일 표면 간)', outClear === 26 && outClear > P.BALL_R * 2, sec.widths);
+    check('1c. 분기 포스트 옆 통과 폭 23px · 분기 암 윗끝 틈 20.5px (> 공 지름 20px)', outClearAtPost === 23 && outClearAtPost > 20 && armClearAtTip === 20.5 && armClearAtTip > 20, sec.widths);
+    check('1c. 인레인 입구 중심선 34px (아웃레인 30px, 레일 44/314)', outCenterW === 30 && inCenterW === 34 && railX === 44, sec.widths);
     const outX = P.createWorld().table.segments.filter(s => s.kind === 'outlane').map(s => s.ax).sort((a, b) => a - b);
     sec.rails = outX;
-    check('1c. 좌우 대칭 (레일 40 / 318)', JSON.stringify(outX) === JSON.stringify([40, 318]), outX);
+    check('1c. 좌우 대칭 (레일 44 / 314)', JSON.stringify(outX) === JSON.stringify([44, 314]), outX);
   })();
 
   // 1d. 실제 물리 통과: 아웃레인 채널(통과 폭 전체) → 드레인, 인레인 → 플리퍼 복귀

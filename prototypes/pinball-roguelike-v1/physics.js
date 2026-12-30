@@ -60,7 +60,14 @@
 
   /* v1.1 레인/게이트 상수 */
   var PLAY_CENTER_X = 179;         // 플레이 필드 중심 (좌벽 14 · 레인 분리벽 344)
-  var OUTLANE_RAIL_X = 40;         // 왼쪽 아웃레인 레일 x (우측은 358-40=318) — v1.3: 44→40 (통과 폭 22px)
+  var OUTLANE_RAIL_X = 44;         // 왼쪽 아웃레인/인레인 분리 레일 x (우측 358-44=314) — v1.4: 40→44 (Y-분기 포스트·암 수용)
+  /* v1.4 옆 아웃레인 Y-분기: 레일 상단 둥근 분기 포스트(원형 충돌체) + 인레인 입구 깔때기 암 */
+  var BRANCH_POST_Y = 590;         // 분기 포스트 중심 y (레일 상단)
+  var BRANCH_POST_R = 5;           // 분기 포스트 반지름 — 아웃레인 통과 폭 23px(벽 16 ~ 포스트 표면 39) 확보
+  var BRANCH_ARM_TX = 38;          // 분기 암(깔때기) 윗끝 x — 이 왼쪽으로 떨어지면 아웃레인, 오른쪽은 암을 타고 인레인
+  var BRANCH_ARM_TY = 558;         // 분기 암 윗끝 y
+  var BRANCH_ARM_R = 1.5;          // 분기 암 선분 반지름 — 윗끝 표면 x=36.5 (외벽 표면 16과 사이 20.5px > 공 20px, 끼임 0)
+  var BRANCH_POST_E = 0.50;        // 분기 포스트·암 반발계수 (가이드 레일과 동일)
   var DIVIDER_X = 344;             // 발사 레인 분리벽 x
   var GATE_Y0 = 300, GATE_Y1 = 288; // 게이트 왼쪽(분리벽 상단) / 오른쪽 끝 y — 오른쪽이 살짝 높다
   var GATE_CLEAR_Y = 280;          // 레인 공이 이 y 위로 완전히 벗어나면 게이트 폐쇄
@@ -119,15 +126,27 @@
     seg(344, 760, 386, 760, 'laneFloor', E_WALL);
 
     // v1.1 아웃레인 / 인레인 가이드 레일 (x=179 중심 대칭) — v1.3: +100 아래로, 옆 드레인 완화
-    //   아웃레인: 좌벽(14)~아웃레인 레일(40) → 통과 폭 22px(벽·레일 표면 간) / 우측은 레일(318)~분리벽(344)
-    //   인레인  : 아웃레인 레일(40)~인레인 입구 가이드(78,590)-(90,636) 사이(중심선 38px)로 들어와
-    //            인레인 바닥 레일(46,656)-(98,690)을 타고 플리퍼 안쪽(베이스)으로 복귀
-    seg(OUTLANE_RAIL_X, 600, OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    //   v1.4: 클래식 핀볼 좌우 대칭 Y-분기 구조로 재설계
+    //     · 분리 레일을 x=44(우측 314)로 옮기고, 레일 상단(y=590)에 둥근 분기 포스트(원형 충돌체 r=5)를 얹는다.
+    //     · 분기 암(깔때기 가이드)은 포스트에서 위-바깥(30,566)으로 뻗는다. 암 윗끝 왼쪽(벽 쪽)으로 떨어지는 공만
+    //       벽을 타고 아웃레인 채널(벽 16 ~ 레일 표면 42 = 통과 폭 26px, 포스트 옆 23px)로 빠지고,
+    //       암 오른쪽으로 떨어지거나 암에 맞은 공은 암을 타고 포스트 위를 넘어 인레인 입구로 들어간다.
+    //     · 인레인: 포스트(44,590)~인레인 입구 가이드(78,590)-(90,636) 사이 → 바닥 레일(46,656)-(98,690)
+    //              → 플리퍼 안쪽(베이스) 복귀
+    seg(OUTLANE_RAIL_X, BRANCH_POST_Y, OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    seg(BRANCH_ARM_TX, BRANCH_ARM_TY, OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
     seg(78, 590, 90, 636, 'inlane', E_GUIDE);
     seg(46, 656, 98, 690, 'inlane', E_GUIDE);
-    seg(358 - OUTLANE_RAIL_X, 600, 358 - OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    seg(358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 358 - OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    seg(358 - BRANCH_ARM_TX, BRANCH_ARM_TY, 358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
     seg(280, 590, 268, 636, 'inlane', E_GUIDE);
     seg(312, 656, 260, 690, 'inlane', E_GUIDE);
+
+    // v1.4 분기 포스트 (좌우 대칭 원형 충돌체 — 아웃레인/인레인 경계 레일 상단)
+    var posts = [
+      { id: 'PL', x: OUTLANE_RAIL_X, y: BRANCH_POST_Y, r: BRANCH_POST_R, e: BRANCH_POST_E },
+      { id: 'PR', x: 358 - OUTLANE_RAIL_X, y: BRANCH_POST_Y, r: BRANCH_POST_R, e: BRANCH_POST_E }
+    ];
 
     // v1.1 발사 레인 원웨이 게이트 (분리벽 상단 → 오른쪽 벽, 살짝 경사)
     //   open=true 이면 없는 충돌체(발사 통과), 폐쇄되면 메인 필드에서 레인으로 내려오는 공을 막는다.
@@ -148,6 +167,7 @@
       segments: segments,
       archPts: archPts,
       bumpers: bumpers,
+      posts: posts,             // v1.4 Y-분기 포스트 (정지 원형 충돌체 · 점수 없음)
       targets: [],
       slings: [],
       sensors: [],
@@ -549,6 +569,31 @@
     }
   }
 
+  /* ---- v1.4 충돌: 공 vs 분기 포스트 (정지 원형 충돌체 · 점수/이벤트 없음) ---------- */
+  function collidePosts(world, ball) {
+    var ps = world.table.posts;
+    if (!ps || !ps.length) return;
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      var dx = ball.x - p.x, dy = ball.y - p.y;
+      var rr = ball.r + p.r;
+      var d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+      var d = Math.sqrt(d2);
+      if (d < 1e-6) { d = 1e-6; dx = 0; dy = -1; }
+      var nx = dx / d, ny = dy / d;
+      var pen = rr - d;
+      ball.x += nx * pen;
+      ball.y += ny * pen;
+      var vn = ball.vx * nx + ball.vy * ny;
+      if (vn < 0) {
+        ball.vx -= (1 + p.e) * vn * nx;
+        ball.vy -= (1 + p.e) * vn * ny;
+        world.stats.wallHits++;
+      }
+    }
+  }
+
   /* ---- 충돌: 공 vs 원형 범퍼 -------------------------------------------- */
   function collideBumpers(world, ball) {
     var bs = world.table.bumpers;
@@ -825,6 +870,7 @@
     for (i = 0; i < bs.length; i++) {
       b = bs[i];
       collideSegments(world, b);
+      collidePosts(world, b);
       collideBumpers(world, b);
       collideTargets(world, b);
       collideFlippers(world, b);
@@ -970,6 +1016,12 @@
         var pen2 = b.r + bb.r - d2;
         if (pen2 > maxPen) maxPen = pen2;
       }
+      var pst = world.table.posts || [];
+      for (j = 0; j < pst.length; j++) {
+        var dpx = Math.sqrt((b.x - pst[j].x) * (b.x - pst[j].x) + (b.y - pst[j].y) * (b.y - pst[j].y));
+        var penP = b.r + pst[j].r - dpx;
+        if (penP > maxPen) maxPen = penP;
+      }
       var fs = world.flippers;
       for (j = 0; j < fs.length; j++) {
         var f = fs[j];
@@ -1050,6 +1102,11 @@
     addSafetyBumper: addSafetyBumper,
     removeSafetyBumper: removeSafetyBumper,
     OUTLANE_RAIL_X: OUTLANE_RAIL_X,
+    BRANCH_POST_Y: BRANCH_POST_Y,
+    BRANCH_POST_R: BRANCH_POST_R,
+    BRANCH_ARM_TX: BRANCH_ARM_TX,
+    BRANCH_ARM_TY: BRANCH_ARM_TY,
+    BRANCH_ARM_R: BRANCH_ARM_R,
     openLaneGate: openLaneGate,
     isLaneGateOpen: isLaneGateOpen,
     firePlunger: firePlunger,

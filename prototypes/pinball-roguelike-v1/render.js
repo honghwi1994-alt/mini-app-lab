@@ -5,6 +5,8 @@
  *  · game.js 의 run.flashes / run.popups 를 소비해 연출 상태로 바꾼다.
  *  · 장갑 범퍼: 장갑 상태 = 청록 방패 테두리 / 균열 상태 = 금빛 균열 + 맥동.
  *  · v1.3: 파티클 상한 320→120, ctx.font 동일 문자열 캐싱(setFont), 멀티볼 팝업 스태거 오프셋·과밀 시 조기 페이드.
+ *  · v1.4: iOS WKWebView 최적화 — 윤곽선 텍스트/점선 전면 제거(어두운 1px 오프셋 텍스트·실선 대체),
+ *          정적 레이어(bgCanvas) 오프스크린 캐시 + dpr 1.5 상한, Y-분기 포스트·분기 가이드 정적 렌더.
  *  · 강화 범퍼(시설 A): 금빛 강화 테두리 / 타깃 부스터(시설 B): 이중 링.
  * ========================================================================== */
 (function (root) {
@@ -19,6 +21,20 @@
     var lastFont = '';
     function setFont(f) {
       if (f !== lastFont) { ctx.font = f; lastFont = f; R.fontWrites++; }
+    }
+    /* v1.4: 정적 레이어 오프스크린 캔버스 — 배경 그라디언트·도트 그리드·외벽/아치/분리벽/레일·분기 포스트·분기 가이드는
+       리사이즈/테이블 변경 시 1번만 그리고, 매 프레임 drawImage 1회로 복사한다 (iPhone CoreGraphics 병목 절감) */
+    var bgCanvas = (typeof document !== 'undefined' && document.createElement) ? document.createElement('canvas') : null;
+    var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+    var bgW = -1, bgH = -1, bgDpr = -1, bgTable = null, bgSig = '';
+
+    /* v1.4: 윤곽선 텍스트 대체 — 어두운 1px 오프셋 fillText 1회 + 본문 fillText (고대비 유지) */
+    function fillTextCrisp(txt, x, y, color, off) {
+      var d = (off == null ? 1.2 : off);
+      ctx.fillStyle = 'rgba(4,6,13,0.88)';
+      ctx.fillText(txt, x + d, y + d);
+      ctx.fillStyle = color;
+      ctx.fillText(txt, x, y);
     }
 
     var R = {
@@ -48,13 +64,15 @@
       gradBg: null, gradDrain: null,
       lastTime: 0,
       fontWrites: 0,
-      particleCap: 120
+      particleCap: 120,
+      bgHits: 0,          // v1.4: 정적 레이어 캐시 히트 수 (프레임당 drawImage 1회)
+      bgRebuilds: 0       // v1.4: 정적 레이어 재구축 횟수 (리사이즈/테이블 변경 시에만 증가)
     };
 
     R.resize = function () {
       var rect = stageEl.getBoundingClientRect();
       var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // v1.4: 2→1.5 상한 (실기 픽셀 수 ~44% 절감)
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px';
@@ -63,6 +81,7 @@
       var pad = 2;
       var scale = Math.min((w - pad * 2) / W, (h - pad * 2) / H);
       R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: (w - W * scale) / 2, oy: (h - H * scale) / 2 };
+      bgW = -1; bgH = -1; bgDpr = -1;                    // v1.4: 리사이즈 → 정적 레이어 다음 프레임 1회 재구축
     };
 
     R.burst = function (x, y, n, colors, spMin, spMax, life) {
@@ -418,16 +437,11 @@
       }
       var x0 = cx - total / 2;
       ctx.textAlign = 'left';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,13,0.9)';
-      ctx.strokeText(txt, x0, cy);
-      ctx.fillStyle = col;
-      ctx.fillText(txt, x0, cy);
+      fillTextCrisp(txt, x0, cy, col, 1.2);
       var x = x0 + wt;
       for (var k = 0; k < marks.length; k++) {
         x += gap;
-        ctx.strokeText(marks[k].t, x, cy);
-        ctx.fillStyle = marks[k].c;
-        ctx.fillText(marks[k].t, x, cy);
+        fillTextCrisp(marks[k].t, x, cy, marks[k].c, 1.1);
         x += wm[k];
       }
       ctx.textAlign = 'center';
@@ -451,16 +465,93 @@
         ctx.fillStyle = 'rgba(125,211,252,0.95)';
         ctx.fillText('C O M B O', 0, -20);
         setFont('900 ' + fontSize + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
-        ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
-        ctx.strokeText(label, 0, 0);
-        ctx.fillStyle = colCombo;
-        ctx.fillText(label, 0, 0);
+        fillTextCrisp(label, 0, 0, colCombo, 1.4);
         ctx.restore();
         drawTotalLine(pp, cx, cy + 22, 12);
       } else {
         // 가상 타격 등 콤보 없는 충돌: 총점·표식만
         drawTotalLine(pp, cx, cy, pp.virtual ? 11 : 12.5);
       }
+    }
+
+    /* ---- v1.4 정적 레이어 (bgCanvas) ------------------------------------- */
+    function staticSegStyle(kind) {
+      if (kind === 'inlane') return ['rgba(167,139,250,0.24)', '#a78bfa'];
+      if (kind === 'outlane') return ['rgba(251,113,133,0.22)', '#fb7185'];
+      if (kind === 'branch') return ['rgba(125,211,252,0.26)', '#7dd3fc'];
+      return ['rgba(56,189,248,0.22)', '#38bdf8'];
+    }
+
+    function buildStaticLayer(world) {
+      if (!bgCtx) return;
+      var v = R.view;
+      bgCanvas.width = Math.round(v.w * v.dpr);
+      bgCanvas.height = Math.round(v.h * v.dpr);
+      bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      bgCtx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * v.ox, v.dpr * v.oy);
+
+      // 배경 그라디언트
+      var g = bgCtx.createRadialGradient(180, 320, 30, 180, 390, 600);
+      g.addColorStop(0, '#0d1830');
+      g.addColorStop(0.65, '#080e1d');
+      g.addColorStop(1, '#04060d');
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, W, H);
+
+      // 도트 그리드
+      bgCtx.fillStyle = 'rgba(56,189,248,0.08)';
+      bgCtx.beginPath();
+      for (var gx = 30; gx < W; gx += 40) for (var gy = 30; gy < H; gy += 40) bgCtx.rect(gx - 0.8, gy - 0.8, 1.6, 1.6);
+      bgCtx.fill();
+
+      if (!world) return;
+      var segs = world.table.segments, i;
+      bgCtx.lineCap = 'round';
+      // 벽·아치·가이드·아웃레인/인레인 레일·분기 가이드 (글로우 → 코어)
+      for (i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (s.kind === 'sling' || s.kind === 'gate') continue;
+        bgCtx.strokeStyle = staticSegStyle(s.kind)[0];
+        bgCtx.lineWidth = s.r * 2 + 7;
+        bgCtx.beginPath(); bgCtx.moveTo(s.ax, s.ay); bgCtx.lineTo(s.bx, s.by); bgCtx.stroke();
+      }
+      for (i = 0; i < segs.length; i++) {
+        var s2 = segs[i];
+        if (s2.kind === 'sling' || s2.kind === 'gate') continue;
+        bgCtx.strokeStyle = staticSegStyle(s2.kind)[1];
+        bgCtx.lineWidth = s2.r * 2;
+        bgCtx.beginPath(); bgCtx.moveTo(s2.ax, s2.ay); bgCtx.lineTo(s2.bx, s2.by); bgCtx.stroke();
+      }
+      // v1.4 Y-분기 포스트 (아웃레인/인레인 경계 레일 상단 · 원형 충돌체와 동일 좌표·반지름)
+      var posts = world.table.posts || [];
+      for (i = 0; i < posts.length; i++) {
+        var po = posts[i];
+        bgCtx.beginPath();
+        bgCtx.arc(po.x, po.y, po.r + 5, 0, Math.PI * 2);
+        bgCtx.fillStyle = 'rgba(125,211,252,0.20)';
+        bgCtx.fill();
+        bgCtx.beginPath();
+        bgCtx.arc(po.x, po.y, po.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = '#0c2a44';
+        bgCtx.fill();
+        bgCtx.lineWidth = 2;
+        bgCtx.strokeStyle = '#7dd3fc';
+        bgCtx.stroke();
+        bgCtx.beginPath();
+        bgCtx.arc(po.x, po.y, po.r * 0.42, 0, Math.PI * 2);
+        bgCtx.fillStyle = '#e0f2fe';
+        bgCtx.fill();
+      }
+    }
+
+    function ensureStaticLayer(world) {
+      var v = R.view, tbl = world ? world.table : null;
+      if (bgCtx && bgW === v.w && bgH === v.h && bgDpr === v.dpr && bgTable === tbl && bgSig === (tbl ? tbl.segments.length + ':' + (tbl.posts ? tbl.posts.length : 0) : '0')) return;
+      bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = tbl;
+      bgSig = tbl ? tbl.segments.length + ':' + (tbl.posts ? tbl.posts.length : 0) : '0';
+      buildStaticLayer(world);
+      R.bgRebuilds++;
     }
 
     /* ---- 그리기 ---------------------------------------------------------- */
@@ -476,19 +567,22 @@
       ctx.fillStyle = '#04060d';
       ctx.fillRect(0, 0, v.w, v.h);
 
+      // v1.4: 정적 레이어(bgCanvas) 1회 복사 — 배경·그리드·벽·아치·레일·분기 포스트/가이드
+      var world = run ? run.world : null;
+      ensureStaticLayer(world);
+      if (bgCtx) {
+        if (shakeX || shakeY) ctx.setTransform(1, 0, 0, 1, Math.round(shakeX * v.scale * v.dpr), Math.round(shakeY * v.scale * v.dpr));
+        else ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(bgCanvas, 0, 0);
+        R.bgHits++;
+      }
       ctx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * (v.ox + shakeX), v.dpr * (v.oy + shakeY));
 
-      if (!R.gradBg) {
-        R.gradBg = ctx.createRadialGradient(180, 320, 30, 180, 390, 600);
-        R.gradBg.addColorStop(0, '#0d1830');
-        R.gradBg.addColorStop(0.65, '#080e1d');
-        R.gradBg.addColorStop(1, '#04060d');
+      if (!R.gradDrain) {
         R.gradDrain = ctx.createLinearGradient(0, 740, 0, 800);
         R.gradDrain.addColorStop(0, 'rgba(248,113,113,0)');
         R.gradDrain.addColorStop(1, 'rgba(248,113,113,0.30)');
       }
-      ctx.fillStyle = R.gradBg;
-      ctx.fillRect(0, 0, W, H);
 
       // 드레인 위험 구역 (센서 감지 시 더 붉게)
       var danger = run && run.dangerBalls && Object.keys(run.dangerBalls).length > 0;
@@ -499,18 +593,9 @@
       if (danger) {
         ctx.strokeStyle = 'rgba(248,113,113,0.8)';
         ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(14, 745); ctx.lineTo(344, 745); ctx.stroke();
-        ctx.setLineDash([]);
       }
 
-      // 도트 그리드
-      ctx.fillStyle = 'rgba(56,189,248,0.08)';
-      ctx.beginPath();
-      for (var gx = 30; gx < W; gx += 40) for (var gy = 30; gy < H; gy += 40) ctx.rect(gx - 0.8, gy - 0.8, 1.6, 1.6);
-      ctx.fill();
-
-      var world = run ? run.world : null;
       if (!world) {
         // 테이블 없는 화면(시작/요약)은 배경만
         return;
@@ -529,8 +614,8 @@
         var saAlpha = 0.05 + 0.02 * Math.sin(run.time * 5);
         ctx.fillStyle = 'rgba(56,189,248,' + saAlpha.toFixed(3) + ')';
         ctx.fillRect(14, 44, 330, 746);
-        ctx.strokeStyle = 'rgba(125,211,252,0.30)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 6]);
-        ctx.strokeRect(16, 46, 326, 742); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(125,211,252,0.22)'; ctx.lineWidth = 1.4;
+        ctx.strokeRect(16, 46, 326, 742);
         var slShift = (run.time * 46) % 60;
         ctx.strokeStyle = 'rgba(186,230,253,0.11)'; ctx.lineWidth = 2;
         for (var sline = 0; sline < 12; sline++) {
@@ -544,7 +629,6 @@
         ctx.fillText('−15%', 179, 102);
       }
 
-      var segs = world.table.segments;
       ctx.lineCap = 'round';
       // 발사 레인 원웨이 게이트: 닫혔을 때만 그린다 (열림 = 없는 충돌체)
       var gateSeg = world.table.gate;
@@ -561,25 +645,7 @@
         ctx.fillStyle = '#78350f'; ctx.fill();
         ctx.lineWidth = 1.6; ctx.strokeStyle = '#fde68a'; ctx.stroke();
       }
-      // 벽·아치·가이드·아웃레인/인레인 레일 (글로우 → 코어)
-      for (i = 0; i < segs.length; i++) {
-        var s = segs[i];
-        if (s.kind === 'sling') continue;
-        if (s.kind === 'gate') continue;
-        ctx.strokeStyle = s.kind === 'inlane' ? 'rgba(167,139,250,0.24)'
-          : s.kind === 'outlane' ? 'rgba(251,113,133,0.22)' : 'rgba(56,189,248,0.22)';
-        ctx.lineWidth = s.r * 2 + 7;
-        ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by); ctx.stroke();
-      }
-      for (i = 0; i < segs.length; i++) {
-        var s2 = segs[i];
-        if (s2.kind === 'sling') continue;
-        if (s2.kind === 'gate') continue;
-        ctx.strokeStyle = s2.kind === 'inlane' ? '#a78bfa'
-          : s2.kind === 'outlane' ? '#fb7185' : '#38bdf8';
-        ctx.lineWidth = s2.r * 2;
-        ctx.beginPath(); ctx.moveTo(s2.ax, s2.ay); ctx.lineTo(s2.bx, s2.by); ctx.stroke();
-      }
+      // (v1.4) 벽·아치·가이드·레일·분기 포스트는 정적 레이어(bgCanvas)에 캐시됨
 
       // 슬링샷 (주황 네온 + 강한 반발 표시)
       var sls = world.table.slings;
@@ -621,11 +687,9 @@
         if (enhanced) {
           ctx.beginPath();
           ctx.arc(bmp.x, bmp.y, bmp.r + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 2.6;
-          ctx.setLineDash([7, 4]);
+          ctx.strokeStyle = 'rgba(251,191,36,0.9)';
+          ctx.lineWidth = 2.2;
           ctx.stroke();
-          ctx.setLineDash([]);
         }
 
         // 몸체
@@ -656,11 +720,9 @@
           // 방패 테두리 (청록 점선 링 + 상단 방패 문양)
           ctx.beginPath();
           ctx.arc(bmp.x, bmp.y, bmp.r + 10, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(125,211,252,0.95)';
-          ctx.lineWidth = 3.2;
-          ctx.setLineDash([9, 5]);
+          ctx.strokeStyle = 'rgba(125,211,252,0.9)';
+          ctx.lineWidth = 2.8;
           ctx.stroke();
-          ctx.setLineDash([]);
           // 작은 방패(육각형)
           ctx.beginPath();
           ctx.moveTo(bmp.x, bmp.y - 30);
@@ -679,11 +741,9 @@
           // 균열 + 맥동 테두리 ("장갑 해제 — 다음 타격에 파괴 보너스")
           ctx.beginPath();
           ctx.arc(bmp.x, bmp.y, bmp.r + 10, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(251,191,36,' + (0.55 + 0.45 * pulse).toFixed(3) + ')';
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(251,191,36,' + (0.45 + 0.45 * pulse).toFixed(3) + ')';
+          ctx.lineWidth = 2.2;
           ctx.stroke();
-          ctx.setLineDash([]);
           ctx.strokeStyle = '#fef08a';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -722,11 +782,9 @@
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r - 8, 0, Math.PI * 2);
-          ctx.lineWidth = 1.8;
-          ctx.strokeStyle = 'rgba(252,165,165,0.9)';
-          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = 'rgba(252,165,165,0.75)';
           ctx.stroke();
-          ctx.setLineDash([]);
           // 중앙 코어 + 십자 조준
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, 6 + bp * 1.5, 0, Math.PI * 2);
@@ -755,11 +813,9 @@
         if (boost) {
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([5, 3]);
+          ctx.strokeStyle = 'rgba(251,191,36,0.9)';
+          ctx.lineWidth = 2;
           ctx.stroke();
-          ctx.setLineDash([]);
         }
         ctx.beginPath();
         ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
@@ -773,11 +829,9 @@
           var npulse = 0.55 + 0.45 * Math.sin(run.time * 8);
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r + 9 + 1.5 * npulse, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(253,224,71,' + (0.55 + 0.4 * npulse).toFixed(3) + ')';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = 'rgba(253,224,71,' + (0.45 + 0.4 * npulse).toFixed(3) + ')';
+          ctx.lineWidth = 1.8;
           ctx.stroke();
-          ctx.setLineDash([]);
         }
         ctx.fillStyle = tf > 0 ? '#3b0a45' : '#f5d0fe';
         setFont('800 13px "JetBrains Mono", ui-monospace, Menlo, monospace');
@@ -976,16 +1030,10 @@
           ctx.translate(pp.x, pp.y - saveUp);
           ctx.scale(saveScale, saveScale);
           setFont('900 26px Pretendard, -apple-system, sans-serif');
-          ctx.lineWidth = 4.6; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
-          ctx.strokeText(pp.text, 0, 0);
-          ctx.fillStyle = pp.color || '#6ee7b7';
-          ctx.fillText(pp.text, 0, 0);
+          fillTextCrisp(pp.text, 0, 0, pp.color || '#6ee7b7', 1.8);
           if (pp.sub) {
             setFont('800 12px Pretendard, -apple-system, sans-serif');
-            ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(4,6,13,0.9)';
-            ctx.strokeText(pp.sub, 0, 19);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText(pp.sub, 0, 19);
+            fillTextCrisp(pp.sub, 0, 19, '#f8fafc', 1.2);
           }
           ctx.restore();
           lastFont = '';             // restore 로 ctx.font 복원 — 캐시 무효화
@@ -993,20 +1041,12 @@
           // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
           var down = 18 * Math.min(1, pp.age * 2.2);
           setFont((pp.virtual ? '800 12px' : '900 15px') + ' Pretendard, -apple-system, sans-serif');
-          ctx.lineWidth = 3.4;
-          ctx.strokeStyle = 'rgba(4,6,13,0.9)';
-          ctx.strokeText(pp.text, pp.x, pp.y + down);
-          ctx.fillStyle = pp.color || '#f87171';
-          ctx.fillText(pp.text, pp.x, pp.y + down);
+          fillTextCrisp(pp.text, pp.x, pp.y + down, pp.color || '#f87171', 1.4);
         } else {
           // info 텍스트(장갑 해제·순차 단계 등 — 점수 팝업 아님)
           var rise = 24 * Math.min(1, ageN * 1.4);
           setFont('800 12.5px Pretendard, -apple-system, sans-serif');
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(4,6,13,0.85)';
-          ctx.strokeText(pp.text, pp.x, pp.y - rise);
-          ctx.fillStyle = pp.color || '#fde047';
-          ctx.fillText(pp.text, pp.x, pp.y - rise);
+          fillTextCrisp(pp.text, pp.x, pp.y - rise, pp.color || '#fde047', 1.2);
         }
       }
       ctx.globalAlpha = 1;
