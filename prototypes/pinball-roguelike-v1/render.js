@@ -292,18 +292,37 @@
 
       var segs = world.table.segments;
       ctx.lineCap = 'round';
-      // 벽·아치·가이드 (글로우 → 코어)
+      // 발사 레인 원웨이 게이트: 닫혔을 때만 그린다 (열림 = 없는 충돌체)
+      var gateSeg = world.table.gate;
+      if (gateSeg && !gateSeg.open) {
+        ctx.strokeStyle = 'rgba(251,191,36,0.28)';
+        ctx.lineWidth = gateSeg.r * 2 + 7;
+        ctx.beginPath(); ctx.moveTo(gateSeg.ax, gateSeg.ay); ctx.lineTo(gateSeg.bx, gateSeg.by); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = gateSeg.r * 2;
+        ctx.beginPath(); ctx.moveTo(gateSeg.ax, gateSeg.ay); ctx.lineTo(gateSeg.bx, gateSeg.by); ctx.stroke();
+        // 게이트 힌지(분리벽 상단) 표시
+        ctx.beginPath();
+        ctx.arc(gateSeg.ax, gateSeg.ay, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#78350f'; ctx.fill();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = '#fde68a'; ctx.stroke();
+      }
+      // 벽·아치·가이드·아웃레인/인레인 레일 (글로우 → 코어)
       for (i = 0; i < segs.length; i++) {
         var s = segs[i];
         if (s.kind === 'sling') continue;
-        ctx.strokeStyle = s.kind === 'guide' ? 'rgba(167,139,250,0.22)' : 'rgba(56,189,248,0.22)';
+        if (s.kind === 'gate') continue;
+        ctx.strokeStyle = s.kind === 'inlane' ? 'rgba(167,139,250,0.24)'
+          : s.kind === 'outlane' ? 'rgba(251,113,133,0.22)' : 'rgba(56,189,248,0.22)';
         ctx.lineWidth = s.r * 2 + 7;
         ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by); ctx.stroke();
       }
       for (i = 0; i < segs.length; i++) {
         var s2 = segs[i];
         if (s2.kind === 'sling') continue;
-        ctx.strokeStyle = s2.kind === 'guide' ? '#a78bfa' : '#38bdf8';
+        if (s2.kind === 'gate') continue;
+        ctx.strokeStyle = s2.kind === 'inlane' ? '#a78bfa'
+          : s2.kind === 'outlane' ? '#fb7185' : '#38bdf8';
         ctx.lineWidth = s2.r * 2;
         ctx.beginPath(); ctx.moveTo(s2.ax, s2.ay); ctx.lineTo(s2.bx, s2.by); ctx.stroke();
       }

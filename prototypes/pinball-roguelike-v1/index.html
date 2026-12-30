@@ -122,36 +122,38 @@
   }
   #pausedNote.show { display: block; }
 
-  /* ── 하단 조작부 ─────────────────────────── */
+  /* ── 하단 조작부 (v1.1: 좌/우 절반 터치 + 발사 버튼만) ── */
   #controls {
     flex: 0 0 auto;
-    display: flex; align-items: stretch; gap: 8px;
-    padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px);
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px calc(env(safe-area-inset-bottom) + 8px);
     position: relative; z-index: 5;
+    pointer-events: none;                 /* 터치는 화면 절반 플리퍼로 통과, 발사 버튼만 받는다 */
   }
-  .flipBtn {
-    flex: 1 1 0; min-width: 0; height: 92px; border-radius: 20px;
-    font-size: 19px; font-weight: 900; letter-spacing: .5px;
-    border: 2px solid #34d399; color: #d1fae5;
-    background: radial-gradient(circle at 50% 30%, #0d3b2e, #061a14 78%);
-    box-shadow: 0 0 18px rgba(52,211,153,.22);
-    touch-action: none; user-select: none; -webkit-user-select: none;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  #touchGuide {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
-  .flipBtn .arrow { font-size: 24px; line-height: 1; }
-  .flipBtn .sub { font-size: 10.5px; font-weight: 700; color: #6ee7b7; letter-spacing: .3px; }
-  .flipBtn.down { background: radial-gradient(circle at 50% 35%, #6ee7b7, #10b981 80%); color: #022c22; border-color: #ecfccb; box-shadow: 0 0 26px rgba(110,231,183,.65); }
+  #touchGuide .tgSide {
+    flex: 1 1 0; text-align: center;
+    padding: 5px 6px; border-radius: 999px;
+    border: 1px dashed rgba(52,211,153,.38); background: rgba(6,26,20,.42);
+    color: #6ee7b7; font-size: 10.5px; font-weight: 800; letter-spacing: .1px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  #touchGuide .tgMid { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: #475569; white-space: nowrap; }
   #btnPlunger {
-    flex: 0 0 auto; width: 88px; height: 92px; border-radius: 20px;
+    pointer-events: auto;
+    flex: 0 0 auto; width: 92px; height: 54px; border-radius: 16px;
     border: 2px solid #38bdf8; color: #e0f2fe;
     background: radial-gradient(circle at 50% 30%, #10294a, #07111f 78%);
-    font-weight: 900; font-size: 14px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    font-weight: 900; font-size: 13.5px;
+    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px;
     box-shadow: 0 0 18px rgba(56,189,248,.22);
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
-  #btnPlunger .pbar { width: 14px; height: 34px; border-radius: 7px; background: rgba(148,163,184,.25); overflow: hidden; display: flex; align-items: flex-end; }
-  #btnPlunger .pbar i { display: block; width: 100%; height: 0%; background: linear-gradient(#fde047, #fb923c); border-radius: 7px; }
+  #btnPlunger .pbar { width: 12px; height: 30px; border-radius: 6px; background: rgba(148,163,184,.25); overflow: hidden; display: flex; align-items: flex-end; }
+  #btnPlunger .pbar i { display: block; width: 100%; height: 0%; background: linear-gradient(#fde047, #fb923c); border-radius: 6px; }
   #btnPlunger.down { border-color: #fde047; box-shadow: 0 0 26px rgba(253,224,71,.5); }
   #btnPlunger:active { transform: scale(.98); }
 
@@ -233,7 +235,7 @@
 
   @media (max-height: 700px) {
     #scoreVal { font-size: 24px; }
-    .flipBtn, #btnPlunger { height: 78px; }
+    #btnPlunger { height: 46px; }
     #hud { padding-top: 3px; }
   }
 </style>
@@ -268,9 +270,11 @@
   </main>
 
   <footer id="controls">
-    <button id="btnL" class="flipBtn" aria-label="왼쪽 플리퍼"><span class="arrow">◀</span><span>LEFT</span><span class="sub">왼쪽 플리퍼</span></button>
+    <div id="touchGuide" aria-hidden="true">
+      <span class="tgSide">◀ 왼쪽 플리퍼</span>
+      <span class="tgSide">오른쪽 플리퍼 ▶</span>
+    </div>
     <button id="btnPlunger" aria-label="공 발사 버튼 — 누르고 있으면 충전, 떼면 발사"><span class="pbar"><i id="plungerFill"></i></span><span>발사</span></button>
-    <button id="btnR" class="flipBtn" aria-label="오른쪽 플리퍼"><span class="arrow">▶</span><span>RIGHT</span><span class="sub">오른쪽 플리퍼</span></button>
   </footer>
 
   <!-- 시작 화면 -->
@@ -281,7 +285,7 @@
       <li><b>GAME 1 · 일반전</b> — 목표 10,000점, 공 3개. 클리어하면 <b>효과 카드 3택1</b> + <b>시설 강화 2택1</b>.</li>
       <li><b>GAME 2 · 정예전</b> — 목표 20,000점. <b>장갑 범퍼</b>(1타 장갑 해제 → 2타 파괴 보너스) + <b>순차 타깃 1→2→3</b>. 보상은 레어·레전드만.</li>
       <li><b>GAME 3 · 보스전</b> — 보스 HP 100. 빨간 <b>약점</b>을 실제로 맞히면 HP −10. HP 0이면 승리.</li>
-      <li>왼쪽·오른쪽 플리퍼 버튼은 <b>양손 엄지 동시 멀티터치</b>. 효과는 도전 조건을 스스로 달성하면 자동 발동한다.</li>
+      <li>화면 <b>왼쪽 절반을 터치하면 왼쪽 플리퍼</b>, <b>오른쪽 절반을 터치하면 오른쪽 플리퍼</b>가 작동한다(양손 동시 멀티터치). 발사는 별도 <b>발사 버튼</b>. 효과는 도전 조건을 스스로 달성하면 자동 발동한다.</li>
     </ul>
     <button id="btnStart" class="bigBtn gold">게임 시작</button>
   </section>

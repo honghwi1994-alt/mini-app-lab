@@ -21,6 +21,17 @@
  *  6. sensors   : 물리 반응 없는 사각 센서 영역. 진입/이탈만 sensor 이벤트로 알림
  *                 (드레인 위험 구역 = kind 'drainDanger').
  *  ※ 자기장(force)·텔레포트는 이번 3게임에 쓰지 않으므로 넣지 않았다.
+ *
+ * ── v1.1 물리 구조 (플리퍼·레인·게이트) ──────────────────────────────────
+ *  7. 중앙 드레인 갭: 플리퍼 rest 상태에서 캡슐 표면 간격 32.4px (26~38px 목표).
+ *     피벗 x=93 / 265 (x=179 중심 대칭), FLIP_LEN 70, rest 28°/152°.
+ *  8. 아웃레인 / 인레인: 좌우 대칭 가이드 레일.
+ *     아웃레인 = 외벽(14)과 아웃레인 레일(44) 사이 → 아래로 드레인.
+ *     인레인   = 아웃레인 레일(44)과 인레인 레일(74,488)-(108,583) 사이 → 플리퍼 복귀.
+ *  9. 플리퍼 이벤트에 up / rising / active 추가 — 실제로 플레이어가 작동한 타격만
+ *     도전 순서 카운트에 인정하기 위한 판정용(물리 반발 자체는 동일).
+ * 10. 발사 레인 원웨이 게이트: 새 공 스폰 시 openLaneGate(), 공이 레인을 빠져나가
+ *     메인 필드로 나가면 자동 폐쇄(역진입 차단). 게이트는 kind 'gate' 선분.
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -44,6 +55,14 @@
   var FLIP_LEN = 70;               // 플리퍼 피벗→끝 길이
   var FLIP_UP_ANG_SPEED = 14;      // rad/s — 올릴 때 각속도
   var FLIP_DOWN_ANG_SPEED = 8.5;   // rad/s — 복귀 각속도
+
+  /* v1.1 레인/게이트 상수 */
+  var PLAY_CENTER_X = 179;         // 플레이 필드 중심 (좌벽 14 · 레인 분리벽 344)
+  var OUTLANE_RAIL_X = 44;         // 왼쪽 아웃레인 레일 x (우측은 358-44=314)
+  var DIVIDER_X = 344;             // 발사 레인 분리벽 x
+  var GATE_Y0 = 300, GATE_Y1 = 288; // 게이트 왼쪽(분리벽 상단) / 오른쪽 끝 y — 오른쪽이 살짝 높다
+  var GATE_CLEAR_Y = 280;          // 레인 공이 이 y 위로 완전히 벗어나면 게이트 폐쇄
+  var LANE_ARM_Y = 302;            // 레인 안(분리벽 상단 아래) 공만 원웨이 판정 대상으로 무장
 
   var E_WALL = 0.55;
   var E_ARCH = 0.50;
@@ -97,9 +116,24 @@
     seg(344, 300, 344, 650, 'divider', E_WALL);
     seg(344, 660, 386, 660, 'laneFloor', E_WALL);
 
-    // 인레인 / 아웃레인 가이드 (x=179 중심 대칭)
-    seg(58, 470, 108, 580, 'guide', E_GUIDE);
-    seg(300, 470, 250, 580, 'guide', E_GUIDE);
+    // v1.1 아웃레인 / 인레인 가이드 레일 (x=179 중심 대칭)
+    //   아웃레인: 좌벽(14)~아웃레인 레일(44) / 우측은 레인 분리벽(344)~레일(314) → 드레인
+    //   인레인  : 아웃레인 레일(44)~인레인 입구 가이드(74,490)-(86,536) 사이로 들어와
+    //            인레인 바닥 레일(46,556)-(98,590)을 타고 플리퍼 안쪽(베이스)으로 복귀
+    seg(44, 500, 44, 650, 'outlane', E_GUIDE);
+    seg(74, 490, 86, 536, 'inlane', E_GUIDE);
+    seg(46, 556, 98, 590, 'inlane', E_GUIDE);
+    seg(314, 500, 314, 650, 'outlane', E_GUIDE);
+    seg(284, 490, 272, 536, 'inlane', E_GUIDE);
+    seg(312, 556, 260, 590, 'inlane', E_GUIDE);
+
+    // v1.1 발사 레인 원웨이 게이트 (분리벽 상단 → 오른쪽 벽, 살짝 경사)
+    //   open=true 이면 없는 충돌체(발사 통과), 폐쇄되면 메인 필드에서 레인으로 내려오는 공을 막는다.
+    //   segments 배열에는 넣지 않고 table.gate 로 따로 둔다(열릴 때 세그먼트 순회에 끼지 않도록).
+    var gateSeg = {
+      ax: DIVIDER_X, ay: GATE_Y0, bx: 386, by: GATE_Y1,
+      kind: 'gate', e: E_WALL, r: WALL_R, open: true
+    };
 
     // 원형 범퍼 3개 (좌상 A / 우상 B / 중앙 C)
     var bumpers = [
@@ -117,13 +151,16 @@
       sensors: [],
       laneX: 365,
       laneRestY: 660 - WALL_R - BALL_R,  // 648
-      drainY: DRAIN_Y
+      drainY: DRAIN_Y,
+      gate: gateSeg
     };
   }
 
+  // v1.1: 피벗 93 / 265 → rest 끝단 중심 x = 154.8 / 203.2 (중심 179 대칭)
+  //       캡슐 표면 간 간격 = (203.2 - 154.8) - 2*FLIP_R = 32.4px (목표 26~38px)
   var FLIP_DEFS = [
-    { side: 'L', px: 116, py: 600, rest: deg(28),  active: deg(-30) },
-    { side: 'R', px: 242, py: 600, rest: deg(152), active: deg(210) }
+    { side: 'L', px: 93,  py: 600, rest: deg(28),  active: deg(-30) },
+    { side: 'R', px: 265, py: 600, rest: deg(152), active: deg(210) }
   ];
 
   /* ---- 월드 생성 --------------------------------------------------------- */
@@ -156,7 +193,7 @@
         side: d.side, px: d.px, py: d.py,
         len: FLIP_LEN, r: FLIP_R,
         rest: d.rest, active: d.active,
-        angle: d.rest, angVel: 0, up: false,
+        angle: d.rest, angVel: 0, up: false, rising: false,
         power: 1,
         hitCount: 0
       });
@@ -217,6 +254,43 @@
   function setFlipper(world, side, up) {
     for (var i = 0; i < world.flippers.length; i++) {
       if (world.flippers[i].side === side) world.flippers[i].up = !!up;
+    }
+  }
+
+  /* ---- v1.1 발사 레인 원웨이 게이트 ------------------------------------- */
+  /* 새 기본 공이 발사 위치에 스폰될 때만 호출 — 게이트를 다시 연다. */
+  function openLaneGate(world) {
+    var g = world.table.gate;
+    if (!g) return;
+    if (!g.open) {
+      g.open = true;
+      world.events.push({ type: 'gate', open: true, phase: 'open' });
+    }
+  }
+
+  function isLaneGateOpen(world) {
+    return !!(world.table.gate && world.table.gate.open);
+  }
+
+  /* 레인을 빠져나온 공이 있으면 게이트 폐쇄 (매 서브스텝 후처리에서 호출) */
+  function updateLaneGate(world) {
+    var g = world.table.gate;
+    if (!g) return;
+    var bs = world.balls;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (g.open) {
+        if (b.x > DIVIDER_X && b.y > LANE_ARM_Y) {
+          b.laneArmed = true;                       // 레인 안에서 발사 대기/상승 중
+        } else if (b.laneArmed && ((b.x > DIVIDER_X && b.y < GATE_CLEAR_Y) ||
+                                   (b.x < DIVIDER_X - BALL_R && b.y < GATE_Y0 + 12))) {
+          g.open = false;                           // 메인 필드로 진입 → 역진입 차단
+          b.laneArmed = false;
+          world.events.push({ type: 'gate', open: false, phase: 'close', ballId: b.id });
+        }
+      } else if (b.laneArmed) {
+        b.laneArmed = false;
+      }
     }
   }
 
@@ -348,8 +422,10 @@
   /* ---- 충돌: 공 vs 선분(벽·아치·가이드·분리벽) --------------------------- */
   function collideSegments(world, ball) {
     var segs = world.table.segments;
-    for (var i = 0; i < segs.length; i++) {
-      var s = segs[i];
+    var gate = world.table.gate;
+    var total = segs.length + (gate && !gate.open ? 1 : 0);
+    for (var i = 0; i < total; i++) {
+      var s = i < segs.length ? segs[i] : gate;
       var cp = closestOnSegment(ball.x, ball.y, s.ax, s.ay, s.bx, s.by);
       var dx = ball.x - cp.x, dy = ball.y - cp.y;
       var rr = ball.r + s.r;
@@ -545,7 +621,9 @@
             inSpeed: inSpeed, outSpeed: outSpeed, outAngle: outAngle,
             inVx: inVx, inVy: inVy, vx: ball.vx, vy: ball.vy,
             x: cp.x, y: cp.y, nx: nx, ny: ny,
-            power: -vn, ballId: ball.id
+            power: -vn, ballId: ball.id,
+            // v1.1: 플레이어가 실제로 작동시킨 타격 판정용 (물리 반발은 기존 그대로)
+            up: !!f.up, rising: !!f.rising, active: !!f.up
           };
           world.stats.lastFlipperHit = ev;
           world.events.push(ev);
@@ -603,6 +681,9 @@
       if (Math.abs(diff) <= maxStep) f.angle = target;
       else f.angle += (diff > 0 ? 1 : -1) * maxStep;
       f.angVel = (f.angle - prev) / h;
+      // 상승 중(작동 방향으로 실제 회전 중) 여부 — 정지 상태 플리퍼와 구분
+      f.rising = !!f.up && (f.angle !== f.active) &&
+                 ((f.active - f.rest) * f.angVel > 0);
     }
   }
 
@@ -680,6 +761,9 @@
       }
     }
 
+    // 3b) 발사 레인 원웨이 게이트: 레인을 빠져나간 공이 있으면 폐쇄
+    updateLaneGate(world);
+
     // 4) 접촉 종료 판정 (이번 서브스텝에 닿지 않은 활성 접촉)
     updateContacts(world);
 
@@ -742,6 +826,13 @@
         var d = Math.sqrt((b.x - cp.x) * (b.x - cp.x) + (b.y - cp.y) * (b.y - cp.y));
         var pen = b.r + s.r - d;
         if (pen > maxPen) maxPen = pen;
+      }
+      var gseg = world.table.gate;
+      if (gseg && !gseg.open) {
+        var gcp = closestOnSegment(b.x, b.y, gseg.ax, gseg.ay, gseg.bx, gseg.by);
+        var gd = Math.sqrt((b.x - gcp.x) * (b.x - gcp.x) + (b.y - gcp.y) * (b.y - gcp.y));
+        var gpen = b.r + gseg.r - gd;
+        if (gpen > maxPen) maxPen = gpen;
       }
       var bm = world.table.bumpers;
       for (j = 0; j < bm.length; j++) {
@@ -815,8 +906,13 @@
     resetStats: resetStats,
     setFlipper: setFlipper,
     setFlipperPower: setFlipperPower,
+    openLaneGate: openLaneGate,
+    isLaneGateOpen: isLaneGateOpen,
     firePlunger: firePlunger,
     getLaneBall: getLaneBall,
+    PLAY_CENTER_X: PLAY_CENTER_X,
+    DIVIDER_X: DIVIDER_X,
+    GATE_CLEAR_Y: GATE_CLEAR_Y,
     closestOnSegment: closestOnSegment,
     computeSubsteps: computeSubsteps,
     measureMaxOverlap: measureMaxOverlap

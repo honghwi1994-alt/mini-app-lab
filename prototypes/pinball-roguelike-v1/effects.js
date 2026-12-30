@@ -301,6 +301,9 @@
     var C = root.PinballCollision;
 
     if (hit.type === 'flipper') {
+      // v1.1: 플레이어가 실제로 플리퍼를 작동시킨 타격(f.up === true)만 순서 조건에 인정.
+      //        물리 반발과 플래시는 정지 플리퍼에서도 그대로 일어나고, 카운터만 올리지 않는다.
+      if (hit.active !== true) return;
       var side = hit.side;
       if (owns(st, 'N03') && !cooling(st, t, 'N03')) {
         if (advanceSeq(st, 'N03', side, t)) { st.buf.n03Ready = true; st.buf.n03Until = t + 5; }

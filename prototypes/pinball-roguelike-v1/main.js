@@ -83,63 +83,68 @@
   function seedNow() { return ((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0; }
   var run = G.newRun(seedNow());
 
-  /* ── 입력 ───────────────────────────────────────────────────────── */
-  var sidePointers = { L: {}, R: {} };
+  /* ── 입력 (v1.1: 화면 좌/우 절반 터치 = 플리퍼, 별도 발사 버튼만 유지) ── */
+  var appEl = document.getElementById('app');
+  var pointerSide = {};            // pointerId('p'+id) → 'L' | 'R' (활성 포인터만)
   var keyDown = { L: false, R: false };
-  function refreshSide(side) {
-    var active = Object.keys(sidePointers[side]).length > 0 || keyDown[side];
+
+  function syncSide(side) {
+    var active = keyDown[side];
+    for (var pid in pointerSide) {
+      if (pointerSide[pid] === side) { active = true; break; }
+    }
     G.setFlipper(run, side, active);
-    var btn = document.getElementById(side === 'L' ? 'btnL' : 'btnR');
-    btn.classList.toggle('down', active);
   }
   function press(side, id) {
-    if (!sidePointers[side][id]) { sidePointers[side][id] = true; AudioFx.play('flipper'); }
-    refreshSide(side);
+    if (pointerSide[id] !== side) { pointerSide[id] = side; AudioFx.play('flipper'); }
+    syncSide(side);
   }
-  function release(side, id) {
-    if (sidePointers[side][id]) { delete sidePointers[side][id]; refreshSide(side); }
+  function releasePointer(id) {
+    var side = pointerSide[id];
+    if (side == null) return;
+    delete pointerSide[id];
+    syncSide(side);
+  }
+  function anyPointerDown() {
+    for (var k in pointerSide) { if (Object.prototype.hasOwnProperty.call(pointerSide, k)) return true; }
+    return false;
   }
   function releaseAll() {
-    sidePointers.L = {}; sidePointers.R = {};
+    pointerSide = {};
     keyDown.L = false; keyDown.R = false;
-    refreshSide('L'); refreshSide('R');
+    syncSide('L'); syncSide('R');
     plunger.down = false; plunger.charge = 0; plunger.pointerId = null;
     UI.setPlungerCharge(0);
   }
 
-  function bindFlipperBtn(btnId, side) {
-    var btn = document.getElementById(btnId);
-    btn.addEventListener('pointerdown', function (ev) {
-      ev.preventDefault();
-      try { btn.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
-      press(side, 'p' + ev.pointerId);
-    });
-    var up = function (ev) { release(side, 'p' + ev.pointerId); };
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-    btn.addEventListener('lostpointercapture', up);
-    btn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  function sideFromClientX(clientX) {
+    var rect = appEl.getBoundingClientRect();
+    return (clientX - rect.left) < rect.width / 2 ? 'L' : 'R';
   }
-  bindFlipperBtn('btnL', 'L');
-  bindFlipperBtn('btnR', 'R');
 
-  // 캔버스 좌/우 절반 탭으로도 플리퍼 (큰 엄지 영역)
-  canvas.addEventListener('pointerdown', function (ev) {
+  // 화면 어디든(좌/우 절반) 터치 = 그쪽 플리퍼. HUD 밴드는 pointer-events:none 이라 막지 않는다.
+  appEl.addEventListener('pointerdown', function (ev) {
+    if (run.phase !== 'playing') return;
+    var t = ev.target;
+    if (t && t.closest && t.closest('#btnPlunger')) return;   // 발사 버튼은 플리퍼 입력과 분리
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
-    var rect = canvas.getBoundingClientRect();
-    var side = (ev.clientX - rect.left) < rect.width / 2 ? 'L' : 'R';
-    try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
-    press(side, 'c' + ev.pointerId);
-  });
-  var canvasUp = function (ev) {
-    release('L', 'c' + ev.pointerId);
-    release('R', 'c' + ev.pointerId);
-  };
-  canvas.addEventListener('pointerup', canvasUp);
-  canvas.addEventListener('pointercancel', canvasUp);
-  canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    var side = sideFromClientX(ev.clientX);
+    press(side, 'p' + ev.pointerId);
+    try { appEl.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+  }, { passive: false });
 
-  // 발사 버튼: 누르고 있으면 충전, 떼면 발사
+  // pointerup / pointercancel / lostpointercapture / 화면 밖 종료 / blur → 입력 고착 방지
+  function upAnywhere(ev) { releasePointer('p' + ev.pointerId); }
+  appEl.addEventListener('pointerup', upAnywhere);
+  appEl.addEventListener('pointercancel', upAnywhere);
+  appEl.addEventListener('lostpointercapture', upAnywhere);
+  root.addEventListener('pointerup', upAnywhere);
+  root.addEventListener('pointercancel', upAnywhere);
+  document.addEventListener('pointerleave', upAnywhere, true);
+  appEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+  // 발사 버튼: 누르고 있으면 충전, 떼면 발사 (플리퍼 터치 영역과 분리된 유일한 버튼)
   var plunger = { down: false, charge: 0, pointerId: null };
   var btnPlunger = document.getElementById('btnPlunger');
   btnPlunger.addEventListener('pointerdown', function (ev) {
@@ -157,17 +162,18 @@
   }
   btnPlunger.addEventListener('pointerup', plungerRelease);
   btnPlunger.addEventListener('pointercancel', plungerRelease);
+  btnPlunger.addEventListener('lostpointercapture', plungerRelease);
   btnPlunger.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
   root.addEventListener('keydown', function (ev) {
     if (run.phase !== 'playing') return;
-    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = true; refreshSide('L'); ev.preventDefault(); }
-    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = true; refreshSide('R'); ev.preventDefault(); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = true; syncSide('L'); ev.preventDefault(); }
+    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = true; syncSide('R'); ev.preventDefault(); }
     else if ((ev.key === ' ' || ev.key === 'ArrowUp') && !ev.repeat) { G.launch(run, 1150); ev.preventDefault(); }
   });
   root.addEventListener('keyup', function (ev) {
-    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = false; refreshSide('L'); }
-    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = false; refreshSide('R'); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = false; syncSide('L'); }
+    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = false; syncSide('R'); }
   });
 
   /* ── UI 핸들러 ──────────────────────────────────────────────────── */
@@ -243,6 +249,8 @@
     if (dt > 0.05) dt = 0.05;
 
     if (!paused) {
+      // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
+      if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R)) releaseAll();
       acc += dt;
       var guard = 0;
       var stepped = false;

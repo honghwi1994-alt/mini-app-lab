@@ -150,6 +150,9 @@
         case 'launch':
           run.flashes.push({ kind: 'launch', ballId: ev.ballId, t: run.time });
           break;
+        case 'gate':
+          run.flashes.push({ kind: 'gate', open: !!ev.open, phase: ev.phase, ballId: ev.ballId, t: run.time });
+          break;
         default:
           break;
       }
@@ -158,7 +161,8 @@
 
   function onFlipper(run, ev) {
     run.flashes.push({ kind: 'flipper', side: ev.side, t: run.time });
-    root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side });
+    // v1.1: 플레이어가 실제로 작동시킨 플리퍼 타격(up=true)만 도전 순서에 인정
+    root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising });
   }
 
   function onDrain(run, ev) {

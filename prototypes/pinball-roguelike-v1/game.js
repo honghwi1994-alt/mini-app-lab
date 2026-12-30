@@ -103,6 +103,8 @@
     var b = P.spawnBall(w, w.table.laneX, w.table.laneRestY, 0, 0);
     b.extra = false;
     run.ballMeta[b.id] = { extra: false };
+    // v1.1 발사 레인 원웨이 게이트: 새 기본 공 스폰 시에만 다시 연다
+    if (P.openLaneGate) P.openLaneGate(w);
     run.flashes.push({ kind: 'respawn', ballId: b.id, t: run.time });
     return true;
   }
