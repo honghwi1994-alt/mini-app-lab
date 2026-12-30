@@ -45,7 +45,11 @@
     wideFlipDuration: 6,              // 6초 지속
     n04Window: 8,                     // N04 더블 디펜스: 같은 공 좌·우 받아내기 8초
     safetyHitsNeeded: 5,              // S14 세이프티 범퍼: 스테이지 내 점수 오브젝트 5회
-    safetyPos: { x: 179, y: 668, r: 12 }, // 하단 위험 구역(645~690) 중앙, 플리퍼 스윕과 분리
+    safetyPos: { x: 179, y: 768, r: 12 }, // v1.3: 하단 위험 구역(745~790) 중앙, 플리퍼 스윕과 분리
+    safetyDuration: 30,               // v1.3: 설치 후 30초 지속 뒤 자동 소멸 → 5회 다시 달성 시 재생성
+    safetyBlinkLast: 5,               // v1.3: 종료 임박 마지막 5초 깜빡임
+    comboMilestone5: 300,             // v1.3: 콤보 ×5 달성 즉시 +300 (effect)
+    comboMilestone10: 700,            // v1.3: 콤보 ×10 달성 즉시 +700 (effect)
     slowObjectsNeeded: 3,             // N06 슬로우 필드: 5초 안에 서로 다른 점수 오브젝트 3개
     slowWindow: 5,
     slowDuration: 4,                  // 4초 지속
@@ -81,8 +85,8 @@
   }
 
   function makeSensors() {
-    // 드레인(DRAIN_Y=690) 바로 위 위험 구역 — 물리 반응 없는 센서
-    return [{ id: 'danger', kind: 'drainDanger', x: 14, y: 645, w: 330, h: 45 }];
+    // 드레인(DRAIN_Y=790) 바로 위 위험 구역 — 물리 반응 없는 센서 (v1.3: 645→745)
+    return [{ id: 'danger', kind: 'drainDanger', x: 14, y: 745, w: 330, h: 45 }];
   }
 
   /* kind: 'normal' | 'elite' | 'boss' */
@@ -196,7 +200,24 @@
   }
 
   function getComboForBall(run, ballId) { return (run.combo && run.combo[ballId]) || 0; }
-  function comboMilestone(n) { return (n === 5 || n === 7) ? n : 0; }
+  // v1.3: 콤보 마일스톤 — ×5 즉시 +300, ×10 즉시 +700 (같은 체인에서 각 1회, 플리퍼 초기화 후 재획득 가능)
+  function comboMilestone(n) { return (n === 5 || n === 10) ? n : 0; }
+  function comboMilestoneBonus(n) {
+    if (n === 5) return TUNE.comboMilestone5;
+    if (n === 10) return TUNE.comboMilestone10;
+    return 0;
+  }
+  /* 실제 점수 오브젝트 충돌 거래(tx) 안에서 콤보 등록 + 마일스톤 보너스(effect 집계) */
+  function applyComboMilestone(run, tx, cnt, x, y) {
+    tx.combo = cnt;
+    var ms = comboMilestone(cnt);
+    if (!ms) return 0;
+    var bonus = comboMilestoneBonus(ms);
+    addScore(run, 'effect', bonus);
+    tx.milestone = ms;
+    run.flashes.push({ kind: 'comboMilestone', count: cnt, bonus: bonus, x: x, y: y, t: run.time });
+    return bonus;
+  }
 
   /* 배너 중복 방지 (같은 kind:id 가 짧은 간격에 반복되면 1개만) */
   function pushBanner(run, b, minGap) {
@@ -359,11 +380,9 @@
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
 
-    // v1.1 콤보: 실제 점수 오브젝트 충돌만 +1 (공별 독립)
+    // v1.1 콤보: 실제 점수 오브젝트 충돌만 +1 (공별 독립) — v1.3: ×5/×10 마일스톤 즉시 보너스
     var cnt = registerComboHit(run, opts.ballId);
-    tx.combo = cnt;
-    tx.milestone = comboMilestone(cnt);
-    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: b.x, y: b.y, t: run.time });
+    applyComboMilestone(run, tx, cnt, b.x, b.y);
 
     if (mods.n01Active) E.consumeBumperBuff(run);
 
@@ -450,11 +469,9 @@
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄 없음
 
-    // v1.1 콤보: 실제 타깃(보스 약점 포함) 충돌만 +1
+    // v1.1 콤보: 실제 타깃(보스 약점 포함) 충돌만 +1 — v1.3: ×5/×10 마일스톤 즉시 보너스
     var cnt = registerComboHit(run, opts.ballId);
-    tx.combo = cnt;
-    tx.milestone = comboMilestone(cnt);
-    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: t.x, y: t.y, t: run.time });
+    applyComboMilestone(run, tx, cnt, t.x, t.y);
 
     procChaosAndPrism(run, t.x, t.y, 'target:' + idx);
 
@@ -474,9 +491,7 @@
     run.flashes.push({ kind: 'sling', idx: idx, t: run.time });
     if (opts.virtual) { txEnd(run); return; }
     var cnt = registerComboHit(run, opts.ballId);
-    tx.combo = cnt;
-    tx.milestone = comboMilestone(cnt);
-    if (tx.milestone) run.flashes.push({ kind: 'comboMilestone', count: cnt, x: opts.x, y: opts.y, t: run.time });
+    applyComboMilestone(run, tx, cnt, opts.x, opts.y);
     procChaosAndPrism(run, opts.x, opts.y, 'sling:' + idx);
     E.onRealHit(run, { type: 'sling', idx: idx });
     txEnd(run);
@@ -600,7 +615,7 @@
 
   function freeSpot(run, x, y) {
     var w = run.world, r = P.BALL_R, i;
-    if (x < 24 || x > 336 || y < 70 || y > 600) return false;
+    if (x < 24 || x > 336 || y < 70 || y > 700) return false;
     for (i = 0; i < w.table.bumpers.length; i++) {
       var b = w.table.bumpers[i];
       var bx = x - b.x, by = y - b.y;
@@ -669,13 +684,24 @@
     P2.setFlipperLength(run.world, P2.FLIP_LEN + (wide ? TUNE.wideFlipBonus : 0));
     var slow = !!(st.ownedSet.N06 && buf && t < buf.slowUntil);
     P2.setBallTimeScale(run.world, slow ? TUNE.slowFieldFactor : 1);
+    // v1.3 S14 세이프티 범퍼 한시 유지: 30초 지속 뒤 자동 소멸 → 다시 5회 달성하면 재생성
+    if (buf && buf.safetyBumperSpawned && run.world.table.safety && t >= (buf.safetyUntil || 0)) {
+      var ex = run.world.table.safety;
+      if (P2.removeSafetyBumper) P2.removeSafetyBumper(run.world);
+      buf.safetyBumperSpawned = false;
+      buf.safetyUntil = 0;
+      run.flashes.push({ kind: 'safetyExpire', x: ex.x, y: ex.y, t: t });
+    }
   }
 
   /* ---- v1.2 세이프티 범퍼 생성 (중복·중첩 방지) -------------------------- */
   function spawnSafetyBumper(run) {
     if (!run || !run.world) return null;
-    if (run.world.table.safety) return null;     // 이미 있으면 다시 만들지 않는다
+    if (run.world.table.safety) return null;     // 이미 있으면 다시 만들지 않는다 (중복·중첩 방지)
     var s = P.addSafetyBumper(run.world, TUNE.safetyPos.x, TUNE.safetyPos.y, TUNE.safetyPos.r);
+    var buf = run.effects.buf;
+    buf.safetyBumperSpawned = true;
+    buf.safetyUntil = run.time + TUNE.safetyDuration;
     run.flashes.push({ kind: 'safetySpawn', x: s.x, y: s.y, t: run.time });
     return s;
   }
@@ -713,6 +739,7 @@
     getDisplayCombo: getDisplayCombo,
     getComboForBall: getComboForBall,
     comboMilestone: comboMilestone,
+    comboMilestoneBonus: comboMilestoneBonus,
     pushBanner: pushBanner
   };
 

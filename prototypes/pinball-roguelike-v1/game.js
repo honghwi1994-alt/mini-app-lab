@@ -3,8 +3,8 @@
  * ----------------------------------------------------------------------------
  *  phase: intro → playing → result → rewardEffect → rewardFacility → playing …
  *                                        └→ summary (보스전 승리 / 어느 게임 실패)
- *  GAME 1 일반전(10,000점) → 효과 3택1 → 시설 2택1 → GAME 2 정예전(20,000점)
- *       → 효과 3택1(Rare/Legend) → GAME 3 보스전(HP 100 → 0)
+ *  GAME 1 일반전(3,000점) → 효과 3택1 → 시설 2택1 → GAME 2 정예전(6,000점)
+ *       → 효과 3택1(Rare/Legend) → GAME 3 보스전(HP 50 → 0)   ※ v1.3: 테스트용 목표 하향
  *  드레인 규칙: 기본 공(primary) 드레인만 남은 공 -1, 멀티볼 추가 공(extra)은
  *  독립적으로 사라질 뿐 남은 공을 깎지 않는다.
  * ========================================================================== */
@@ -14,9 +14,9 @@
   var P = root.PinballPhysics;
 
   var STAGES = {
-    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '일반전', goal: 10000, balls: 3, bossHp: 0 },
-    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '정예전', goal: 20000, balls: 3, bossHp: 0 },
-    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '보스전', goal: 0, balls: 3, bossHp: 100 }
+    1: { index: 1, kind: 'normal', label: 'GAME 1', name: '일반전', goal: 3000, balls: 3, bossHp: 0 },
+    2: { index: 2, kind: 'elite', label: 'GAME 2', name: '정예전', goal: 6000, balls: 3, bossHp: 0 },
+    3: { index: 3, kind: 'boss', label: 'GAME 3', name: '보스전', goal: 0, balls: 3, bossHp: 50 }
   };
 
   function copyObj(o) {
@@ -40,7 +40,7 @@
       goal: 0,
       ballsLeft: 0,
       bossHp: 0,
-      bossMaxHp: 100,
+      bossMaxHp: 50,
       facilities: { bumper: false, target: false },
       currency: 0,
       effects: root.PinballEffects.createState(),

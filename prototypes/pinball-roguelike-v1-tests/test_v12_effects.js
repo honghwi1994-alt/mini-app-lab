@@ -19,6 +19,7 @@ function newRunWith(ids, stageKind) {
   G.startRun(run);
   (ids || []).forEach(id => E.addEffect(run.effects, id));
   if (stageKind === 'elite' || stageKind === 'boss') G.startStage(run, stageKind === 'elite' ? 2 : 3);
+  run.goal = 1e9;   // v1.3: 목표 하향(3,000)으로 효과 누적 테스트가 조기 클리어되지 않도록
   run.flashes.length = 0; run.popups.length = 0; run.banners.length = 0;
   return run;
 }
@@ -374,7 +375,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const b = primaryBall(run);
     for (let i = 0; i < 5; i++) hitBumper(run, i % 3, b);
     const w = run.world, sf = w.table.safety;
-    const inZone = sf.x - sf.r >= 14 && sf.x + sf.r <= 344 && sf.y - sf.r >= 645 && sf.y + sf.r <= 690;
+    const inZone = sf.x - sf.r >= 14 && sf.x + sf.r <= 344 && sf.y - sf.r >= 745 && sf.y + sf.r <= 790;
     // 점수 오브젝트(범퍼·타깃·슬링)와의 표면 간격
     let minObjGap = Infinity;
     w.table.bumpers.forEach(bm => { minObjGap = Math.min(minObjGap, Math.hypot(bm.x - sf.x, bm.y - sf.y) - bm.r - sf.r); });
@@ -396,7 +397,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       }
     }
     sec.geometry = { sf: { x: sf.x, y: sf.y, r: sf.r }, inZone, minObjGap: +minObjGap.toFixed(2), minFlipGap: +minFlipGap.toFixed(2), belowDrainLine: sf.y + sf.r < P.DRAIN_Y + 10 };
-    check(4, 'S14 position inside lower danger zone (y 645–690, x 14–344)', inZone, sec.geometry);
+    check(4, 'S14 position inside lower danger zone (y 745–790, x 14–344)', inZone, sec.geometry);
     check(4, 'S14 does not overlap score objects (gap > 20px)', minObjGap > 20, sec.geometry);
     check(4, 'S14 does not overlap flipper sweep (gap 19.15px > 0; below ball diameter → no wedging)', minFlipGap > 8 && minFlipGap < 20, sec.geometry);
   })();
@@ -418,7 +419,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const b = primaryBall(run);
     for (let i = 0; i < 5; i++) hitBumper(run, i % 3, b);
     const s0 = run.score, c0 = C.getComboForBall(run, b.id), sb0 = run.scoreSrc.base, se0 = run.scoreSrc.effect;
-    placeBall(run, 179, 636, 0, 420, b);
+    placeBall(run, 179, 736, 0, 420, b);
     run.flashes.length = 0; run.popups.length = 0;
     let hit = null;
     for (let i = 0; i < 25 && !hit; i++) { G.stepRun(run); hit = run.flashes.find(f => f.kind === 'safetyHit') || null; }
@@ -855,7 +856,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     for (let i = 0; i < 30; i++) G.stepRun(run);   // 플리퍼 rest 복귀 대기 (wide 유지 시간 내)
     const lenNow = w.flippers[0].len;
     run.ballsLeft = 3; run.respawnAt = run.time + 999;   // 재스폰 보류
-    placeBall(run, 179, 600, 0, 220, b);
+    placeBall(run, 179, 700, 0, 220, b);
     run.flashes.length = 0;
     let drained = false;
     for (let i = 0; i < 25; i++) { G.stepRun(run); if (run.flashes.some(f => f.kind === 'drain')) { drained = true; break; } }

@@ -1,5 +1,9 @@
 /* ============================================================================
  * ui.js — DOM HUD · 오버레이 화면(시작/결과/보상/시설/요약) · 배너 · 카드 선택
+ * ----------------------------------------------------------------------------
+ *  v1.3: 목표 % 바 0% 고정 버그 수정 · 진행 바 transform:scaleX/scaleY 전환 ·
+ *        DOM 쓰기 직전 값 비교(setTxt/setScaleX/setClass) · 효과 칩 간결화+발동 펄스 ·
+ *        보상 카드 키보드 포커스 API
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -15,6 +19,8 @@
     lastPhase: null,
     lastScore: -1,
     lastGoal: -1,
+    lastObjScore: -1,
+    lastObjGoal: -1,
     lastBalls: -1,
     lastBoss: -1,
     lastBossMax: -1,
@@ -22,10 +28,38 @@
     lastPhaseKey: '',
     chipsKey: '',
     chipsAt: 0,
+    chipEls: {},
+    chipMode: '',
+    lastAct: {},
+    _actRef: null,
+    _plungerV: -1,
+    _plungerDown: null,
+    rewardScreen: null,
+    rewardFocus: 0,
+    dbg: { domWrites: 0 },
     bannerQueue: [],
     bannerBusy: false,
     bannerTimer: null
   };
+
+  /* ---- 값이 바뀔 때만 DOM 쓰기 (v1.3 리플로우 최소화) ---- */
+  function setTxt(el, v) {
+    v = v == null ? '' : String(v);
+    if (el._v !== v) { el._v = v; el.textContent = v; U.dbg.domWrites++; }
+  }
+  function setScaleX(el, frac) {
+    var v = Math.round(Math.max(0, Math.min(1, frac || 0)) * 1000) / 1000;
+    if (el._sx !== v) { el._sx = v; el.style.transform = 'scaleX(' + v + ')'; U.dbg.domWrites++; }
+  }
+  function setClass(el, cls, on) {
+    on = !!on;
+    var k = '_c_' + cls;
+    if (el[k] !== on) { el[k] = on; el.classList.toggle(cls, on); U.dbg.domWrites++; }
+  }
+  function setAttr(el, name, val) {
+    var k = '_a_' + name;
+    if (el[k] !== val) { el[k] = val; el.setAttribute(name, val); U.dbg.domWrites++; }
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -162,6 +196,7 @@
     }
     if (!list.length) html = '<div class="listBox none">받을 수 있는 효과가 없다.</div>';
     $('rewardEffectBody').innerHTML = html;
+    U.resetRewardFocus('effect');
   }
 
   function renderRewardFacility(run) {
@@ -176,6 +211,7 @@
         '</button>';
     }
     $('rewardFacilityBody').innerHTML = html;
+    U.resetRewardFocus('facility');
   }
 
   function renderSummary(run) {
@@ -251,7 +287,7 @@
 
     if (run.score !== U.lastScore) {
       U.lastScore = run.score;
-      $('scoreVal').textContent = fmt(run.score);
+      setTxt($('scoreVal'), fmt(run.score));
     }
 
     // 공 표시
@@ -262,48 +298,39 @@
     }
 
     var isBoss = run.stageKind === 'boss';
-    $('bossRow').className = isBoss ? 'show' : '';
+    setClass($('bossRow'), 'show', isBoss);
     if (isBoss) {
+      setScaleX($('bossBar'), run.bossHp / run.bossMaxHp);
       if (run.bossHp !== U.lastBoss || run.bossMaxHp !== U.lastBossMax) {
         U.lastBoss = run.bossHp; U.lastBossMax = run.bossMaxHp;
-        $('bossBar').style.width = Math.max(0, run.bossHp / run.bossMaxHp * 100) + '%';
-        $('bossHpText').textContent = run.bossHp + ' / ' + run.bossMaxHp;
+        setTxt($('bossHpText'), run.bossHp + ' / ' + run.bossMaxHp);
       }
     }
 
+    // v1.3 버그 수정: 점수 표시(lastScore)와 목표 바 갱신 조건을 분리 —
+    //   예전에는 lastScore 를 먼저 갱신해 아래 조건이 항상 false → 목표 % 바 0% 고정.
+    var objBar = $('objBar');
     if (!isBoss) {
-      if (run.score !== U.lastScore || run.goal !== U.lastGoal) {
-        U.lastGoal = run.goal;
+      if (run.score !== U.lastObjScore || run.goal !== U.lastObjGoal) {
+        U.lastObjScore = run.score; U.lastObjGoal = run.goal;
         var pct = run.goal ? Math.min(100, run.score / run.goal * 100) : 0;
-        $('objBar').style.width = pct.toFixed(1) + '%';
-        $('objText').textContent = '목표 ' + fmt(run.goal) + '점 · ' + Math.floor(pct) + '%';
-        $('scoreGoal').textContent = '/ ' + fmt(run.goal);
+        setScaleX(objBar, pct / 100);
+        setTxt($('objText'), '목표 ' + fmt(run.goal) + '점 · ' + Math.floor(pct) + '%');
+        setTxt($('scoreGoal'), '/ ' + fmt(run.goal));
       }
     } else {
-      $('objBar').style.width = Math.max(0, run.bossHp / run.bossMaxHp * 100).toFixed(1) + '%';
-      $('objText').textContent = '보스 약점을 맞혀 HP 0으로';
-      $('scoreGoal').textContent = '';
+      setScaleX(objBar, run.bossHp / run.bossMaxHp);
+      setTxt($('objText'), '보스 약점을 맞혀 HP 0으로');
+      setTxt($('scoreGoal'), '');
     }
 
-    // 효과 칩 (10Hz 갱신)
+    // 효과 칩 (10Hz 상태 동기화 — 값이 바뀐 칩만 DOM 갱신)
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     if (now - U.chipsAt > 100) {
       U.chipsAt = now;
-      var st = E.getStatus(run);
-      var key = st.map(function (s) { return s.id + ':' + s.state + ':' + s.text; }).join('|') + '#' + run.phase + run.gameIndex;
-      if (key !== U.chipsKey) {
-        U.chipsKey = key;
-        var chips = $('effectChips');
-        if (!st.length) {
-          chips.innerHTML = '<span class="chipEmpty">보유 효과 없음 — 클리어 후 카드 선택</span>';
-        } else {
-          chips.innerHTML = st.map(function (s) {
-            return '<span class="chip" data-state="' + s.state + '" data-grade="' + s.grade + '">' +
-              '<span class="cid">' + s.id + '</span><span>' + esc(s.name) + '</span><span class="ctext">' + esc(s.text) + '</span></span>';
-          }).join('');
-        }
-      }
+      U.syncChips(E.getStatus(run));
     }
+    U.checkChipPulse(run);
 
     // v1.1 하단 HUD: ACTIVE CHALLENGE (CURRENT COMBO 상시 표시 없음)
     updateChallenge(run);
@@ -317,6 +344,124 @@
       showNextBanner();
     }
   }
+
+  /* ---- v1.3 상단 효과 칩: ID + 짧은 이름만 · 값이 바뀐 칩만 갱신 · 발동 펄스 ---- */
+  U.syncChips = function (st) {
+    var box = $('effectChips');
+    if (!st || !st.length) {
+      if (U.chipMode !== 'empty') {
+        U.chipMode = 'empty';
+        box.innerHTML = '<span class="chipEmpty">보유 효과 없음 — 클리어 후 카드 선택</span>';
+        U.chipEls = {};
+        U.dbg.domWrites++;
+      }
+      return;
+    }
+    if (U.chipMode !== 'chips') {
+      U.chipMode = 'chips';
+      box.innerHTML = '';
+      U.chipEls = {};
+      U.dbg.domWrites++;
+    }
+    var seen = {};
+    for (var i = 0; i < st.length; i++) {
+      var s = st[i];
+      seen[s.id] = true;
+      var el = U.chipEls[s.id];
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'chip';
+        el.setAttribute('data-id', s.id);
+        el.setAttribute('data-grade', s.grade);
+        var cid = document.createElement('span'); cid.className = 'cid'; cid.textContent = s.id;
+        var cn = document.createElement('span'); cn.className = 'cname'; cn.textContent = s.name;
+        el.appendChild(cid); el.appendChild(cn);
+        U.chipEls[s.id] = el;
+        box.appendChild(el);
+        U.dbg.domWrites++;
+      }
+      setAttr(el, 'data-state', s.state);
+    }
+    for (var id in U.chipEls) {
+      if (!seen[id]) {
+        var old = U.chipEls[id];
+        if (old.parentNode) old.parentNode.removeChild(old);
+        delete U.chipEls[id];
+        U.dbg.domWrites++;
+      }
+    }
+  };
+
+  /* 효과 발동(effectActivations 증가) 감지 → 해당 칩만 펄스/글로우 (Web Animations, 리플로우 없음) */
+  U.checkChipPulse = function (run) {
+    var gs = run.gameStats;
+    if (!gs || !gs.effectActivations) return;
+    if (U._actRef !== gs) { U._actRef = gs; U.lastAct = {}; }
+    var act = gs.effectActivations;
+    for (var id in act) {
+      var n = act[id] || 0, prev = U.lastAct[id] || 0;
+      if (n > prev) { U.lastAct[id] = n; U.pulseChip(id); }
+      else if (n < prev) U.lastAct[id] = n;
+    }
+  };
+
+  U.pulseChip = function (id) {
+    var el = U.chipEls[id];
+    if (!el) return false;
+    if (typeof el.animate === 'function') {
+      try {
+        el._pulseAnim = el.animate([
+          { transform: 'scale(1)', boxShadow: '0 0 0 rgba(253,224,71,0)' },
+          { transform: 'scale(1.18)', boxShadow: '0 0 10px rgba(253,224,71,.95)', offset: 0.25 },
+          { transform: 'scale(1)', boxShadow: '0 0 0 rgba(253,224,71,0)' }
+        ], { duration: 640, easing: 'ease-out' });
+      } catch (e) { /* noop */ }
+    }
+    setClass(el, 'firing', true);
+    if (U._pulseTimer) clearTimeout(U._pulseTimer);
+    U._pulseTimer = setTimeout(function () { setClass(el, 'firing', false); }, 640);
+    return true;
+  };
+
+  /* ---- v1.3 보상 카드 키보드 포커스 (←/→ 이동 · Space/Enter 확정 · 숫자키 즉시 선택) ---- */
+  function rewardCards() {
+    var id = U.rewardScreen === 'facility' ? 'rewardFacilityBody' : (U.rewardScreen === 'effect' ? 'rewardEffectBody' : null);
+    if (!id) return [];
+    return Array.prototype.slice.call($(id).querySelectorAll('.card'));
+  }
+  function applyRewardFocus(scroll) {
+    var cards = rewardCards();
+    for (var i = 0; i < cards.length; i++) setClass(cards[i], 'kbdFocus', i === U.rewardFocus);
+    if (scroll && cards[U.rewardFocus] && cards[U.rewardFocus].scrollIntoView) {
+      try { cards[U.rewardFocus].scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ }
+    }
+  }
+  U.resetRewardFocus = function (screen) {
+    U.rewardScreen = screen;
+    U.rewardFocus = 0;
+    applyRewardFocus(false);
+  };
+  U.moveRewardFocus = function (delta) {
+    var cards = rewardCards();
+    if (!cards.length) return false;
+    U.rewardFocus = (U.rewardFocus + delta + cards.length) % cards.length;
+    applyRewardFocus(true);
+    return true;
+  };
+  U.getRewardFocusId = function () {
+    var c = rewardCards()[U.rewardFocus];
+    return c ? c.getAttribute('data-id') : null;
+  };
+  U.getRewardIdAt = function (idx) {
+    var c = rewardCards()[idx];
+    return c ? c.getAttribute('data-id') : null;
+  };
+  U.getRewardFocusInfo = function () {
+    var cards = rewardCards();
+    var focused = 0;
+    for (var i = 0; i < cards.length; i++) if (cards[i].classList.contains('kbdFocus')) focused++;
+    return { screen: U.rewardScreen, focus: U.rewardFocus, count: cards.length, id: U.getRewardFocusId(), focused: focused };
+  };
 
   /* ---- v1.2 하단 ACTIVE CHALLENGE 카드: 상세 최대 2개 + 나머지 '+N개 진행 중' 축약 ---- */
   var CH_IDS = [
@@ -333,14 +478,6 @@
       html += '<span class="' + cls + '">' + esc(String(labels[i])) + '</span>';
     }
     return html;
-  }
-  function setTxt(el, v) {
-    v = v == null ? '' : String(v);
-    if (el._v !== v) { el._v = v; el.textContent = v; }
-  }
-  function setBar(el, frac) {
-    var p = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100);
-    if (el._p !== p) { el._p = p; el.style.width = p + '%'; }
   }
   function updateChallenge(run) {
     var list = E.getChallengeHudList ? E.getChallengeHudList(run) : null;
@@ -388,9 +525,9 @@
     // 시간·게이지는 매 프레임 — 값이 바뀔 때만 DOM 반영 (변경 체크)
     for (var j = 0; j < 2; j++) {
       var it2 = items[j], el = els[j];
-      if (!it2) { setTxt(el.time, ''); setBar(el.bar, 0); continue; }
+      if (!it2) { setTxt(el.time, ''); setScaleX(el.bar, 0); continue; }
       setTxt(el.time, it2.timeLeft != null ? Math.max(0, it2.timeLeft).toFixed(1) + 's' : '');
-      setBar(el.bar, it2.barFrac || 0);
+      setScaleX(el.bar, it2.barFrac || 0);
     }
   }
 
@@ -447,8 +584,19 @@
   }
 
   U.setPlungerCharge = function (v) {
-    $('plungerFill').style.height = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%';
-    $('btnPlunger').classList.toggle('down', v > 0);
+    var f = Math.max(0, Math.min(1, v || 0));
+    var q = Math.round(f * 1000) / 1000;
+    if (U._plungerV !== q) {
+      U._plungerV = q;
+      $('plungerFill').style.transform = 'scaleY(' + q + ')';
+      U.dbg.domWrites++;
+    }
+    var down = f > 0;
+    if (U._plungerDown !== down) {
+      U._plungerDown = down;
+      $('btnPlunger').classList.toggle('down', down);
+      U.dbg.domWrites++;
+    }
   };
 
   U.setPaused = function (p) {
@@ -461,12 +609,12 @@
     if (key !== U.lastPhaseKey) {
       U.lastPhaseKey = key;
       document.getElementById('app').setAttribute('data-phase', phase);
-      if (phase === 'intro') showScreen('screenStart');
-      else if (phase === 'playing') { showScreen(''); U.lastScore = -1; U.lastBalls = -1; U.lastBoss = -1; U.lastGoal = -1; }
-      else if (phase === 'result') { renderResult(run); showScreen('screenResult'); }
+      if (phase === 'intro') { U.rewardScreen = null; showScreen('screenStart'); }
+      else if (phase === 'playing') { U.rewardScreen = null; showScreen(''); U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastBoss = -1; U.lastGoal = -1; }
+      else if (phase === 'result') { U.rewardScreen = null; renderResult(run); showScreen('screenResult'); }
       else if (phase === 'rewardEffect') { renderRewardEffect(run); showScreen('screenRewardEffect'); }
       else if (phase === 'rewardFacility') { renderRewardFacility(run); showScreen('screenRewardFacility'); }
-      else if (phase === 'summary') { renderSummary(run); showScreen('screenSummary'); }
+      else if (phase === 'summary') { U.rewardScreen = null; renderSummary(run); showScreen('screenSummary'); }
     }
     updateHud(run);
   };

@@ -17,8 +17,10 @@ function newRunWith(ids) {
   const run = G.createRun(++seedCtr);
   G.startRun(run);
   (ids || []).forEach(id => E.addEffect(run.effects, id));
+  run.goal = 1e9;   // v1.3: 목표 하향(3,000)으로 효과 단위 테스트가 조기 클리어되지 않도록
   return run;
 }
+function resetCombo(run) { run.combo = {}; run.comboLastBallId = null; }   // v1.3 콤보 마일스톤 보너스(+300/+700)와 효과 델타 분리
 function park(run) {
   const w = run.world;
   if (!w.balls.length) return;
@@ -101,6 +103,7 @@ function flipperHit(run, side) {
     hitBumper(run, 0); hitBumper(run, 1); hitBumper(run, 0);
     const fired = (run.effectTotals.N01 || 0) === 1;
     const left = run.effects.buf.n01HitsLeft;
+    resetCombo(run);   // 콤보 마일스톤 보너스(×5 +300)와 분리
     const s0 = run.score;
     hitBumper(run, 2); const d1 = run.score - s0; const s1 = run.score;
     hitBumper(run, 2); const d2 = run.score - s1; const s2 = run.score;
@@ -140,7 +143,7 @@ function flipperHit(run, side) {
     const mid = run.effects.game.n08Earned === false;
     hitTarget(run, 2);
     const earned = run.effects.game.n08Earned === true;
-    run.score = 10000; G.stepRun(run);
+    run.score = run.goal; G.stepRun(run);   // v1.3: 테스트 헬퍼가 goal 을 1e9 로 올려 두었으므로 goal 도달로 클리어
     const cleared = run.phase === 'result' && run.lastResult.cleared;
     out.effects.push({ id: 'N08', name: '타깃 수집가', fired: earned, after: '게임 종료 시 재화 +1',
       currency: run.currency, pass: mid && earned && cleared && run.currency === 1 && run.lastResult.activations.N08 >= 1 });
@@ -231,6 +234,7 @@ function flipperHit(run, side) {
     const pre = (run.effectTotals.L26 || 0);
     hitTarget(run, 1);
     const fired = (run.effectTotals.L26 || 0) === 1;
+    resetCombo(run);   // 5번째 충돌의 ×5 콤보 보너스(+300)와 분리
     const s0 = run.score; hitBumper(run, 2); const d = run.score - s0;
     out.effects.push({ id: 'L26', name: '카오스 리액터', fired, after: '8초간 실제 충돌마다 최근접 점수 오브젝트 가상 + 1.5배',
       firedBefore: pre, deltas: [d], virtualHitsInDelta: 1,
@@ -450,7 +454,7 @@ function flipperHit(run, side) {
   // 센서: 드레인 위험 구역 진입/이탈
   (function () {
     const w = C.createStageWorld('normal');
-    P.spawnBall(w, 36, 480, 0, 300);
+    P.spawnBall(w, 27, 580, 0, 300);   // v1.3: 아웃레인 통로(중심 27)로 낙하 → 위험 센서(745~790) 진입
     let enter = 0, exit = 0;
     for (let i = 0; i < 40; i++) { P.step(w, P.DT); for (const e of w.events) { if (e.type === 'sensor' && e.kind === 'drainDanger') { if (e.phase === 'enter') enter++; else exit++; } } w.events.length = 0; }
     out.physics.sensor = { enter, exit, pass: enter === 1 };
@@ -478,12 +482,12 @@ function flipperHit(run, side) {
   const run = G.createRun(7);
   G.startRun(run);
   const flow = { steps: [] };
-  // GAME 1: 범퍼 반복 타격으로 10,000점
+  // GAME 1: 범퍼 반복 타격으로 3,000점 (v1.3 테스트용 목표)
   let hits = 0;
   while (run.phase === 'playing' && hits < 400) { hitBumper(run, hits % 3); hits++; }
   flow.g1 = { cleared: run.lastResult && run.lastResult.cleared, score: run.lastResult && run.lastResult.score, hits, ballsLeft: run.ballsLeft,
     phase: run.phase, choices: run.rewardChoices ? run.rewardChoices.slice() : null, mode: run.rewardMode };
-  check('G1 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 10000);
+  check('G1 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 3000 && run.lastResult.goal === 3000);
   check('G1 보상 카드 3장(중복 없음 · 일반 확률)', run.rewardChoices.length === 3 && new Set(run.rewardChoices).size === 3 && run.rewardMode === 'normal', run.rewardChoices);
   G.advance(run);
   check('advance → rewardEffect', run.phase === 'rewardEffect');
@@ -517,12 +521,12 @@ function flipperHit(run, side) {
   check('순차 타깃: 순서 어긋남 → 초기화', wrongNext === 1 || wrongNext === 2, flow.seq);
   check('순차 타깃: 1→2→3 진행과 완성 후 초기화', after1 === 2 && after2 === 3 && after3 === 1, flow.seq);
 
-  // 정예전 20,000까지
+  // 정예전 6,000까지 (v1.3 테스트용 목표)
   hits = 0;
   while (run.phase === 'playing' && hits < 600) { hitBumper(run, hits % 3); hits++; }
   flow.g2cleared = { cleared: run.lastResult && run.lastResult.cleared, score: run.lastResult && run.lastResult.score, hits,
     phase: run.phase, mode: run.rewardMode, choices: run.rewardChoices ? run.rewardChoices.slice() : null };
-  check('G2 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 20000);
+  check('G2 클리어 → result', run.phase === 'result' && run.lastResult.cleared && run.lastResult.score >= 6000 && run.lastResult.goal === 6000);
   const eliteGrades = run.rewardChoices.map(id => E.defOf(id).grade);
   check('정예 보상: Rare/Legend만 · 3장 중복 없음 · 보유 제외',
     run.rewardChoices.length === 3 && new Set(run.rewardChoices).size === 3 &&
@@ -530,7 +534,7 @@ function flipperHit(run, side) {
   flow.g2reward = { choices: run.rewardChoices.slice(), grades: eliteGrades };
   G.advance(run); G.chooseEffect(run, run.rewardChoices ? run.rewardChoices[0] : null);
   flow.g3 = { phase: run.phase, stageKind: run.stageKind, bossHp: run.bossHp, targets: run.world.table.targets.length, weakKind: run.world.table.targets[3] && run.world.table.targets[3].kind };
-  check('정예 보상 선택 → GAME 3 보스전 시작 (HP 100, 약점 타깃)', run.phase === 'playing' && run.stageKind === 'boss' && run.bossHp === 100 && run.world.table.targets[3].kind === 'boss', flow.g3);
+  check('정예 보상 선택 → GAME 3 보스전 시작 (HP 50, 약점 타깃)', run.phase === 'playing' && run.stageKind === 'boss' && run.bossHp === 50 && run.bossMaxHp === 50 && run.world.table.targets[3].kind === 'boss', flow.g3);
 
   // 보스 약점 직접 타격 HP -10
   const hp0 = run.bossHp; hitTarget(run, 3); const hp1 = run.bossHp;
@@ -558,7 +562,7 @@ function flipperHit(run, side) {
     if (fr.phase !== 'playing') break;
     for (let i = 0; i < 10 && !fr.world.balls.length; i++) G.stepRun(fr);
     const b = fr.world.balls[0];
-    if (b) { b.x = 180; b.y = 698; b.vy = 500; }
+    if (b) { b.x = 180; b.y = P.DRAIN_Y + 6; b.vy = 500; }
     for (let i = 0; i < 5; i++) G.stepRun(fr);
     for (let i = 0; i < 40 && fr.phase === 'playing' && !fr.world.balls.length; i++) G.stepRun(fr);  // 재스폰 대기
   }
@@ -637,11 +641,11 @@ function flipperHit(run, side) {
   flipperHit(r2, 'L'); flipperHit(r2, 'R'); flipperHit(r2, 'L');   // 멀티볼 2
   const before = { balls: r2.world.balls.length, ballsLeft: r2.ballsLeft };
   const eb = r2.world.balls.find(b => r2.ballMeta[b.id] && r2.ballMeta[b.id].extra);
-  eb.x = 150; eb.y = 700; eb.vy = 500;
+  eb.x = 150; eb.y = P.DRAIN_Y + 6; eb.vy = 500;
   G.stepRun(r2);
   const afterExtra = { balls: r2.world.balls.length, ballsLeft: r2.ballsLeft };
   const pb = r2.world.balls[0];
-  pb.x = 150; pb.y = 700; pb.vy = 500;
+  pb.x = 150; pb.y = P.DRAIN_Y + 6; pb.vy = 500;
   G.stepRun(r2);
   const afterPrimary = { balls: r2.world.balls.length, ballsLeft: r2.ballsLeft };
   out.multiball.drainIndependence = { before, afterExtra, afterPrimary };

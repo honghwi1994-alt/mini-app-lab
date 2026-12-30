@@ -76,15 +76,15 @@ function dropCenter(x0, y0, flipAtY, side, both) {
 (function () {
   const res = {};
   for (const x of [179, 176, 182]) {
-    const r = dropCenter(x, 560, null, null, false);
+    const r = dropCenter(x, 660, null, null, false);
     res['x' + x] = r;
     check('centerDrain.x=' + x + ' drains without flipper touch', r.drains === 1 && r.flipperHits === 0, r);
   }
   // 세이브: 공이 갭 쪽(왼/오른 플리퍼 끝 부근)으로 떨어질 때 플리퍼 작동 → 위로 튕겨 살아남음
   for (const [side, x0] of [['L', 170], ['R', 188]]) {
     let saved = false, detail = null;
-    for (const atY of [606, 612, 618, 624]) {
-      const r = dropCenter(x0, 560, atY, side, false);
+    for (const atY of [706, 712, 718, 724]) {
+      const r = dropCenter(x0, 660, atY, side, false);
       const aliveAfter = r.drainStep < 0 || r.drainStep > r.flipStep + 45;
       if (r.flipperHits >= 1 && r.minVyAfterFlip < -100 && aliveAfter) { saved = true; detail = { atY, ...r }; break; }
       detail = detail || { atY, ...r };
@@ -111,8 +111,9 @@ function dropAt(x0, y0, vx, vy, maxSteps) {
 (function () {
   const sec = {};
   // 아웃레인: 외벽 쪽 채널에 들어가면 플리퍼를 못 맞고 드레인
-  for (const [name, x, y, vy] of [['L_outlane', 28, 520, 40], ['L_outlane_wall', 26, 470, 80],
-                                  ['R_outlane', 330, 520, 40], ['R_outlane_wall', 332, 470, 80]]) {
+  // v1.3: 아웃레인 레일 40/318 → 통과 폭 22px (공 중심 통과 대역 26~28 / 330~332)
+  for (const [name, x, y, vy] of [['L_outlane', 27, 620, 40], ['L_outlane_wall', 27.5, 570, 80],
+                                  ['R_outlane', 331, 620, 40], ['R_outlane_wall', 330.5, 570, 80]]) {
     const r = dropAt(x, y, 0, vy);
     sec[name] = r;
     const expX = name[0] === 'L' ? (r.drainX > 20 && r.drainX < 46) : (r.drainX > 312 && r.drainX < 344);
@@ -120,7 +121,7 @@ function dropAt(x0, y0, vx, vy, maxSteps) {
   }
   // 인레인: 아웃레인 레일 안쪽으로 들어오면 인레인 바닥 레일을 타고 플리퍼에 닿는다
   for (const [name, x] of [['L_inlane', 62], ['L_inlane2', 68], ['R_inlane', 296], ['R_inlane2', 290]]) {
-    const r = dropAt(x, 484, 0, 40);
+    const r = dropAt(x, 584, 0, 40);
     sec[name] = r;
     check('inlane.' + name + ' returns to flipper (flipper contact)', r.flipperHits >= 1, r);
     // 플리퍼에 닿은 뒤 플리퍼를 작동하지 않으면 플리퍼를 타고 중앙(또는 플리퍼 끝)으로 드레인
@@ -134,14 +135,14 @@ function dropAt(x0, y0, vx, vy, maxSteps) {
       const w = run.world;
       // 레인에 있는 기본 공을 인레인 입구로 옮긴다
       const b = w.balls[0];
-      b.x = side === 'L' ? 62 : 296; b.y = 484; b.vx = 0; b.vy = 40; b.still = 0;
+      b.x = side === 'L' ? 62 : 296; b.y = 584; b.vx = 0; b.vy = 40; b.still = 0;
       w.contacts = {}; w.rearm = {}; w.sensorState = {};
       let pressed = false, launched = false, minVy = 999;
       for (let i = 0; i < 240 && run.phase === 'playing'; i++) {
         G.stepRun(run);
         const bb = w.balls[0];
         if (!bb) break;
-        if (!pressed && w.stats.flipperHits >= 1 && bb.y > 590) {
+        if (!pressed && w.stats.flipperHits >= 1 && bb.y > 690) {
           P.setFlipper(w, side, true); pressed = true;
         }
         if (pressed) {
@@ -165,7 +166,7 @@ function flipperTap(run, side, active) {
   const w = run.world;
   P.setFlipper(w, 'L', false); P.setFlipper(w, 'R', false);
   // 플리퍼 복귀 대기 (레인에 공을 두고)
-  placeBall(run, 365, 648, 0, 0);
+  placeBall(run, 365, w.table.laneRestY, 0, 0);
   for (let i = 0; i < 26; i++) G.stepRun(run);
   const f = w.flippers[side === 'L' ? 0 : 1];
   const d = 40;
@@ -181,7 +182,7 @@ function flipperTap(run, side, active) {
   }
   drainFlashes(run);
   if (active) P.setFlipper(w, side, false);
-  placeBall(run, 365, 648, 0, 0);
+  placeBall(run, 365, w.table.laneRestY, 0, 0);
   for (let i = 0; i < 20; i++) G.stepRun(run);   // 플리퍼 복귀
   drainFlashes(run);
   return ev;
@@ -255,7 +256,7 @@ function flipperTap(run, side, active) {
   const run = G.createRun(77);
   G.startRun(run);
   const w = run.world, gate = w.table.gate;
-  check('gate.open on initial spawn', gate.open === true && w.balls.length === 1 && Math.abs(w.balls[0].x - 365) < 1 && Math.abs(w.balls[0].y - 648) < 1, { open: gate.open });
+  check('gate.open on initial spawn', gate.open === true && w.balls.length === 1 && Math.abs(w.balls[0].x - 365) < 1 && Math.abs(w.balls[0].y - w.table.laneRestY) < 1, { open: gate.open, y: w.balls[0].y, laneRestY: w.table.laneRestY });
   const primaryId = w.balls[0].id;
 
   // 발사: 정상 통과 → 필드 진입 → 게이트 폐쇄 → 역진입 없음
@@ -275,8 +276,8 @@ function flipperTap(run, side, active) {
     if (bb.y < 300 && bb.x > 344) passedGateUp++;
     if (closedStep < 0 && !gate.open) closedStep = i;
     if (exitStep < 0 && bb.x < 344) exitStep = i;
-    if (closedStep >= 0 && exitStep >= 0 && bb.x > 346 && bb.y > 310 && bb.y < 640) reentered++;
-    if (exitStep >= 0 && i > exitStep + 5 && bb.x > 344 && bb.y > 310 && bb.y < 640) reentered++;
+    if (closedStep >= 0 && exitStep >= 0 && bb.x > 346 && bb.y > 310 && bb.y < 740) reentered++;
+    if (exitStep >= 0 && i > exitStep + 5 && bb.x > 344 && bb.y > 310 && bb.y < 740) reentered++;
   }
   sec.launch = { closedStep, exitStep, passedGateUp, reentered, drainStep, gateFlashSeen, stats: { drains: w.stats.drains, gateOpen: gate.open, ballsLeft: run.ballsLeft } };
   check('gate.launch passes up through open gate into field', exitStep > 0, sec.launch);
@@ -310,7 +311,7 @@ function flipperTap(run, side, active) {
     let spawned = false;
     for (let i = 0; i < 300 && run.phase === 'playing'; i++) {
       G.stepRun(run);
-      if (w.balls.length && w.balls.some(b => { const m = run.ballMeta[b.id]; return m && !m.extra && Math.abs(b.x - 365) < 2 && Math.abs(b.y - 648) < 2; })) { spawned = true; break; }
+      if (w.balls.length && w.balls.some(b => { const m = run.ballMeta[b.id]; return m && !m.extra && Math.abs(b.x - 365) < 2 && Math.abs(b.y - w.table.laneRestY) < 2; })) { spawned = true; break; }
     }
     const respawnBall = w.balls.find(b => { const m = run.ballMeta[b.id]; return m && !m.extra; });
     const openAfterRespawn = gate.open === true;

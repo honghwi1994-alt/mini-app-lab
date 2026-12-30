@@ -68,7 +68,7 @@
     {
       id: 'S14', name: '세이프티 범퍼', grade: 'SPECIAL', tag: '생존 · 범퍼',
       challenge: '한 스테이지에서 점수 오브젝트 5회 명중',
-      effect: '하단 위험 구역에 안전 범퍼 1개 생성'
+      effect: '하단 위험 구역에 안전 범퍼 30초 생성 (끝나면 5회 다시 달성 시 재생성)'
     },
     {
       id: 'S16', name: '라스트 찬스', grade: 'SPECIAL', tag: '생존 · 구제',
@@ -127,6 +127,7 @@
   var N06_DURATION = 4;       // 슬로우 필드 지속 (초)
   var N03_DURATION = 6;       // 와이드 플리퍼 지속 (초)
   var S14_NEED = 5;           // 세이프티 범퍼: 스테이지 내 점수 오브젝트 실제 타격 수
+  var S14_DURATION = 30;      // v1.3: 세이프티 범퍼 유지 시간 (초) — collision.TUNE.safetyDuration 과 동일
 
   function defOf(id) { return DEF_BY_ID[id]; }
   function owns(st, id) { return !!st.ownedSet[id]; }
@@ -173,7 +174,8 @@
       n04Shield: false,       // N04 더블 디펜스: 드레인 1회 구제 충전
       lastChance: false,      // S16 라스트 찬스: 스테이지 첫 드레인 1회 구제 충전
       slowUntil: 0,           // N06 슬로우 필드: 감속 종료 시각
-      safetyBumperSpawned: false, // S14 세이프티 범퍼: 이번 스테이지에서 생성됨
+      safetyBumperSpawned: false, // S14 세이프티 범퍼: 현재 필드에 배치 중
+      safetyUntil: 0,         // v1.3: 세이프티 범퍼 소멸 시각 (run.time 기준, +30초)
       s13Pending: false,
       r20Pending: false,
       bountyTargetId: null,   // S17
@@ -607,8 +609,10 @@
           else text = '서로 다른 범퍼 ' + distinctInList(tr.list, t, 6) + '/3';
           break;
         case 'S14':
-          if (buf.safetyBumperSpawned) { state = 'active'; text = '안전 범퍼'; }
-          else text = '오브젝트 ' + ((tr && tr.hits) || 0) + '/5';
+          if (buf.safetyBumperSpawned) {
+            state = 'active';
+            text = '안전 범퍼 ' + Math.max(0, Math.ceil((buf.safetyUntil || 0) - t)) + 's';
+          } else text = '오브젝트 ' + ((tr && tr.hits) || 0) + '/5';
           break;
         case 'S16':
           if (buf.lastChance) { state = 'active'; text = '구제 1회'; }
@@ -909,8 +913,13 @@
       }
       case 'S14': {
         if (buf.safetyBumperSpawned) {
-          it.state = 'active'; it.countText = '안전 범퍼 배치됨'; it.note = '하단에서 위로 반사';
-          it.barFrac = 1; it.score = 2.45;
+          var s14Left = Math.max(0, (buf.safetyUntil || 0) - t);
+          it.state = 'active';
+          it.timeLeft = s14Left; it.timeTotal = S14_DURATION;
+          it.countText = '안전 범퍼 ' + Math.max(0, Math.ceil(s14Left)) + 's';
+          it.note = '하단에서 위로 반사 · 끝나면 5회 다시';
+          it.barFrac = Math.max(0, Math.min(1, s14Left / S14_DURATION));
+          it.score = 2.45;
         } else {
           var h14 = (tr && tr.hits) || 0;
           it.count = h14; it.target = S14_NEED;

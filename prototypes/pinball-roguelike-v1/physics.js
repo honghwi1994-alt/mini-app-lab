@@ -1,11 +1,11 @@
 /* ============================================================================
  * physics.js — 핀볼 물리 엔진 (순수 JS · DOM 의존 없음)
  * ----------------------------------------------------------------------------
- *  · 좌표계: 400 x 700 고정 월드 (y 아래쪽 증가)
+ *  · 좌표계: 400 x 800 고정 월드 (y 아래쪽 증가) — v1.3: 700→800 세로 확장
  *  · 충돌체: 선분(벽·아치·가이드·레인 분리벽), 원(범퍼), 캡슐(회전 플리퍼), 원(공)
  *  · Fixed Timestep 1/60s 누적기 + 서브스텝 8회
  *    → 서브스텝당 이동량이 공 반지름의 0.4배를 넘으면 서브스텝을 2배씩 늘려
- *      최대 64회까지 분할 (고속 공 터널링 방지 · CCD)
+ *      최대 32회까지 분할 (고속 공 터널링 방지 · CCD) — v1.3: 64→32 스파이크 상한
  *  · 회전 플리퍼: 접촉점의 회전 선속도 v = ω × r 를 접촉 법선 성분에 실제 반영
  *      → 피벗에서 먼 끝부분(|r| 큼)일수록 접선 속도 |ω|·r 이 커져 강하게 튕김
  *
@@ -25,9 +25,9 @@
  * ── v1.1 물리 구조 (플리퍼·레인·게이트) ──────────────────────────────────
  *  7. 중앙 드레인 갭: 플리퍼 rest 상태에서 캡슐 표면 간격 32.4px (26~38px 목표).
  *     피벗 x=93 / 265 (x=179 중심 대칭), FLIP_LEN 70, rest 28°/152°.
- *  8. 아웃레인 / 인레인: 좌우 대칭 가이드 레일.
- *     아웃레인 = 외벽(14)과 아웃레인 레일(44) 사이 → 아래로 드레인.
- *     인레인   = 아웃레인 레일(44)과 인레인 레일(74,488)-(108,583) 사이 → 플리퍼 복귀.
+ *  8. 아웃레인 / 인레인: 좌우 대칭 가이드 레일. (v1.3: 하단 구조물 +100, 아웃레인 레일 44→40·314→318, 인레인 입구 74→78·284→280)
+ *     아웃레인 = 외벽(14)과 아웃레인 레일(40) 사이 → 통과 폭 22px, 아래로 드레인.
+ *     인레인   = 아웃레인 레일(40)과 인레인 입구(78,590) 사이(중심선 38px) → 플리퍼 복귀.
  *  9. 플리퍼 이벤트에 up / rising / active 추가 — 실제로 플레이어가 작동한 타격만
  *     도전 순서 카운트에 인정하기 위한 판정용(물리 반발 자체는 동일).
  * 10. 발사 레인 원웨이 게이트: 새 공 스폰 시 openLaneGate(), 공이 레인을 빠져나가
@@ -37,10 +37,10 @@
   'use strict';
 
   /* ---- 상수 -------------------------------------------------------------- */
-  var WORLD_W = 400, WORLD_H = 700;
+  var WORLD_W = 400, WORLD_H = 800;
   var DT = 1 / 60;                 // 고정 시간 간격 (s)
   var BASE_SUBSTEPS = 8;           // 기본 서브스텝 8회
-  var MAX_SUBSTEPS = 64;           // CCD 추가 분할 상한
+  var MAX_SUBSTEPS = 32;           // CCD 추가 분할 상한 (v1.3: 64→32 — MAX_SPEED에서 필요분 16의 2배 안전 여유)
   var CCD_DISP_FACTOR = 0.4;       // 서브스텝당 허용 이동량 = BALL_R * 0.4 (4.0 u)
   var BALL_R = 10;
   var WALL_R = 2;                  // 선분 벽 충돌 반지름 (화면 선 두께 4 = 2*WALL_R)
@@ -49,8 +49,8 @@
   var MAX_SPEED = 2200;            // 공 최대 속도 상한
   var STALL_SPEED = 16;            // 이 속도 미만이
   var STALL_TIME = 1.5;            // 1.5초 지속되면 저속 끼임 탈출 넛지
-  var DRAIN_Y = 690;               // 이 y 아래로 가면 드레인
-  var DRAIN_OUT = 760;             // 완전 이탈 안전 컷
+  var DRAIN_Y = 790;               // 이 y 아래로 가면 드레인 (v1.3: 690→790)
+  var DRAIN_OUT = 860;             // 완전 이탈 안전 컷
 
   var FLIP_LEN = 70;               // 플리퍼 피벗→끝 기본 길이
   var FLIP_LEN_MAX = 74;           // v1.2 와이드 플리퍼 최대 길이 (rest 캡슐 표면 갭 25.3px > 공 지름 20px)
@@ -60,7 +60,7 @@
 
   /* v1.1 레인/게이트 상수 */
   var PLAY_CENTER_X = 179;         // 플레이 필드 중심 (좌벽 14 · 레인 분리벽 344)
-  var OUTLANE_RAIL_X = 44;         // 왼쪽 아웃레인 레일 x (우측은 358-44=314)
+  var OUTLANE_RAIL_X = 40;         // 왼쪽 아웃레인 레일 x (우측은 358-40=318) — v1.3: 44→40 (통과 폭 22px)
   var DIVIDER_X = 344;             // 발사 레인 분리벽 x
   var GATE_Y0 = 300, GATE_Y1 = 288; // 게이트 왼쪽(분리벽 상단) / 오른쪽 끝 y — 오른쪽이 살짝 높다
   var GATE_CLEAR_Y = 280;          // 레인 공이 이 y 위로 완전히 벗어나면 게이트 폐쇄
@@ -98,9 +98,9 @@
       });
     }
 
-    // 좌·우 외벽
-    seg(14, 190, 14, 660, 'wall', E_WALL);
-    seg(386, 190, 386, 660, 'wall', E_WALL);
+    // 좌·우 외벽 (v1.3: 하단 660→760)
+    seg(14, 190, 14, 760, 'wall', E_WALL);
+    seg(386, 190, 386, 760, 'wall', E_WALL);
 
     // 상단 곡선 아치 레일 (타원: 중심 200,190 / rx 186 / ry 150) — 24개 선분
     var ARCH_N = 24;
@@ -115,19 +115,19 @@
     }
 
     // 우측 발사 레인: 분리벽 + 레인 바닥
-    seg(344, 300, 344, 650, 'divider', E_WALL);
-    seg(344, 660, 386, 660, 'laneFloor', E_WALL);
+    seg(344, 300, 344, 750, 'divider', E_WALL);
+    seg(344, 760, 386, 760, 'laneFloor', E_WALL);
 
-    // v1.1 아웃레인 / 인레인 가이드 레일 (x=179 중심 대칭)
-    //   아웃레인: 좌벽(14)~아웃레인 레일(44) / 우측은 레인 분리벽(344)~레일(314) → 드레인
-    //   인레인  : 아웃레인 레일(44)~인레인 입구 가이드(74,490)-(86,536) 사이로 들어와
-    //            인레인 바닥 레일(46,556)-(98,590)을 타고 플리퍼 안쪽(베이스)으로 복귀
-    seg(44, 500, 44, 650, 'outlane', E_GUIDE);
-    seg(74, 490, 86, 536, 'inlane', E_GUIDE);
-    seg(46, 556, 98, 590, 'inlane', E_GUIDE);
-    seg(314, 500, 314, 650, 'outlane', E_GUIDE);
-    seg(284, 490, 272, 536, 'inlane', E_GUIDE);
-    seg(312, 556, 260, 590, 'inlane', E_GUIDE);
+    // v1.1 아웃레인 / 인레인 가이드 레일 (x=179 중심 대칭) — v1.3: +100 아래로, 옆 드레인 완화
+    //   아웃레인: 좌벽(14)~아웃레인 레일(40) → 통과 폭 22px(벽·레일 표면 간) / 우측은 레일(318)~분리벽(344)
+    //   인레인  : 아웃레인 레일(40)~인레인 입구 가이드(78,590)-(90,636) 사이(중심선 38px)로 들어와
+    //            인레인 바닥 레일(46,656)-(98,690)을 타고 플리퍼 안쪽(베이스)으로 복귀
+    seg(OUTLANE_RAIL_X, 600, OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    seg(78, 590, 90, 636, 'inlane', E_GUIDE);
+    seg(46, 656, 98, 690, 'inlane', E_GUIDE);
+    seg(358 - OUTLANE_RAIL_X, 600, 358 - OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
+    seg(280, 590, 268, 636, 'inlane', E_GUIDE);
+    seg(312, 656, 260, 690, 'inlane', E_GUIDE);
 
     // v1.1 발사 레인 원웨이 게이트 (분리벽 상단 → 오른쪽 벽, 살짝 경사)
     //   open=true 이면 없는 충돌체(발사 통과), 폐쇄되면 메인 필드에서 레인으로 내려오는 공을 막는다.
@@ -153,7 +153,7 @@
       sensors: [],
       safety: null,             // v1.2 세이프티 범퍼 (addSafetyBumper 시 생성)
       laneX: 365,
-      laneRestY: 660 - WALL_R - BALL_R,  // 648
+      laneRestY: 760 - WALL_R - BALL_R,  // 748 (v1.3: 648→748)
       drainY: DRAIN_Y,
       gate: gateSeg
     };
@@ -162,8 +162,8 @@
   // v1.1: 피벗 93 / 265 → rest 끝단 중심 x = 154.8 / 203.2 (중심 179 대칭)
   //       캡슐 표면 간 간격 = (203.2 - 154.8) - 2*FLIP_R = 32.4px (목표 26~38px)
   var FLIP_DEFS = [
-    { side: 'L', px: 93,  py: 600, rest: deg(28),  active: deg(-30) },
-    { side: 'R', px: 265, py: 600, rest: deg(152), active: deg(210) }
+    { side: 'L', px: 93,  py: 700, rest: deg(28),  active: deg(-30) },
+    { side: 'R', px: 265, py: 700, rest: deg(152), active: deg(210) }
   ];
 
   /* ---- 월드 생성 --------------------------------------------------------- */
@@ -342,11 +342,18 @@
   function addSafetyBumper(world, x, y, r) {
     if (world.table.safety) return world.table.safety;   // 중복·중첩 방지: 1개만
     var s = {
-      x: (x == null ? 179 : x), y: (y == null ? 668 : y), r: (r == null ? 12 : r),
+      x: (x == null ? 179 : x), y: (y == null ? 768 : y), r: (r == null ? 12 : r),
       e: 0.9, kick: 380
     };
     world.table.safety = s;
     return s;
+  }
+
+  /* v1.3: 세이프티 범퍼 제거 (30초 만료) — 중복·중첩 방지 상태를 해제한다 */
+  function removeSafetyBumper(world) {
+    if (!world || !world.table || !world.table.safety) return false;
+    world.table.safety = null;
+    return true;
   }
 
   /* 런타임 플리퍼 파워 배율. side 를 주면 그 플리퍼만, null 이면 전역. */
@@ -846,7 +853,7 @@
       }
 
       // 저속 정체(끼임) 탈출: 레인 안 정지 상태는 제외
-      var inLane = b.x > 350 && b.y > 600;
+      var inLane = b.x > 350 && b.y > 700;
       if (!inLane && sp < STALL_SPEED) {
         b.still += h;
         if (b.still >= STALL_TIME) {
@@ -920,7 +927,7 @@
   function getLaneBall(world) {
     var bs = world.balls;
     for (var i = 0; i < bs.length; i++) {
-      if (bs[i].x > 350 && bs[i].y > 615) return bs[i];
+      if (bs[i].x > 350 && bs[i].y > 715) return bs[i];
     }
     return null;
   }
@@ -1041,6 +1048,8 @@
     measureDrainGap: measureDrainGap,
     setBallTimeScale: setBallTimeScale,
     addSafetyBumper: addSafetyBumper,
+    removeSafetyBumper: removeSafetyBumper,
+    OUTLANE_RAIL_X: OUTLANE_RAIL_X,
     openLaneGate: openLaneGate,
     isLaneGateOpen: isLaneGateOpen,
     firePlunger: firePlunger,

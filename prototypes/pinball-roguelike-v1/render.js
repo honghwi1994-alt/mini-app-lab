@@ -1,9 +1,10 @@
 /* ============================================================================
  * render.js — Canvas 2D 렌더링 + 연출 (파티클 · 플래시 · 점수 팝업 · 보스 타격)
  * ----------------------------------------------------------------------------
- *  · 월드 좌표 400x700 을 stage 영역에 맞춰 스케일(레터박스).
+ *  · 월드 좌표 400x800 을 stage 영역에 맞춰 스케일(레터박스) — v1.3: 700→800 세로 확장 반영.
  *  · game.js 의 run.flashes / run.popups 를 소비해 연출 상태로 바꾼다.
  *  · 장갑 범퍼: 장갑 상태 = 청록 방패 테두리 / 균열 상태 = 금빛 균열 + 맥동.
+ *  · v1.3: 파티클 상한 320→120, ctx.font 동일 문자열 캐싱(setFont), 멀티볼 팝업 스태거 오프셋·과밀 시 조기 페이드.
  *  · 강화 범퍼(시설 A): 금빛 강화 테두리 / 타깃 부스터(시설 B): 이중 링.
  * ========================================================================== */
 (function (root) {
@@ -14,6 +15,11 @@
 
   function create(canvas, stageEl) {
     var ctx = canvas.getContext('2d');
+    /* v1.3: 같은 font 문자열은 다시 대입하지 않는다 (iOS WebView 상태 변경 비용 절감) */
+    var lastFont = '';
+    function setFont(f) {
+      if (f !== lastFont) { ctx.font = f; lastFont = f; R.fontWrites++; }
+    }
 
     var R = {
       canvas: canvas, ctx: ctx, stageEl: stageEl,
@@ -40,7 +46,9 @@
       popups: [],
       rings: [],
       gradBg: null, gradDrain: null,
-      lastTime: 0
+      lastTime: 0,
+      fontWrites: 0,
+      particleCap: 120
     };
 
     R.resize = function () {
@@ -51,14 +59,17 @@
       canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
+      lastFont = '';                       // 캔버스 크기 변경은 ctx 상태를 초기화한다
       var pad = 2;
       var scale = Math.min((w - pad * 2) / W, (h - pad * 2) / H);
       R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: (w - W * scale) / 2, oy: (h - H * scale) / 2 };
     };
 
     R.burst = function (x, y, n, colors, spMin, spMax, life) {
-      if (R.particles.length > 320) return;
+      var CAP = R.particleCap || 120;      // v1.3: 320→120 (iOS WebView 파티클 부담 절감)
+      if (R.particles.length >= CAP) return;
       for (var i = 0; i < n; i++) {
+        if (R.particles.length >= CAP) break;
         var a = Math.random() * Math.PI * 2;
         var sp = spMin + Math.random() * (spMax - spMin);
         R.particles.push({
@@ -160,7 +171,7 @@
             R.laneFlash = 0.2;
             break;
           case 'drain':
-            if (f.x != null) R.burst(f.x, 688, 12, ['#f87171', '#fca5a5', '#7f1d1d'], 80, 230, 0.5);
+            if (f.x != null) R.burst(f.x, 788, 12, ['#f87171', '#fca5a5', '#7f1d1d'], 80, 230, 0.5);
             break;
           case 'bountyClaim':
             t = run.world.table.targets[f.idx];
@@ -170,10 +181,14 @@
             R.ring(run.world.table.laneX, run.world.table.laneRestY, 22, '#7dd3fc', 0.3);
             break;
           case 'comboMilestone':
-            // ×5 / ×7 콤보 단계: 더 강한 파티클·링
-            R.burst(f.x, f.y, f.count >= 7 ? 24 : 15, ['#fde047', '#fb923c', '#f8fafc', '#f472b6'], 140, 440, 0.65);
-            R.ring(f.x, f.y, f.count >= 7 ? 96 : 66, f.count >= 7 ? '#f59e0b' : '#fde047', 0.45);
-            R.comboMilestone = f.count >= 7 ? 2 : 1;
+            // v1.3: ×5(+300) / ×10(+700) 콤보 마일스톤 — ×10은 더 강한 파티클·링
+            R.burst(f.x, f.y, f.count >= 10 ? 24 : 15, ['#fde047', '#fb923c', '#f8fafc', '#f472b6'], 140, 440, 0.65);
+            R.ring(f.x, f.y, f.count >= 10 ? 96 : 66, f.count >= 10 ? '#f59e0b' : '#fde047', 0.45);
+            R.comboMilestone = f.count >= 10 ? 2 : 1;
+            break;
+          case 'safetyExpire':
+            R.ring(f.x != null ? f.x : 179, f.y != null ? f.y : 768, 60, '#6ee7b7', 0.4);
+            R.burst(f.x != null ? f.x : 179, f.y != null ? f.y : 768, 8, ['#6ee7b7', '#a7f3d0'], 60, 180, 0.4);
             break;
           case 'safetySpawn':
             R.ring(f.x, f.y, 78, '#6ee7b7', 0.55);
@@ -188,9 +203,9 @@
           case 'save':
             R.saveFlash = 0.7;
             R.saveColor = f.source === 'S16' ? '#fde68a' : '#6ee7b7';
-            R.ring(f.x != null ? f.x : 179, 684, 150, R.saveColor, 0.55);
-            R.ring(f.x != null ? f.x : 179, 600, 110, R.saveColor, 0.45);
-            R.burst(f.x != null ? f.x : 179, 684, 26, [R.saveColor, '#ffffff', '#bae6fd'], 120, 420, 0.7);
+            R.ring(f.x != null ? f.x : 179, 784, 150, R.saveColor, 0.55);
+            R.ring(f.x != null ? f.x : 179, 700, 110, R.saveColor, 0.45);
+            R.burst(f.x != null ? f.x : 179, 784, 26, [R.saveColor, '#ffffff', '#bae6fd'], 120, 420, 0.7);
             break;
           case 'wideFlip':
             R.wideFlash = 0.6;
@@ -231,19 +246,48 @@
           life: kind === 'hit' ? 1.0 : 1.15
         };
         if (kind === 'hit') {
-          // 같은 공의 직전 팝업은 대체 (연속 타격 시 팝업 누적 방지)
+          // 같은 공의 직전 팝업은 빠르게 페이드아웃시켜 교체 (연속 타격 시 팝업 누적 방지)
           for (var q = R.popups.length - 1; q >= 0; q--) {
             var op = R.popups[q];
-            if (op.kind === 'hit' && np.ballId != null && op.ballId === np.ballId && op.age < 0.55) R.popups.splice(q, 1);
+            if (op.kind === 'hit' && np.ballId != null && op.ballId === np.ballId && op.age < 0.55) {
+              op.life = Math.min(op.life, op.age / 0.68 + 0.10);
+              op.quickFade = true;
+            }
           }
-          // 최근 팝업과 가까우면 위로 비켜 쌓기 (멀티볼·연쇄 대비)
-          for (var q2 = R.popups.length - 1; q2 >= 0 && q2 >= R.popups.length - 6; q2--) {
-            var o2 = R.popups[q2];
-            if (o2.age < 0.6 && Math.abs(o2.x - np.x) < 64 && Math.abs(o2.y - np.y) < 46) np.y -= 48;
+          // v1.3 멀티볼 팝업 겹침 방지: 같은 구역에 최근 팝업이 있으면 방사/스태거 오프셋 후보 중
+          //      충돌 없는 자리를 고른다 (0,0 → 좌우 번갈아 위로 쌓기 → 아래쪽 대각).
+          var baseX = Math.max(58, Math.min(W - 58, np.x));
+          var baseY = Math.max(84, Math.min(H - 96, np.y));
+          var STAGGER = [[0, 0], [42, -42], [-42, -42], [42, -84], [-42, -84], [0, -80], [66, -58], [-66, -58]];
+          function clashAt(ox, oy) {
+            ox = Math.max(58, Math.min(W - 58, ox));
+            oy = Math.max(84, Math.min(H - 96, oy));
+            for (var q2 = R.popups.length - 1; q2 >= 0; q2--) {
+              var o2 = R.popups[q2];
+              if (o2.age >= 0.7) continue;
+              if (Math.abs(o2.x - ox) < 60 && Math.abs(o2.y - oy) < 40) return true;
+            }
+            return false;
           }
-          // 화면 경계 안으로 보정
-          np.x = Math.max(58, Math.min(W - 58, np.x));
-          np.y = Math.max(84, Math.min(H - 96, np.y));
+          var pick = null;
+          for (var si = 0; si < STAGGER.length && !pick; si++) {
+            var ox = baseX + STAGGER[si][0], oy = baseY + STAGGER[si][1];
+            if (!clashAt(ox, oy)) pick = { x: ox, y: oy, idx: si };
+          }
+          // 후보가 모두 겹치면(과밀) 위쪽 그리드로 나선 탐색 — 어느 자리도 겹치지 않게
+          for (var ring = 0; ring < 4 && !pick; ring++) {
+            for (var gy2 = 1; gy2 <= 4 && !pick; gy2++) {
+              for (var gx2 = -2; gx2 <= 2 && !pick; gx2++) {
+                var fx = baseX + gx2 * 60, fy = baseY - gy2 * 46 - ring * 190;
+                if (fy < 84) continue;
+                if (!clashAt(fx, fy)) pick = { x: fx, y: fy, idx: -1 };
+              }
+            }
+          }
+          if (!pick) pick = { x: baseX, y: 90, idx: -1 };
+          np.x = Math.max(58, Math.min(W - 58, pick.x));
+          np.y = Math.max(84, Math.min(H - 96, pick.y));
+          np.staggerIdx = pick.idx;
         } else if (kind === 'bossDamage') {
           np.x = Math.max(56, Math.min(W - 56, np.x));
         } else {
@@ -256,11 +300,22 @@
         R.popups.push(np);
       }
       ps.length = 0;
-      // 동시 유지 수 제한: hit 팝업 최대 6개(가장 오래된 것 제거), 전체 14개
+      // v1.3 동시 과밀 처리: hit 팝업 최대 5개 — 초과분(가장 오래된 것)은 조기 페이드아웃/만료, 전체 14개
       (function () {
         var hits = [];
         for (var i2 = 0; i2 < R.popups.length; i2++) if (R.popups[i2].kind === 'hit') hits.push(i2);
-        while (hits.length > 6) { R.popups.splice(hits.shift(), 1); for (var j2 = 0; j2 < hits.length; j2++) hits[j2]--; }
+        var excess = hits.length - 5;
+        for (var e = 0; e < excess; e++) {
+          var idx = hits[e], hp = R.popups[idx];
+          if (!hp) continue;
+          if (hp.age < 0.12) {
+            R.popups.splice(idx, 1);
+            for (var j2 = 0; j2 < hits.length; j2++) if (hits[j2] > idx) hits[j2]--;
+          } else {
+            hp.life = Math.min(hp.life, hp.age / 0.68 + 0.16);
+            hp.quickFade = true;
+          }
+        }
         if (R.popups.length > 14) R.popups.splice(0, R.popups.length - 14);
       })();
 
@@ -352,7 +407,7 @@
       else if (!pp.hasEffect && pp.hasSynergy) col = '#c4b5fd';
       var fs = size || 12;
       var font = '800 ' + fs + 'px Pretendard, -apple-system, sans-serif';
-      ctx.font = font;
+      setFont(font);
       var marks = [];
       if (pp.hasEffect) marks.push({ t: '✦', c: '#fbbf24' });
       if (pp.hasSynergy) marks.push({ t: '✧', c: '#c084fc' });
@@ -392,10 +447,10 @@
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(punch, punch);
-        ctx.font = '900 8.5px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('900 8.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillStyle = 'rgba(125,211,252,0.95)';
         ctx.fillText('C O M B O', 0, -20);
-        ctx.font = '900 ' + fontSize + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('900 ' + fontSize + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.lineWidth = 4.2; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
         ctx.strokeText(label, 0, 0);
         ctx.fillStyle = colCombo;
@@ -424,11 +479,11 @@
       ctx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * (v.ox + shakeX), v.dpr * (v.oy + shakeY));
 
       if (!R.gradBg) {
-        R.gradBg = ctx.createRadialGradient(180, 280, 30, 180, 340, 520);
+        R.gradBg = ctx.createRadialGradient(180, 320, 30, 180, 390, 600);
         R.gradBg.addColorStop(0, '#0d1830');
         R.gradBg.addColorStop(0.65, '#080e1d');
         R.gradBg.addColorStop(1, '#04060d');
-        R.gradDrain = ctx.createLinearGradient(0, 640, 0, 700);
+        R.gradDrain = ctx.createLinearGradient(0, 740, 0, 800);
         R.gradDrain.addColorStop(0, 'rgba(248,113,113,0)');
         R.gradDrain.addColorStop(1, 'rgba(248,113,113,0.30)');
       }
@@ -439,13 +494,13 @@
       var danger = run && run.dangerBalls && Object.keys(run.dangerBalls).length > 0;
       ctx.globalAlpha = danger ? 0.55 + 0.35 * Math.abs(Math.sin(run.time * 9)) : 0.45;
       ctx.fillStyle = R.gradDrain;
-      ctx.fillRect(14, 645, 330, 45);
+      ctx.fillRect(14, 745, 330, 45);
       ctx.globalAlpha = 1;
       if (danger) {
         ctx.strokeStyle = 'rgba(248,113,113,0.8)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 5]);
-        ctx.beginPath(); ctx.moveTo(14, 645); ctx.lineTo(344, 645); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, 745); ctx.lineTo(344, 745); ctx.stroke();
         ctx.setLineDash([]);
       }
 
@@ -473,19 +528,19 @@
       if (slowActive) {
         var saAlpha = 0.05 + 0.02 * Math.sin(run.time * 5);
         ctx.fillStyle = 'rgba(56,189,248,' + saAlpha.toFixed(3) + ')';
-        ctx.fillRect(14, 44, 330, 646);
+        ctx.fillRect(14, 44, 330, 746);
         ctx.strokeStyle = 'rgba(125,211,252,0.30)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 6]);
-        ctx.strokeRect(16, 46, 326, 642); ctx.setLineDash([]);
+        ctx.strokeRect(16, 46, 326, 742); ctx.setLineDash([]);
         var slShift = (run.time * 46) % 60;
         ctx.strokeStyle = 'rgba(186,230,253,0.11)'; ctx.lineWidth = 2;
-        for (var sline = 0; sline < 10; sline++) {
-          var syLine = 60 + ((sline * 60 + slShift) % 610);
+        for (var sline = 0; sline < 12; sline++) {
+          var syLine = 60 + ((sline * 60 + slShift) % 710);
           ctx.beginPath(); ctx.moveTo(20, syLine); ctx.lineTo(340, syLine); ctx.stroke();
         }
         ctx.fillStyle = 'rgba(186,230,253,0.9)';
-        ctx.font = '900 9px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('900 9px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText('S L O W', 179, 92);
-        ctx.font = '800 7px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('800 7px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText('−15%', 179, 102);
       }
 
@@ -638,7 +693,7 @@
         }
 
         ctx.fillStyle = fl > 0 ? '#3b1240' : (armored ? '#bae6fd' : (cracked ? '#fef3c7' : (enhanced ? '#fef3c7' : '#fbcfe8')));
-        ctx.font = '700 12px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('700 12px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText(cracked ? '!' : bmp.id, bmp.x, bmp.y + 0.5);
         // v1.1 다음 목표 표시: 오브젝트 바로 아래 작은 빨간 점
         if (nt && nt.bumpers && nt.bumpers[i]) drawNextDot(bmp.x, bmp.y + bmp.r + 9, run.time);
@@ -686,7 +741,7 @@
           ctx.moveTo(tg.x, tg.y + tg.r - 5); ctx.lineTo(tg.x, tg.y + tg.r + 4);
           ctx.stroke();
           ctx.fillStyle = '#fecaca';
-          ctx.font = '800 9px Pretendard, -apple-system, sans-serif';
+          setFont('800 9px Pretendard, -apple-system, sans-serif');
           ctx.fillText('약점', tg.x, tg.y + tg.r + 12);
           continue;
         }
@@ -725,7 +780,7 @@
           ctx.setLineDash([]);
         }
         ctx.fillStyle = tf > 0 ? '#3b0a45' : '#f5d0fe';
-        ctx.font = '800 13px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('800 13px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText(String(tg.num), tg.x, tg.y + 0.5);
 
         // S17 현상금 표시
@@ -786,6 +841,11 @@
 
       // ── v1.2 세이프티 범퍼 (하단 위험 구역 · 위로 반사) ──
       if (safetyOn) {
+        // v1.3: 30초 한시 유지 — 마지막 5초는 4Hz 깜빡임으로 종료 임박 표시
+        var sLeft = (eBuf && eBuf.safetyUntil) ? (eBuf.safetyUntil - run.time) : 999;
+        var blinkLast = (root.PinballCollision && root.PinballCollision.TUNE) ? (root.PinballCollision.TUNE.safetyBlinkLast || 5) : 5;
+        var blinkOff = sLeft <= blinkLast && (Math.floor(run.time * 8) % 2 === 1);
+        if (!blinkOff) {
         var sfA = Math.max(0, Math.min(1, R.safetyFlash / 0.3));
         var sfP = 0.5 + 0.5 * Math.sin(run.time * 6);
         ctx.beginPath();
@@ -805,8 +865,9 @@
         ctx.strokeStyle = 'rgba(167,243,208,0.9)';
         ctx.stroke();
         ctx.fillStyle = sfA > 0 ? '#064e3b' : '#a7f3d0';
-        ctx.font = '800 10px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        setFont('800 10px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillText('▲', safetyOn.x, safetyOn.y + 0.5);
+        }
       }
 
       // ── v1.2 생존 구제 충전 배지 (라스트 찬스 금색 · 더블 디펜스 청록) ──
@@ -821,26 +882,26 @@
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(4,6,13,0.9)'; ctx.stroke();
         if (on) {
           ctx.fillStyle = '#04111f';
-          ctx.font = '900 7px Pretendard, -apple-system, sans-serif';
+          setFont('900 7px Pretendard, -apple-system, sans-serif');
           ctx.fillText('S', bx, by - 0.5);
         }
         ctx.globalAlpha = 1;
       }
       if (lastChanceOn || n04On || (run.effects.ownedSet && (run.effects.ownedSet.S16 || run.effects.ownedSet.N04))) {
-        drawSaveBadge(130, 672, '#fde047', lastChanceOn);
-        drawSaveBadge(228, 672, '#6ee7b7', n04On);
+        drawSaveBadge(130, 772, '#fde047', lastChanceOn);
+        drawSaveBadge(228, 772, '#6ee7b7', n04On);
       }
 
       // 플런저 로드
       var charge = opts.plungerCharge || 0;
       var lift = charge * 9;
       ctx.fillStyle = 'rgba(56,189,248,0.22)';
-      ctx.fillRect(356, 664, 18, 22);
+      ctx.fillRect(356, 764, 18, 22);
       ctx.fillStyle = charge > 0 ? '#fde047' : '#38bdf8';
-      ctx.fillRect(356, 664 + lift, 18, 6);
+      ctx.fillRect(356, 764 + lift, 18, 6);
       if (R.laneFlash > 0) {
         ctx.fillStyle = 'rgba(125,211,252,' + ((R.laneFlash / 0.2) * 0.3).toFixed(3) + ')';
-        ctx.fillRect(346, 618, 38, 40);
+        ctx.fillRect(346, 718, 38, 40);
       }
 
       // 공 궤적
@@ -914,23 +975,24 @@
           ctx.save();
           ctx.translate(pp.x, pp.y - saveUp);
           ctx.scale(saveScale, saveScale);
-          ctx.font = '900 26px Pretendard, -apple-system, sans-serif';
+          setFont('900 26px Pretendard, -apple-system, sans-serif');
           ctx.lineWidth = 4.6; ctx.strokeStyle = 'rgba(4,6,13,0.92)';
           ctx.strokeText(pp.text, 0, 0);
           ctx.fillStyle = pp.color || '#6ee7b7';
           ctx.fillText(pp.text, 0, 0);
           if (pp.sub) {
-            ctx.font = '800 12px Pretendard, -apple-system, sans-serif';
+            setFont('800 12px Pretendard, -apple-system, sans-serif');
             ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(4,6,13,0.9)';
             ctx.strokeText(pp.sub, 0, 19);
             ctx.fillStyle = '#f8fafc';
             ctx.fillText(pp.sub, 0, 19);
           }
           ctx.restore();
+          lastFont = '';             // restore 로 ctx.font 복원 — 캐시 무효화
         } else if (pp.kind === 'bossDamage') {
           // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
           var down = 18 * Math.min(1, pp.age * 2.2);
-          ctx.font = (pp.virtual ? '800 12px' : '900 15px') + ' Pretendard, -apple-system, sans-serif';
+          setFont((pp.virtual ? '800 12px' : '900 15px') + ' Pretendard, -apple-system, sans-serif');
           ctx.lineWidth = 3.4;
           ctx.strokeStyle = 'rgba(4,6,13,0.9)';
           ctx.strokeText(pp.text, pp.x, pp.y + down);
@@ -939,7 +1001,7 @@
         } else {
           // info 텍스트(장갑 해제·순차 단계 등 — 점수 팝업 아님)
           var rise = 24 * Math.min(1, ageN * 1.4);
-          ctx.font = '800 12.5px Pretendard, -apple-system, sans-serif';
+          setFont('800 12.5px Pretendard, -apple-system, sans-serif');
           ctx.lineWidth = 3;
           ctx.strokeStyle = 'rgba(4,6,13,0.85)';
           ctx.strokeText(pp.text, pp.x, pp.y - rise);
@@ -952,7 +1014,7 @@
       // 보스 타격 붉은 비네트
       if (R.bossFlash > 0) {
         var ba = Math.min(0.5, R.bossFlash * 0.9);
-        var gr = ctx.createRadialGradient(200, 350, 180, 200, 350, 430);
+        var gr = ctx.createRadialGradient(200, 420, 180, 200, 420, 470);
         gr.addColorStop(0, 'rgba(248,113,113,0)');
         gr.addColorStop(1, 'rgba(248,113,113,' + ba.toFixed(3) + ')');
         ctx.fillStyle = gr;

@@ -18,6 +18,7 @@ function newRunWith(ids, stageKind) {
   G.startRun(run);
   (ids || []).forEach(id => E.addEffect(run.effects, id));
   if (stageKind === 'elite' || stageKind === 'boss') G.startStage(run, stageKind === 'elite' ? 2 : 3);
+  run.goal = 1e9;   // v1.3: 목표 하향(3,000)으로 로직 테스트가 조기 클리어되지 않도록 (B9 는 개별적으로 goal 지정)
   drainFlashes(run);
   return run;
 }
@@ -154,7 +155,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     hitBumper(run, 0, b); hitBumper(run, 1, b);
     let ended = false;
     run.ballsLeft = 3; run.respawnAt = run.time + 9999;  // 재스폰은 막고
-    placeBall(run, 179, 600, 0, 500, b);                 // 중앙 갭으로 드레인
+    placeBall(run, 179, 700, 0, 500, b);                 // 중앙 갭으로 드레인
     for (let i = 0; i < 60; i++) { G.stepRun(run); if (!run.world.balls.find(x => x.id === b.id)) { ended = true; break; } }
     sec.drainEnd = { ended, comboAfter: C.getComboForBall(run, b.id), display: C.getDisplayCombo(run) };
     check('combo.drain ends combo', ended && C.getComboForBall(run, b.id) === 0 && C.getDisplayCombo(run) === 0, sec.drainEnd);
@@ -176,7 +177,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const comboAUnchanged = C.getComboForBall(run, a.id);
     // 공 B 드레인 → B 체인 종료 → 남은 공 A의 2 표시
     run.ballsLeft = 3; run.respawnAt = run.time + 9999;
-    placeBall(run, 179, 600, 0, 600, b2);
+    placeBall(run, 179, 700, 0, 600, b2);
     for (let i = 0; i < 60; i++) { G.stepRun(run); if (!w.balls.find(x => x.id === b2.id)) break; }
     const disp2 = C.getDisplayCombo(run);
     const cBAfter = C.getComboForBall(run, b2.id);
@@ -222,13 +223,13 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     sec.dedupe = { bumperEvents, combo: c };
     check('combo.contact dedupe: held contact counts once', c === 1, sec.dedupe);
   })();
-  // A8. 마일스톤 ×5 / ×7
+  // A8. 마일스톤 ×5 / ×10 (v1.3: ×5 +300, ×10 +700 즉시 보너스)
   (function () {
     const run = newRunWith([]);
     const b = primaryBall(run);
     const milestones = [];
     const w = run.world;
-    for (let i = 1; i <= 8; i++) {
+    for (let i = 1; i <= 12; i++) {
       run.flashes.length = 0; run.popups.length = 0;
       const bm = w.table.bumpers[i % 3];
       placeBall(run, bm.x, bm.y - bm.r - P.BALL_R - 4, 0, 800, b);
@@ -240,12 +241,12 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       }
       park(run);
       const p = hitPopupsOf(run)[0];
-      milestones.push({ i, combo: p ? p.combo : null, milestone: p ? p.milestone : null, msFlash });
+      milestones.push({ i, combo: p ? p.combo : null, milestone: p ? p.milestone : null, msFlash, effect: p ? p.effect : null, total: p ? p.total : null });
     }
     sec.milestones = milestones;
     check('combo.popup carries combo count each hit', milestones.every(m => m.combo === m.i));
-    check('combo.milestone at ×5 and ×7 only (with flash)', milestones[4].milestone === 5 && milestones[4].msFlash &&
-      milestones[6].milestone === 7 && milestones[6].msFlash &&
+    check('combo.milestone at ×5 (+300) and ×10 (+700) only (with flash)', milestones[4].milestone === 5 && milestones[4].msFlash && milestones[4].effect === 300 && milestones[4].total === 450 &&
+      milestones[9].milestone === 10 && milestones[9].msFlash && milestones[9].effect === 700 && milestones[9].total === 850 &&
       milestones.filter(m => m.milestone > 0).length === 2, milestones);
   })();
   out.sections.combo = sec;
@@ -349,7 +350,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const sep = p && d ? (d.y - p.y) : 0;
     sec.boss = { hpBefore: hp0, hpAfter: run.bossHp, delta: run.score - s0, hits: hits.length, dmg: dmg.length,
       hitY: p && p.y, dmgY: d && d.y, sep, hitTotal: p && p.total, hitCombo: p && p.combo, dmgText: d && d.text, dmgX: d && d.x, hitX: p && p.x };
-    check('boss.hit: 1 score popup above + 1 HP popup below, HP -10', hp0 === 100 && run.bossHp === 90 && hits.length === 1 && dmg.length === 1 && p.total === 300 && d.text === '-10 HP', sec.boss);
+    check('boss.hit: 1 score popup above + 1 HP popup below, HP -10', hp0 === 50 && run.bossHp === 40 && hits.length === 1 && dmg.length === 1 && p.total === 300 && d.text === '-10 HP', sec.boss);
     check('boss.popups vertically separated (no overlap, > 60px)', sep > 60, sec.boss);
     // 가상 보스 타격: 콤보 없는 별도 팝업, HP -2
     run.popups.length = 0;
@@ -358,7 +359,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const vh = run.popups.filter(p => p.kind === 'hit');
     const vd = run.popups.filter(p => p.kind === 'bossDamage');
     sec.bossVirtual = { vh: vh.length, vd: vd.length, combo: vh[0] && vh[0].combo, virtual: vh[0] && vh[0].virtual, dmgText: vd[0] && vd[0].text, hp: run.bossHp };
-    check('boss.virtual hit: combo 0, HP -2 popup text (가상)', vh.length === 1 && vd.length === 1 && vh[0].combo === 0 && vh[0].virtual && vd[0].text === '-2 HP (가상)' && run.bossHp === 88, sec.bossVirtual);
+    check('boss.virtual hit: combo 0, HP -2 popup text (가상)', vh.length === 1 && vd.length === 1 && vh[0].combo === 0 && vh[0].virtual && vd[0].text === '-2 HP (가상)' && run.bossHp === 38, sec.bossVirtual);
   })();
   // B8. 엘리트: 장갑 파괴 +600 · 순차 타깃 보너스는 base 귀속, 팝업은 1개
   (function () {
@@ -375,7 +376,8 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     run.popups.length = 0; hitTarget(run, 1, b); const t2 = hitPopupsOf(run)[0];
     run.popups.length = 0; hitTarget(run, 2, b); const t3 = hitPopupsOf(run)[0];
     sec.eliteSeq = { t1: [t1.total, t1.base], t2: [t2.total, t2.base], t3: [t3.total, t3.base], scoreSum: scoreSum(run.scoreSrc), score: run.score };
-    check('elite.sequence: +400 step / +1000 complete in base, 1 popup each', t1.total === 700 && t2.total === 700 && t3.total === 1700 && t3.base === 1700, sec.eliteSeq);
+    // v1.3: T3 적중이 이 공의 5번째 콤보(×5 +300 effect) — base 1700 + effect 300 = 2000
+    check('elite.sequence: +400 step / +1000 complete in base, 1 popup each (+×5 combo 300)', t1.total === 700 && t2.total === 700 && t3.base === 1700 && t3.total === 2000 && t3.effect === 300, sec.eliteSeq);
     check('elite.scoreSrc sum == score', run.score === scoreSum(run.scoreSrc), sec.eliteSeq);
   })();
   // B9. 결과 화면 데이터: lastResult.scoreSrc + 점수 합 == res.score
@@ -646,7 +648,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       if (run.phase !== 'playing') break;
       let l = false, r = false;
       for (const b of run.world.balls) {
-        if (b.y > 575 && b.y < 645 && b.vy > -30) {
+        if (b.y > 675 && b.y < 745 && b.vy > -30) {
           if (b.x > 90 && b.x < 181 && coolL <= 0) holdL = 7;
           if (b.x >= 177 && b.x < 268 && coolR <= 0) holdR = 7;
         }
@@ -655,7 +657,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       if (holdR > 0) { r = true; holdR--; if (holdR === 0) coolR = 10; } else if (coolR > 0) coolR--;
       P.setFlipper(run.world, 'L', l); P.setFlipper(run.world, 'R', r);
       const lb = P.getLaneBall(run.world);
-      if (lb && Math.abs(lb.vy) < 40 && lb.y > 625) G.launch(run, 1000 + rng() * 650);
+      if (lb && Math.abs(lb.vy) < 40 && lb.y > 725) G.launch(run, 1000 + rng() * 650);
       G.stepRun(run);
       if (srcSum() !== run.score) violations++;
       for (const p of run.popups) {

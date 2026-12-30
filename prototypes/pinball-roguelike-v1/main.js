@@ -1,5 +1,5 @@
 /* ============================================================================
- * main.js — 부팅 · 입력(멀티터치) · 고정 스텝 루프 · Web Audio · 백그라운드 일시정지
+ * main.js — 부팅 · 입력(멀티터치 + PC 키보드) · 고정 스텝 루프 · Web Audio · 백그라운드 일시정지
  * ----------------------------------------------------------------------------
  *  · 물리/게임 로직은 전부 클라이언트에서 실행 (백엔드·폴링 없음).
  *  · 백그라운드(visibilitychange hidden) 시 자동 일시정지 + 입력 해제,
@@ -45,11 +45,19 @@
         o.stop(t0 + dur + 0.02);
       } catch (e) { /* 오디오 실패는 무시 */ }
     }
+    /* v1.3: 같은 종류 최소 간격 40ms + 동시 발음 상한(220ms 창에 6개) — 연쇄 충돌 시 iOS 오디오 스레드 보호 */
+    var MIN_GAP_MS = 40, MAX_VOICES = 6, VOICE_WINDOW_MS = 220;
+    var voices = [], st = { played: 0, skippedGap: 0, skippedCap: 0 };
+    function nowMs() { return (root.performance && performance.now) ? performance.now() : Date.now(); }
     function play(name) {
-      if (!ok || !ctx) return;
-      var now = (root.performance && performance.now) ? performance.now() : Date.now();
-      if (lastPlay[name] && now - lastPlay[name] < 28) return;   // 같은 소리 연타 제한
+      if (!ok || !ctx) return false;
+      var now = nowMs();
+      while (voices.length && now - voices[0] > VOICE_WINDOW_MS) voices.shift();
+      if (lastPlay[name] && now - lastPlay[name] < MIN_GAP_MS) { st.skippedGap++; return false; }
+      if (voices.length >= MAX_VOICES) { st.skippedCap++; return false; }
       lastPlay[name] = now;
+      voices.push(now);
+      st.played++;
       switch (name) {
         case 'flipper': tone(180, 0.05, 'square', 0.04, 280); break;
         case 'bumper': tone(520, 0.08, 'triangle', 0.07, 800); break;
@@ -71,8 +79,15 @@
         case 'lose': tone(330, 0.2, 'sawtooth', 0.07, 220, 0); tone(220, 0.35, 'sawtooth', 0.07, 110, 0.18); break;
         default: break;
       }
+      return true;
     }
-    return { unlock: unlock, play: play, state: function () { return { ok: ok, created: !!ctx, state: ctx ? ctx.state : 'none' }; } };
+    return {
+      unlock: unlock, play: play,
+      state: function () { return { ok: ok, created: !!ctx, state: ctx ? ctx.state : 'none' }; },
+      stats: function () { return { played: st.played, skippedGap: st.skippedGap, skippedCap: st.skippedCap, voices: voices.length }; },
+      config: { minGapMs: MIN_GAP_MS, maxVoices: MAX_VOICES, voiceWindowMs: VOICE_WINDOW_MS },
+      reset: function () { lastPlay = {}; voices = []; st.played = 0; st.skippedGap = 0; st.skippedCap = 0; }
+    };
   })();
 
   /* ── 부팅 ───────────────────────────────────────────────────────── */
@@ -112,12 +127,15 @@
     for (var k in pointerSide) { if (Object.prototype.hasOwnProperty.call(pointerSide, k)) return true; }
     return false;
   }
+  function resetPlunger() {
+    plunger.down = false; plunger.charge = 0; plunger.pointerId = null; plunger.keyHeld = false;
+    UI.setPlungerCharge(0);
+  }
   function releaseAll() {
     pointerSide = {};
     keyDown.L = false; keyDown.R = false;
     syncSide('L'); syncSide('R');
-    plunger.down = false; plunger.charge = 0; plunger.pointerId = null;
-    UI.setPlungerCharge(0);
+    resetPlunger();
   }
 
   function sideFromClientX(clientX) {
@@ -148,57 +166,147 @@
   appEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
   // 발사 버튼: 누르고 있으면 충전, 떼면 발사 (플리퍼 터치 영역과 분리된 유일한 버튼)
-  var plunger = { down: false, charge: 0, pointerId: null };
+  var plunger = { down: false, charge: 0, pointerId: null, keyHeld: false };
   var btnPlunger = document.getElementById('btnPlunger');
   btnPlunger.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     try { btnPlunger.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
-    plunger.down = true; plunger.charge = 0.05; plunger.pointerId = ev.pointerId;
+    plunger.down = true; plunger.charge = 0.05; plunger.pointerId = ev.pointerId; plunger.keyHeld = false;
   });
-  function plungerRelease(ev) {
-    if (!plunger.down) return;
-    if (ev && plunger.pointerId != null && ev.pointerId !== plunger.pointerId) return;
+  function firePlungerFromCharge() {
     var power = 850 + plunger.charge * 1250;
-    plunger.down = false; plunger.pointerId = null; plunger.charge = 0;
+    var chargeUsed = plunger.charge;
+    plunger.down = false; plunger.pointerId = null; plunger.keyHeld = false; plunger.charge = 0;
     UI.setPlungerCharge(0);
-    if (run.phase === 'playing') G.launch(run, power);
+    if (run.phase === 'playing') {
+      G.launch(run, power);
+      return { power: power, charge: chargeUsed };
+    }
+    return null;
   }
-  btnPlunger.addEventListener('pointerup', plungerRelease);
-  btnPlunger.addEventListener('pointercancel', plungerRelease);
-  btnPlunger.addEventListener('lostpointercapture', plungerRelease);
+  function plungerReleasePointer(ev) {
+    if (!plunger.down || plunger.pointerId == null) return;
+    if (ev && ev.pointerId != null && ev.pointerId !== plunger.pointerId) return;
+    firePlungerFromCharge();
+  }
+  btnPlunger.addEventListener('pointerup', plungerReleasePointer);
+  btnPlunger.addEventListener('pointercancel', plungerReleasePointer);
+  btnPlunger.addEventListener('lostpointercapture', plungerReleasePointer);
   btnPlunger.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
+  /* ── v1.3 PC 키보드: 플레이(←/→ 플리퍼 · Space 차지샷) + 오버레이 전환 + 보상 카드 선택 ── */
+  function isSpaceKey(ev) { return ev.key === ' ' || ev.key === 'Spacebar' || ev.code === 'Space'; }
+  function isEnterKey(ev) { return ev.key === 'Enter'; }
+  function dropFocus() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* noop */ }
+  }
+  function overlayActionKey() {
+    if (run.phase === 'intro') { UI.handlers.onStart(); return true; }
+    if (run.phase === 'result') { UI.handlers.onAdvance(); return true; }
+    if (run.phase === 'summary') { UI.handlers.onNewGame(); return true; }
+    return false;
+  }
+
   root.addEventListener('keydown', function (ev) {
-    if (run.phase !== 'playing') return;
+    var phase = run.phase;
+
+    // 1) 오버레이 화면 전환: Space / Enter → 시작 · 다음 · 새 게임 (repeat 무시, 누름 상태가 게임으로 새지 않게 가드)
+    if (phase === 'intro' || phase === 'result' || phase === 'summary') {
+      if (isSpaceKey(ev) || isEnterKey(ev)) {
+        ev.preventDefault();
+        if (ev.repeat) return;
+        resetPlunger();                  // 키 전환 가드: 눌린 상태·차지량이 다음 게임 발사로 이어지지 않는다
+        overlayActionKey();
+        resetPlunger();
+        dropFocus();
+      }
+      return;
+    }
+
+    // 2) 보상·시설 카드 선택: 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
+    if (phase === 'rewardEffect' || phase === 'rewardFacility') {
+      if (isSpaceKey(ev) || isEnterKey(ev)) {
+        ev.preventDefault();
+        if (ev.repeat) return;
+        var fid = UI.getRewardFocusId();
+        if (fid) {
+          if (phase === 'rewardEffect') UI.handlers.onChooseEffect(fid); else UI.handlers.onChooseFacility(fid);
+        }
+        resetPlunger();
+        dropFocus();
+        return;
+      }
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        if (!ev.repeat) UI.moveRewardFocus(ev.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
+      if (ev.key === '1' || ev.key === '2' || ev.key === '3') {
+        if (ev.repeat) return;
+        var idx = (ev.key.charCodeAt(0) - 49);
+        var cid = UI.getRewardIdAt(idx);
+        if (cid) {
+          ev.preventDefault();
+          if (phase === 'rewardEffect') UI.handlers.onChooseEffect(cid); else UI.handlers.onChooseFacility(cid);
+          resetPlunger();
+          dropFocus();
+        }
+      }
+      return;
+    }
+
+    if (phase !== 'playing') return;
+
+    // 3) 플레이 중
     if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = true; syncSide('L'); ev.preventDefault(); }
     else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = true; syncSide('R'); ev.preventDefault(); }
-    else if ((ev.key === ' ' || ev.key === 'ArrowUp') && !ev.repeat) { G.launch(run, 1150); ev.preventDefault(); }
+    else if (isSpaceKey(ev) || ev.key === 'ArrowUp') {
+      ev.preventDefault();               // 페이지 스크롤 방지
+      if (ev.repeat) return;             // 키 반복(auto-repeat)은 차지 재시작 아님
+      if (!plunger.down) {               // 꾹 누르면 터치 발사 버튼과 동일하게 차지 시작
+        plunger.down = true; plunger.charge = 0.05; plunger.keyHeld = true; plunger.pointerId = null;
+      }
+    }
   });
+
   root.addEventListener('keyup', function (ev) {
-    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = false; syncSide('L'); }
-    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = false; syncSide('R'); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyDown.L = false; syncSide('L'); return; }
+    if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyDown.R = false; syncSide('R'); return; }
+    if (isSpaceKey(ev) || ev.key === 'ArrowUp') {
+      if (run.phase === 'playing' && plunger.down && plunger.keyHeld) {
+        ev.preventDefault();
+        firePlungerFromCharge();         // 떼는 순간 그 차지량만큼 차지샷 발사
+      } else if (run.phase !== 'playing' && (isSpaceKey(ev) || isEnterKey(ev))) {
+        ev.preventDefault();             // 오버레이에서 누른 Space 의 keyup — 게임으로 새지 않는다
+      }
+    }
   });
 
   /* ── UI 핸들러 ──────────────────────────────────────────────────── */
   UI.init({
     onStart: function () {
       AudioFx.unlock(); AudioFx.play('click');
+      resetPlunger();
       G.startRun(run);
       renderer.reset();
     },
     onAdvance: function () {
       AudioFx.play('click');
+      resetPlunger();
       G.advance(run);
       if (run.phase === 'summary') AudioFx.play(run.victory ? 'win' : 'lose');
     },
     onChooseEffect: function (id) {
+      resetPlunger();
       if (G.chooseEffect(run, id)) { AudioFx.play('click'); renderer.reset(); }
     },
     onChooseFacility: function (id) {
+      resetPlunger();
       if (G.chooseFacility(run, id)) { AudioFx.play('click'); renderer.reset(); }
     },
     onNewGame: function () {
       AudioFx.play('click');
+      resetPlunger();
       run = G.newRun(seedNow());
       G.startRun(run);
       renderer.reset();
@@ -256,15 +364,16 @@
 
     if (!paused) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
-      if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R)) releaseAll();
+      if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
       acc += dt;
       var guard = 0;
       var stepped = false;
-      while (acc >= P.DT && guard < 4) {
+      // v1.3: 프레임당 최대 3스텝(0.05s 클램프와 동일) · 남은 누적은 최대 1스텝만 이월 (따라잡기 폭주 방지)
+      while (acc >= P.DT && guard < 3) {
         G.stepRun(run);
         acc -= P.DT; guard++; stepped = true;
       }
-      if (acc > P.DT * 3) acc = 0;
+      if (acc > P.DT) acc = P.DT;
       if (plunger.down) plunger.charge = Math.min(1, plunger.charge + dt / 0.9);
       UI.setPlungerCharge(plunger.down ? plunger.charge : 0);
       if (stepped || run.flashes.length) {
@@ -279,6 +388,8 @@
   /* 테스트/디버그용 핸들 (Playwright 실측에서 사용) */
   root.PinballApp = {
     getRun: function () { return run; },
+    getPlunger: function () { return { down: plunger.down, charge: plunger.charge, keyHeld: !!plunger.keyHeld }; },
+    keys: { down: keyDown },
     modules: { P: P, C: C, E: E, S: S, R: R, G: G },
     audio: AudioFx,
     renderer: renderer,
