@@ -189,7 +189,7 @@
 ### 테스트 결과 (실행 완료)
 - `tmp/pinball-v1.2-effects/test_v12_effects.js` — **104 checks / 0 fail** (필수 15항목 + HUD)
 - `regression_stage1.js` **59/0**, `regression_v11logic.js` **54/0**, `regression_3game.js` **58/0** (v1.1 회귀, N03 와이드 플리퍼 전환에 맞춰 갱신)
-- Playwright 390×844 `pw_v12.py`: 콘솔/페이지 에러 **0**, 레이아웃 겹침 **0**, HUD 카드 높이 94px 고정, 가로 넘침 0, 스크린샷 13장
+- Playwright 390×844 `pw_v12.py`: 콘솔/페이지 에러 **0**, 레이아웃 겹침 **0**, HUD 카드 높이 94px 고정, 가로 넘침 0, 스크린샷 15장
 
 ### 미해결 / 후속
 - iOS 실기 WebView 터치·오디오·FPS 는 여전히 미검증(Chromium 헤드리스만).
