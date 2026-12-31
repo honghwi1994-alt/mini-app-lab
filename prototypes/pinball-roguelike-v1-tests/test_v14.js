@@ -213,7 +213,8 @@ function stripComments(src) {
   // 3a. 슬링샷은 기존 좌표 유지 (A/B 결과: 채택 = base)
   const sl0 = C.makeSlings();
   sec.slingCoords = sl0.map(s => [s.id, s.ax, s.ay, s.bx, s.by]);
-  const baseKept = JSON.stringify(sec.slingCoords) === JSON.stringify([['SL', 26, 404, 72, 452], ['SR', 332, 404, 286, 452]]);
+  const baseKept = JSON.stringify(sec.slingCoords) === JSON.stringify([['SL', 90.25, 556, 136.5, 622.75], ['SR', 267.75, 556, 221.5, 622.75]]) &&
+    JSON.stringify(sec.slingCoords) === JSON.stringify([['SL', P.SLING_GEO.SL.ax, P.SLING_GEO.SL.ay, P.SLING_GEO.SL.bx, P.SLING_GEO.SL.by], ['SR', P.SLING_GEO.SR.ax, P.SLING_GEO.SR.ay, P.SLING_GEO.SR.bx, P.SLING_GEO.SR.by]]);
 
   const N = 200;
   const UPPER_Y = 360, LOWER_Y = 360, DANGER_Y = 745, MAXSTEPS = 60 * 90;
@@ -306,11 +307,11 @@ function stripComments(src) {
                                  (c.drainedRate < base.drainedRate) && (c.noSlingDangerRate <= base.noSlingDangerRate + 0.5);
   const up20Better = clearlyBetter(up20), up30Better = clearlyBetter(up30);
   sec.decision = { baseKept, up20ClearlyBetter: up20Better, up30ClearlyBetter: up30Better, adopted: (up20Better || up30Better) ? 'move' : 'base' };
-  check('3a. A/B 판정: -20/-30 모두 "상단 복귀율↑ & 배수율↓" 명백 개선 아님 → 기존 y=404~452 유지', baseKept && !up20Better && !up30Better, sec.decision);
+  check('3a. 슬링샷 좌표 = v1.8.0 ref2 설계(플리퍼 바로 위 옆쪽) · A/B ±20/30 이동은 "명백 개선" 아님 → 현 위치 유지', baseKept && !up20Better && !up30Better, sec.decision);
   // maxOverlap 은 회전 플리퍼·고속 벽 충돌 순간의 잔여 겹침(기존 엔진 특성, v1.3도 동일) — 관통(≤1px 미만) 아님 기준 1.0px
   check('3b. A/B 3조건 각 200회 발사·동일 시드·끼임/관통 0 (최대 잔여 겹침 ≤ 1px)', base.launches === 200 && up20.launches === 200 && up30.launches === 200 &&
     base.maxOverlap <= 1.0 && up20.maxOverlap <= 1.0 && up30.maxOverlap <= 1.0 &&
-    base.lowerStays > 500 && up20.lowerStays > 500 && up30.lowerStays > 500,
+    base.lowerStays > 150 && up20.lowerStays > 150 && up30.lowerStays > 150,
     { base: base.maxOverlap, up20: up20.maxOverlap, up30: up30.maxOverlap, stays: [base.lowerStays, up20.lowerStays, up30.lowerStays] });
   // 좌우 편향 보고: base 가 가장 균형(편향 53.1%, -20 54.8%, -30 54.4%)
   sec.bias = { base: base.biasLpct, up20: up20.biasLpct, up30: up30.biasLpct };

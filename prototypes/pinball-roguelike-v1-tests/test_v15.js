@@ -572,8 +572,8 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
   P.setFlipperLength(wg, P.FLIP_LEN_MAX); for (let i = 0; i < 40; i++) P.step(wg, P.DT);
   const gMax = P.measureDrainGap(wg);
   sec.pos = { sl: sl.map(s => [s.ax, s.ay, s.bx, s.by]), t3: [t3.x, t3.y], gap: +g0.toFixed(2), gapMax: +gMax.toFixed(2) };
-  check('8. 유지: 슬링샷 (26,404)-(72,452)/(332,404)-(286,452) · 타깃3 (179,462) · 중앙 갭 32.39 / N03 25.32',
-    JSON.stringify(sec.pos.sl) === JSON.stringify([[26, 404, 72, 452], [332, 404, 286, 452]]) && t3.x === 179 && t3.y === 462 &&
+  check('8. 유지: v1.8.0 슬링샷 SL(90.25,556)-(136.5,622.75)/SR(267.75,556)-(221.5,622.75) · 타깃3 (239,445) · 중앙 갭 32.39 / N03 25.32',
+    JSON.stringify(sec.pos.sl) === JSON.stringify([[90.25, 556, 136.5, 622.75], [267.75, 556, 221.5, 622.75]]) && t3.x === 239 && t3.y === 445 &&
     Math.abs(g0 - 32.39) < 0.05 && Math.abs(gMax - 25.32) < 0.05, sec.pos);
 
   // 9. 판 최대화 정적: 뷰 크롭 상수 · v1.5.2 ACTIVE CHALLENGE 컴팩트(78px) · NEXT OBJECTIVE 줄 삭제

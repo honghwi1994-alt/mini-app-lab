@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""핀볼 로그라이크 v1.7.0 — 본판 전면 리워크 + ref8 PNG 미니루프 + 게임 카드/결과 화면 Playwright 실측
+"""핀볼 로그라이크 v1.8.0 — ref2 곡선 테이블 + ref1/ref3 PNG 11종 + ref8 HD 미니루프 Playwright 실측
    (390×844 · 390×712 / 스크린샷 0장 — DOM·수치·픽셀 버퍼만)
    · 콘솔/페이지 에러 0 · 가로 넘침 0 · HUD/하단 잘림 0
    · #perfHud 기본 OFF · MAX_DPR 1.5 · imageSmoothingEnabled=false · image-rendering: pixelated
@@ -19,7 +19,7 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8791), functools.partial(_Quiet, directory=_ROOT))
 threading.Thread(target=_srv.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:8791/index.html"
-OUT = "/workspace/tmp/pinball-v1.7.0"
+OUT = "/workspace/tmp/pinball-v1.8.0"
 os.makedirs(OUT, exist_ok=True)
 rep = {"viewports": {}, "checks": [], "bench": {}}
 fails = []
@@ -47,6 +47,11 @@ BOOT_JS = """() => {
     botanical: !!window.StarfallBotanical, sprites: !!SP,
     baked: SP ? SP.bakeCount() : -1, cache: SP ? SP.cacheSize() : -1,
     vfxTypes: SP ? SP.VFX_TYPES.length : 0,
+    assets: SP ? SP.assetState() : null, assetsReady: SP ? SP.ready() : false,
+    sheetState: window.PinballMiniCards ? PinballMiniCards.sheetState() : null,
+    sheetW: window.PinballMiniCards ? PinballMiniCards.SHEET_W : 0, sheetH: window.PinballMiniCards ? PinballMiniCards.SHEET_H : 0,
+    groups: window.PinballMiniCards ? Object.keys(PinballMiniCards.GROUPS).length : 0,
+    pad: window.PinballMiniCards ? [PinballMiniCards.PAD_X, PinballMiniCards.PAD_Y] : null,
     overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     bodyText: document.body.innerText
   };
@@ -138,7 +143,44 @@ MINI_PIX_JS = """() => {
   M.drawEffect(ctx, 'N01', 0.62, 'ACTIVE'); const hA = hash();
   M.drawEffect(ctx, 'N01', 0.62, 'DONE'); const hD = hash();
   M.drawEffect(ctx, 'N01', 0.62, 'IDLE'); const hI = hash();
-  return { out, uniqEff: new Set(Object.values(eff)).size, states: { active: hA, done: hD, idle: hI },
+  // 점등 박스 정중앙 실측: p=0.95(휴지) 대비 변화 픽셀 bbox 중심 vs 해당 그룹 bbox 중심
+  const CELL = M.CELL, GRP = M.GROUPS;
+  const cv2 = document.createElement('canvas'); cv2.width = 191; cv2.height = 122;
+  const ctx2 = cv2.getContext('2d');
+  function diffBox(id, p) {
+    const cw = 191, ch = 122;
+    const pipBand = M.PIPS[id] ? Math.round(ch * 0.16) : 0;   // 핍 영역은 스프라이트 밖 — 점등 박스 측정에서 제외
+    const chLim = ch - pipBand;
+    M.drawOnCanvas(ctx2, cv2, id, 0.95); const dA = ctx2.getImageData(0, 0, cw, ch).data.slice();
+    M.drawOnCanvas(ctx2, cv2, id, p); const dB = ctx2.getImageData(0, 0, cw, ch).data;
+    let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+    for (let y = 0; y < chLim; y++) for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4;
+      if (Math.abs(dA[i] - dB[i]) + Math.abs(dA[i+1] - dB[i+1]) + Math.abs(dA[i+2] - dB[i+2]) > 12) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    return x1 < 0 ? null : [(x0 + x1) / 2, (y0 + y1) / 2, x0, x1, y0, y1];
+  }
+  // 그룹 bbox 중심을 캔버스 좌표로 매핑 (drawFrame 과 같은 fit 계산)
+  function groupCenter(id, gi) {
+    const cell = CELL[id]; const cw = 191, ch = 122;
+    const hasPips = !!M.PIPS[id]; const pipBand = hasPips ? Math.round(ch * 0.16) : 0;
+    const availH = ch - pipBand;
+    const scale = Math.min(cw / cell[2], availH / cell[3]);
+    const dw = cell[2] * scale, dh = cell[3] * scale;
+    const dx = Math.floor((cw - dw) / 2), dy = Math.floor((availH - dh) / 2);
+    const g = GRP[id]; const kx = dw / cell[2], ky = dh / cell[3];
+    return [dx + (g[gi*4] + g[gi*4+2]) / 2 * kx, dy + (g[gi*4+1] + g[gi*4+3]) / 2 * ky];
+  }
+  const centers = {};
+  for (const id of ids) {
+    const t = diffBox(id, 0.12), e = diffBox(id, 0.62);
+    const tc = groupCenter(id, 0), ec = groupCenter(id, 2);
+    centers[id] = { trig: t ? [+(t[0]).toFixed(1), +(t[1]).toFixed(1)] : null, trigExp: [+tc[0].toFixed(1), +tc[1].toFixed(1)],
+      eff: e ? [+(e[0]).toFixed(1), +(e[1]).toFixed(1)] : null, effExp: [+ec[0].toFixed(1), +ec[1].toFixed(1)] };
+  }
+  return { out, centers, uniqEff: new Set(Object.values(eff)).size, states: { active: hA, done: hD, idle: hI },
     loopMs: M.LOOP_MS, specKeys: Object.keys(M.MINI_LOOP_SPECS || {}).length, cellKeys: Object.keys(M.CELL || {}).length, sheet: M.sheetState(), gw: M.GW, gh: M.GH,
     specS16: M.MINI_LOOP_SPECS.S16, specR21: M.MINI_LOOP_SPECS.R21 };
 }"""
@@ -170,8 +212,15 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": 390, "height": VH}, device_scale_factor=2, is_mobile=True, has_touch=True)
         pg = ctx.new_page()
         logs, errs = [], []
+        nets = {}
         pg.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: errs.append(str(e)))
+        def _on_resp(resp):
+            u = resp.url.rsplit("/", 1)[-1]
+            if u.endswith(".png") or "/api/" in u:
+                nets[u] = {"status": resp.status, "len": len(resp.body()) if resp.ok else 0}
+        pg.on("response", _on_resp)
+        vp["nets"] = nets
 
         # ── A. 부팅 ─────────────────────────────────────────────
         pg.goto(URL, wait_until="load")
@@ -186,9 +235,18 @@ with sync_playwright() as p:
             {"dpr": boot["dpr"], "cvPx": boot["cvPx"], "cvCss": boot["cvCss"]})
         chk(f"{tag}-A4. 모든 캔버스 픽셀 모드: ctx.imageSmoothingEnabled false · CSS image-rendering pixelated",
             boot["smoothing"] is False and "pixelated" in boot["cssRendering"], {"smoothing": boot["smoothing"], "css": boot["cssRendering"]})
-        chk(f"{tag}-A5. StarfallBotanical · PinballStarfallSprites 로드 · 사전 캐시 스프라이트 ≥ 40개 (warm) · VFX 타입 6",
-            boot["botanical"] and boot["sprites"] and boot["baked"] >= 40 and boot["cache"] >= 40 and boot["vfxTypes"] == 6,
+        pg.evaluate("() => { const c = document.createElement('canvas'); c.width = 191; c.height = 122; PinballMiniCards.drawEffect(c.getContext('2d'), 'N01', 0); }")
+        pg.wait_for_function("() => PinballStarfallSprites.ready()", timeout=8000)
+        pg.wait_for_function("() => PinballMiniCards.sheetState() === 'ready'", timeout=8000)
+        boot2 = pg.evaluate(BOOT_JS)
+        vp["bootAssets"] = {"assets": boot2["assets"], "ready": boot2["assetsReady"], "sheet": boot2["sheetState"], "groups": boot2["groups"], "pad": boot2["pad"]}
+        chk(f"{tag}-A5. StarfallBotanical · PinballStarfallSprites 로드 · VFX/공 사전 캐시 ≥ 30개 (warm) · VFX 타입 6",
+            boot["botanical"] and boot["sprites"] and boot["baked"] >= 30 and boot["cache"] >= 30 and boot["vfxTypes"] == 6,
             {"baked": boot["baked"], "cache": boot["cache"], "vfx": boot["vfxTypes"]})
+        chk(f"{tag}-A5b. ref1/ref3 PNG 11종 전부 로드(loaded 11 / failed 0 / ready true) · ref8 HD 시트 ready · 1648×328 · GROUPS 17칸 · PAD 5/4",
+            boot2["assets"]["loaded"] == 11 and boot2["assets"]["failed"] == 0 and boot2["assets"]["total"] == 11 and boot2["assetsReady"] and
+            boot2["sheetState"] == "ready" and boot2["sheetW"] == 1648 and boot2["sheetH"] == 328 and boot2["groups"] == 17 and boot2["pad"] == [5, 4],
+            {"assets": boot2["assets"], "sheet": boot2["sheetState"], "groups": boot2["groups"]})
         chk(f"{tag}-A6. 시작 화면 가로 넘침 0 · 시트 워터마크/박자 문구 0", not boot["overflowX"] and "LV." not in boot["bodyText"].replace("Lv.", "") and "1박자" not in boot["bodyText"] and "2박자" not in boot["bodyText"], None)
 
         # ── B. 플레이: 레이아웃 · bgRebuilds ────────────────────
@@ -273,6 +331,14 @@ with sync_playwright() as p:
             mini["specKeys"] == 17 and mini["cellKeys"] == 17 and mini["specS16"]["trig"] == "AUTO" and mini["specR21"]["sep"] == "⇒" and
             len({mini["states"]["active"], mini["states"]["done"], mini["states"]["idle"]}) == 3,
             {"specKeys": mini["specKeys"], "cellKeys": mini["cellKeys"], "s16": mini["specS16"], "r21sep": mini["specR21"]["sep"], "states": mini["states"]})
+
+        cen = mini["centers"]
+        trig_ok = [i for i in ids if cen[i]["trig"] and abs(cen[i]["trig"][0] - cen[i]["trigExp"][0]) <= 5 and abs(cen[i]["trig"][1] - cen[i]["trigExp"][1]) <= 5]
+        eff_ok = [i for i in ids if cen[i]["eff"] and abs(cen[i]["eff"][0] - cen[i]["effExp"][0]) <= 5 and abs(cen[i]["eff"][1] - cen[i]["effExp"][1]) <= 5]
+        chk(f"{tag}-D4b. 점등 박스 정중앙 실측: 17종 전부 트리거/이펙트 점등 픽셀 bbox 중심 = 그룹 bbox 중심 ±5px (반투명 박스 치우침 0)",
+            len(trig_ok) == 17 and len(eff_ok) == 17,
+            {"trigOk": len(trig_ok), "effOk": len(eff_ok), "bad": [i for i in ids if i not in eff_ok][:4],
+             "sample": {i: cen[i] for i in ids[:3]}})
 
         # 카드 선택 → GAME 2 (17종 목록에서 고른 첫 카드)
         pg.click("#rewardEffectBody .card")
@@ -379,6 +445,11 @@ with sync_playwright() as p:
         chk(f"{tag}-H1. 런 요약 화면: 민트 [다시 도전] + 골드 [로비로] 나란히 화면 안 · 높이 ≥44 · 하단 여유 ≥ 4 · 가로 넘침 0",
             summ["screen"] == ["screenSummary"] and summ["btn"]["bottom"] <= VH - 4 and summ["btn"]["h"] >= 44 and summ["gap"] >= 4 and summ["btn2"]["h"] >= 44 and abs(summ["btn"]["top"] - summ["btn2"]["top"]) <= 1 and not summ["overflowX"],
             summ)
+        png_files = sorted([u for u in nets if u.startswith("sf_") or u == "starfall-miniloop17.png"])
+        bad_png = {u: nets[u] for u in png_files if nets[u]["status"] != 200}
+        vp["pngs"] = {u: nets[u] for u in png_files}
+        chk(f"{tag}-H2b. PNG 에셋 12개(sf_* 11종 + HD 시트) 전부 HTTP 200 로드 · 실패 0",
+            len(png_files) == 12 and not bad_png, {"count": len(png_files), "bad": bad_png})
         chk(f"{tag}-H2. 전체 세션 콘솔 error 0 · 페이지 에러 0",
             len(errs) == 0 and not [l for l in logs if l.startswith("error")], {"errs": errs, "errs2": [l for l in logs if l.startswith("error")][:5]})
         ctx.close()

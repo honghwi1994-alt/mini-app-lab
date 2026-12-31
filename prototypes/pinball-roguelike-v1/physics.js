@@ -58,6 +58,42 @@
   var FLIP_UP_ANG_SPEED = 19;      // rad/s — 올릴 때 각속도 (v1.5.1: 14→19, 58° 풀 스윙 72ms→~53ms)
   var FLIP_DOWN_ANG_SPEED = 8.5;   // rad/s — 복귀 각속도
 
+  /* v1.8.0 ref2 곡선 테이블 — 슬링샷 삼각형(플리퍼 바로 위 옆쪽 · 인레인 안쪽) */
+  var SLING_ANCHOR_X = 113, SLING_ANCHOR_Y = 556;   // 좌 슬링 PNG 앵커 top-center (우측 = 358-113 = 245)
+  var SLING_HX0 = -22.75, SLING_HX1 = 23.5, SLING_HY = 66.75;   // 앵커 기준 빗변: 좌상(-22.75,0) → 우하(+23.5,66.75)
+  var SLING_GEO = {
+    SL: { ax: SLING_ANCHOR_X + SLING_HX0, ay: SLING_ANCHOR_Y, bx: SLING_ANCHOR_X + SLING_HX1, by: SLING_ANCHOR_Y + SLING_HY },
+    SR: { ax: 358 - (SLING_ANCHOR_X + SLING_HX0), ay: SLING_ANCHOR_Y, bx: 358 - (SLING_ANCHOR_X + SLING_HX1), by: SLING_ANCHOR_Y + SLING_HY }
+  };
+  /* 상단 이중 황동 가이드 레일(스우시) — 아치 안쪽을 감싸는 곡선 가이드 (좌우 대칭, x→358-x) */
+  var SWOOSH_L_CTRL = [[122, 96], [102, 104], [84, 119], [70, 141], [61, 169], [59, 199], [64, 229], [72, 252]];
+  var SWOOSH_R_CTRL = SWOOSH_L_CTRL.map(function (p) { return [358 - p[0], p[1]]; });
+  /* 인레인 바닥 곡선 (아웃레인 레일 x=44 → 플리퍼 피벗 앞 (98,690)) */
+  var INFLOOR_L_CTRL = [[44, 648], [60, 664], [78, 679], [98, 690]];
+  var INFLOOR_R_CTRL = INFLOOR_L_CTRL.map(function (p) { return [358 - p[0], p[1]]; });
+
+  /* Catmull-Rom 샘플링 → 촘촘한 곡선 폴리라인 (충돌 chord + 렌더 곡선 공용) */
+  function smoothPts(ctrl, perSeg) {
+    var out = [], n = ctrl.length, i, k;
+    function P(i2) {
+      if (i2 < 0) return [2 * ctrl[0][0] - ctrl[1][0], 2 * ctrl[0][1] - ctrl[1][1]];
+      if (i2 >= n) return [2 * ctrl[n - 1][0] - ctrl[n - 2][0], 2 * ctrl[n - 1][1] - ctrl[n - 2][1]];
+      return ctrl[i2];
+    }
+    for (i = 0; i < n - 1; i++) {
+      var p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      for (k = 0; k < perSeg; k++) {
+        var t = k / perSeg, t2 = t * t, t3 = t2 * t;
+        var x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+        var y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+        out.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+      }
+    }
+    var last = ctrl[n - 1];
+    out.push([last[0], last[1]]);
+    return out;
+  }
+
   /* v1.1 레인/게이트 상수 */
   var PLAY_CENTER_X = 179;         // 플레이 필드 중심 (좌벽 14 · 레인 분리벽 344)
   var OUTLANE_RAIL_X = 44;         // 왼쪽 아웃레인/인레인 분리 레일 x (우측 358-44=314) — v1.4: 40→44 (Y-분기 포스트·암 수용)
@@ -138,22 +174,36 @@
     seg(344, 300, 344, 750, 'divider', E_WALL);
     seg(344, 760, 386, 760, 'laneFloor', E_WALL);
 
-    // v1.1 아웃레인 / 인레인 가이드 레일 (x=179 중심 대칭) — v1.3: +100 아래로, 옆 드레인 완화
-    //   v1.4: 클래식 핀볼 좌우 대칭 Y-분기 구조로 재설계
-    //     · 분리 레일을 x=44(우측 314)로 옮기고, 레일 상단(y=590)에 둥근 분기 포스트(원형 충돌체 r=5)를 얹는다.
-    //     · 분기 암(깔때기 가이드)은 포스트에서 위-바깥(30,566)으로 뻗는다. 암 윗끝 왼쪽(벽 쪽)으로 떨어지는 공만
-    //       벽을 타고 아웃레인 채널(벽 16 ~ 레일 표면 42 = 통과 폭 26px, 포스트 옆 23px)로 빠지고,
-    //       암 오른쪽으로 떨어지거나 암에 맞은 공은 암을 타고 포스트 위를 넘어 인레인 입구로 들어간다.
-    //     · 인레인: 포스트(44,590)~인레인 입구 가이드(78,590)-(90,636) 사이 → 바닥 레일(46,656)-(98,690)
-    //              → 플리퍼 안쪽(베이스) 복귀
+    // v1.8.0 ref2 곡선 레인 구조 (x=179 중심 대칭) — v1.4 Y-분기 골격 유지 + 곡선 파이프
+    //     · 분리 레일 x=44(우측 314), 상단 분기 포스트(44,590)·분기 암(38,558)-(44,590) 유지.
+    //     · 아웃레인: 외벽(14) ~ 레일(44) 사이 채널 → 아래로 드레인.
+    //     · 인레인: 레일(44) ~ 슬링샷 왼쪽 세로변(90.25) 사이 → 인레인 바닥 곡선 → 플리퍼 피벗 앞(98,690) 복귀.
+    //       (v1.7 의 직선 가이드 (78,590)-(90,636) 은 슬링 프레임 왼쪽 세로변으로 대체 — ref2 '인레인→플리퍼 피벗' 연결)
+    var curves = [];
+    function addCurve(ctrl, kind, e, r, perSeg) {
+      var pts = smoothPts(ctrl, perSeg || 3);
+      for (var ci = 1; ci < pts.length; ci++) {
+        seg(pts[ci - 1][0], pts[ci - 1][1], pts[ci][0], pts[ci][1], kind, e, r);
+      }
+      curves.push({ kind: kind, pts: pts });
+      return pts;
+    }
     seg(OUTLANE_RAIL_X, BRANCH_POST_Y, OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
     seg(BRANCH_ARM_TX, BRANCH_ARM_TY, OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
-    seg(78, 590, 90, 636, 'inlane', E_GUIDE);
-    seg(46, 656, 98, 690, 'inlane', E_GUIDE);
     seg(358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 358 - OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
     seg(358 - BRANCH_ARM_TX, BRANCH_ARM_TY, 358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
-    seg(280, 590, 268, 636, 'inlane', E_GUIDE);
-    seg(312, 656, 260, 690, 'inlane', E_GUIDE);
+    // 슬링 지지벽: 왼쪽 세로변(+ 인레인 내벽 연장) / 아랫변 (빗변은 collision.js slings 의 live 슬링샷)
+    var slLx = SLING_ANCHOR_X + SLING_HX0, slRx = 358 - slLx;
+    seg(slLx, SLING_ANCHOR_Y, slLx, SLING_ANCHOR_Y + SLING_HY, 'inlane', E_GUIDE);
+    seg(slRx, SLING_ANCHOR_Y, slRx, SLING_ANCHOR_Y + SLING_HY, 'inlane', E_GUIDE);
+    seg(slLx, SLING_ANCHOR_Y + SLING_HY, SLING_ANCHOR_X + SLING_HX1, SLING_ANCHOR_Y + SLING_HY, 'slingwall', E_GUIDE);
+    seg(slRx, SLING_ANCHOR_Y + SLING_HY, 358 - (SLING_ANCHOR_X + SLING_HX1), SLING_ANCHOR_Y + SLING_HY, 'slingwall', E_GUIDE);
+    // 인레인 바닥 곡선 → 플리퍼 피벗 앞
+    addCurve(INFLOOR_L_CTRL, 'infloorL', E_GUIDE, WALL_R, 3);
+    addCurve(INFLOOR_R_CTRL, 'infloorR', E_GUIDE, WALL_R, 3);
+    // 상단 이중 황동 가이드 레일(아치 안쪽 스우시) — 곡선 가이드 (공 반사 있음)
+    addCurve(SWOOSH_L_CTRL, 'swooshL', E_GUIDE, WALL_R, 4);
+    addCurve(SWOOSH_R_CTRL, 'swooshR', E_GUIDE, WALL_R, 4);
 
     // v1.4 분기 포스트 (좌우 대칭 원형 충돌체 — 아웃레인/인레인 경계 레일 상단)
     var posts = [
@@ -169,16 +219,18 @@
       kind: 'gate', e: E_WALL, r: WALL_R, open: true
     };
 
-    // 원형 범퍼 3개 (좌상 A / 우상 B / 중앙 C)
+    // v1.8.0 ref2 삼각 범퍼 3개 (상단 A·B / 중앙 C) — 축소 r=18 (시각 링 48 world)
     var bumpers = [
-      { id: 'A', x: 110, y: 255, r: 22, e: E_BUMPER, kick: BUMPER_KICK },
-      { id: 'B', x: 248, y: 255, r: 22, e: E_BUMPER, kick: BUMPER_KICK },
-      { id: 'C', x: 179, y: 360, r: 22, e: E_BUMPER, kick: BUMPER_KICK }
+      { id: 'A', x: 120, y: 250, r: 18, e: E_BUMPER, kick: BUMPER_KICK },
+      { id: 'B', x: 238, y: 250, r: 18, e: E_BUMPER, kick: BUMPER_KICK },
+      { id: 'C', x: 179, y: 340, r: 18, e: E_BUMPER, kick: BUMPER_KICK }
     ];
 
     return {
       segments: segments,
       archPts: archPts,
+      curves: curves,           // v1.8.0: 렌더용 매끈 곡선 폴리라인 (swooshL/R · infloorL/R)
+      swooshPts: { L: curves[curves.length - 2].pts, R: curves[curves.length - 1].pts },
       bumpers: bumpers,
       posts: posts,             // v1.4 Y-분기 포스트 (정지 원형 충돌체 · 점수 없음)
       targets: [],
@@ -1149,6 +1201,10 @@
     addSafetyBumper: addSafetyBumper,
     removeSafetyBumper: removeSafetyBumper,
     OUTLANE_RAIL_X: OUTLANE_RAIL_X,
+    SLING_GEO: SLING_GEO, SLING_ANCHOR_X: SLING_ANCHOR_X, SLING_ANCHOR_Y: SLING_ANCHOR_Y,
+    SLING_HX0: SLING_HX0, SLING_HX1: SLING_HX1, SLING_HY: SLING_HY,
+    SWOOSH_L_CTRL: SWOOSH_L_CTRL, SWOOSH_R_CTRL: SWOOSH_R_CTRL,
+    INFLOOR_L_CTRL: INFLOOR_L_CTRL, INFLOOR_R_CTRL: INFLOOR_R_CTRL,
     BRANCH_POST_Y: BRANCH_POST_Y,
     BRANCH_POST_R: BRANCH_POST_R,
     BRANCH_ARM_TX: BRANCH_ARM_TX,

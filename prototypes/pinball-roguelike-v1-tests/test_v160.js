@@ -145,7 +145,9 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
       at(8).delta === 90 && at(15).delta === 90 && at(15).lvAfter === 3 && at(16).delta === 105 &&
       run.facilityGrowth.sling.lv === 3, log);
     const slingTbl1 = JSON.stringify(run.world.table.slings);
-    sec.slingPhysics = { same: slingTbl0 === slingTbl1, E_SLING: P.E_SLING, SLING_KICK: P.SLING_KICK, tableSame: JSON.stringify(C.makeSlings()) === JSON.stringify([{ id: 'SL', ax: 26, ay: 404, bx: 72, by: 452 }, { id: 'SR', ax: 332, ay: 404, bx: 286, by: 452 }]) };
+    sec.slingPhysics = { same: slingTbl0 === slingTbl1, E_SLING: P.E_SLING, SLING_KICK: P.SLING_KICK, tableSame: JSON.stringify(C.makeSlings()) === JSON.stringify([
+      { id: 'SL', ax: P.SLING_GEO.SL.ax, ay: P.SLING_GEO.SL.ay, bx: P.SLING_GEO.SL.bx, by: P.SLING_GEO.SL.by },
+      { id: 'SR', ax: P.SLING_GEO.SR.ax, ay: P.SLING_GEO.SR.ay, bx: P.SLING_GEO.SR.bx, by: P.SLING_GEO.SR.by }]) };
     check('1d-2. 슬링샷 성장은 외형·점수만 — 충돌 선분·반발계수(e 0.60)·최소 킥(320) 물리 불변 (성장 후에도 테이블 선분 동일)',
       slingTbl0 === slingTbl1 && P.E_SLING === 0.6 && P.SLING_KICK === 320 && sec.slingPhysics.tableSame &&
       !/P\.E_SLING\s*=/.test(read('collision.js')) && !/SLING_KICK\s*=/.test(read('collision.js')), sec.slingPhysics);
@@ -370,17 +372,17 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   const pngH = sheetBuf ? sheetBuf.readUInt32BE(20) : 0;
   sec.sheet = { exists: sheetExists, bytes: sheetBuf ? sheetBuf.length : 0, kb: sheetBuf ? Math.round(sheetBuf.length / 1024) : 0, pngW, pngH,
     sigOk: sheetBuf ? sheetBuf.slice(1, 4).toString() === 'PNG' : false };
-  check('5a. minicards.js: ref8 PNG 스프라이트 시트(starfall-miniloop17.png) 동봉 · 실제 PNG 824×164 (IHDR) · 20~200KB · LOOP_MS 2100 · 슬롯 127×81 · dpr 1.5 상한 · 외부 URL 0',
-    sheetExists && sec.sheet.sigOk && pngW === 824 && pngH === 164 && sheetBuf.length > 20000 && sheetBuf.length < 200000 &&
+  check('5a. minicards.js: ref8 HD PNG 스프라이트 시트(starfall-miniloop17.png) 동봉 · 실제 PNG 1648×328 (IHDR) · 20~700KB · LOOP_MS 2100 · 슬롯 127×81 · dpr 1.5 상한 · 외부 URL 0',
+    sheetExists && sec.sheet.sigOk && pngW === 1648 && pngH === 328 && sheetBuf.length > 20000 && sheetBuf.length < 700000 &&
     /var LOOP_MS = 2100;/.test(miniSrc) && /var W = 127, H = 81;/.test(miniSrc) && /var MAX_DPR = 1\.5;/.test(miniSrc) &&
-    !/https?:\/\//.test(miniSrc) && /var SHEET_SRC = 'starfall-miniloop17\.png';/.test(miniSrc) && /var SHEET_W = 824, SHEET_H = 164;/.test(miniSrc), sec.sheet);
+    !/https?:\/\//.test(miniSrc) && /var SHEET_SRC = 'starfall-miniloop17\.png';/.test(miniSrc) && /var SHEET_W = 1648, SHEET_H = 328;/.test(miniSrc), sec.sheet);
 
   // CELL 17종 crop 좌표: 시트 범위 안 + 서로 겹치지 않음 + 17개 ID 전부
   const ids = E.EFFECTS.map(d => d.id);
   let cellMap = null;
   try { cellMap = (new Function('return ' + miniSrc.match(/var CELL = (\{[\s\S]*?\});/)[1]))(); } catch (e) { cellMap = null; }
   const cellVals = cellMap ? Object.values(cellMap) : [];
-  const inBounds = cellVals.every(c => c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= 824 && c[1] + c[3] <= 164 && c[2] >= 90 && c[3] >= 30);
+  const inBounds = cellVals.every(c => c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= 1648 && c[1] + c[3] <= 328 && c[2] >= 200 && c[3] >= 70);
   let overlap = 0;
   for (let a = 0; a < cellVals.length; a++) for (let b = a + 1; b < cellVals.length; b++) {
     const A = cellVals[a], B = cellVals[b];
@@ -388,7 +390,7 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   }
   sec.cells = { count: cellVals.length, allIds: cellMap && ids.every(id => Array.isArray(cellMap[id])), inBounds, overlap,
     distinct: new Set(cellVals.map(v => v.join(','))).size };
-  check('5b. CELL 17종 crop 사각형: 17개 ID 전부 · 시트(824×164) 안 · 서로 겹침 0 · 모두 서로 다른 좌표 · 박자 문구 0건 · MINI_LOOP_SPECS 17종 · ⇒ 는 R21 뿐',
+  check('5b. CELL 17종 crop 사각형: 17개 ID 전부 · HD 시트(1648×328) 안 · 서로 겹침 0 · 모두 서로 다른 좌표 · 박자 문구 0건 · MINI_LOOP_SPECS 17종 · ⇒ 는 R21 뿐',
     cellVals.length === 17 && sec.cells.allIds && inBounds && overlap === 0 && sec.cells.distinct === 17 &&
     !/1박자|2박자/.test(miniSrc) && !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc) &&
     (miniSrc.match(/sep: '⇒'/g) || []).length === 1 && /R21: \{ trig: '123O', sep: '⇒'/.test(miniSrc), sec.cells);
@@ -451,8 +453,8 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     // corrections baked in the sheet + documented in source
     sec.baked = {
       n08plus1: /\+1 coin.*\+1/s.test(miniSrc),
-      s16auto: /Auto Trigger.*AUTO/s.test(miniSrc),
-      n04flip: /L → R Lane.*L → R Flip/s.test(miniSrc),
+      s16auto: /S16 AUTO 배지/.test(miniSrc),
+      n04flip: /N04 "L → R Flip"/.test(miniSrc),
       noCheck: !/✓/.test(miniSrc),
       doc: /ref8/.test(miniSrc) && /effects\.js/.test(miniSrc)
     };
@@ -463,7 +465,7 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     sec.timeline = {
       t: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc),
       phases: /var trigLit = t < T_TRIG;/.test(miniSrc) && /var arrowLit = t >= T_TRIG && t < T_ARROW;/.test(miniSrc) && /var effLit = t >= T_ARROW && t < T_EFF;/.test(miniSrc),
-      regions: /xTrig0 = dx \+ dw \* 0\.015/.test(miniSrc) && /xArr0 = dx \+ dw \* 0\.40/.test(miniSrc) && /xEff1 = dx \+ dw \* 0\.985/.test(miniSrc),
+      regions: /var GROUPS = \{/.test(miniSrc) && /function boxOf\(i\)/.test(miniSrc) && /grp\[i \* 4\]/.test(miniSrc) && /var PAD_X = 5, PAD_Y = 4;/.test(miniSrc),
       states: /st === 'DONE' \? 0\.45 : \(st === 'IDLE' \? 0\.72 : 1\)/.test(miniSrc),
       pips: /function drawPips\(/.test(miniSrc) && /if \(hasPips\)/.test(miniSrc)
     };
@@ -505,7 +507,7 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     lvBumper: /var blv = facilityLevel\(run, 'bumper'\)/.test(renderSrc),
     lvTarget: /var tlv = facilityLevel\(run, 'target'\)/.test(renderSrc),
     lvSling: /var slv = facilityLevel\(run, 'sling'\)/.test(renderSrc),
-    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, labY \+ 11\.5, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ 36\.5, tlv/.test(renderSrc),
+    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, labY \+ 10\.5, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ 53, tlv/.test(renderSrc),
     bloomCase: /case 'bloomUp': \{/.test(renderSrc) && /R\.bloomFlash\[kf\] = 0\.8/.test(renderSrc),
     bloomText: /text: 'BLOOM UP!'/.test(renderSrc) && /R\.popups\.push\(\{ kind: 'bloom'/.test(renderSrc),
     noRunFacilities: !/run\.facilities/.test(renderSrc),
@@ -535,16 +537,16 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.render = sec;
 })();
 
-/* ==================== 7. 버전 v1.7.0 ==================== */
+/* ==================== 7. 버전 v1.8.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.7\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.7\.0/.test(readmeSrc),
+    title: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.8\.0">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.8\.0/.test(readmeSrc),
     hudStage: /id="gameName">잠든 정원 · 일반전</.test(htmlSrc) && /info\.name \+ \(info\.sub \? ' · ' \+ info\.sub : ''\)/.test(uiSrc)
   };
-  check('7. 버전 v1.7.0: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
+  check('7. 버전 v1.8.0: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
     Object.values(sec).every(Boolean), sec);
   out.sections.version = sec;
 })();

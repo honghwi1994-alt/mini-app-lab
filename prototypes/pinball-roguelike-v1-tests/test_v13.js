@@ -142,10 +142,12 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
     };
     check('1a. WORLD 400×800 (+100px)', P.WORLD_W === 400 && P.WORLD_H === 800, { w: P.WORLD_W, h: P.WORLD_H });
     check('1a. DRAIN_Y 790 / FLIP py 700 (+100)', P.DRAIN_Y === 790 && f0.py === 700 && f1.py === 700, [P.DRAIN_Y, f0.py, f1.py]);
-    check('1a. 타깃 3 ↔ 플리퍼 공백 226px (462+12 → 700)', Math.abs((f0.py - (t3.y + t3.r)) - 226) < 1e-9, sec.dims.target3ToFlipperGap);
+    check('1a. 타깃 3 ↔ 플리퍼 공백 243px (445+12 → 700) — v1.8.0 가로 1줄 타깃(y=445)', Math.abs((f0.py - (t3.y + t3.r)) - 243) < 1e-9, sec.dims.target3ToFlipperGap);
     check('1a. laneRestY 748 · laneFloor 760 · divider 300~750', t.laneRestY === 748 && laneFloor.ay === 760 && divider.by === 750, sec.dims);
     // v1.4: 레일 상단에 분기 포스트(44/314, y590, r5)를 얹어 outlane 레일은 590~750
-    check('1a. 외벽 하단 760 · outlane 590~750 · inlane 입구 y 590 · 바닥 656~690', Math.min(...sec.dims.wallBottoms) === 760 && outlane.every(s => s.ay === 590 && s.by === 750) && inlane.some(s => s.ay === 590) && inlane.some(s => s.ay === 656 && s.by === 690), sec.dims);
+    const inWall = t.segments.filter(s => s.kind === 'inlane' && s.ax === s.bx);
+    const curveKinds = {}; for (const s of t.segments) if (/infloor|swoosh|slingwall/.test(s.kind)) curveKinds[s.kind] = (curveKinds[s.kind] || 0) + 1;
+    check('1a. 외벽 하단 760 · outlane 590~750 · v1.8.0 인레인 내벽 2개(슬링 왼쪽 세로변 x 90.25/267.75, y 556~622.75) · 인레인 바닥 곡선·스우시 가이드·슬링 아랫변', Math.min(...sec.dims.wallBottoms) === 760 && outlane.every(s => s.ay === 590 && s.by === 750) && inWall.length === 2 && inWall.every(s => s.ay === 556 && s.by === 622.75) && inWall[0].ax === 90.25 && curveKinds.infloorL >= 3 && curveKinds.infloorR >= 3 && curveKinds.swooshL >= 10 && curveKinds.swooshR >= 10 && curveKinds.slingwall === 2, { inWall: inWall.map(s => [s.ax, s.ay, s.bx, s.by]), curveKinds });
     check('1a. v1.4 Y-분기 포스트 좌우 대칭 (PL 44,590 r5 / PR 314,590 r5)', JSON.stringify(sec.dims.posts) === JSON.stringify([['PL', 44, 590, 5], ['PR', 314, 590, 5]]), sec.dims.posts);
     check('1a. v1.4 분기 암(깔때기 가이드) 좌우 대칭 (38,558)→(44,590) r1.5', JSON.stringify(sec.dims.branchSegs) === JSON.stringify([[38, 558, 44, 590, 1.5], [320, 558, 314, 590, 1.5]]), sec.dims.branchSegs);
     check('1a. drainDanger 센서 y 745 h 45 (745~790)', danger && danger.y === 745 && danger.h === 45, sec.dims.danger);
@@ -154,10 +156,10 @@ function hitPopups(run) { return run.popups.filter(p => p.kind === 'hit'); }
     const tg = t.targets.map(x => [x.id, x.x, x.y]);
     const sl = t.slings.map(s => [s.id, s.ax, s.ay, s.bx, s.by]);
     sec.top = { bm, tg, sl };
-    check('1a. 상단 오브젝트(범퍼 A/B/C·타깃 1/2/3·슬링) 기존 좌표 유지',
-      JSON.stringify(bm) === JSON.stringify([['A', 110, 255], ['B', 248, 255], ['C', 179, 360]]) &&
-      JSON.stringify(tg) === JSON.stringify([['T1', 62, 320], ['T2', 296, 320], ['T3', 179, 462]]) &&
-      JSON.stringify(sl) === JSON.stringify([['SL', 26, 404, 72, 452], ['SR', 332, 404, 286, 452]]), sec.top);
+    check('1a. v1.8.0 ref2 오브젝트 좌표: 삼각 범퍼 A(120,250)·B(238,250)·C(179,340) · 가로 1줄 타깃 1·2·3 (y=445) · 슬링샷 플리퍼 옆(556~622.75)',
+      JSON.stringify(bm) === JSON.stringify([['A', 120, 250], ['B', 238, 250], ['C', 179, 340]]) &&
+      JSON.stringify(tg) === JSON.stringify([['T1', 119, 445], ['T2', 179, 445], ['T3', 239, 445]]) &&
+      JSON.stringify(sl) === JSON.stringify([['SL', 90.25, 556, 136.5, 622.75], ['SR', 267.75, 556, 221.5, 622.75]]), sec.top);
   })();
 
   // 1b. 중앙 드레인 갭 (기본 32.39 / N03 25.32) 유지

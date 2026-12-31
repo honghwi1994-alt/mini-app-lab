@@ -134,7 +134,7 @@ function dropAt(x0, y0, vx, vy, maxSteps) {
       const w = run.world;
       // 레인에 있는 기본 공을 인레인 입구로 옮긴다
       const b = w.balls[0];
-      b.x = side === 'L' ? 62 : 296; b.y = 484; b.vx = 0; b.vy = 40; b.still = 0;
+      b.x = side === 'L' ? 62 : 296; b.y = 584; b.vx = 0; b.vy = 40; b.still = 0;   // v1.8.0: 인레인 입구(분기 아래) 진입 속도 재현
       w.contacts = {}; w.rearm = {}; w.sensorState = {};
       let pressed = false, launched = false, minVy = 999;
       for (let i = 0; i < 240 && run.phase === 'playing'; i++) {

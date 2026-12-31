@@ -530,7 +530,7 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     const cellVals = Object.values(cell);
     const inBounds = cellVals.every(c => c[2] > 40 && c[3] > 20 && c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= M.SHEET_W && c[1] + c[3] <= M.SHEET_H);
     sec.cells = { keys: Object.keys(cell).length, uniqueRects: new Set(cellVals.map(v => v.join(','))).size, inBounds, sheet: M.SHEET_SRC };
-    check('7e. minicards CELL(ref8 PNG 시트 crop): 17종 각각 고유 crop 사각형 등록 · 시트(824×164) 범위 안 · 로컬 PNG 시트',
+    check('7e. minicards CELL(ref8 HD PNG 시트 crop): 17종 각각 고유 crop 사각형 등록 · 시트(1648×328) 범위 안 · 로컬 PNG 시트',
       Object.keys(cell).length === 17 && sec.cells.uniqueRects === 17 && inBounds && M.SHEET_SRC === 'starfall-miniloop17.png', sec.cells);
 
     sec.triggerCoverage = {
@@ -546,9 +546,9 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     // v1.7.0: 2.1초 점등 오버레이 — 트리거(0~0.7s) → 화살표(0.7~1.1s) → 이펙트(1.1~1.85s) → 휴지 + N08/S14 진행률 핍
     sec.l27 = {
       timeline: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc) && /var effLit = t >= T_ARROW && t < T_EFF;/.test(miniSrc),
-      regions: /xTrig0 = dx \+ dw \* 0\.015/.test(miniSrc) && /xEff1 = dx \+ dw \* 0\.985/.test(miniSrc),
+      regions: /var GROUPS = \{/.test(miniSrc) && /function boxOf\(i\)/.test(miniSrc) && /grp\[i \* 4\]/.test(miniSrc),
       pips: /var PIPS = \{ N08: 3, S14: 5 \};/.test(miniSrc) && /function drawPips\(/.test(miniSrc),
-      baked: /L27: \[175, 124, 171, 38\]/.test(miniSrc) && /S16: \[492, 41, 165, 38\]/.test(miniSrc) && /N08: \[647, 2, 105, 37\]/.test(miniSrc)
+      baked: /L27: \[350, 248, 342, 76\]/.test(miniSrc) && /S16: \[984, 82, 330, 76\]/.test(miniSrc) && /N08: \[1294, 4, 210, 74\]/.test(miniSrc)
     };
     check('7g. L27/N08/S16 미니 루프(v1.7.0): ref8 시트 crop + 2.1초 점등 오버레이(트리거→화살표→이펙트) · N08/S14 진행률 핍(3/5칸)',
       Object.values(sec.l27).every(Boolean), sec.l27);
@@ -562,12 +562,12 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
 /* ==================== 8. 버전 v1.7.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.7\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.7\.0/.test(readmeSrc)
+    title: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.8\.0">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.8\.0/.test(readmeSrc)
   };
-  check('8. 버전 v1.7.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
+  check('8. 버전 v1.8.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
     sec.title && sec.meta && sec.startTop && sec.readme, sec);
   out.sections.version = sec;
 })();

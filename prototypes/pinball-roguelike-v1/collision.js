@@ -112,31 +112,36 @@
     slowFieldFactor: 0.85             // 공 속도 15% 감소
   };
 
-  /* ---- 단계별 테이블 구성 ------------------------------------------------- */
+  /* ---- 단계별 테이블 구성 (v1.8.0 ref2 곡선 구조) ------------------------- */
+  /*  · 범퍼 A·B·C: 축소 r=18 (시각 링 48 world) — 상단 A·B + 중앙 C 삼각 배치
+   *  · 타깃 1·2·3: 범퍼 아래 가로 1줄 (x 119·179·239, y 445, r=12)
+   *  · 보스 약점(GAME 3): 범퍼 A·B 위쪽 상단 중앙 (179,130), r=22
+   *  · 슬링샷: 플리퍼 바로 위 옆쪽(인레인 안쪽) — 빗변 좌표는 physics.SLING_GEO 와 1:1 */
   function makeBumpers() {
     return [
-      { id: 'A', x: 110, y: 255, r: 22, e: P.E_BUMPER, kick: P.BUMPER_KICK },
-      { id: 'B', x: 248, y: 255, r: 22, e: P.E_BUMPER, kick: P.BUMPER_KICK },
-      { id: 'C', x: 179, y: 360, r: 22, e: P.E_BUMPER, kick: P.BUMPER_KICK }
+      { id: 'A', x: 120, y: 250, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK },
+      { id: 'B', x: 238, y: 250, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK },
+      { id: 'C', x: 179, y: 340, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK }
     ];
   }
 
   function makeTargets(withBoss) {
     var t = [
-      { id: 'T1', num: 1, x: 62, y: 320, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
-      { id: 'T2', num: 2, x: 296, y: 320, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
-      { id: 'T3', num: 3, x: 179, y: 462, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK }
+      { id: 'T1', num: 1, x: 119, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
+      { id: 'T2', num: 2, x: 179, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
+      { id: 'T3', num: 3, x: 239, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK }
     ];
     if (withBoss) {
-      t.push({ id: 'BOSS', num: 0, x: 179, y: 150, r: 24, kind: 'boss', e: P.E_TARGET, kick: P.TARGET_KICK });
+      t.push({ id: 'BOSS', num: 0, x: 179, y: 130, r: 22, kind: 'boss', e: P.E_TARGET, kick: P.TARGET_KICK });
     }
     return t;
   }
 
   function makeSlings() {
+    var g = P.SLING_GEO;
     return [
-      { id: 'SL', ax: 26, ay: 404, bx: 72, by: 452 },
-      { id: 'SR', ax: 332, ay: 404, bx: 286, by: 452 }
+      { id: 'SL', ax: g.SL.ax, ay: g.SL.ay, bx: g.SL.bx, by: g.SL.by },
+      { id: 'SR', ax: g.SR.ax, ay: g.SR.ay, bx: g.SR.bx, by: g.SR.by }
     ];
   }
 
@@ -145,9 +150,10 @@
     return [
       { id: 'danger', kind: 'drainDanger', x: 14, y: 745, w: 330, h: 45 },
       // v1.5: 왼쪽 아웃레인 진입 지표 센서 · 좌우 인레인 진입 센서(RETURN! 생존 피드백)
+      // v1.8.0: 인레인 채널 = 아웃레인 레일(44) ~ 슬링 왼쪽 세로변(90.25) (좌) / 267.75~314 (우)
       { id: 'outlaneL', kind: 'outlane', side: 'L', x: 18, y: 598, w: 24, h: 138 },
-      { id: 'inlaneL', kind: 'inlane', side: 'L', x: 48, y: 598, w: 46, h: 54 },
-      { id: 'inlaneR', kind: 'inlane', side: 'R', x: 264, y: 598, w: 46, h: 54 }
+      { id: 'inlaneL', kind: 'inlane', side: 'L', x: 47, y: 598, w: 41, h: 54 },
+      { id: 'inlaneR', kind: 'inlane', side: 'R', x: 270, y: 598, w: 41, h: 54 }
     ];
   }
 
@@ -720,9 +726,9 @@
   /* ---- 멀티볼 (최대 동시 공 3개, 기존 공과 안 겹치게, 종료 시 삭제 없음) -- */
   var SPAWN_CANDIDATES = [
     { x: 179, y: 250, vx: -130, vy: 90 },
-    { x: 179, y: 250, vx: 130, vy: 90 },
-    { x: 70, y: 220, vx: 120, vy: 100 },
-    { x: 288, y: 220, vx: -120, vy: 100 },
+    { x: 179, y: 395, vx: 130, vy: 90 },
+    { x: 90, y: 500, vx: 120, vy: 100 },
+    { x: 268, y: 500, vx: -120, vy: 100 },
     { x: 179, y: 230, vx: 60, vy: 130 }
   ];
 

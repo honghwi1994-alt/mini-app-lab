@@ -165,7 +165,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
     const w = run.world;
     const a = primaryBall(run);
     const b2 = P.spawnBall(w, 120, 200, 0, 0); b2.extra = true; run.ballMeta[b2.id] = { extra: true };
-    const b3 = P.spawnBall(w, 260, 200, 0, 0); b3.extra = true; run.ballMeta[b3.id] = { extra: true };
+    const b3 = P.spawnBall(w, 365, 716, 0, 0); b3.extra = true; run.ballMeta[b3.id] = { extra: true };   // v1.8.0: 낙하 중 타깃을 맞지 않게 레인에 정지
     // 공 A: 범퍼 2회
     hitBumper(run, 0, a); hitBumper(run, 1, a);
     const cA = C.getComboForBall(run, a.id);

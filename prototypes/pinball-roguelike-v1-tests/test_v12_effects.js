@@ -40,7 +40,11 @@ function park(run) {
   const w = run.world;
   const b = primaryBall(run);
   if (!b) return;
-  b.x = w.table.laneX; b.y = w.table.laneRestY; b.vx = 0; b.vy = 0; b.still = 0;
+  // v1.8.0: 멀티볼 추가 공도 레인에 함께 정지시킨다 (새 배치에서 추가 공이 먼저 타깃을 맞아 시너지 타이밍을 바꾸는 것 방지)
+  for (let i = 0; i < w.balls.length; i++) {
+    const bb = w.balls[i];
+    bb.x = w.table.laneX; bb.y = w.table.laneRestY - i * 26; bb.vx = 0; bb.vy = 0; bb.still = 0;
+  }
   w.contacts = {}; w.rearm = {}; w.sensorState = {};
 }
 function stepUntilFlash(run, pred, maxSteps) {
@@ -586,7 +590,7 @@ function scoreSum(s) { return s.base + s.effect + s.synergy; }
       const run = newRunWith(ids); const b = primaryBall(run);
       if (triggerSlow) { hitBumper(run, 0, b); hitTarget(run, 0, b); hitSling(run, 0, b); }
       for (let i = 0; i < 12; i++) G.stepRun(run);
-      placeBall(run, 60, 120, 300, 0, b);
+      placeBall(run, 170, 482, 300, 0, b);   // v1.8.0: 스우시 가이드(좌상단)를 피한 열린 구간
       const x0 = b.x; for (let i = 0; i < 12; i++) G.stepRun(run);
       return b.x - x0;
     }

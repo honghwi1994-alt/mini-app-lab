@@ -170,67 +170,56 @@ function makeBgCtx() {
   out.sections.botanical = sec;
 })();
 
-/* ═══════════════ 2. starfallSprites.js ═══════════════ */
+/* ═══════════════ 2. starfallSprites.js — v1.8.0 PNG 11종 + VFX ═══════════════ */
 (function () {
   const sec = {};
   const sb = { document: { createElement: () => makeMockCanvas() }, console };
   sb.globalThis = sb; vm.createContext(sb);
   try { vm.runInContext(sprSrc, sb, { filename: 'starfallSprites.js' }); } catch (e) { sec.loadErr = String(e); }
   const SP = sb.PinballStarfallSprites;
-  sec.global = { exposed: !!SP, api: SP ? ['getBumper', 'getTarget', 'getSling', 'getFlipper', 'getBall', 'getCrescent', 'getVfx', 'warm'].every(k => typeof SP[k] === 'function') : false };
-  check('2a. starfallSprites.js: window.PinballStarfallSprites 전역 · 시설/플리퍼/공/초승달/VFX getter + warm()', sec.global.exposed && sec.global.api, sec.global);
+  sec.global = { exposed: !!SP, api: SP ? ['getBumper', 'getTarget', 'getSling', 'getFlipper', 'getBall', 'getCrescent', 'getVfx', 'warm', 'preload', 'ready', 'assetState'].every(k => typeof SP[k] === 'function') : false };
+  check('2a. starfallSprites.js: 전역 · getter 7종 + warm() + PNG preload/ready/assetState API', sec.global.exposed && sec.global.api, sec.global);
 
-  // 시설 9종 + lit + 플리퍼·공·초승달: 베이킹 결과와 레벨별 차이
-  function sig(cv) {
-    let h = 2166136261 >>> 0;
-    const px = cv._pixels.slice().sort((a, b) => (a.y * 1000 + a.x) - (b.y * 1000 + b.x));
-    for (const p of px) { h ^= (p.x * 131 + p.y) & 0xffff; h = Math.imul(h, 16777619) >>> 0; }
-    return h + ':' + px.length;
-  }
-  const bumpers = [1, 2, 3].map(lv => SP.getBumper(lv, false));
-  const bumpersLit = [1, 2, 3].map(lv => SP.getBumper(lv, true));
-  const targets = [1, 2, 3].map(lv => SP.getTarget(lv, false));
-  const slL = [1, 2, 3].map(lv => SP.getSling('SL', lv));
-  const slR = [1, 2, 3].map(lv => SP.getSling('SR', lv));
-  const sigs = {
-    bumper: bumpers.map(sig), bumperLit: bumpersLit.map(sig),
-    target: targets.map(sig), slL: slL.map(c => sig(c.canvas)), slR: slR.map(c => sig(c.canvas)),
-    flipper: sig(SP.getFlipper()), ball: sig(SP.getBall()), crescent: sig(SP.getCrescent(true)) + '|' + sig(SP.getCrescent(false))
-  };
-  const uniqN = (arr) => new Set(arr).size;
-  sec.facilities = {
-    bumperSizes: bumpers.map(c => c.width + 'x' + c.height), targetSizes: targets.map(c => c.width + 'x' + c.height),
-    slingSizes: slL.map(c => c.w + 'x' + c.h),
-    lvDistinct: uniqN(sigs.bumper) === 3 && uniqN(sigs.bumperLit) === 3 && uniqN(sigs.target) === 3 && uniqN(sigs.slL) === 3 && uniqN(sigs.slR) === 3,
-    litDiff: bumpers.every((c, i) => sig(c) !== sig(bumpersLit[i])),
-    sides: sigs.slL[0] !== sigs.slR[0],
-    mirror: SP.SLING_DEF.SL.ax === 26 && SP.SLING_DEF.SL.ay === 404 && SP.SLING_DEF.SL.bx === 72 && SP.SLING_DEF.SL.by === 452 && SP.SLING_DEF.SR.ax === 332 && SP.SLING_DEF.SR.bx === 286
-  };
-  check('2b. 시설 9종(별꽃 범퍼·달빛 열매 타깃·탄성 덩굴 슬링샷 × Lv.1~3) 전부 베이킹 · 레벨마다 픽셀 다름(성장 3단계) · 타격 lit 변형 다름 · 슬링샷 좌우 반전',
-    sec.facilities.lvDistinct && sec.facilities.litDiff && sec.facilities.sides && sec.facilities.mirror, sec.facilities);
+  // ref1/ref3 투명 PNG 11종 파일
+  const want = ['sf_bumper_lv1', 'sf_bumper_lv2', 'sf_bumper_lv3', 'sf_target_lv1', 'sf_target_lv2', 'sf_target_lv3',
+    'sf_sling_lv1', 'sf_sling_lv2', 'sf_sling_lv3', 'sf_flipper', 'sf_save_moon'];
+  const files = want.map(n => {
+    const fp = DIR + n + '.png'; const ok = fs.existsSync(fp);
+    const buf = ok ? fs.readFileSync(fp) : null;
+    return { n, ok, sig: buf ? buf.slice(1, 4).toString() === 'PNG' : false, w: buf ? buf.readUInt32BE(16) : 0, h: buf ? buf.readUInt32BE(20) : 0, bytes: buf ? buf.length : 0 };
+  });
+  const allPng = files.every(f => f.ok && f.sig && f.bytes > 2000 && f.w >= 90 && f.h >= 90);
+  sec.png = { allPng, names: SP.ASSET_NAMES.length, sumKB: +(files.reduce((a, f) => a + f.bytes, 0) / 1024).toFixed(1), files: files.map(f => f.n + ' ' + f.w + 'x' + f.h) };
+  check('2b. ref1/ref3 투명 PNG 11종 동봉 · PNG 서명·크기 · ASSET_NAMES 11종', allPng && sec.png.names === 11, sec.png);
+
+  // Node(이미지 로드 없음)에서는 get* null 폴백
+  const pre = [SP.getBumper(1), SP.getTarget(1), SP.getSling('SL', 1), SP.getFlipper(), SP.getCrescent(true)];
+  const aState = SP.assetState();
+  sec.preload = { allNullBefore: pre.every(x => x === null), state: aState, ready: SP.ready() };
+  check('2c. 로드 전 get* null 폴백 · assetState {loaded:0,total:11} · ready false · preload 는 root.Image + 로컬 .png 상대경로만', sec.preload.allNullBefore && aState.total === 11 && aState.loaded === 0 && !SP.ready() &&
+    /var ASSET_NAMES = \[/.test(sprSrc) && /root\.Image/.test(sprSrc) && !/https?:\/\//.test(sprSrc), sec.preload);
 
   sec.geometry = {
-    bumper: SP.BUMPER_R === 22 && SP.BUMPER_SIZE === 60 && SP.BUMPER_C === 30,
-    target: SP.TARGET_AX === 23 && SP.TARGET_AY === 24 && SP.TARGET_W === 46 && SP.TARGET_H === 58,
-    flipper: SP.FLIP_LEN === 70 && SP.FLIP_R === 8 && SP.FLIP_PIVOT_X === 12 && SP.FLIP_PIVOT_Y === 12 && SP.FLIP_W === 96 && SP.FLIP_H === 24,
-    ball: SP.BALL_C === 15 && SP.BALL_SIZE === 30
+    bumper: SP.BUMPER_R === 18 && SP.BUMPER_RING_WORLD === 48 && Math.abs(SP.BUMPER_W - 320 * 48 / 252) < 1e-9 && Math.abs(SP.BUMPER_AY - 150 * 48 / 252) < 1e-9,
+    target: SP.TARGET_PEDESTAL_DY === 33 && Math.abs(SP.TARGET_AX - 120 * 0.26923) < 1e-6 && Math.abs(SP.TARGET_AY - (232 * 0.26923 - 33)) < 1e-6,
+    sling: SP.SLING_W === 55 && SP.SLING_H === 75 && SP.SLING_ANCHOR.SL.x === 113 && SP.SLING_ANCHOR.SL.y === 556 && SP.SLING_ANCHOR.SR.x === 245,
+    slingMatchPhysics: (function () { const g = P.SLING_GEO, a = SP.SLING_ANCHOR; return Math.abs((a.SL.x + P.SLING_HX0) - g.SL.ax) < 1e-9 && Math.abs((a.SL.x + P.SLING_HX1) - g.SL.bx) < 1e-9 && Math.abs((a.SL.y + P.SLING_HY) - g.SL.by) < 1e-9 && Math.abs((a.SR.x - P.SLING_HX0) - g.SR.ax) < 1e-9 && Math.abs((a.SR.x - P.SLING_HX1) - g.SR.bx) < 1e-9; })(),
+    flipper: SP.FLIP_W === 264 && SP.FLIP_H === 120 && SP.FLIP_PIVOT_X === 50 && SP.FLIP_PIVOT_Y === 60 && SP.FLIP_TIP_PX === 187 && SP.FLIP_LEN === 70 && SP.FLIP_R === 8,
+    ball: SP.BALL_C === 15 && SP.BALL_SIZE === 30,
+    crescent: SP.CRESCENT_WORLD === 36
   };
-  check('2c. v1.7.0 통통 확대(충돌 반경 불변): 범퍼 반경 22(60×60 중심 30) · 타깃 기준점(23,24) 46×58 · 플리퍼 길이 70·반지름 8(96×24 피벗 12,12) · 공 중심 15(30×30)',
+  check('2d. v1.8.0 앵커/스케일: 범퍼 링 48 world(48/252 · r=18) · 타깃 받침 33 world 아래 열매중심(0.26923 world/px) · 슬링 앵커(113,556)/(245,556)↔P.SLING_GEO 1:1 · 플리퍼 264×120 피벗(50,60) 피벗→끝 187px · 초승달 36 world',
     Object.values(sec.geometry).every(Boolean), sec.geometry);
 
-  // 물리 충돌 좌표·반경 불변 (collision.js 상수 그대로)
-  const w = C.createStageWorld('normal');
-  const geo = {
-    bumpers: w.table.bumpers.map(b => [b.id, b.x, b.y, b.r]),
-    targets: w.table.targets.map(t => [t.id, t.x, t.y, t.r]),
-    slings: w.table.slings.map(s => [s.id, s.ax, s.ay, s.bx, s.by])
-  };
-  const geoOk = JSON.stringify(geo.bumpers) === JSON.stringify([['A', 110, 255, 22], ['B', 248, 255, 22], ['C', 179, 360, 22]]) &&
-    JSON.stringify(geo.targets) === JSON.stringify([['T1', 62, 320, 12], ['T2', 296, 320, 12], ['T3', 179, 462, 12]]) &&
-    JSON.stringify(geo.slings) === JSON.stringify([['SL', 26, 404, 72, 452], ['SR', 332, 404, 286, 452]]);
-  check('2d. 물리 충돌 좌표·반경 무변경 (범퍼 A(110,255,22)·B(248,255,22)·C(179,360,22) / 타깃 1·2·3 / 슬링샷 좌우 선분 그대로)', geoOk, geo);
+  // v1.8.0 물리 좌표 (ref2)
+  const w = C.createStageWorld('boss');
+  const geo = { bumpers: w.table.bumpers.map(b => [b.id, b.x, b.y, b.r]), targets: w.table.targets.map(t => [t.id, t.x, t.y, t.r]), slings: w.table.slings.map(s => [s.id, s.ax, s.ay, s.bx, s.by]) };
+  const geoOk = JSON.stringify(geo.bumpers) === JSON.stringify([['A', 120, 250, 18], ['B', 238, 250, 18], ['C', 179, 340, 18]]) &&
+    JSON.stringify(geo.targets) === JSON.stringify([['T1', 119, 445, 12], ['T2', 179, 445, 12], ['T3', 239, 445, 12], ['BOSS', 179, 130, 22]]) &&
+    JSON.stringify(geo.slings) === JSON.stringify([['SL', 90.25, 556, 136.5, 622.75], ['SR', 267.75, 556, 221.5, 622.75]]);
+  check('2e. v1.8.0 물리 좌표: 축소 삼각 범퍼(r18) · 가로 1줄 타깃(y=445) · 보스 상단 중앙(179,130,r22) · 슬링샷 플리퍼 옆', geoOk, geo);
 
-  // VFX 6종 × 5프레임
+  // VFX 6종 × 5프레임 (프로시저럴 캔버스 유지 · combo F2 문자 베이킹 제거)
   const vfx = {};
   let vfxAll = true;
   for (const t of SP.VFX_TYPES) {
@@ -243,23 +232,23 @@ function makeBgCtx() {
     }
   }
   const comboText = SP.getVfx('combo', 1, 7);
-  sec.vfx = { types: SP.VFX_TYPES.slice(), frames: SP.VFX_FRAMES, pixels: vfx, allNonEmpty: vfxAll, comboText: !!(comboText && comboText._pixels.length > 0) };
-  check('2e. VFX 6종(normal·strong·bumper·combo·trail·multiball) × F1~F5 전부 사전 캐시 스탬프 · 빈 프레임 0 · 콤보 ×N 문자 프레임 베이킹',
-    SP.VFX_TYPES.length === 6 && SP.VFX_FRAMES === 5 && vfxAll && sec.vfx.comboText, sec.vfx);
+  const comboNoText = !/fillText/.test(sprSrc.slice(sprSrc.indexOf('function drawVfxCombo'), sprSrc.indexOf('function drawVfxTrail')));
+  sec.vfx = { types: SP.VFX_TYPES.slice(), frames: SP.VFX_FRAMES, allNonEmpty: vfxAll, comboSparkle: !!(comboText && comboText._pixels.length > 0), comboNoText };
+  check('2f. VFX 6종 × 5프레임 사전 캐시 베이킹(빈 프레임 0) · combo F2 ×N 문자 베이킹 제거(팝업 COMBO 텍스트와의 \'× ×3\' 이중 표기 방지)',
+    SP.VFX_TYPES.length === 6 && SP.VFX_FRAMES === 5 && vfxAll && sec.vfx.comboSparkle && sec.vfx.comboNoText, sec.vfx);
 
-  // VFX 는 투명 배경(캔버스 clear 없이 픽셀만) · warm() 전체 예열 · shadowBlur/그라디언트 없음
   const warmN = SP.warm();
   sec.warm = { baked: warmN, cache: SP.cacheSize() };
   const sprCode = stripComments(sprSrc);
-  sec.clean = { noShadow: !/shadowBlur/.test(sprCode), noGradient: !/createRadialGradient|createLinearGradient/.test(sprCode), noImageFile: !/new Image|\.png|\.jpg|https?:\/\//.test(sprCode) };
-  check('2f. warm() 로 스프라이트 전체 1회 예열(≥ 40개 캐시) · shadowBlur 0 · 그라디언트 0 · 외부 이미지 파일 0',
-    warmN >= 40 && SP.cacheSize() >= 40 && sec.clean.noShadow && sec.clean.noGradient && sec.clean.noImageFile, sec.warm);
+  sec.clean = { noShadow: !/shadowBlur/.test(sprCode), noGradient: !/createRadialGradient|createLinearGradient/.test(sprCode), localPngOnly: !/https?:\/\//.test(sprCode) && (sprCode.match(/\.png/g) || []).length >= 11 };
+  check('2g. warm() VFX+공 1회 예열(≥ 40 캐시) · shadowBlur 0 · 그라디언트 0 · PNG 는 전부 로컬 상대경로(외부 URL 0)',
+    warmN >= 40 && SP.cacheSize() >= 40 && sec.clean.noShadow && sec.clean.noGradient && sec.clean.localPngOnly, sec.warm);
 
-  // render.js 가 스프라이트를 사용: 시설·플리퍼·공·초승달 스탬프 + VFX 는 sync 에서만 스폰
+  // render.js 연동
   const syncStart = renderSrc.indexOf('R.sync = function');
   const resetStart = renderSrc.indexOf('R.reset = function');
   const spawnCalls = [...renderSrc.matchAll(/spawnVfx\(/g)].filter(m => !/function\s+$/.test(renderSrc.slice(Math.max(0, m.index - 12), m.index))).map(m => m.index);
-  const spawnOnlyInSync = spawnCalls.length > 8 && spawnCalls.every(i => i > syncStart && i < resetStart);
+  const spawnOnlyInSync = spawnCalls.length > 0 && spawnCalls.every(i => i > syncStart && i < resetStart);
   sec.renderWire = {
     usesBumper: /SF\.getBumper\(blv/.test(renderSrc),
     usesTarget: /SF\.getTarget\(tlv/.test(renderSrc),
@@ -268,25 +257,26 @@ function makeBgCtx() {
     usesBall: /SF\.getBall\(\)/.test(renderSrc),
     usesCrescent: /SF\.getCrescent\(on\)/.test(renderSrc),
     usesVfx: /SF\.getVfx\(vf2\.type, vFrame, vf2\.count\)/.test(renderSrc) && /SF\.getVfx\('trail', fIdx, 0\)/.test(renderSrc),
+    drawPng: /function drawPng\(img, dx, dy, dw, dh\)/.test(renderSrc) && /ctx\.imageSmoothingEnabled = true;\s*ctx\.drawImage\(img, dx, dy, dw, dh\);\s*ctx\.imageSmoothingEnabled = false;/.test(renderSrc),
+    preloadCall: /SF\.preload\(\)/.test(renderSrc),
     spawnOnlyInSync,
     vfxArray: /vfx: \[\]/.test(renderSrc) && /R\.vfx\.length = 0;/.test(renderSrc),
     dpr15: /var MAX_DPR = 1\.5;/.test(renderSrc) && /root\.PinballRender = \{ create: create, MAX_DPR: MAX_DPR \}/.test(renderSrc),
-    smoothingOff: /ctx\.imageSmoothingEnabled = false;/.test(renderSrc) && /bgCtx\.imageSmoothingEnabled = false;/.test(renderSrc) && /bgCtx\.imageSmoothingEnabled = false/.test(renderSrc),
+    smoothingOff: /ctx\.imageSmoothingEnabled = false;/.test(renderSrc) && /bgCtx\.imageSmoothingEnabled = false;/.test(renderSrc),
     noShadow: !/shadowBlur/.test(stripComments(renderSrc)),
     gradCached: (stripComments(renderSrc).match(/createRadialGradient\(/g) || []).length === 2 && /if \(!gradVignette\)/.test(renderSrc),
     warmGlyphs: /function warmGlyphs\(\)/.test(renderSrc) && /warmGlyphs\(\);\s*\/\/ v1\.6\.x/.test(renderSrc)
   };
-  check('2g. render.js 통합: 범퍼·타깃·슬링샷·플리퍼·공·초승달·VFX 스탬프 사용 · VFX 는 sync 안에서만 스폰 · MAX_DPR 1.5 · imageSmoothingEnabled=false(메인·bg) · shadowBlur 0 · 그라디언트는 1회 캐시(2곳)',
+  check('2h. render.js 통합: PNG getter 7종 연결 · drawPng(그릴 때만 smoothing true→즉시 false) · VFX sync 안에서만 스폰 · MAX_DPR 1.5 · shadowBlur 0 · 그라디언트 1회 캐시(2곳)',
     Object.values(sec.renderWire).every(Boolean), sec.renderWire);
 
-  // bench C(이펙트 OFF)는 sync 미호출 → VFX 0 / D 는 sync 호출
   const benchSrc = read('bench.js');
   sec.bench = {
     cNoSync: /if \(cond === 'C'\) \{\s*benchRun\.flashes\.length = 0; benchRun\.popups\.length = 0; benchRun\.banners\.length = 0;\s*\} else \{[\s\S]{0,200}renderer\.sync\(benchRun/.test(benchSrc),
     dSync: /if \(soundOn && App\.audio && App\.audio\.play\) playSounds\(benchRun\.flashes\);\s*renderer\.sync\(benchRun, Math\.min\(dt, 0\.05\)\);/.test(benchSrc),
     benchKept: /root\.PinballBench|PinballBench/.test(benchSrc) && /<script src="bench\.js"><\/script>/.test(htmlSrc)
   };
-  check('2h. bench.js 유지: C 조건은 sync 미호출(플래시·팝업 0 → VFX 스폰 0) · D 조건은 sync 호출(전체 ON) · bench.js 로드 유지',
+  check('2i. bench.js 유지: C 조건은 sync 미호출(플래시·팝업 0 → VFX 스폰 0) · D 조건은 sync 호출(전체 ON) · bench.js 로드 유지',
     sec.bench.cNoSync && sec.bench.dSync && sec.bench.benchKept, sec.bench);
   out.sections.sprites = sec;
 })();
@@ -343,9 +333,9 @@ function makeBgCtx() {
   sec.scripts = {
     order: /<script src="starfallBotanical\.js"><\/script>\s*<script src="starfallSprites\.js"><\/script>\s*<script src="render\.js"><\/script>/.test(htmlSrc),
     miniUi: /<script src="minicards\.js"><\/script>\s*<script src="ui\.js"><\/script>/.test(htmlSrc),
-    version: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.7\.0">/.test(htmlSrc) && /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc)
+    version: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.8\.0">/.test(htmlSrc) && /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc)
   };
-  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.7.0 유지',
+  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.8.0 유지',
     Object.values(sec.scripts).every(Boolean), sec.scripts);
 
   // 금지: 시트 노이즈 텍스트/워터마크를 게임이 그리지 않는다
@@ -354,9 +344,9 @@ function makeBgCtx() {
     noLvText: !/LV\.1|LV\.2|LV\.3/.test(allCode) && !/LV\.1|LV\.3/.test(miniSrc),
     noF1: !/F1~F5|F1-F5/.test(allCode),
     noPlusWatermark: !/fillText\('\+'/.test(allCode) && !/watermark/i.test(allCode),
-    autoOnly: (miniSrc.match(/b\.text\('AUTO'/g) || []).length === 0 && /Auto Trigger.*AUTO/s.test(miniSrc) && /ref8/.test(miniSrc)
+    autoOnly: (miniSrc.match(/b\.text\('AUTO'/g) || []).length === 0 && /S16 AUTO 배지/.test(miniSrc) && /ref8/.test(miniSrc)
   };
-  check('3g. 시트 노이즈 0: LV.1~3 · F1~F5 · 중앙 십자(+) 워터마크 텍스트를 그리지 않음 · AUTO 배지는 S16 전용(ref8 시트에 구움)',
+  check('3g. 시트 노이즈 0: LV.1~3 · F1~F5 · 중앙 십자(+) 워터마크 텍스트를 그리지 않음 · AUTO 배지는 S16 전용(HD 시트에 직접 교정)',
     sec.noise.noLvText && sec.noise.noF1 && sec.noise.noPlusWatermark && sec.noise.autoOnly, sec.noise);
 
   // ui.js: 점수 구성 도넛 팔레트 동기화

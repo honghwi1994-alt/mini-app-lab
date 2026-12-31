@@ -1,5 +1,5 @@
 /* ============================================================================
- * minicards.js — v1.7.0 STARFALL GARDEN 미니루프 17종: ref8 PNG 스프라이트 시트 + 2.1초 점등 오버레이
+ * minicards.js — v1.8.0 STARFALL GARDEN 미니루프 17종: ref8 HD PNG(1648×328) + 17칸 정중앙 bbox 점등 오버레이
  * ----------------------------------------------------------------------------
  *  · 사용자 확정: "그냥 PNG 그대로 붙일래?" → ref8 17칸의 중앙 도식 영역을 정밀 crop 해
  *    starfall-miniloop17.png (824×164 · 팔레트 PNG) 1장으로 패킹한 스프라이트 시트를 그대로 그린다.
@@ -31,17 +31,40 @@
     amber: '#FF8A3D', amberHi: '#FFC58A', ink: '#060B14'
   };
 
-  /* ── ref8 스프라이트 시트 (824×164 · 팔레트 PNG) ─────────────────────
-   *  CELL[id] = [sx, sy, sw, sh] — 3px 아트 그리드에서 1/3 로 다운샘플한 네이티브 픽셀 crop. */
+  /* ── ref8 HD 스프라이트 시트 (1648×328 · 풀컬러 PNG, 2×) ─────────────────
+   *  v1.8.0: 17칸 우상단 체크 배지 제거 · N08 과녁 3개+"+1" · N04 "L → R Flip" · S16 AUTO 배지 로 직접 픽셀 교정.
+   *  CELL[id] = [sx, sy, sw, sh] — 시트 픽셀 crop (meta_miniloop_hd.json cell2x 그대로). */
   var SHEET_SRC = 'starfall-miniloop17.png';
-  var SHEET_W = 824, SHEET_H = 164;
+  var SHEET_W = 1648, SHEET_H = 328;
   var CELL = {
-    N01: [2, 2, 105, 37], N02: [109, 2, 105, 37], N03: [216, 2, 106, 37], N04: [324, 2, 106, 37],
-    N05: [432, 2, 106, 37], N06: [540, 2, 105, 37], N08: [647, 2, 105, 37],
-    S11: [2, 41, 158, 38], S13: [162, 41, 163, 38], S14: [327, 41, 163, 38], S16: [492, 41, 165, 38], S17: [659, 41, 163, 38],
-    R19: [2, 81, 183, 41], R20: [187, 81, 183, 41], R21: [372, 81, 183, 41],
-    L26: [2, 124, 171, 38], L27: [175, 124, 171, 38]
+    N01: [4, 4, 210, 74], N02: [218, 4, 210, 74], N03: [432, 4, 212, 74], N04: [648, 4, 212, 74],
+    N05: [864, 4, 212, 74], N06: [1080, 4, 210, 74], N08: [1294, 4, 210, 74], S11: [4, 82, 316, 76],
+    S13: [324, 82, 326, 76], S14: [654, 82, 326, 76], S16: [984, 82, 330, 76], S17: [1318, 82, 326, 76],
+    R19: [4, 162, 366, 82], R20: [374, 162, 366, 82], R21: [744, 162, 366, 82], L26: [4, 248, 342, 76],
+    L27: [350, 248, 342, 76]
   };
+  /* 17칸 정중앙 점등 박스 — 교정된 HD 시트에서 실제 (트리거/화살표/이펙트) 그룹 bbox 실측 (셀 로컬 px)
+   *  [tx0,ty0,tx1,ty1, ax0,ay0,ax1,ay1, ex0,ey0,ex1,ey1] */
+  var GROUPS = {
+    N01: [8, 11, 87, 66, 94, 29, 117, 44, 131, 11, 193, 62],
+    N02: [14, 11, 81, 66, 94, 28, 117, 44, 143, 11, 194, 62],
+    N03: [6, 19, 88, 65, 90, 28, 119, 45, 133, 14, 198, 62],
+    N04: [10, 12, 81, 62, 95, 28, 118, 44, 135, 18, 193, 62],
+    N05: [13, 16, 84, 62, 95, 29, 118, 44, 144, 11, 181, 62],
+    N06: [11, 14, 81, 62, 94, 28, 118, 44, 131, 12, 195, 62],
+    N08: [9, 16, 84, 65, 94, 29, 118, 44, 149, 14, 176, 61],
+    S11: [42, 13, 111, 63, 141, 28, 165, 46, 201, 15, 261, 63],
+    S13: [39, 13, 129, 67, 152, 28, 176, 45, 198, 13, 292, 63],
+    S14: [38, 19, 132, 63, 152, 28, 176, 47, 214, 10, 266, 63],
+    S16: [37, 11, 125, 68, 152, 27, 176, 45, 211, 19, 269, 62],
+    S17: [52, 14, 121, 67, 151, 28, 176, 47, 218, 13, 263, 63],
+    R19: [53, 14, 146, 69, 171, 31, 196, 48, 216, 14, 322, 66],
+    R20: [62, 15, 133, 66, 170, 31, 196, 48, 216, 13, 323, 66],
+    R21: [45, 16, 153, 70, 171, 31, 195, 48, 232, 16, 300, 66],
+    L26: [34, 10, 136, 60, 158, 25, 183, 43, 204, 8, 308, 60],
+    L27: [39, 9, 140, 64, 164, 25, 189, 43, 219, 7, 307, 60]
+  };
+  var PAD_X = 5, PAD_Y = 4;                  // 점등 박스 여유 (셀 px)
   var PIPS = { N08: 3, S14: 5 };             // 진행률 핍 (체크 대신) — effects.js 기준
 
   /* 기존 호환 메타 (도식 코드) — 실제 수치는 effects.js 정의를 따른다 */
@@ -129,7 +152,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     ctx.restore();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = false;      // 오버레이·핍(픽셀 도형)은 crisp
 
     var st = state || 'ACTIVE';
     var alpha = st === 'DONE' ? 0.45 : (st === 'IDLE' ? 0.72 : 1);
@@ -169,10 +192,13 @@
     var dy = Math.floor((availH - dh) / 2);
 
     ctx.globalAlpha = alpha;
+    // v1.8.0 HD 시트는 1648×328 풀컬러 → 축소 시 부드러운 보간 (그리는 동안만 smoothing ON)
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(sheetImg, cell[0], cell[1], sw, sh, dx, dy, dw, dh);
+    ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = 1;
 
-    // 2.1초 점등 오버레이 — 스프라이트 위에 얇게 얹는다 (원본 픽셀은 살아 있게)
+    // 2.1초 점등 오버레이 — 17칸 실측 bbox 중심의 정중앙 박스
     drawOverlay(ctx, id, spec, cw, availH, dx, dy, dw, dh, trigLit, arrowLit, effLit, kTrig, kArrow, kEff, alpha);
 
     // N08 / S14 진행률 핍 (체크 없음)
@@ -183,50 +209,64 @@
     ctx.globalAlpha = 1;
   }
 
-  /* 좌측 트리거(0~38%) · 중앙 화살표(40~58%) · 우측 이펙트(62~100%) 구간 강조 — 얇고 은은하게 */
+  /* v1.8.0: 17칸 전부 실측 그룹 bbox(GROUPS) 기준 점등 박스 — 어느 카드에서도 정중앙.
+   *  0~0.7s 좌측 트리거 → 0.7~1.1s 중앙 화살표 → 1.1~1.85s 우측 이펙트 → 1.85~2.1s 휴지. */
   function drawOverlay(ctx, id, spec, cw, ch, dx, dy, dw, dh, trigLit, arrowLit, effLit, kTrig, kArrow, kEff, alpha) {
     var acc = spec.accent || PAL.mint;
-    var xArr0 = dx + dw * 0.40, xArr1 = dx + dw * 0.58;
-    var xTrig0 = dx + dw * 0.015, xTrig1 = dx + dw * 0.385;
-    var xEff0 = dx + dw * 0.615, xEff1 = dx + dw * 0.985;
-    var r = Math.max(3, Math.round(dw / 44));
-    var py = dy + dh * 0.06, ph = dh * 0.88;
+    var cell = CELL[id] || [0, 0, dw, dh];
+    var grp = GROUPS[id];
+    var sw = cell[2], sh = cell[3];
+    var kx = dw / sw, ky = dh / sh;
+    function boxOf(i) {
+      if (!grp) {
+        var f = i === 0 ? [0.015, 0.385] : (i === 1 ? [0.40, 0.58] : [0.615, 0.985]);
+        var yy0 = i === 1 ? 0.22 : 0.06, yy1 = i === 1 ? 0.78 : 0.94;
+        return [dx + dw * f[0], dy + dh * yy0, dw * (f[1] - f[0]), dh * (yy1 - yy0)];
+      }
+      var gx0 = grp[i * 4], gy0 = grp[i * 4 + 1], gx1 = grp[i * 4 + 2], gy1 = grp[i * 4 + 3];
+      var x0 = Math.max(dx, dx + (gx0 - PAD_X) * kx);
+      var y0 = Math.max(dy, dy + (gy0 - PAD_Y) * ky);
+      var x1 = Math.min(dx + dw, dx + (gx1 + PAD_X) * kx);
+      var y1 = Math.min(dy + dh, dy + (gy1 + PAD_Y) * ky);
+      return [x0, y0, Math.max(2, x1 - x0), Math.max(2, y1 - y0)];
+    }
+    var r = Math.max(3, Math.round(dh / 30));
     ctx.save();
     ctx.globalAlpha = 1;
 
     if (trigLit) {
-      var st = Math.sin(kTrig * Math.PI);
+      var b0 = boxOf(0), st = Math.sin(kTrig * Math.PI);
       ctx.fillStyle = hexA(acc, (0.05 + 0.10 * st) * alpha);
-      rr(ctx, xTrig0, py, xTrig1 - xTrig0, ph, r); ctx.fill();
-      ctx.strokeStyle = hexA(acc, (0.30 + 0.45 * st) * alpha);
+      rr(ctx, b0[0], b0[1], b0[2], b0[3], r); ctx.fill();
+      ctx.strokeStyle = hexA(acc, (0.32 + 0.46 * st) * alpha);
       ctx.lineWidth = 1.2;
-      rr(ctx, xTrig0 + 0.6, py + 0.6, xTrig1 - xTrig0 - 1.2, ph - 1.2, r); ctx.stroke();
-      // 좌→우 스캔 라인 (얇게)
-      var sx = xTrig0 + 2 + (xTrig1 - xTrig0 - 4) * kTrig;
+      rr(ctx, b0[0] + 0.6, b0[1] + 0.6, b0[2] - 1.2, b0[3] - 1.2, r); ctx.stroke();
+      // 좌→우 스캔 라인 (박스 안쪽 — 얇게)
+      var sx = b0[0] + 2 + (b0[2] - 4) * kTrig;
       ctx.fillStyle = hexA(PAL.white, 0.30 * alpha);
-      ctx.fillRect(Math.round(sx), py + 3, 1.5, ph - 6);
+      ctx.fillRect(Math.round(sx), b0[1] + 3, 1.5, Math.max(2, b0[3] - 6));
     }
     if (arrowLit) {
-      var pu = Math.sin(kArrow * Math.PI);
-      ctx.fillStyle = hexA(PAL.goldHi, (0.07 + 0.15 * pu) * alpha);
-      rr(ctx, xArr0, dy + dh * 0.22, xArr1 - xArr0, dh * 0.56, r); ctx.fill();
-      ctx.strokeStyle = hexA(PAL.white, (0.35 + 0.45 * pu) * alpha);
+      var b1 = boxOf(1), pu = Math.sin(kArrow * Math.PI);
+      ctx.fillStyle = hexA(PAL.goldHi, (0.08 + 0.16 * pu) * alpha);
+      rr(ctx, b1[0], b1[1], b1[2], b1[3], r); ctx.fill();
+      ctx.strokeStyle = hexA(PAL.white, (0.38 + 0.46 * pu) * alpha);
       ctx.lineWidth = 1.2;
-      rr(ctx, xArr0 + 0.6, dy + dh * 0.22 + 0.6, xArr1 - xArr0 - 1.2, dh * 0.56 - 1.2, r); ctx.stroke();
+      rr(ctx, b1[0] + 0.6, b1[1] + 0.6, b1[2] - 1.2, b1[3] - 1.2, r); ctx.stroke();
     }
     if (effLit) {
-      var se = Math.sin(kEff * Math.PI);
+      var b2 = boxOf(2), se = Math.sin(kEff * Math.PI);
       ctx.fillStyle = hexA(acc, (0.05 + 0.11 * se) * alpha);
-      rr(ctx, xEff0, py, xEff1 - xEff0, ph, r); ctx.fill();
-      ctx.strokeStyle = hexA(PAL.goldHi, (0.32 + 0.45 * se) * alpha);
+      rr(ctx, b2[0], b2[1], b2[2], b2[3], r); ctx.fill();
+      ctx.strokeStyle = hexA(PAL.goldHi, (0.34 + 0.46 * se) * alpha);
       ctx.lineWidth = 1.2;
-      rr(ctx, xEff0 + 0.6, py + 0.6, xEff1 - xEff0 - 1.2, ph - 1.2, r); ctx.stroke();
-      // 반짝임 2점
+      rr(ctx, b2[0] + 0.6, b2[1] + 0.6, b2[2] - 1.2, b2[3] - 1.2, r); ctx.stroke();
+      // 반짝임 2점 (박스 안쪽 모서리)
       ctx.fillStyle = hexA(PAL.white, 0.8 * se * alpha);
-      var px1 = xEff0 + (xEff1 - xEff0) * 0.18, py1 = py + ph * 0.14;
+      var px1 = b2[0] + b2[2] * 0.16, py1 = b2[1] + b2[3] * 0.14;
       ctx.fillRect(Math.round(px1) - 3, Math.round(py1), 7, 1);
       ctx.fillRect(Math.round(px1), Math.round(py1) - 3, 1, 7);
-      var px2 = xEff0 + (xEff1 - xEff0) * 0.86, py2 = py + ph * 0.86;
+      var px2 = b2[0] + b2[2] * 0.86, py2 = b2[1] + b2[3] * 0.86;
       ctx.fillRect(Math.round(px2) - 2, Math.round(py2), 5, 1);
       ctx.fillRect(Math.round(px2), Math.round(py2) - 2, 1, 5);
     }
@@ -316,7 +356,7 @@
     LOOP_MS: LOOP_MS,
     W: W, H: H, GW: GW, GH: GH,
     SHEET_SRC: SHEET_SRC, SHEET_W: SHEET_W, SHEET_H: SHEET_H,
-    CELL: CELL, PIPS: PIPS,
+    CELL: CELL, GROUPS: GROUPS, PAD_X: PAD_X, PAD_Y: PAD_Y, PIPS: PIPS,
     T_TRIG: T_TRIG, T_ARROW: T_ARROW, T_EFF: T_EFF,
     MINI_LOOP_SPECS: MINI_LOOP_SPECS,
     LOOPS: LOOPS,

@@ -24,8 +24,11 @@ function resetCombo(run) { run.combo = {}; run.comboLastBallId = null; }   // v1
 function park(run) {
   const w = run.world;
   if (!w.balls.length) return;
-  const b = w.balls[0];
-  b.x = w.table.laneX; b.y = w.table.laneRestY; b.vx = 0; b.vy = 0; b.still = 0;
+  // v1.8.0: 멀티볼 추가 공도 레인에 함께 정지
+  for (let i = 0; i < w.balls.length; i++) {
+    const b = w.balls[i];
+    b.x = w.table.laneX; b.y = w.table.laneRestY - i * 26; b.vx = 0; b.vy = 0; b.still = 0;
+  }
   w.contacts = {}; w.rearm = {}; w.sensorState = {};
 }
 function placeBall(run, x, y, vx, vy) {
