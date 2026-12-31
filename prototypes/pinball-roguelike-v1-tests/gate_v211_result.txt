@@ -1,0 +1,7 @@
+== v2.0_base
+ unit {"1":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"2":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"3":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"4":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20}}
+ sweep {"1":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":41,"intoField":0,"oob":0},"2":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":51,"intoField":2,"oob":0},"3":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":56,"intoField":0,"oob":0},"4":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":22,"intoField":3,"oob":0}}
+== v2.1_fixed
+ unit {"1":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"2":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"3":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20},"4":{"earlyCloseUnit":0,"pocketOpened":20,"pocketRuns":20}}
+ sweep {"1":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":42,"intoField":0,"oob":0},"2":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":52,"intoField":1,"oob":0},"3":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":50,"intoField":0,"oob":0},"4":{"runs":57,"earlyClose":0,"gateStuck":0,"returned":21,"intoField":3,"oob":0}}
+elapsed 69.6

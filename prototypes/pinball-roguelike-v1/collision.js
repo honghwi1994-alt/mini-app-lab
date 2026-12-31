@@ -209,7 +209,8 @@
   function award(run, pts, x, y, text, color, virtual) {
     if (!(pts > 0)) return 0;
     if (currentTx()) return addScore(run, 'effect', pts);
-    txBegin(run, { x: x == null ? 179 : x, y: y == null ? 200 : y, virtual: !!virtual });
+    var cxD = (run && run.world && run.world.table) ? (run.world.table.worldW || 400) / 2 : 179;
+    txBegin(run, { x: x == null ? cxD : x, y: y == null ? 200 : y, virtual: !!virtual });
     addScore(run, 'effect', pts);
     txEnd(run);
     return pts;
@@ -219,7 +220,8 @@
   function addSynergy(run, pts) {
     if (!(pts > 0)) return 0;
     if (currentTx()) return addScore(run, 'synergy', pts);
-    txBegin(run, { x: 179, y: 220 });
+    var cxS = (run && run.world && run.world.table) ? (run.world.table.worldW || 400) / 2 : 179;
+    txBegin(run, { x: cxS, y: 220 });
     addScore(run, 'synergy', pts);
     txEnd(run);
     return pts;
@@ -291,7 +293,7 @@
     run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, t: run.time });
     // v2.1: HP 피해 팝업은 약점 오른쪽 옆으로 분리 — 약점 마커·약점 문구·콤보(위)와 겹치지 않는다
     run.popups.push({
-      kind: 'bossDamage', x: x == null ? 200 : x, y: y == null ? 300 : y,
+      kind: 'bossDamage', x: x == null ? (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200) : x, y: y == null ? 300 : y,
       dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : ''),
       color: '#f87171', t: run.time, virtual: !!virtual
     });
@@ -382,7 +384,7 @@
     run.starDustTotal = (run.starDustTotal || 0) + 1;
     var G = root.PinballGame;
     if (G && G.addCurrency) G.addCurrency(run, 1);
-    run.flashes.push({ kind: 'starDust', ballId: ev.ballId, x: 34, y: 610, t: run.time });
+    run.flashes.push({ kind: 'starDust', ballId: ev.ballId, x: 34 * ((run.world && run.world.table && run.world.table.sx) || 1), y: 610, t: run.time });
     return 1;
   }
 
@@ -759,7 +761,8 @@
   function freeSpot(run, x, y) {
     var w = run.world, r = P.BALL_R, i, segs = w.table.segments;
     var ln = w.table.lane;
-    if (x < 26 || x > ln.dividerX - 10 || y < 60 || y > ln.restY - 60) return false;
+    var sxA = w.table.sx || 1;   // v2.1.1: 월드 가로 배율(원본 비율 복원)
+    if (x < 26 * sxA || x > ln.dividerX - 10 || y < 60 || y > ln.restY - 60) return false;
     var need = P.WALL_R + r + 6;
     for (i = 0; i < segs.length; i++) {
       var sg = segs[i];

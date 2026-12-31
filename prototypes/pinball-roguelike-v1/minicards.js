@@ -302,7 +302,11 @@
 
   function prepare(cv) {
     var dpr = getDpr();
-    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    /* v2.1.1: 캔버스 내부 픽셀 = 실제 CSS 박스 비율 × dpr (상점 썸네일 128×46 등 슬롯마다 다른 비율에 맞춘다).
+     * 이전엔 127×81 고정 버퍼를 128×46 박스에 늘려 그려 세로로 찌그러져 보였다 — object-fit: contain 과 같은 효과. */
+    var cw = cv.clientWidth || W, ch = cv.clientHeight || H;
+    if (cw < 4 || ch < 4) { cw = W; ch = H; }
+    var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     var ctx = cv.getContext('2d');
     if (!ctx) return null;
@@ -317,7 +321,7 @@
     for (var i = items.length - 1; i >= 0; i--) {
       var it = items[i];
       if (!it.cv || !it.cv.isConnected) { items.splice(i, 1); continue; }
-      var pr = it.ctx ? null : prepare(it.cv);
+      var pr = prepare(it.cv);
       if (pr) { it.ctx = pr.ctx; it.dpr = pr.dpr; }
       if (!it.ctx) continue;
       var state = it.cv.getAttribute ? (it.cv.getAttribute('data-state') || 'ACTIVE') : 'ACTIVE';

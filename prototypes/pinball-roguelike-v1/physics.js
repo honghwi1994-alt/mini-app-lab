@@ -207,7 +207,72 @@
       safety: {"x":200.0,"y":706.0,"r":12.0}
     }
   };
+  /* ══════════════════════════════════════════════════════════════════════
+   * v2.1.1 원본 비율 복원 + 타겟 간격 확대
+   *  · 위 STAGE_TABLES 좌표는 600×1200(0.5) 로 가로가 눌린 배경에서 실측한 값이다.
+   *  · 이제 배경을 소스 crop 진짜 비율(crop_w/crop_h)로 되돌렸으므로, 물리도 같은 비율이 되도록
+   *    모든 x, 그리고 비원형(플리퍼)의 각·길이를 스테이지별 sx = crop_ratio/0.5 배 한다.
+   *    (y 와 반지름·캡슐 두께는 그대로 — 세로 스케일은 변하지 않는다)
+   *  · WORLD 폭은 400*sx (s1 474.12 / s2 506.81 / s3 469.19 / boss 450.0), 높이는 800 그대로.
+   *  · 타겟 1·2·3 은 공이 사이로 실제로 지나갈 수 있게 간격을 넓혀 새 x 로 확정
+   *    (clear gap = spacing - 2*r ≥ 2*BALL_R+4 = 24 world). 배경 스프라이트 이동값과 동일.
+   * ══════════════════════════════════════════════════════════════════════ */
+  var ART_SCALE = { 1: 1.185309, 2: 1.267030, 3: 1.172966, 4: 1.125000 };
+  var TARGETS_NEW_X = {
+    1: [164.5, 222.5, 280.5],   // 간격 58.0 · r 13.5 → clear gap 31.0
+    2: [177.0, 253.0, 329.0],   // 간격 76.0 · r 17.5 → clear gap 41.0
+    3: [135.0, 225.0, 315.0],   // 간격 90.0 · r 21.0 → clear gap 48.0
+    4: [154.7, 224.7, 294.7]    // 보스 간격 70.0 · r 17.0 → clear gap 36.0
+  };
+  function _txPoly(poly, sx) { for (var i = 0; i < poly.length; i++) poly[i] = [poly[i][0] * sx, poly[i][1]]; }
+  function _applyArtScale() {
+    var keys = [1, 2, 3, 4];
+    for (var ki = 0; ki < keys.length; ki++) {
+      var st = keys[ki], sx = ART_SCALE[st], G = STAGE_TABLES[st];
+      G.sx = sx; G.worldW = WORLD_W * sx;
+      _txPoly(G.boundary, sx);
+      for (var a = 0; a < G.extraWalls.length; a++) _txPoly(G.extraWalls[a], sx);
+      for (var b = 0; b < G.railPolys.length; b++) _txPoly(G.railPolys[b], sx);
+      for (var bm = 0; bm < G.bumpers.length; bm++) G.bumpers[bm].x *= sx;
+      for (var tg = 0; tg < G.targets.length; tg++) G.targets[tg].x *= sx;
+      if (G.boss) G.boss.x *= sx;
+      for (var ps = 0; ps < G.posts.length; ps++) G.posts[ps][0] *= sx;
+      var sk = ['SL', 'SR'];
+      for (var s = 0; s < sk.length; s++) {
+        var sg = G.slings[sk[s]]; if (!sg) continue;
+        _txPoly(sg.hy, sx);
+        for (var u2 = 0; u2 < sg.sup.length; u2++) _txPoly(sg.sup[u2], sx);
+      }
+      var ln = G.lane;
+      ln.dividerX *= sx; ln.wallX *= sx; ln.x *= sx;
+      ln.gate = [[ln.gate[0][0] * sx, ln.gate[0][1]], [ln.gate[1][0] * sx, ln.gate[1][1]]];
+      var kb = G.kickback;
+      kb.cx *= sx; kb.moonX *= sx; kb.xMax *= sx; kb.startX *= sx; kb.vx *= sx;
+      for (var sn = 0; sn < G.sensors.length; sn++) { G.sensors[sn].x *= sx; G.sensors[sn].w *= sx; }
+      if (G.safety) G.safety.x *= sx;
+      for (var fl = 0; fl < G.flippers.length; fl++) {
+        var f = G.flippers[fl];
+        f.px *= sx;
+        var r0 = f.rest * Math.PI / 180, a0 = f.active * Math.PI / 180;
+        var rvx = Math.cos(r0) * f.len * sx, rvy = Math.sin(r0) * f.len;
+        var avx = Math.cos(a0) * f.len * sx, avy = Math.sin(a0) * f.len;
+        var newLen = Math.sqrt(rvx * rvx + rvy * rvy);
+        var newRest = Math.atan2(rvy, rvx) * 180 / Math.PI;
+        var newActive = Math.atan2(avy, avx) * 180 / Math.PI;
+        if (f.active > 180 && newActive < 0) newActive += 360;
+        if (f.active < 0 && newActive > 180) newActive -= 360;
+        f.len = Math.round(newLen * 100) / 100;
+        f.rest = Math.round(newRest * 100) / 100;
+        f.active = Math.round(newActive * 100) / 100;
+      }
+      var nx = TARGETS_NEW_X[st];
+      if (nx && G.targets.length === nx.length) for (var t2 = 0; t2 < nx.length; t2++) G.targets[t2].x = nx[t2];
+    }
+  }
+  _applyArtScale();
+
   function stageGeom(stage) { return STAGE_TABLES[(stage === 2 || stage === 3 || stage === 4) ? stage : 1]; }
+  function stageWorldWidth(stage) { var st = (stage === 2 || stage === 3 || stage === 4) ? stage : 1; return STAGE_TABLES[st].worldW || WORLD_W; }
 
   function deg(d) { return d * Math.PI / 180; }
 
@@ -286,6 +351,8 @@
     var kb = G.kickback;
     return {
       stage: stg,
+      worldW: G.worldW || WORLD_W,
+      sx: G.sx || 1,
       segments: segments,
       archPts: [],
       curves: [],
@@ -1082,10 +1149,11 @@
       b = bs[i];
 
       // 월드 밖 이탈 안전장치 (정상적으론 벽이 막아 0건이어야 함)
-      if (b.x < b.r || b.x > WORLD_W - b.r || b.y < b.r) {
+      var wwB = (world.table && world.table.worldW) || WORLD_W;
+      if (b.x < b.r || b.x > wwB - b.r || b.y < b.r) {
         world.stats.outOfBounds++;
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.5; }
-        if (b.x > WORLD_W - b.r) { b.x = WORLD_W - b.r; b.vx = -Math.abs(b.vx) * 0.5; }
+        if (b.x > wwB - b.r) { b.x = wwB - b.r; b.vx = -Math.abs(b.vx) * 0.5; }
         if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.5; }
       }
 
@@ -1283,6 +1351,9 @@
     DRAIN_Y: DRAIN_Y,
     WORLD_W: WORLD_W,
     WORLD_H: WORLD_H,
+    ART_SCALE: ART_SCALE,
+    TARGETS_NEW_X: TARGETS_NEW_X,
+    stageWorldWidth: stageWorldWidth,
     E_WALL: E_WALL,
     E_FLIPPER: E_FLIPPER,
     E_BUMPER: E_BUMPER,

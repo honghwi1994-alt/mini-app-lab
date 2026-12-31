@@ -348,7 +348,7 @@
         run.flashes.push({ kind: 'n04Ready', t: t });
         break;
       case 'N05':
-        C.award(run, C.TUNE.n05Bonus, 200, 250, def.name + ' +' + C.TUNE.n05Bonus, '#fde047', false);
+        C.award(run, C.TUNE.n05Bonus, run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200, 250, def.name + ' +' + C.TUNE.n05Bonus, '#fde047', false);
         break;
       case 'N06':
         buf.slowUntil = Math.max(buf.slowUntil > t ? buf.slowUntil : 0, t + N06_DURATION);
@@ -364,12 +364,12 @@
         buf.bountyTargetId = (arg && arg.targetId) || null;
         break;
       case 'R21':
-        C.award(run, C.TUNE.r21Instant, 179, 220, '잭팟! +' + C.TUNE.r21Instant, '#fde68a', false);
+        C.award(run, C.TUNE.r21Instant, run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 179, 220, '잭팟! +' + C.TUNE.r21Instant, '#fde68a', false);
         buf.targetMultUntil = t + 6;
         break;
       case 'R19':
         if (S.has(run, 'S11+R19') && C.isMultiballActive(run)) {
-          S.proc(run, 'S11+R19', C.TUNE.synS11R19, 179, 240, '분열 연쇄 +' + C.TUNE.synS11R19);
+          S.proc(run, 'S11+R19', C.TUNE.synS11R19, run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 179, 240, '분열 연쇄 +' + C.TUNE.synS11R19);
         }
         C.activateMultiball(run, 3, 8);
         buf.globalMultUntil = Math.max(buf.globalMultUntil, t + 8);
@@ -429,7 +429,7 @@
     var C = root.PinballCollision;
     if (C && C.pushBanner) C.pushBanner(run, { kind: 'save', id: source, kicker: 'SAVED', text: text, t: t }, 0.2);
     run.popups.push({
-      kind: 'save', x: (ev && ev.x != null) ? ev.x : 179, y: 588,
+      kind: 'save', x: (ev && ev.x != null) ? ev.x : (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 179), y: 588,
       text: '구제!', sub: def.name, source: source,
       color: source === 'S16' ? '#fde68a' : '#6ee7b7', t: t
     });

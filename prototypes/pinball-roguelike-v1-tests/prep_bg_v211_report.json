@@ -1,0 +1,300 @@
+{
+ "stages": {
+  "1": {
+   "src": "stage1.png.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    6.65,
+    161.44,
+    1504.03,
+    2688.0
+   ],
+   "crop_w": 1497.38,
+   "crop_h": 2526.56,
+   "crop_ratio": 0.59265,
+   "out_size": [
+    711,
+    1200
+   ],
+   "out_ratio": 0.5925,
+   "ratio_err": 0.000155,
+   "sx": 1.18531,
+   "webp_kb": 69.6,
+   "watermark": "flat-bg fill mask px=5819",
+   "blades": [
+    [
+     515.7,
+     2496.3
+    ],
+    [
+     878.6,
+     2497.2
+    ]
+   ]
+  },
+  "2": {
+   "src": "stage2.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    -3.98,
+    288.75,
+    1515.98,
+    2688.0
+   ],
+   "crop_w": 1519.96,
+   "crop_h": 2399.25,
+   "crop_ratio": 0.63351,
+   "out_size": [
+    760,
+    1200
+   ],
+   "out_ratio": 0.63333,
+   "ratio_err": 0.000181,
+   "sx": 1.26703,
+   "webp_kb": 105.9,
+   "watermark": "spring-period-tile rows 2530..2617 cols 1341..1462",
+   "blades": [
+    [
+     583.6,
+     2507.8
+    ],
+    [
+     927.7,
+     2507.4
+    ]
+   ]
+  },
+  "3": {
+   "src": "stage3.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    32.64,
+    217.88,
+    1481.33,
+    2688.0
+   ],
+   "crop_w": 1448.69,
+   "crop_h": 2470.12,
+   "crop_ratio": 0.58648,
+   "out_size": [
+    704,
+    1200
+   ],
+   "out_ratio": 0.58667,
+   "ratio_err": 0.000182,
+   "sx": 1.17297,
+   "webp_kb": 136.2,
+   "watermark": "flat-bg fill mask px=4468",
+   "blades": [
+    [
+     526.9,
+     2464.8
+    ],
+    [
+     880.1,
+     2464.7
+    ]
+   ]
+  },
+  "4": {
+   "src": "boss-battle.png",
+   "src_size": [
+    756,
+    1344
+   ],
+   "crop_box_src": [
+    0,
+    0,
+    756,
+    1344
+   ],
+   "crop_w": 756,
+   "crop_h": 1344,
+   "crop_ratio": 0.5625,
+   "out_size": [
+    675,
+    1200
+   ],
+   "out_ratio": 0.5625,
+   "ratio_err": 0.0,
+   "sx": 1.125,
+   "webp_kb": 88.1,
+   "flipper_erased_px": [
+    5040,
+    5873
+   ]
+  }
+ },
+ "target_moves": [
+  {
+   "stage": 1,
+   "targets": [
+    {
+     "i": 0,
+     "cur_cx_src": 554.0,
+     "new_cx_src": 526.2,
+     "dx_src": -28,
+     "cur_world": 173.31,
+     "new_world": 164.5,
+     "patch_w": 115,
+     "patch_h": 153
+    },
+    {
+     "i": 1,
+     "cur_cx_src": 709.5,
+     "new_cx_src": 709.4,
+     "dx_src": 0,
+     "cur_world": 222.55,
+     "new_world": 222.5,
+     "patch_w": 116,
+     "patch_h": 154
+    },
+    {
+     "i": 2,
+     "cur_cx_src": 865.5,
+     "new_cx_src": 892.5,
+     "dx_src": 27,
+     "cur_world": 271.94,
+     "new_world": 280.5,
+     "patch_w": 116,
+     "patch_h": 154
+    }
+   ]
+  },
+  {
+   "stage": 1,
+   "save_badge": {
+    "old_bbox_src": [
+     91,
+     2315,
+     192,
+     2426
+    ],
+    "new_bbox_src": [
+     75,
+     2323,
+     157,
+     2413
+    ],
+    "new_world": [
+     34.73,
+     698.7
+    ]
+   }
+  },
+  {
+   "stage": 2,
+   "targets": [
+    {
+     "i": 0,
+     "cur_cx_src": 560.0,
+     "new_cx_src": 526.9,
+     "dx_src": -33,
+     "cur_world": 188.05,
+     "new_world": 177.0,
+     "patch_w": 159,
+     "patch_h": 186
+    },
+    {
+     "i": 1,
+     "cur_cx_src": 756.0,
+     "new_cx_src": 754.8,
+     "dx_src": -1,
+     "cur_world": 253.41,
+     "new_world": 253.0,
+     "patch_w": 159,
+     "patch_h": 183
+    },
+    {
+     "i": 2,
+     "cur_cx_src": 951.5,
+     "new_cx_src": 982.7,
+     "dx_src": 31,
+     "cur_world": 318.59,
+     "new_world": 329.0,
+     "patch_w": 158,
+     "patch_h": 187
+    }
+   ]
+  },
+  {
+   "stage": 3,
+   "targets": [
+    {
+     "i": 0,
+     "cur_cx_src": 509.5,
+     "new_cx_src": 449.5,
+     "dx_src": -60,
+     "cur_world": 154.44,
+     "new_world": 135.0,
+     "patch_w": 226,
+     "patch_h": 216
+    },
+    {
+     "i": 1,
+     "cur_cx_src": 726.5,
+     "new_cx_src": 727.4,
+     "dx_src": 1,
+     "cur_world": 224.72,
+     "new_world": 225.0,
+     "patch_w": 226,
+     "patch_h": 217
+    },
+    {
+     "i": 2,
+     "cur_cx_src": 943.5,
+     "new_cx_src": 1005.3,
+     "dx_src": 62,
+     "cur_world": 295.0,
+     "new_world": 315.0,
+     "patch_w": 226,
+     "patch_h": 217
+    }
+   ]
+  },
+  {
+   "stage": 4,
+   "targets": [
+    {
+     "i": 0,
+     "cur_cx_src": 292.0,
+     "new_cx_src": 259.9,
+     "dx_src": -32,
+     "cur_world": 173.81,
+     "new_world": 154.7,
+     "patch_w": 77,
+     "patch_h": 94
+    },
+    {
+     "i": 1,
+     "cur_cx_src": 377.5,
+     "new_cx_src": 377.5,
+     "dx_src": 0,
+     "cur_world": 224.7,
+     "new_world": 224.7,
+     "patch_w": 76,
+     "patch_h": 94
+    },
+    {
+     "i": 2,
+     "cur_cx_src": 463.5,
+     "new_cx_src": 495.1,
+     "dx_src": 32,
+     "cur_world": 275.89,
+     "new_world": 294.7,
+     "patch_w": 76,
+     "patch_h": 94
+    }
+   ]
+  }
+ ]
+}
