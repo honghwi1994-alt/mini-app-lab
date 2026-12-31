@@ -149,7 +149,7 @@ def run_viewport(b, VH, do_bench=False, do_shots=False):
         pg.click("#rewardEffectBody .card"); wait_phase(pg, "map")
         st = pg.evaluate(STATE_JS); vp["map1"] = st
         chk(f"{tag}-E3. 카드 선택 → 지도 복귀 · seg 1 · 이펙트 1개", st["phase"] == "map" and st["seg"] == 1 and st["owned"] == 1, {"seg": st["seg"], "owned": st["owned"]})
-        if do_shots and VH == 844: pg.screenshot(path=OUT + "/02b-map-after1.png"); rep["shots"].append("02b-map-after1.png")
+        if do_shots and VH == 844: pg.screenshot(path=OUT + "/02-phase-map.png"); rep["shots"].append("02-phase-map.png")
 
     # ── 구간 2+: 상점 · 이벤트 · 보스 등 루프 ──────────
     seen = {"shop": False, "event": False, "boss": False}

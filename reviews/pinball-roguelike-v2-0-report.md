@@ -98,7 +98,7 @@
 | 파일 | 내용 |
 |---|---|
 | `01-title.png` | 타이틀 (s_title.jpg · 최고 기록·소리 상단 바 · PLAY 16-bit 골드 버튼 · 이어하기/기록) |
-| `02b-map-after1.png` | Phase 1 경로 지도 (1구간 클리어 후: 클리어 ✓·선택 가능 2노드 점등·하단 선택 카드) |
+| `02-phase-map.png` | Phase 1 경로 지도 (1구간 클리어 후: 클리어 ✓·선택 가능 2노드 점등·하단 선택 카드) |
 | `03-gameplay-stage2.png` | Phase 2 일반전 (bg_stage2 + art_ball 꼬리 + 회전 플리퍼 + Lv.2 시설 PNG + 6칩 + COMBO/점수 팝업 + ACTIVE CHALLENGE 2건) |
 | `04-shop-event.png` (+`04b-event.png`, `04c-event-result.png`) | 상점 4슬롯(카드 미니루프·공 회복·시설 강화·리롤) / 이벤트(별꽃의 샘 일러스트 + 선택지 3) / 이벤트 결과 |
 | `05-boss-battle.png` | 6구간 보스전 (bg_boss · HP 20/60 바 · 약점 펄스 링 · VFX 폭발 · HP 표시) |
@@ -113,4 +113,4 @@
 - `mini-app update 0c654c5f-6796-46e3-89fc-91e4f32a9400 --file mini-apps/pinball-roguelike/index.html` → **updated** · 46파일 업로드 · 제목 `STARFALL GARDEN v2.0`
   - 경고 2건: ① 삭제한 구 13파일(`sf_*.png`·`starfallSprites.js`·`starfallBotanical.js`) 미포함(의도) ② `navigator.clipboard`(bench 결과 복사 버튼 · v1.9.0 부터 존재) — 게임 동작 무관
 - `mini-app pull` → `pulled_index.html` md5 `eaba12b4c164917fa9348519c8110477` = 로컬 `index.html` **일치**
-- GitHub `repos/mini-app-lab` `origin/main` 푸시: `prototypes/pinball-roguelike-v1/` 동기화 + `prototypes/pinball-roguelike-v1-tests/` 신규 5파일 + `reviews/pinball-roguelike-v2-0-report.md` · **`prototypes/pinball-roguelike/phase1/` diff 0줄**
+- GitHub `repos/mini-app-lab` `origin/main` 푸시 **완료**: 커밋 `338a021` (v2.0 코드·아트·테스트·리포트) — `prototypes/pinball-roguelike-v1/` 동기화 + `prototypes/pinball-roguelike-v1-tests/` 신규 5파일(`pw_v20.py` · `sim120_v2.py` · `test_flow.js` · `results_pw_v20.json` · `sim120_v2_result.json`) + `reviews/pinball-roguelike-v2-0-report.md` · **`prototypes/pinball-roguelike/phase1/` diff 0줄**
