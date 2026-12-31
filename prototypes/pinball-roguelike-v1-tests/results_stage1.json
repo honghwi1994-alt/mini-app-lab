@@ -1,0 +1,1143 @@
+{
+ "checks": [
+  {
+   "name": "gap.surfaceGap 26~38px",
+   "pass": true,
+   "detail": 32.38733699975023
+  },
+  {
+   "name": "gap.symmetric about field center x=179",
+   "pass": true,
+   "detail": 179
+  },
+  {
+   "name": "gap.pivots symmetric (L+R=358)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "gap.tips at same height",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "gap.wider than ball diameter",
+   "pass": true,
+   "detail": {
+    "gap": 32.38733699975023,
+    "ballD": 20
+   }
+  },
+  {
+   "name": "centerDrain.x=179 drains without flipper touch",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   }
+  },
+  {
+   "name": "centerDrain.x=176 drains without flipper touch",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   }
+  },
+  {
+   "name": "centerDrain.x=182 drains without flipper touch",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   }
+  },
+  {
+   "name": "save.L flip saves ball near gap",
+   "pass": true,
+   "detail": {
+    "atY": 606,
+    "drains": 1,
+    "flipperHits": 2,
+    "flipped": true,
+    "flipStep": 19,
+    "minVyAfterFlip": -130.00132816191507,
+    "postFlipDrains": 1,
+    "drainStep": 69
+   }
+  },
+  {
+   "name": "save.R flip saves ball near gap",
+   "pass": true,
+   "detail": {
+    "atY": 606,
+    "drains": 1,
+    "flipperHits": 2,
+    "flipped": true,
+    "flipStep": 19,
+    "minVyAfterFlip": -130.00132816191444,
+    "postFlipDrains": 1,
+    "drainStep": 69
+   }
+  },
+  {
+   "name": "outlane.L_outlane drains via side channel, no flipper",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 32.173667897459,
+    "drainStep": 50,
+    "trace": [
+     [
+      28,
+      521
+     ],
+     [
+      27,
+      560
+     ],
+     [
+      30,
+      625
+     ],
+     [
+      30,
+      741
+     ]
+    ]
+   }
+  },
+  {
+   "name": "outlane.L_outlane_wall drains via side channel, no flipper",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 26,
+    "drainStep": 44,
+    "trace": [
+     [
+      26,
+      471
+     ],
+     [
+      26,
+      525
+     ],
+     [
+      26,
+      639
+     ]
+    ]
+   }
+  },
+  {
+   "name": "outlane.R_outlane drains via side channel, no flipper",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 325.8263321025397,
+    "drainStep": 50,
+    "trace": [
+     [
+      330,
+      521
+     ],
+     [
+      331,
+      560
+     ],
+     [
+      328,
+      625
+     ],
+     [
+      328,
+      741
+     ]
+    ]
+   }
+  },
+  {
+   "name": "outlane.R_outlane_wall drains via side channel, no flipper",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 332,
+    "drainStep": 44,
+    "trace": [
+     [
+      332,
+      471
+     ],
+     [
+      332,
+      525
+     ],
+     [
+      332,
+      639
+     ]
+    ]
+   }
+  },
+  {
+   "name": "inlane.L_inlane returns to flipper (flipper contact)",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 173.257136453079,
+    "drainStep": 57,
+    "trace": [
+     [
+      62,
+      485
+     ],
+     [
+      62,
+      529
+     ],
+     [
+      62,
+      632
+     ],
+     [
+      154,
+      705
+     ]
+    ]
+   }
+  },
+  {
+   "name": "inlane.L_inlane does not drain outlane side",
+   "pass": true,
+   "detail": {
+    "drainX": 173.257136453079,
+    "flipperHits": 1
+   }
+  },
+  {
+   "name": "inlane.L_inlane2 returns to flipper (flipper contact)",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 165.18767437078114,
+    "drainStep": 57,
+    "trace": [
+     [
+      68,
+      485
+     ],
+     [
+      68,
+      529
+     ],
+     [
+      68,
+      632
+     ],
+     [
+      157,
+      707
+     ]
+    ]
+   }
+  },
+  {
+   "name": "inlane.L_inlane2 does not drain outlane side",
+   "pass": true,
+   "detail": {
+    "drainX": 165.18767437078114,
+    "flipperHits": 1
+   }
+  },
+  {
+   "name": "inlane.R_inlane returns to flipper (flipper contact)",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 184.742863546921,
+    "drainStep": 57,
+    "trace": [
+     [
+      296,
+      485
+     ],
+     [
+      296,
+      529
+     ],
+     [
+      296,
+      632
+     ],
+     [
+      204,
+      705
+     ]
+    ]
+   }
+  },
+  {
+   "name": "inlane.R_inlane does not drain outlane side",
+   "pass": true,
+   "detail": {
+    "drainX": 184.742863546921,
+    "flipperHits": 1
+   }
+  },
+  {
+   "name": "inlane.R_inlane2 returns to flipper (flipper contact)",
+   "pass": true,
+   "detail": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 192.81232562921886,
+    "drainStep": 57,
+    "trace": [
+     [
+      290,
+      485
+     ],
+     [
+      290,
+      529
+     ],
+     [
+      290,
+      632
+     ],
+     [
+      201,
+      707
+     ]
+    ]
+   }
+  },
+  {
+   "name": "inlane.R_inlane2 does not drain outlane side",
+   "pass": true,
+   "detail": {
+    "drainX": 192.81232562921886,
+    "flipperHits": 1
+   }
+  },
+  {
+   "name": "inlane.return then active flip launches ball upward",
+   "pass": true,
+   "detail": {
+    "side": "L",
+    "pressed": true,
+    "launched": true,
+    "minVy": -475,
+    "flipperHits": 2,
+    "drains": 0
+   }
+  },
+  {
+   "name": "passiveFlipper.N03 physical flipper event still fires",
+   "pass": true,
+   "detail": {
+    "kind": "flipper",
+    "side": "L",
+    "t": 0.44999999999999996
+   }
+  },
+  {
+   "name": "passiveFlipper.N03 resting flipper contact does NOT advance sequence",
+   "pass": false,
+   "detail": null
+  },
+  {
+   "name": "passiveFlipper.N03 active (up=true) flipper contact advances sequence",
+   "pass": false,
+   "detail": null
+  },
+  {
+   "name": "passiveFlipper.S11 physical flipper event still fires",
+   "pass": true,
+   "detail": {
+    "kind": "flipper",
+    "side": "L",
+    "t": 0.44999999999999996
+   }
+  },
+  {
+   "name": "passiveFlipper.S11 resting flipper contact does NOT advance sequence",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "passiveFlipper.S11 active (up=true) flipper contact advances sequence",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "name": "passiveFlipper.R19 physical flipper event still fires",
+   "pass": true,
+   "detail": {
+    "kind": "flipper",
+    "side": "L",
+    "t": 0.44999999999999996
+   }
+  },
+  {
+   "name": "passiveFlipper.R19 resting flipper contact does NOT advance sequence",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "passiveFlipper.R19 active (up=true) flipper contact advances sequence",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "name": "passiveFlipper.L27 physical flipper event still fires",
+   "pass": true,
+   "detail": {
+    "kind": "flipper",
+    "side": "L",
+    "t": 0.44999999999999996
+   }
+  },
+  {
+   "name": "passiveFlipper.L27 resting flipper contact does NOT advance sequence",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "passiveFlipper.L27 active (up=true) flipper contact advances sequence",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "name": "passiveFlipper.N03 active L → seq 1",
+   "pass": false,
+   "detail": null
+  },
+  {
+   "name": "passiveFlipper.N03 passive R does not complete",
+   "pass": false,
+   "detail": {}
+  },
+  {
+   "name": "passiveFlipper.N03 active R completes → n03Ready",
+   "pass": false,
+   "detail": {}
+  },
+  {
+   "name": "passiveFlipper.S11 passive R ignored in L→R→L",
+   "pass": true,
+   "detail": {
+    "seqAfterPassiveR": 1,
+    "firedEarly": 0,
+    "fired": true
+   }
+  },
+  {
+   "name": "passiveFlipper.S11 all-active L→R→L fires",
+   "pass": true,
+   "detail": {
+    "seqAfterPassiveR": 1,
+    "firedEarly": 0,
+    "fired": true
+   }
+  },
+  {
+   "name": "gate.open on initial spawn",
+   "pass": false,
+   "detail": {
+    "open": true
+   }
+  },
+  {
+   "name": "gate.launch passes up through open gate into field",
+   "pass": true,
+   "detail": {
+    "closedStep": 31,
+    "exitStep": 51,
+    "passedGateUp": 28,
+    "reentered": 0,
+    "drainStep": 340,
+    "gateFlashSeen": {
+     "open": true,
+     "close": true
+    },
+    "stats": {
+     "drains": 1,
+     "gateOpen": true,
+     "ballsLeft": 2
+    }
+   }
+  },
+  {
+   "name": "gate.closes after ball exits lane",
+   "pass": true,
+   "detail": {
+    "closedStep": 31,
+    "exitStep": 51,
+    "passedGateUp": 28,
+    "reentered": 0,
+    "drainStep": 340,
+    "gateFlashSeen": {
+     "open": true,
+     "close": true
+    },
+    "stats": {
+     "drains": 1,
+     "gateOpen": true,
+     "ballsLeft": 2
+    }
+   }
+  },
+  {
+   "name": "gate.ball never re-enters lane while closed",
+   "pass": true,
+   "detail": {
+    "closedStep": 31,
+    "exitStep": 51,
+    "passedGateUp": 28,
+    "reentered": 0,
+    "drainStep": 340,
+    "gateFlashSeen": {
+     "open": true,
+     "close": true
+    },
+    "stats": {
+     "drains": 1,
+     "gateOpen": true,
+     "ballsLeft": 2
+    }
+   }
+  },
+  {
+   "name": "gate.launched ball drains in field (drain event)",
+   "pass": true,
+   "detail": {
+    "closedStep": 31,
+    "exitStep": 51,
+    "passedGateUp": 28,
+    "reentered": 0,
+    "drainStep": 340,
+    "gateFlashSeen": {
+     "open": true,
+     "close": true
+    },
+    "stats": {
+     "drains": 1,
+     "gateOpen": true,
+     "ballsLeft": 2
+    }
+   }
+  },
+  {
+   "name": "gate.closed blocks lane re-entry from field",
+   "pass": true,
+   "detail": {
+    "entered": false,
+    "drainX": 186.86507443829797,
+    "stats": 1
+   }
+  },
+  {
+   "name": "gate.closed redirects ball back into field",
+   "pass": true,
+   "detail": {
+    "entered": false,
+    "drainX": 186.86507443829797,
+    "stats": 1
+   }
+  },
+  {
+   "name": "gate.reopens on next primary spawn",
+   "pass": false,
+   "detail": {
+    "spawned": false,
+    "openAfterRespawn": true,
+    "exited2": true,
+    "closed2": true
+   }
+  },
+  {
+   "name": "gate.second launch works again after reopen",
+   "pass": true,
+   "detail": {
+    "spawned": false,
+    "openAfterRespawn": true,
+    "exited2": true,
+    "closed2": true
+   }
+  },
+  {
+   "name": "reg.basicDrop finite/overlap/outOfBounds",
+   "pass": true,
+   "detail": {
+    "allFinite": true,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "drains": 1,
+    "flipperHits": 3
+   }
+  },
+  {
+   "name": "reg.bumper analytic reflection exact",
+   "pass": true,
+   "detail": {
+    "angleErrorDeg": 0,
+    "speedError": 0,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "allFinite": true,
+    "stuckInside": false
+   }
+  },
+  {
+   "name": "reg.bumper no overlap/outOfBounds",
+   "pass": true,
+   "detail": {
+    "angleErrorDeg": 0,
+    "speedError": 0,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "allFinite": true,
+    "stuckInside": false
+   }
+  },
+  {
+   "name": "reg.flipper tip stronger than inner",
+   "pass": true,
+   "detail": [
+    {
+     "name": "inner(안쪽)",
+     "hitAtR": 12.8,
+     "outSpeed": 371.4,
+     "finalY": 653.8,
+     "allFinite": true
+    },
+    {
+     "name": "mid(중간)",
+     "hitAtR": 35.8,
+     "outSpeed": 958.6,
+     "finalY": 311.6,
+     "allFinite": true
+    },
+    {
+     "name": "tip(끝)",
+     "hitAtR": 66.8,
+     "outSpeed": 1752.4,
+     "finalY": 488.4,
+     "allFinite": true
+    }
+   ]
+  },
+  {
+   "name": "reg.highSpeed CCD no tunnels / no overlap",
+   "pass": true,
+   "detail": {
+    "firstStepSubsteps": 16,
+    "maxSpeedCap": 2200,
+    "maxSpeedReached": 2084.2,
+    "tunnelsDetected": 0,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "drains": 1,
+    "allFinite": true
+   }
+  },
+  {
+   "name": "reg.consecutive bumpers hit / no overlap",
+   "pass": true,
+   "detail": {
+    "totalBumperHits": 5,
+    "distinctBumpers": 2,
+    "maxOverlapPx": 0,
+    "allFinite": true
+   }
+  },
+  {
+   "name": "reg.multiBall no overlap/outOfBounds/finite, balls collide",
+   "pass": true,
+   "detail": {
+    "ballHits": 5,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "ballsRemaining": 0,
+    "allFinite": true
+   }
+  },
+  {
+   "name": "reg.ball-ball equal mass analytic",
+   "pass": true,
+   "detail": {
+    "afterVxA": -304,
+    "afterVxB": 304,
+    "maxOverlapPx": 0
+   }
+  },
+  {
+   "name": "reg.speed clamp",
+   "pass": true,
+   "detail": {
+    "clampAfter1Step": 2200,
+    "nudges": 0
+   }
+  },
+  {
+   "name": "reg.stall nudge fires after 1.5s rest",
+   "pass": true,
+   "detail": {
+    "nudges": 1
+   }
+  }
+ ],
+ "sections": {
+  "gap": {
+   "tipL": {
+    "x": 154.80633150012488,
+    "y": 732.8630093950123
+   },
+   "tipR": {
+    "x": 203.19366849987512,
+    "y": 732.8630093950123
+   },
+   "centerDist": 48.38733699975023,
+   "surfaceGap": 32.38733699975023,
+   "midX": 179,
+   "pivots": [
+    93,
+    265
+   ]
+  },
+  "save_L": {
+   "atY": 606,
+   "drains": 1,
+   "flipperHits": 2,
+   "flipped": true,
+   "flipStep": 19,
+   "minVyAfterFlip": -130.00132816191507,
+   "postFlipDrains": 1,
+   "drainStep": 69
+  },
+  "save_R": {
+   "atY": 606,
+   "drains": 1,
+   "flipperHits": 2,
+   "flipped": true,
+   "flipStep": 19,
+   "minVyAfterFlip": -130.00132816191444,
+   "postFlipDrains": 1,
+   "drainStep": 69
+  },
+  "center": {
+   "x179": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   },
+   "x176": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   },
+   "x182": {
+    "drains": 1,
+    "flipperHits": 0,
+    "flipped": false,
+    "flipStep": -1,
+    "minVyAfterFlip": 999,
+    "postFlipDrains": 0,
+    "drainStep": 41
+   }
+  },
+  "lanes": {
+   "L_outlane": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 32.173667897459,
+    "drainStep": 50,
+    "trace": [
+     [
+      28,
+      521
+     ],
+     [
+      27,
+      560
+     ],
+     [
+      30,
+      625
+     ],
+     [
+      30,
+      741
+     ]
+    ]
+   },
+   "L_outlane_wall": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 26,
+    "drainStep": 44,
+    "trace": [
+     [
+      26,
+      471
+     ],
+     [
+      26,
+      525
+     ],
+     [
+      26,
+      639
+     ]
+    ]
+   },
+   "R_outlane": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 325.8263321025397,
+    "drainStep": 50,
+    "trace": [
+     [
+      330,
+      521
+     ],
+     [
+      331,
+      560
+     ],
+     [
+      328,
+      625
+     ],
+     [
+      328,
+      741
+     ]
+    ]
+   },
+   "R_outlane_wall": {
+    "drains": 1,
+    "flipperHits": 0,
+    "drainX": 332,
+    "drainStep": 44,
+    "trace": [
+     [
+      332,
+      471
+     ],
+     [
+      332,
+      525
+     ],
+     [
+      332,
+      639
+     ]
+    ]
+   },
+   "L_inlane": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 173.257136453079,
+    "drainStep": 57,
+    "trace": [
+     [
+      62,
+      485
+     ],
+     [
+      62,
+      529
+     ],
+     [
+      62,
+      632
+     ],
+     [
+      154,
+      705
+     ]
+    ]
+   },
+   "L_inlane2": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 165.18767437078114,
+    "drainStep": 57,
+    "trace": [
+     [
+      68,
+      485
+     ],
+     [
+      68,
+      529
+     ],
+     [
+      68,
+      632
+     ],
+     [
+      157,
+      707
+     ]
+    ]
+   },
+   "R_inlane": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 184.742863546921,
+    "drainStep": 57,
+    "trace": [
+     [
+      296,
+      485
+     ],
+     [
+      296,
+      529
+     ],
+     [
+      296,
+      632
+     ],
+     [
+      204,
+      705
+     ]
+    ]
+   },
+   "R_inlane2": {
+    "drains": 1,
+    "flipperHits": 1,
+    "drainX": 192.81232562921886,
+    "drainStep": 57,
+    "trace": [
+     [
+      290,
+      485
+     ],
+     [
+      290,
+      529
+     ],
+     [
+      290,
+      632
+     ],
+     [
+      201,
+      707
+     ]
+    ]
+   },
+   "inlane_flip": {
+    "side": "L",
+    "pressed": true,
+    "launched": true,
+    "minVy": -475,
+    "flipperHits": 2,
+    "drains": 0
+   }
+  },
+  "passiveFlipper": {
+   "N03": {
+    "passiveEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 0.44999999999999996
+    },
+    "activeEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 1.2333333333333338
+    }
+   },
+   "S11": {
+    "passiveEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 0.44999999999999996
+    },
+    "seqAfterPassive": 0,
+    "activeEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 1.2333333333333338
+    },
+    "seqAfterActive": 1
+   },
+   "R19": {
+    "passiveEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 0.44999999999999996
+    },
+    "seqAfterPassive": 0,
+    "activeEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 1.2333333333333338
+    },
+    "seqAfterActive": 1
+   },
+   "L27": {
+    "passiveEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 0.44999999999999996
+    },
+    "seqAfterPassive": 0,
+    "activeEvent": {
+     "kind": "flipper",
+     "side": "L",
+     "t": 1.2333333333333338
+    },
+    "seqAfterActive": 1
+   },
+   "N03_flow": {},
+   "S11_flow": {
+    "seqAfterPassiveR": 1,
+    "firedEarly": 0,
+    "fired": true
+   }
+  },
+  "gate": {
+   "launch": {
+    "closedStep": 31,
+    "exitStep": 51,
+    "passedGateUp": 28,
+    "reentered": 0,
+    "drainStep": 340,
+    "gateFlashSeen": {
+     "open": true,
+     "close": true
+    },
+    "stats": {
+     "drains": 1,
+     "gateOpen": true,
+     "ballsLeft": 2
+    }
+   },
+   "closedReentry": {
+    "entered": false,
+    "drainX": 186.86507443829797,
+    "stats": 1
+   },
+   "respawn": {
+    "spawned": false,
+    "openAfterRespawn": true,
+    "exited2": true,
+    "closed2": true
+   }
+  },
+  "regression": {
+   "basicDrop": {
+    "allFinite": true,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "drains": 1,
+    "flipperHits": 3
+   },
+   "bumper": {
+    "angleErrorDeg": 0,
+    "speedError": 0,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "allFinite": true,
+    "stuckInside": false
+   },
+   "flipper": [
+    {
+     "name": "inner(안쪽)",
+     "hitAtR": 12.8,
+     "outSpeed": 371.4,
+     "finalY": 653.8,
+     "allFinite": true
+    },
+    {
+     "name": "mid(중간)",
+     "hitAtR": 35.8,
+     "outSpeed": 958.6,
+     "finalY": 311.6,
+     "allFinite": true
+    },
+    {
+     "name": "tip(끝)",
+     "hitAtR": 66.8,
+     "outSpeed": 1752.4,
+     "finalY": 488.4,
+     "allFinite": true
+    }
+   ],
+   "highSpeed": {
+    "firstStepSubsteps": 16,
+    "maxSpeedCap": 2200,
+    "maxSpeedReached": 2084.2,
+    "tunnelsDetected": 0,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "drains": 1,
+    "allFinite": true
+   },
+   "consecutive": {
+    "totalBumperHits": 5,
+    "distinctBumpers": 2,
+    "maxOverlapPx": 0,
+    "allFinite": true
+   },
+   "multiBall": {
+    "ballHits": 5,
+    "maxOverlapPx": 0,
+    "outOfBounds": 0,
+    "ballsRemaining": 0,
+    "allFinite": true
+   },
+   "ballBall": {
+    "afterVxA": -304,
+    "afterVxB": 304,
+    "maxOverlapPx": 0
+   },
+   "speedLimits": {
+    "clampAfter1Step": 2200,
+    "nudges": 0
+   },
+   "stallNudge": {
+    "nudges": 1
+   }
+  }
+ },
+ "fails": 7
+}

@@ -7,7 +7,7 @@
  *  5. 발사 레인 원웨이 게이트 (스폰 개방 → 발사 진입 → 폐쇄 → 역진입 차단 → 재스폰 개방)
  *  6. 기존 물리 회귀 (원본 physics_test 9항목 불변식)
  * ========================================================================== */
-const fs = require('fs'), vm = require('vm');
+const fs = require('fs'), vm = require('vm'), path = require('path');
 const { P, C, E, S, R, G } = require('./load.js');
 
 const out = { checks: [], sections: {} };
@@ -336,7 +336,8 @@ function flipperTap(run, side, active) {
 /* ───────────── 6. 기존 물리 회귀 (원본 physics_test.js 불변식) ───────────── */
 (function () {
   try {
-    const src = fs.readFileSync('/workspace/tmp/pinball-physics-lab/physics_test.js', 'utf8');
+    const fixture = path.join(__dirname, 'fixtures', 'physics_test.js');
+    const src = fs.readFileSync(fs.existsSync(fixture) ? fixture : '/workspace/tmp/pinball-physics-lab/physics_test.js', 'utf8');
     vm.runInThisContext(src);
     const R2 = JSON.parse(globalThis.__RESULTS);
     const sec = {

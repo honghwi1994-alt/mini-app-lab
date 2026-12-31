@@ -1,0 +1,1154 @@
+{
+ "checks": [
+  {
+   "name": "combo.real bumper→bumper→target→sling = 1,2,3,4",
+   "pass": true,
+   "detail": {
+    "c1": 1,
+    "c2": 2,
+    "c3": 3,
+    "c4": 4,
+    "display": 4
+   }
+  },
+  {
+   "name": "combo.displayCombo = latest ball combo",
+   "pass": true,
+   "detail": 4
+  },
+  {
+   "name": "combo.wall hit keeps combo (no scoring hit)",
+   "pass": true,
+   "detail": {
+    "before": 1,
+    "after": 1,
+    "bounced": true,
+    "hitDuringWall": 0
+   }
+  },
+  {
+   "name": "combo.flipper contact resets that ball combo",
+   "pass": true,
+   "detail": {
+    "before": 3,
+    "afterActive": 0,
+    "before2": 2,
+    "afterPassive": 0,
+    "display": 0
+   }
+  },
+  {
+   "name": "combo.display falls back to 0 after reset",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "combo.drain ends combo",
+   "pass": true,
+   "detail": {
+    "ended": true,
+    "comboAfter": 0,
+    "display": 0
+   }
+  },
+  {
+   "name": "combo.multiball per-ball independent (A=2, B=1, not summed)",
+   "pass": true,
+   "detail": {
+    "cA": 2,
+    "cB": 1,
+    "comboAUnchanged": 2,
+    "disp1": 1,
+    "disp2": 2,
+    "cBAfter": 0,
+    "disp3": 0
+   }
+  },
+  {
+   "name": "combo.display shows most recent valid hit ball (B=1)",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "name": "combo.drained ball B ends only B; display falls back to A=2",
+   "pass": true,
+   "detail": {
+    "cA": 2,
+    "cB": 1,
+    "comboAUnchanged": 2,
+    "disp1": 1,
+    "disp2": 2,
+    "cBAfter": 0,
+    "disp3": 0
+   }
+  },
+  {
+   "name": "combo.after A reset, no active chains → display 0",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "combo.virtual hits do not increment combo",
+   "pass": true,
+   "detail": {
+    "fired": true,
+    "cBefore": 3,
+    "cAfter": 4,
+    "cMid": 4,
+    "cAfterVirtual": 4,
+    "virtualPopupsSeen": 2
+   }
+  },
+  {
+   "name": "combo.contact dedupe: held contact counts once",
+   "pass": true,
+   "detail": {
+    "bumperEvents": 1,
+    "combo": 1
+   }
+  },
+  {
+   "name": "combo.popup carries combo count each hit",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "combo.milestone at ×5 and ×7 only (with flash)",
+   "pass": false,
+   "detail": [
+    {
+     "i": 1,
+     "combo": 1,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 2,
+     "combo": 2,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 3,
+     "combo": 3,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 4,
+     "combo": 4,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 5,
+     "combo": 5,
+     "milestone": 5,
+     "msFlash": true
+    },
+    {
+     "i": 6,
+     "combo": 6,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 7,
+     "combo": 7,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 8,
+     "combo": 8,
+     "milestone": 0,
+     "msFlash": false
+    }
+   ]
+  },
+  {
+   "name": "score.base-only: exactly 1 popup +300, no marks",
+   "pass": true,
+   "detail": {
+    "n": 1,
+    "total": 300,
+    "base": 300,
+    "effect": 0,
+    "synergy": 0,
+    "hasEffect": false,
+    "hasSynergy": false,
+    "src": {
+     "base": 300,
+     "effect": 0,
+     "synergy": 0
+    },
+    "score": 300
+   }
+  },
+  {
+   "name": "score.base-only: run.score == scoreSrc sum",
+   "pass": true,
+   "detail": {
+    "n": 1,
+    "total": 300,
+    "base": 300,
+    "effect": 0,
+    "synergy": 0,
+    "hasEffect": false,
+    "hasSynergy": false,
+    "src": {
+     "base": 300,
+     "effect": 0,
+     "synergy": 0
+    },
+    "score": 300
+   }
+  },
+  {
+   "name": "score.effect-only: 1 popup total 210 (base 150 + effect 60), ✦ flag",
+   "pass": true,
+   "detail": {
+    "n01": 3,
+    "n": 1,
+    "total": 210,
+    "base": 150,
+    "effect": 60,
+    "synergy": 0,
+    "hasEffect": true,
+    "hasSynergy": false
+   }
+  },
+  {
+   "name": "score.synergy-only: 1 popup total 600 (300 + 300), ✧ flag only",
+   "pass": false,
+   "detail": {
+    "n": 1,
+    "total": 300,
+    "base": 300,
+    "effect": 0,
+    "synergy": 0,
+    "hasEffect": false,
+    "hasSynergy": false
+   }
+  },
+  {
+   "name": "score.both: 1 popup total 690 (300 + 90 + 300), ✦✧ flags",
+   "pass": false,
+   "detail": {
+    "n": 1,
+    "total": 390,
+    "base": 300,
+    "effect": 90,
+    "synergy": 0,
+    "hasEffect": true,
+    "hasSynergy": false
+   }
+  },
+  {
+   "name": "score.N05 instant +500 folds into same single popup (150+500=650)",
+   "pass": true,
+   "detail": {
+    "N05fired": 1,
+    "n": 1,
+    "delta": 650,
+    "total": 650,
+    "base": 150,
+    "effect": 500,
+    "hasEffect": true,
+    "allPopups": [
+     "hit"
+    ]
+   }
+  },
+  {
+   "name": "score.S17 bounty +1200 folds into single popup (300+1200=1500)",
+   "pass": true,
+   "detail": {
+    "bounty": "T1",
+    "n": 1,
+    "total": 1500,
+    "base": 300,
+    "effect": 1200,
+    "hasEffect": true
+   }
+  },
+  {
+   "name": "boss.hit: 1 score popup above + 1 HP popup below, HP -10",
+   "pass": true,
+   "detail": {
+    "hpBefore": 100,
+    "hpAfter": 90,
+    "delta": 300,
+    "hits": 1,
+    "dmg": 1,
+    "hitY": 92,
+    "dmgY": 170,
+    "sep": 78,
+    "hitTotal": 300,
+    "hitCombo": 1,
+    "dmgText": "-10 HP",
+    "dmgX": 179,
+    "hitX": 179
+   }
+  },
+  {
+   "name": "boss.popups vertically separated (no overlap, > 60px)",
+   "pass": true,
+   "detail": {
+    "hpBefore": 100,
+    "hpAfter": 90,
+    "delta": 300,
+    "hits": 1,
+    "dmg": 1,
+    "hitY": 92,
+    "dmgY": 170,
+    "sep": 78,
+    "hitTotal": 300,
+    "hitCombo": 1,
+    "dmgText": "-10 HP",
+    "dmgX": 179,
+    "hitX": 179
+   }
+  },
+  {
+   "name": "boss.virtual hit: combo 0, HP -2 popup text (가상)",
+   "pass": true,
+   "detail": {
+    "vh": 1,
+    "vd": 1,
+    "combo": 0,
+    "virtual": true,
+    "dmgText": "-2 HP (가상)",
+    "hp": 88
+   }
+  },
+  {
+   "name": "elite.armor break→destroy: base 150 then 750 (150+600), 1 score popup each",
+   "pass": true,
+   "detail": {
+    "first": {
+     "total": 150,
+     "base": 150,
+     "effect": 0
+    },
+    "second": {
+     "total": 750,
+     "base": 750,
+     "effect": 0
+    },
+    "infoPopups": [
+     "장갑 파괴!"
+    ]
+   }
+  },
+  {
+   "name": "elite.sequence: +400 step / +1000 complete in base, 1 popup each",
+   "pass": false,
+   "detail": {
+    "t1": [
+     700,
+     700
+    ],
+    "t2": [
+     700,
+     700
+    ],
+    "t3": [
+     2000,
+     1700
+    ],
+    "scoreSum": 4300,
+    "score": 4300
+   }
+  },
+  {
+   "name": "elite.scoreSrc sum == score",
+   "pass": true,
+   "detail": {
+    "t1": [
+     700,
+     700
+    ],
+    "t2": [
+     700,
+     700
+    ],
+    "t3": [
+     2000,
+     1700
+    ],
+    "scoreSum": 4300,
+    "score": 4300
+   }
+  },
+  {
+   "name": "result.scoreSrc included and sums to score",
+   "pass": true,
+   "detail": {
+    "phase": "result",
+    "cleared": true,
+    "score": 450,
+    "src": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    },
+    "runSrc": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    }
+   }
+  },
+  {
+   "name": "result.runScoreSrc accumulates",
+   "pass": true,
+   "detail": {
+    "phase": "result",
+    "cleared": true,
+    "score": 450,
+    "src": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    },
+    "runSrc": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    }
+   }
+  },
+  {
+   "name": "hud.no effects → null",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "hud.N05 progress 1/4 HIT with timeLeft & bar",
+   "pass": true,
+   "detail": {
+    "id": "N05",
+    "state": "progress",
+    "count": 1,
+    "target": 4,
+    "countText": "1 / 4 HIT",
+    "timeLeft": 5,
+    "timeTotal": 5,
+    "barFrac": 0.25
+   }
+  },
+  {
+   "name": "hud.N03 sequence L lit 1/2 then R → await target (L→R lit)",
+   "pass": false,
+   "detail": {
+    "h1": {
+     "state": "progress",
+     "countText": "L 사용 완료 · R 대기",
+     "seq": {
+      "kind": "flipper",
+      "pattern": [
+       "L",
+       "R"
+      ],
+      "lit": 1
+     },
+     "timeLeft": 5
+    },
+    "h2": {
+     "state": "active",
+     "countText": "플리퍼 확장 중",
+     "seq": {
+      "kind": "flipper",
+      "pattern": [
+       "L",
+       "R"
+      ],
+      "lit": 2
+     },
+     "timeLeft": 6
+    }
+   }
+  },
+  {
+   "name": "hud.R21 target sequence lights 1→2→3",
+   "pass": true,
+   "detail": {
+    "h0": {
+     "state": "idle",
+     "countText": "0 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 0
+     }
+    },
+    "h1": {
+     "state": "progress",
+     "countText": "1 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 1
+     },
+     "timeLeft": 12
+    },
+    "h2": {
+     "state": "progress",
+     "countText": "2 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 2
+     }
+    }
+   }
+  },
+  {
+   "name": "hud.S11 L→R→L pattern lit 2 after L,R",
+   "pass": true,
+   "detail": {
+    "seq": {
+     "kind": "flipper",
+     "pattern": [
+      "L",
+      "R",
+      "L"
+     ],
+     "lit": 2
+    },
+    "countText": "2 / 3 FLIP",
+    "state": "progress",
+    "timeLeft": 6.583333333333332
+   }
+  },
+  {
+   "name": "hud.N01 progress 2/3 then active buff 3/3",
+   "pass": true,
+   "detail": {
+    "h1": {
+     "state": "progress",
+     "countText": "2 / 3 HIT",
+     "timeLeft": 4.983333333333333
+    },
+    "h2": {
+     "state": "active",
+     "countText": "강화 3 / 3",
+     "barFrac": 1
+    }
+   }
+  },
+  {
+   "name": "hud.priority picks in-progress over idle",
+   "pass": true,
+   "detail": {
+    "idle": "N05",
+    "afterOne": "N05:progress",
+    "afterBoth": "N05:3 / 4 HIT"
+   }
+  },
+  {
+   "name": "hud.priority among progressing picks closer to completion (N05 3/4)",
+   "pass": true,
+   "detail": {
+    "idle": "N05",
+    "afterOne": "N05:progress",
+    "afterBoth": "N05:3 / 4 HIT"
+   }
+  },
+  {
+   "name": "hud.cooldown state shows 재발동까지",
+   "pass": true,
+   "detail": {
+    "id": "N05",
+    "state": "cd",
+    "countText": "재발동까지 6.0s",
+    "timeLeft": 6
+   }
+  },
+  {
+   "name": "dot.no effects → none",
+   "pass": true,
+   "detail": {
+    "bumpers": {},
+    "targets": {},
+    "source": "STAGE"
+   }
+  },
+  {
+   "name": "dot.N01 → all bumpers A/B/C",
+   "pass": true,
+   "detail": {
+    "bumpers": "0,1,2",
+    "targets": "",
+    "source": "N01"
+   }
+  },
+  {
+   "name": "dot.N08 remaining targets after hitting T1 → T2,T3",
+   "pass": true,
+   "detail": {
+    "t0": "0,1,2",
+    "t1": "1,2"
+   }
+  },
+  {
+   "name": "dot.R21 next target 1 → 2 → 3",
+   "pass": true,
+   "detail": {
+    "n0": "0",
+    "n1": "1",
+    "n2": "2"
+   }
+  },
+  {
+   "name": "dot.N03 none during flipper seq, all targets after L→R ready",
+   "pass": false,
+   "detail": {
+    "afterL": "",
+    "afterLR": ""
+   }
+  },
+  {
+   "name": "dot.S13 remaining bumpers then all bumpers while pending",
+   "pass": true,
+   "detail": {
+    "n0": "0,1,2",
+    "n1": "1,2",
+    "n2": "0,1,2",
+    "pending": true
+   }
+  },
+  {
+   "name": "dot.S17 2nd hit on T1 → bounty target T1 → none after claim",
+   "pass": true,
+   "detail": {
+    "n0": "",
+    "n1": "0",
+    "n2": "0",
+    "n3": ""
+   }
+  },
+  {
+   "name": "dot.elite seq rule: next target follows seqNext (1 → 2)",
+   "pass": true,
+   "detail": {
+    "n0": "0",
+    "src0": "ELITE_SEQ",
+    "n1": "1",
+    "src1": "ELITE_SEQ"
+   }
+  },
+  {
+   "name": "dot.boss weak point excluded from dots",
+   "pass": true,
+   "detail": {
+    "bossIdx": 3,
+    "targets": "0,1,2"
+   }
+  },
+  {
+   "name": "fx.activation banner: EFFECT ACTIVATED + name",
+   "pass": false,
+   "detail": [
+    {
+     "id": "N01",
+     "kicker": "EFFECT ACTIVATED",
+     "text": "별꽃 리듬"
+    }
+   ]
+  },
+  {
+   "name": "fx.bonus score shows ✦ mark only, no repeated activation banner",
+   "pass": true,
+   "detail": {
+    "hasEffect": true,
+    "effect": 60,
+    "effBanners": 0
+   }
+  },
+  {
+   "name": "fx.synergy banner: SYNERGY + name, popup hasSynergy + single",
+   "pass": false,
+   "detail": {
+    "banners": [],
+    "hasSynergy": false,
+    "total": 300
+   }
+  },
+  {
+   "name": "fx.same synergy banner deduped within gap",
+   "pass": false,
+   "detail": {
+    "dup": 1
+   }
+  },
+  {
+   "name": "fx.boss hit banner pushed",
+   "pass": true,
+   "detail": [
+    "약점 직접 타격  -10"
+   ]
+  },
+  {
+   "name": "autoplay.invariant: score == base+effect+synergy every step",
+   "pass": true,
+   "detail": {
+    "violations": 0,
+    "hitPopupsBad": 0,
+    "comboBad": 0,
+    "totalHits": 175790,
+    "maxPopups": 87
+   }
+  },
+  {
+   "name": "autoplay.hit popups: total==base+effect+synergy; real→combo>0, virtual→combo 0",
+   "pass": true,
+   "detail": {
+    "violations": 0,
+    "hitPopupsBad": 0,
+    "comboBad": 0,
+    "totalHits": 175790,
+    "maxPopups": 87
+   }
+  }
+ ],
+ "sections": {
+  "combo": {
+   "sequence": {
+    "c1": 1,
+    "c2": 2,
+    "c3": 3,
+    "c4": 4,
+    "display": 4
+   },
+   "wallKeep": {
+    "before": 1,
+    "after": 1,
+    "bounced": true,
+    "hitDuringWall": 0
+   },
+   "flipperReset": {
+    "before": 3,
+    "afterActive": 0,
+    "before2": 2,
+    "afterPassive": 0,
+    "display": 0
+   },
+   "drainEnd": {
+    "ended": true,
+    "comboAfter": 0,
+    "display": 0
+   },
+   "multiball": {
+    "cA": 2,
+    "cB": 1,
+    "comboAUnchanged": 2,
+    "disp1": 1,
+    "disp2": 2,
+    "cBAfter": 0,
+    "disp3": 0
+   },
+   "virtualNoCombo": {
+    "fired": true,
+    "cBefore": 3,
+    "cAfter": 4,
+    "cMid": 4,
+    "cAfterVirtual": 4,
+    "virtualPopupsSeen": 2
+   },
+   "dedupe": {
+    "bumperEvents": 1,
+    "combo": 1
+   },
+   "milestones": [
+    {
+     "i": 1,
+     "combo": 1,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 2,
+     "combo": 2,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 3,
+     "combo": 3,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 4,
+     "combo": 4,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 5,
+     "combo": 5,
+     "milestone": 5,
+     "msFlash": true
+    },
+    {
+     "i": 6,
+     "combo": 6,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 7,
+     "combo": 7,
+     "milestone": 0,
+     "msFlash": false
+    },
+    {
+     "i": 8,
+     "combo": 8,
+     "milestone": 0,
+     "msFlash": false
+    }
+   ]
+  },
+  "score": {
+   "baseOnly": {
+    "n": 1,
+    "total": 300,
+    "base": 300,
+    "effect": 0,
+    "synergy": 0,
+    "hasEffect": false,
+    "hasSynergy": false,
+    "src": {
+     "base": 300,
+     "effect": 0,
+     "synergy": 0
+    },
+    "score": 300
+   },
+   "effectOnly": {
+    "n01": 3,
+    "n": 1,
+    "total": 210,
+    "base": 150,
+    "effect": 60,
+    "synergy": 0,
+    "hasEffect": true,
+    "hasSynergy": false
+   },
+   "synergyOnly": {
+    "n": 1,
+    "total": 300,
+    "base": 300,
+    "effect": 0,
+    "synergy": 0,
+    "hasEffect": false,
+    "hasSynergy": false
+   },
+   "both": {
+    "n": 1,
+    "total": 390,
+    "base": 300,
+    "effect": 90,
+    "synergy": 0,
+    "hasEffect": true,
+    "hasSynergy": false
+   },
+   "n05": {
+    "N05fired": 1,
+    "n": 1,
+    "delta": 650,
+    "total": 650,
+    "base": 150,
+    "effect": 500,
+    "hasEffect": true,
+    "allPopups": [
+     "hit"
+    ]
+   },
+   "s17": {
+    "bounty": "T1",
+    "n": 1,
+    "total": 1500,
+    "base": 300,
+    "effect": 1200,
+    "hasEffect": true
+   },
+   "boss": {
+    "hpBefore": 100,
+    "hpAfter": 90,
+    "delta": 300,
+    "hits": 1,
+    "dmg": 1,
+    "hitY": 92,
+    "dmgY": 170,
+    "sep": 78,
+    "hitTotal": 300,
+    "hitCombo": 1,
+    "dmgText": "-10 HP",
+    "dmgX": 179,
+    "hitX": 179
+   },
+   "bossVirtual": {
+    "vh": 1,
+    "vd": 1,
+    "combo": 0,
+    "virtual": true,
+    "dmgText": "-2 HP (가상)",
+    "hp": 88
+   },
+   "eliteArmor": {
+    "first": {
+     "total": 150,
+     "base": 150,
+     "effect": 0
+    },
+    "second": {
+     "total": 750,
+     "base": 750,
+     "effect": 0
+    },
+    "infoPopups": [
+     "장갑 파괴!"
+    ]
+   },
+   "eliteSeq": {
+    "t1": [
+     700,
+     700
+    ],
+    "t2": [
+     700,
+     700
+    ],
+    "t3": [
+     2000,
+     1700
+    ],
+    "scoreSum": 4300,
+    "score": 4300
+   },
+   "result": {
+    "phase": "result",
+    "cleared": true,
+    "score": 450,
+    "src": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    },
+    "runSrc": {
+     "base": 450,
+     "effect": 0,
+     "synergy": 0
+    }
+   }
+  },
+  "hud": {
+   "n05": {
+    "id": "N05",
+    "state": "progress",
+    "count": 1,
+    "target": 4,
+    "countText": "1 / 4 HIT",
+    "timeLeft": 5,
+    "timeTotal": 5,
+    "barFrac": 0.25
+   },
+   "n03": {
+    "h1": {
+     "state": "progress",
+     "countText": "L 사용 완료 · R 대기",
+     "seq": {
+      "kind": "flipper",
+      "pattern": [
+       "L",
+       "R"
+      ],
+      "lit": 1
+     },
+     "timeLeft": 5
+    },
+    "h2": {
+     "state": "active",
+     "countText": "플리퍼 확장 중",
+     "seq": {
+      "kind": "flipper",
+      "pattern": [
+       "L",
+       "R"
+      ],
+      "lit": 2
+     },
+     "timeLeft": 6
+    }
+   },
+   "r21": {
+    "h0": {
+     "state": "idle",
+     "countText": "0 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 0
+     }
+    },
+    "h1": {
+     "state": "progress",
+     "countText": "1 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 1
+     },
+     "timeLeft": 12
+    },
+    "h2": {
+     "state": "progress",
+     "countText": "2 / 3 TARGET",
+     "seq": {
+      "kind": "target",
+      "nums": [
+       1,
+       2,
+       3
+      ],
+      "lit": 2
+     }
+    }
+   },
+   "s11": {
+    "seq": {
+     "kind": "flipper",
+     "pattern": [
+      "L",
+      "R",
+      "L"
+     ],
+     "lit": 2
+    },
+    "countText": "2 / 3 FLIP",
+    "state": "progress",
+    "timeLeft": 6.583333333333332
+   },
+   "n01": {
+    "h1": {
+     "state": "progress",
+     "countText": "2 / 3 HIT",
+     "timeLeft": 4.983333333333333
+    },
+    "h2": {
+     "state": "active",
+     "countText": "강화 3 / 3",
+     "barFrac": 1
+    }
+   },
+   "priority": {
+    "idle": "N05",
+    "afterOne": "N05:progress",
+    "afterBoth": "N05:3 / 4 HIT"
+   },
+   "cd": {
+    "id": "N05",
+    "state": "cd",
+    "countText": "재발동까지 6.0s",
+    "timeLeft": 6
+   }
+  },
+  "dots": {
+   "n01": {
+    "bumpers": "0,1,2",
+    "targets": "",
+    "source": "N01"
+   },
+   "n08": {
+    "t0": "0,1,2",
+    "t1": "1,2"
+   },
+   "r21": {
+    "n0": "0",
+    "n1": "1",
+    "n2": "2"
+   },
+   "n03": {
+    "afterL": "",
+    "afterLR": ""
+   },
+   "s13": {
+    "n0": "0,1,2",
+    "n1": "1,2",
+    "n2": "0,1,2",
+    "pending": true
+   },
+   "s17": {
+    "n0": "",
+    "n1": "0",
+    "n2": "0",
+    "n3": ""
+   },
+   "eliteSeq": {
+    "n0": "0",
+    "src0": "ELITE_SEQ",
+    "n1": "1",
+    "src1": "ELITE_SEQ"
+   }
+  },
+  "fx": {
+   "effectBanner": [
+    {
+     "id": "N01",
+     "kicker": "EFFECT ACTIVATED",
+     "text": "별꽃 리듬"
+    }
+   ],
+   "bonusNoBanner": {
+    "hasEffect": true,
+    "effect": 60,
+    "effBanners": 0
+   },
+   "synergyBanner": {
+    "banners": [],
+    "hasSynergy": false,
+    "total": 300
+   },
+   "synergyDedupe": {
+    "dup": 1
+   },
+   "bossBanner": [
+    "약점 직접 타격  -10"
+   ]
+  },
+  "autoplay": {
+   "autoplay": {
+    "violations": 0,
+    "hitPopupsBad": 0,
+    "comboBad": 0,
+    "totalHits": 175790,
+    "maxPopups": 87
+   }
+  }
+ },
+ "fails": 9
+}
