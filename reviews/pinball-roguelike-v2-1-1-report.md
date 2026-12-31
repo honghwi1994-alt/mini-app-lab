@@ -2,7 +2,7 @@
 
 - 앱: `0c654c5f-6796-46e3-89fc-91e4f32a9400` (`mini-apps/pinball-roguelike/`, 제목 `STARFALL GARDEN v2.1.1`)
 - 사용자 지시: "좌우 짜부되는 거 고치고 / 핀볼 난이도 조정 했어? / 타겟 사이사이로 공 지나갈 수 있게 벌려줘"
-- 기준 커밋: `09f7426` (v2.1.0) → 이 커밋
+- 기준 커밋: `09f7426` (v2.1.0) → 코드 커밋 **`982623e`** (이 리포트 커밋이 바로 뒤)
 - 배포 `index.html` md5: `4d279f4dcef58c156e7dc422709959bb` (`mini-app pull` 일치 확인)
 - `phase1/` diff 0줄 · `MAX_DPR = 1.5` 유지 · WebP 유지(폴더 49파일, 1.51MB)
 
@@ -122,7 +122,7 @@
 - **스크린샷 4장** (직접 눈검수): `tmp/starfall-v211/01-stage1-ios-650.png` · `02-stage1-844.png` · `03-boss-battle.png` · `04-shop-compact.png`
 - **배포**: `mini-app update 0c654c5f-6796-46e3-89fc-91e4f32a9400` → `updated`, 제목 `STARFALL GARDEN v2.1.1`, 46파일 업로드(저장값 유지) · `mini-app pull` md5 **`4d279f4dcef58c156e7dc422709959bb`** = 로컬 `index.html` 일치.
 - **용량**: 폴더 49파일 **1.51MB** (1,582,931 B; v2.1.0 1.44MB) — webp 887.9KB (배경 4장 399.8KB: 69.6/105.9/136.2/88.1).
-- **GitHub**: `honghwi1994-alt/mini-app-lab` `origin/main` 에 커밋·push (아래 커밋 해시), `prototypes/pinball-roguelike-v1/` 12파일 갱신 + 테스트 15파일 추가, `phase1/` diff **0줄**.
+- **GitHub**: `honghwi1994-alt/mini-app-lab` `origin/main` **`982623e`** (`09f7426..982623e`), `prototypes/pinball-roguelike-v1/` 12파일 갱신 + 테스트 15파일 추가, `phase1/` diff **0줄**.
 
 ### 변경 파일
 - `index.html`(버전·썸네일 object-fit), `physics.js`(ART_SCALE·worldW·테이블 변환·TARGETS_NEW_X·경계검사), `collision.js`(freeSpot 경계·팝업 중심·starDust x), `effects.js`(팝업 중심), `render.js`(뷰 worldW·배경/레터박스/금선·중심값 치환), `minicards.js`(캔버스 비율), `bg_stage1~3.webp`, `bg_boss.webp`, `README.md`, `BACKLOG.md`
