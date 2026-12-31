@@ -333,9 +333,9 @@ function makeBgCtx() {
   sec.scripts = {
     order: /<script src="starfallBotanical\.js"><\/script>\s*<script src="starfallSprites\.js"><\/script>\s*<script src="render\.js"><\/script>/.test(htmlSrc),
     miniUi: /<script src="minicards\.js"><\/script>\s*<script src="ui\.js"><\/script>/.test(htmlSrc),
-    version: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.8\.0">/.test(htmlSrc) && /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc)
+    version: /<title>핀볼 로그라이크 v1\.8\.1<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.8\.1">/.test(htmlSrc) && /<div class="ovVer">v1\.8\.1<\/div>/.test(htmlSrc)
   };
-  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.8.0 유지',
+  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.8.1 유지',
     Object.values(sec.scripts).every(Boolean), sec.scripts);
 
   // 금지: 시트 노이즈 텍스트/워터마크를 게임이 그리지 않는다

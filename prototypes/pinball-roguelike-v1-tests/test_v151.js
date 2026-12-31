@@ -324,12 +324,12 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   sec.render = {
     hintFn: /function drawFlipperHint\(run, side\)/.test(renderSrc),
     usesHints: /root\.PinballEffects\.getFlipperHints\(run\)/.test(renderSrc),
-    faint: /'rgba\(253,224,71,' \+ \(0\.36 \+ 0\.14 \* pul\)/.test(renderSrc),
+    chevronOnly: /function drawFlipperHint\(run, side\)[\s\S]{0,900}moveTo\(mx - cw2, ay - ch2\); ctx\.lineTo\(mx, ay\); ctx\.lineTo\(mx \+ cw2, ay - ch2\);/.test(renderSrc) && !/function drawFlipperHint\(run, side\)[\s\S]{0,900}ctx\.arc\(/.test(renderSrc),
     noChevron: !/drawFlipperHint[\s\S]{0,600}drawLockChevron/.test(renderSrc),
     coveredGuard: /if \(Object\.prototype\.hasOwnProperty\.call\(hints, hs\) && hints\[hs\] && !covered\[hs\]\) drawFlipperHint/.test(renderSrc)
   };
-  check('4g. renderer: drawFlipperHint 연한 노란 단일 링(화살표 없음) · 대표 플리퍼가 덮은 쪽은 건너뜀 · getFlipperHints 구독',
-    sec.render.hintFn && sec.render.usesHints && sec.render.faint && sec.render.noChevron && sec.render.coveredGuard, sec.render);
+  check('4g. renderer: drawFlipperHint v1.8.1 작은 ∨ 셰브론만(원형 링 0) · 대표 플리퍼가 덮은 쪽은 건너뜀 · getFlipperHints 구독',
+    sec.render.hintFn && sec.render.usesHints && sec.render.chevronOnly && sec.render.noChevron && sec.render.coveredGuard, sec.render);
   out.sections.secondaryHints = sec;
 })();
 

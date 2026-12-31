@@ -507,7 +507,7 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     lvBumper: /var blv = facilityLevel\(run, 'bumper'\)/.test(renderSrc),
     lvTarget: /var tlv = facilityLevel\(run, 'target'\)/.test(renderSrc),
     lvSling: /var slv = facilityLevel\(run, 'sling'\)/.test(renderSrc),
-    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, labY \+ 10\.5, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ 53, tlv/.test(renderSrc),
+    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, labY \+ 10\.5, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ 48\.6, tlv/.test(renderSrc),
     bloomCase: /case 'bloomUp': \{/.test(renderSrc) && /R\.bloomFlash\[kf\] = 0\.8/.test(renderSrc),
     bloomText: /text: 'BLOOM UP!'/.test(renderSrc) && /R\.popups\.push\(\{ kind: 'bloom'/.test(renderSrc),
     noRunFacilities: !/run\.facilities/.test(renderSrc),
@@ -537,16 +537,16 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.render = sec;
 })();
 
-/* ==================== 7. 버전 v1.8.0 ==================== */
+/* ==================== 7. 버전 v1.8.1 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.8\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.8\.0/.test(readmeSrc),
+    title: /<title>핀볼 로그라이크 v1\.8\.1<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.8\.1">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.8\.1<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.8\.1/.test(readmeSrc),
     hudStage: /id="gameName">잠든 정원 · 일반전</.test(htmlSrc) && /info\.name \+ \(info\.sub \? ' · ' \+ info\.sub : ''\)/.test(uiSrc)
   };
-  check('7. 버전 v1.8.0: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
+  check('7. 버전 v1.8.1: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
     Object.values(sec).every(Boolean), sec);
   out.sections.version = sec;
 })();

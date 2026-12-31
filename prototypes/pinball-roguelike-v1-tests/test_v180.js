@@ -30,9 +30,9 @@ function check(name, cond, detail) {
 }
 
 /* ── 0. 버전 ─────────────────────────────────────────────────────────────── */
-check('0. 버전 v1.8.0: title · meta · ovVer · README 제목',
-  /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.8\.0">/.test(htmlSrc) &&
-  /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc) && /^# .*v1\.8\.0/.test(readmeSrc), null);
+check('0. 버전 v1.8.1: title · meta · ovVer · README 제목',
+  /<title>핀볼 로그라이크 v1\.8\.1<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.8\.1">/.test(htmlSrc) &&
+  /<div class="ovVer">v1\.8\.1<\/div>/.test(htmlSrc) && /^# .*v1\.8\.1/.test(readmeSrc), null);
 
 /* ── 1. 테이블 구조 (ref2) ───────────────────────────────────────────────── */
 (function () {
@@ -206,7 +206,7 @@ check('0. 버전 v1.8.0: title · meta · ovVer · README 제목',
     moonPng: /SF\.getCrescent\(on\)/.test(renderSrc) && /cr\.size/.test(renderSrc),
     preload: /SF\.preload\(\)/.test(renderSrc),
     comboVfxNoText: !/fillText/.test(sprSrc.slice(sprSrc.indexOf('function drawVfxCombo'), sprSrc.indexOf('function drawVfxTrail'))),
-    popupSingle: /spawnVfx\('combo', np\.x, np\.y - 4, np\.combo, 0\.34\)/.test(renderSrc) && /label = '× ' \+/.test(renderSrc),
+    popupSingle: /spawnVfx\('combo', np\.x, np\.y - 4, np\.combo, 0\.34\)/.test(renderSrc) && /var label = '×' \+ pp\.combo;/.test(renderSrc) && !/\(pp\.combo < 10 \? '0' : ''\)/.test(renderSrc),
     maxDpr: /var MAX_DPR = 1\.5;/.test(renderSrc),
     noShadow: !/shadowBlur/.test(renderSrc.replace(/\/\*[\s\S]*?\*\//g, ''))
   };

@@ -562,12 +562,12 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
 /* ==================== 8. 버전 v1.7.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.8\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.8\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.8\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.8\.0/.test(readmeSrc)
+    title: /<title>핀볼 로그라이크 v1\.8\.1<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.8\.1">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.8\.1<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.8\.1/.test(readmeSrc)
   };
-  check('8. 버전 v1.8.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
+  check('8. 버전 v1.8.1: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
     sec.title && sec.meta && sec.startTop && sec.readme, sec);
   out.sections.version = sec;
 })();
