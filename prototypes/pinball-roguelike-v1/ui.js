@@ -1,10 +1,10 @@
 /* ============================================================================
- * ui.js — DOM HUD · 오버레이 화면(시작/결과/보상/일시정지/요약) · 배너 · 카드 선택
- * v1.6.0 STARFALL GARDEN: 시설 보상 화면 제거 · 일시정지에 시설 성장 레벨 요약 추가 · 스테이지 서사명
+ * ui.js — STARFALL GARDEN v2.0 화면 렌더 (타이틀 · 경로 지도 · 상점 · 이벤트 · 클리어 · 카드 선택 · 종료)
  * ----------------------------------------------------------------------------
- *  v1.3: 목표 % 바 0% 고정 버그 수정 · 진행 바 transform:scaleX/scaleY 전환 ·
- *        DOM 쓰기 직전 값 비교(setTxt/setScaleX/setClass) · 효과 칩 간결화+발동 펄스 ·
- *        보상 카드 키보드 포커스 API
+ *  · 장면(Scene): 400×800 world 박스(.sceneBox)에 메뉴 배경 PNG + world 좌표 DOM —
+ *    fitScenes() 가 화면 비율에 맞춰 cover 스케일(translate(-50%,-50%) scale(s))을 적용.
+ *  · 플레이 HUD(#hud · #chCard)는 v1.9.0 그대로 — 값이 바뀔 때만 DOM 쓰기.
+ *  · 카드 선택(#screenReward)은 v1.8.0 ref5 카드 + HD 미니루프(minicards.js) 재사용.
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -12,110 +12,80 @@
   var E = root.PinballEffects;
   var R = root.PinballRewards;
   var G = root.PinballGame;
+  function D() { return root.PinballV2Data; }
 
   var $ = function (id) { return document.getElementById(id); };
 
   var U = {
     handlers: null,
     lastPhase: null,
-    lastScore: -1,
-    lastGoal: -1,
-    lastObjScore: -1,
-    lastObjGoal: -1,
-    lastBalls: -1,
-    lastBoss: -1,
-    lastBossMax: -1,
-    lastGameIndex: -1,
-    lastPhaseKey: '',
-    chipsKey: '',
-    chipsAt: 0,
-    chipEls: {},
-    chipMode: '',
-    lastAct: {},
-    _actRef: null,
+    lastScore: -1, lastGoal: -1, lastObjScore: -1, lastObjGoal: -1,
+    lastBalls: -1, lastGameIndex: -1, lastPhaseKey: '',
+    chipsKey: '', chipsAt: 0, chipEls: {}, chipMode: '', lastAct: {}, _actRef: null,
     _plungerV: -1,
-    _plungerDown: null,
-    rewardScreen: null,
-    rewardFocus: -1,          // v1.5: 처음 열릴 때 포커스 없음(-1) — 모바일엔 순수 등급 색만 보이게
+    rewardScreen: null, rewardFocus: -1,
     dbg: { domWrites: 0 },
-    bannerQueue: [],
-    bannerBusy: false,
-    bannerTimer: null
+    bannerQueue: [], bannerBusy: false, bannerTimer: null,
+    sceneKey: ''
   };
 
-  /* ---- 값이 바뀔 때만 DOM 쓰기 (v1.3 리플로우 최소화) ---- */
+  /* ---- 값이 바뀔 때만 DOM 쓰기 ---- */
   function setTxt(el, v) {
+    if (!el) return;
     v = v == null ? '' : String(v);
     if (el._v !== v) { el._v = v; el.textContent = v; U.dbg.domWrites++; }
   }
   function setScaleX(el, frac) {
+    if (!el) return;
     var v = Math.round(Math.max(0, Math.min(1, frac || 0)) * 1000) / 1000;
     if (el._sx !== v) { el._sx = v; el.style.transform = 'scaleX(' + v + ')'; U.dbg.domWrites++; }
   }
   function setClass(el, cls, on) {
+    if (!el) return;
     on = !!on;
     var k = '_c_' + cls;
     if (el[k] !== on) { el[k] = on; el.classList.toggle(cls, on); U.dbg.domWrites++; }
   }
   function setAttr(el, name, val) {
+    if (!el) return;
     var k = '_a_' + name;
     if (el[k] !== val) { el[k] = val; el.setAttribute(name, val); U.dbg.domWrites++; }
   }
-
   function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
-    });
+    return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
   }
-
-  function fmt(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function fmtTime(sec) {
-    var s = Math.round(sec);
-    var m = Math.floor(s / 60);
-    s = s % 60;
+    var s = Math.round(sec); var m = Math.floor(s / 60); s = s % 60;
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
+  function gradeBadgeText(g) { return g || ''; }
 
-  /* ── v1.7.0 최고 콤보 추적 (UI 전용 관찰 — game.js 무수정: run.combo 값을 읽어 런별 최댓값만 기억) ── */
+  /* ── 최고 콤보 추적 ── */
   var comboMaxMap = (typeof WeakMap === 'function') ? new WeakMap() : null;
   function trackCombo(run) {
     if (!run || !run.combo) return;
     var m = 0;
     for (var k in run.combo) { var v = run.combo[k] | 0; if (v > m) m = v; }
-    if (comboMaxMap) {
-      var prev = comboMaxMap.get(run) || 0;
-      if (m > prev) comboMaxMap.set(run, m);
-    }
+    if (comboMaxMap && m > (comboMaxMap.get(run) || 0)) comboMaxMap.set(run, m);
   }
-  U.getMaxCombo = function (run) {
-    if (!run) return 0;
-    return comboMaxMap ? (comboMaxMap.get(run) || 0) : 0;
-  };
+  U.getMaxCombo = function (run) { return (!run || !comboMaxMap) ? 0 : (comboMaxMap.get(run) || 0); };
 
-  /* ── v1.5.2 점수 구성 원그래프(도넛) — 순수 Canvas 2D, 외부 라이브러리 없음 ── */
-  var PIE_SIZE = 96;
+  /* ── 도넛 그래프 (순수 Canvas) ── */
   var PIE_DEF = [
     { key: 'base', label: '기본 점수', cls: 'base', color: '#C9A96E' },
     { key: 'effect', label: '✦ 이펙트 보너스', cls: 'effect', color: '#F3C052' },
     { key: 'synergy', label: '✧ 시너지 보너스', cls: 'synergy', color: '#3FE0C5' }
   ];
-
-  /* 실제 수치 → 비율 구간(0..1) 모델. 항목 0 / 합계 0 이어도 NaN 없이 안전. */
   function pieModel(src) {
     src = src || {};
     var items = [], total = 0, i;
     for (i = 0; i < PIE_DEF.length; i++) {
-      var v0 = Number(src[PIE_DEF[i].key]);
-      if (!isFinite(v0) || v0 < 0) v0 = 0;
-      total += v0;
+      var v0 = Number(src[PIE_DEF[i].key]); if (!isFinite(v0) || v0 < 0) v0 = 0; total += v0;
     }
     var acc = 0, lastPos = -1;
     for (i = 0; i < PIE_DEF.length; i++) {
-      var d = PIE_DEF[i], val = Number(src[d.key]);
-      if (!isFinite(val) || val < 0) val = 0;
+      var d = PIE_DEF[i], val = Number(src[d.key]); if (!isFinite(val) || val < 0) val = 0;
       var frac = total > 0 ? val / total : 0;
       var start = acc, end = acc;
       if (frac > 0) { acc += frac; end = acc; lastPos = i; }
@@ -124,308 +94,560 @@
     if (lastPos >= 0) items[lastPos].end = 1;
     return { total: total, items: items, empty: total <= 0 };
   }
-
-  function drawPieCanvas(cv, model) {
+  function drawPieCanvas(cv, model, size) {
     if (!cv || !model || typeof cv.getContext !== 'function') return false;
-    var ctx = cv.getContext('2d');
-    if (!ctx) return false;
+    var ctx = cv.getContext('2d'); if (!ctx) return false;
+    size = size || 96;
     var dpr = Math.min((root.devicePixelRatio || 1), 2);
-    var px = Math.round(PIE_SIZE * dpr);
+    var px = Math.round(size * dpr);
     if (cv.width !== px) cv.width = px;
     if (cv.height !== px) cv.height = px;
     if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, PIE_SIZE, PIE_SIZE);
-    var cx = PIE_SIZE / 2, cy = PIE_SIZE / 2, r = 37, lw = 13;
+    ctx.clearRect(0, 0, size, size);
+    var cx = size / 2, cy = size / 2, r = size * 0.385, lw = size * 0.135;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(148,163,184,.18)'; ctx.stroke();
     if (!model.empty) {
       for (var i = 0; i < model.items.length; i++) {
         var it = model.items[i];
         if (!(it.value > 0) || !(it.end > it.start)) continue;
-        ctx.beginPath();
-        ctx.lineWidth = lw; ctx.strokeStyle = it.color;
+        ctx.beginPath(); ctx.lineWidth = lw; ctx.strokeStyle = it.color;
         if (it.end - it.start >= 0.9999) ctx.arc(cx, cy, r, 0, Math.PI * 2);
         else ctx.arc(cx, cy, r, -Math.PI / 2 + it.start * Math.PI * 2, -Math.PI / 2 + it.end * Math.PI * 2);
         ctx.stroke();
       }
     }
     ctx.fillStyle = model.empty ? '#64748b' : '#f8fafc';
-    ctx.font = '800 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+    ctx.font = '900 ' + Math.round(size * 0.13) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(model.empty ? '0' : fmt(model.total), cx, cy);
     return true;
   }
+  U.pieModel = pieModel; U.drawPieCanvas = drawPieCanvas;
 
-  function pieHtml(title, src) {
-    var m = pieModel(src);
-    var h = '<div class="ovSection">' + title + '</div><div class="pieBox">' +
-      '<canvas class="pieCv" width="' + PIE_SIZE + '" height="' + PIE_SIZE + '" data-pie="1" data-base="' + m.items[0].value +
-      '" data-effect="' + m.items[1].value + '" data-synergy="' + m.items[2].value + '" aria-label="' + esc(title) + ' 원그래프"></canvas>' +
-      '<div class="pieLegend">';
-    for (var i = 0; i < m.items.length; i++) {
-      var it = m.items[i];
-      h += '<div class="row"><span class="pLabel"><span class="sw ' + it.cls + '"></span>' + esc(it.label) + '</span><b>' +
-        (it.key === 'base' ? '' : '+') + fmt(it.value) + '</b></div>';
+  /* ── 장면(Scene) cover 스케일 ── */
+  U.fitScenes = function () {
+    var w = root.innerWidth || 390, h = root.innerHeight || 844;
+    var s = Math.max(w / 400, h / 800);
+    var boxes = document.querySelectorAll('.sceneBox');
+    var tr = 'translate(-50%, 0) scale(' + s.toFixed(4) + ')';
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i]._tr !== tr) { boxes[i].style.transform = tr; boxes[i]._tr = tr; }
     }
-    h += '<div class="row pieTotal"><span class="pLabel">합계</span><b>' + fmt(m.total) + '</b></div>';
-    return h + '</div></div>';
-  }
-
-  U.pieModel = pieModel;
-  U.drawPieCanvas = drawPieCanvas;
-  U.drawScorePies = function (container) {
-    if (!container || !container.querySelectorAll) return 0;
-    var cvs = container.querySelectorAll('canvas.pieCv');
-    var n = 0;
-    for (var i = 0; i < cvs.length; i++) {
-      var cv = cvs[i];
-      var src = {
-        base: Number(cv.getAttribute('data-base')) || 0,
-        effect: Number(cv.getAttribute('data-effect')) || 0,
-        synergy: Number(cv.getAttribute('data-synergy')) || 0
-      };
-      if (drawPieCanvas(cv, pieModel(src))) n++;
-    }
-    return n;
+    U._sceneScale = s;
   };
+  if (root.addEventListener) root.addEventListener('resize', function () { U.fitScenes(); });
 
-  function showScreen(id) {
-    var ids = ['screenStart', 'screenResult', 'screenRewardEffect', 'screenSummary'];
-    for (var i = 0; i < ids.length; i++) {
-      var el = $(ids[i]);
-      if (ids[i] === id) el.classList.remove('hidden');
-      else el.classList.add('hidden');
-    }
-  }
+  /* ==========================================================================
+   * init — 이벤트 위임 연결
+   * ======================================================================== */
+  function on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
 
   U.init = function (handlers) {
     U.handlers = handlers;
-    // v1.5.1 일시정지 버튼 · 오버레이 버튼 (포인터 이벤트가 플리퍼/발사로 새지 않게 stopPropagation)
+    U.fitScenes();
+    /* HUD · 일시정지 */
     var bp = $('btnPause');
     if (bp) {
       bp.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
       bp.addEventListener('click', function (ev) { ev.stopPropagation(); if (handlers.onPause) handlers.onPause(); });
     }
-    var br = $('btnResume');
-    if (br) br.addEventListener('click', function () { if (handlers.onResume) handlers.onResume(); });
-    var bs = $('btnSound');
-    if (bs) bs.addEventListener('click', function () { if (handlers.onToggleSound) { var on = handlers.onToggleSound(); U.setSoundState(on); } });
-    // v1.6.x 성능 수치 계측기 토글 (기본 OFF — 일시정지 화면에서만 켜고 끈다)
+    on('btnResume', 'click', function () { if (handlers.onResume) handlers.onResume(); });
+    on('btnSound', 'click', function () { if (handlers.onToggleSound) { var on2 = handlers.onToggleSound(); U.setSoundState(on2); } });
     var bpt = $('btnPerfToggle');
     if (bpt) {
       bpt.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
       bpt.addEventListener('click', function (ev) { ev.stopPropagation(); if (handlers.onTogglePerf) handlers.onTogglePerf(); });
     }
-    $('btnStart').addEventListener('click', function () { handlers.onStart(); });
-    $('btnResultNext').addEventListener('click', function () { handlers.onAdvance(); });
-    $('btnNewGame').addEventListener('click', function () { handlers.onNewGame(); });
-    // v1.7.0 결과/요약 화면: 민트 [다시 도전] + 골드 [계속 / 로비로]
-    var brr = $('btnResultRetry');
-    if (brr) brr.addEventListener('click', function () { if (handlers.onNewGame) handlers.onNewGame(); });
-    var bsl = $('btnSummaryLobby');
-    if (bsl) bsl.addEventListener('click', function () { try { root.location.reload(); } catch (e) { /* noop */ } });
-    // 카드 선택은 이벤트 위임
-    $('rewardEffectBody').addEventListener('click', function (ev) {
+    /* 타이틀 */
+    on('btnPlay', 'click', function () { if (handlers.onStart) handlers.onStart(); });
+    on('btnContinue', 'click', function () { if (handlers.onContinue) handlers.onContinue(); });
+    on('btnRecords', 'click', function () { var p = $('recordsPanel'); if (p) p.classList.toggle('hidden'); });
+    on('btnRecordsClose', 'click', function () { var p = $('recordsPanel'); if (p) p.classList.add('hidden'); });
+    on('btnTitleSound', 'click', function () { if (handlers.onToggleSound) handlers.onToggleSound(); U.refreshTitle(); });
+    /* 경로 지도 (위임) */
+    var mc = $('mapChoices');
+    if (mc) mc.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+      if (!b) return;
+      var pick = b.getAttribute('data-pick');
+      if (pick === 'boss') { if (handlers.onPickBoss) handlers.onPickBoss(); return; }
+      var parts = pick.split('-');
+      if (handlers.onPickNode) handlers.onPickNode(parseInt(parts[0], 10), parseInt(parts[1], 10));
+    });
+    /* 상점 (위임) */
+    var ss = $('shopSlots');
+    if (ss) ss.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-buy]') : null;
+      if (!b) return;
+      if (handlers.onShopBuy) handlers.onShopBuy(parseInt(b.getAttribute('data-buy'), 10));
+    });
+    on('shopReroll', 'click', function () { if (handlers.onShopReroll) handlers.onShopReroll(); });
+    on('shopLeave', 'click', function () { if (handlers.onShopLeave) handlers.onShopLeave(); });
+    /* 이벤트 (위임) */
+    var ec = $('evChoices');
+    if (ec) ec.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-choice]') : null;
+      if (!b || b.classList.contains('dim')) return;
+      if (handlers.onEventChoose) handlers.onEventChoose(parseInt(b.getAttribute('data-choice'), 10));
+    });
+    var er = $('evResult');
+    if (er) er.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('#btnEvContinue') : null;
+      if (b && handlers.onEventContinue) handlers.onEventContinue();
+    });
+    /* 클리어 */
+    on('btnClearNext', 'click', function () { if (handlers.onClearNext) handlers.onClearNext(); });
+    /* 카드 선택 (위임) */
+    var rb = $('rewardEffectBody');
+    if (rb) rb.addEventListener('click', function (ev) {
       var el = ev.target;
       while (el && el !== this && !el.getAttribute('data-id')) el = el.parentNode;
-      if (el && el !== this) handlers.onChooseEffect(el.getAttribute('data-id'));
+      if (el && el !== this && handlers.onChooseReward) handlers.onChooseReward(el.getAttribute('data-id'));
     });
+    /* 종료 화면 */
+    on('btnEndTitle', 'click', function () { if (handlers.onEndTitle) handlers.onEndTitle(); });
+    on('btnEndRetry', 'click', function () { if (handlers.onEndRetry) handlers.onEndRetry(); });
   };
 
-  /* ---- 화면별 렌더 ------------------------------------------------------- */
-  function renderResult(run) {
-    var res = run.lastResult;
-    if (!res) return;
-    var maxCombo = U.getMaxCombo(run);
-    $('resultKicker').textContent = res.cleared ? 'STAGE CLEAR' : 'GAME OVER';
-    var t = $('resultTitle');
-    t.textContent = res.label;
-    t.className = 'resTitle ' + (res.cleared ? 'win' : 'fail');
-    $('resultSub').textContent = res.cleared
-      ? (res.game === 3 ? '보스를 쓰러뜨렸다!' : '목표 점수를 달성했다.')
-      : '공을 모두 잃었다 — 다시 도전하자.';
-    $('resultScore').textContent = fmt(res.score);
-    $('resultStats').innerHTML = '최고 콤보 <b>×' + maxCombo + '</b> · 도달 스테이지 <b>' + res.game + ' / 3</b> · 남은 공 <b>' + res.ballsLeft + '</b>';
-
-    var html = '<div class="statGrid">';
-    html += '<div class="stat"><div class="k">남은 공</div><div class="v">' + res.ballsLeft + '</div></div>';
-    html += '<div class="stat"><div class="k">플레이 시간</div><div class="v small">' + fmtTime(res.time) + '</div></div>';
-    html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + res.currency + '</div></div>';
-    if (res.kind === 'boss') {
-      html += '<div class="stat"><div class="k">보스 HP</div><div class="v small">' + res.bossHp + ' / ' + res.bossMaxHp + '</div></div>';
+  /* ==========================================================================
+   * 장면 표시 전환
+   * ======================================================================== */
+  var SCENES = ['scTitle', 'scMap', 'scShop', 'scEvent', 'scClear'];
+  var SCENE_OF_PHASE = { title: 'scTitle', map: 'scMap', shop: 'scShop', event: 'scEvent', clear: 'scClear' };
+  function showScene(id) {
+    for (var i = 0; i < SCENES.length; i++) {
+      var el = $(SCENES[i]); if (!el) continue;
+      if (SCENES[i] === id) el.classList.remove('hidden'); else el.classList.add('hidden');
     }
-    html += '</div>';
-
-    // v1.5.2 점수 구성: 실제 비율 기반 도넛 원그래프 + 항목별 수치 · 합계 병기
-    if (res.scoreSrc) {
-      html += pieHtml('점수 구성', res.scoreSrc);
+  }
+  function showOverlay(id) {
+    var ids = ['screenReward', 'screenEnd'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]); if (!el) continue;
+      if (ids[i] === id) el.classList.remove('hidden'); else el.classList.add('hidden');
     }
-
-    var act = res.activations || {}, any = false, li = '';
-    for (var id in act) {
-      if (!act[id]) continue;
-      any = true;
-      var def = E.defOf(id);
-      li += '<li><span>✦ ' + esc(def ? def.name : '이펙트') + '</span><span class="rb">×' + act[id] + '</span></li>';
-    }
-    html += '<div class="ovSection">✦ 발동한 이펙트</div>' + (any ? '<ul class="resList">' + li + '</ul>'
-      : '<div class="listBox"><div class="none">' + (res.effects.length ? '이번 게임에는 발동하지 않음' : '보유 이펙트 없음') + '</div></div>');
-
-    var sp = res.synergyProcs || {}, total = 0, sli = '';
-    for (var sid in sp) total += sp[sid];
-    html += '<div class="ovSection">✦ 시너지 발동 횟수</div>';
-    if (total === 0) html += '<div class="listBox"><div class="none">' + (res.effects.length < 2 ? '이펙트 2개 이상 보유 시 시너지가 열린다' : '시너지 발동 0회') + '</div></div>';
-    else {
-      for (var k in sp) {
-        if (!sp[k]) continue;
-        var sdef = root.PinballSynergy.byId[k];
-        sli += '<li><span>✦ ' + esc(sdef ? sdef.name : '시너지') + '</span><span class="rb">×' + sp[k] + '</span></li>';
-      }
-      html += '<ul class="resList">' + sli + '</ul>';
-    }
-
-    html += '<div class="ovSection">✦ 보유 이펙트</div>';
-    if (!res.effects.length) html += '<div class="listBox"><div class="none">없음</div></div>';
-    else {
-      var eli = '';
-      for (var ei = 0; ei < res.effects.length; ei++) {
-        var ed = E.defOf(res.effects[ei]);
-        if (!ed) continue;
-        eli += '<li><span>✦ ' + esc(ed.name) + ' <span class="rg">' + esc(gradeBadgeText(ed.grade)) + '</span></span></li>';
-      }
-      html += '<ul class="resList">' + eli + '</ul>';
-    }
-
-    $('resultBody').innerHTML = html;
-    U.drawScorePies($('resultBody'));
-    $('btnResultNext').textContent = res.cleared
-      ? (res.game === 3 ? '런 요약 보기' : '다음: 이펙트 선택')
-      : '런 요약 보기';
   }
 
-  /* v1.7.0 각진 등급 태그 문구 — NORMAL / SPECIAL / RARE / LEGEND */
-  function gradeBadgeText(grade) {
-    return grade || '';
+  /* ==========================================================================
+   * 타이틀
+   * ======================================================================== */
+  U.refreshTitle = function () {
+    var best = {};
+    try { best = G.getBest(); } catch (e) { best = {}; }
+    setTxt($('titleBest'), fmt(best.score || 0));
+    var btn = $('btnContinue'), sub = $('continueSub');
+    var save = null;
+    try { save = G.hasSave() ? G.loadSave() : null; } catch (e) { save = null; }
+    if (btn) {
+      if (save) {
+        btn.classList.remove('dim');
+        btn.classList.add('col');
+        btn.innerHTML = '<span class="sub">▶ 이어하기</span><span>PHASE ' + (save.phaseNo || 1) + ' · ' + (save.seg || 0) + '/6구간</span>';
+      } else {
+        btn.classList.add('dim'); btn.classList.add('col');
+        btn.innerHTML = '<span class="sub">☾ 이어하기</span><span>저장된 런 없음</span>';
+      }
+    }
+    var snd = $('btnTitleSound');
+    if (snd) {
+      var on = true;
+      try { if (root.PinballApp && root.PinballApp.audio && root.PinballApp.audio.isEnabled) on = root.PinballApp.audio.isEnabled(); } catch (e) { on = true; }
+      setTxt(snd, on ? '♪ 소리 ON' : '♪ 소리 OFF');
+    }
+    var rb = $('recordsBody');
+    if (rb) {
+      rb.innerHTML =
+        '<div class="rRow"><span>최고 점수</span><b>' + fmt(best.score || 0) + '</b></div>' +
+        '<div class="rRow"><span>최고 도달 Phase</span><b>' + (best.phase || 0) + ' / ' + D().maxPhases() + '</b></div>' +
+        '<div class="rRow"><span>런 클리어</span><b>' + (best.cleared ? '달성' : '—') + '</b></div>' +
+        '<div class="rRow"><span>도전 횟수</span><b>' + (best.runs || 0) + '</b></div>';
+    }
+  };
+
+  /* ==========================================================================
+   * 경로 지도
+   * ======================================================================== */
+  var MAP_NODE_X = [122, 278];
+  var MAP_ROW_Y = [393, 334, 274, 215, 155];
+  var MAP_BOSS_Y = 96, MAP_START_Y = 452;
+  var MAP_PANEL_X = 16, MAP_PANEL_Y = 50;   // #mapEdges 캔버스 좌표계 기준 (368x442)
+
+  function takenColForRow(run, row) {
+    var v = run.visited || [];
+    for (var i = v.length - 1; i >= 0; i--) {
+      if (v[i].phase === run.phaseNo && v[i].seg === row) {
+        var t = v[i].type;
+        var r = run.route.rows[row - 1];
+        if (r[0].type === t) return 0;
+        if (r[1].type === t) return 1;
+        return -1;       // 상점/이벤트처럼 경로와 무관한 기록
+      }
+    }
+    return -1;
   }
 
-  function renderRewardEffect(run) {
+  function drawMapEdges(run) {
+    var cv = $('mapEdges'); if (!cv) return;
+    var ctx = cv.getContext('2d'); if (!ctx) return;
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    var seg = run.seg;
+    function pt(x, y) { return { x: x, y: y - MAP_PANEL_Y }; }
+    function line(a, b, style, w, dash) {
+      ctx.save();
+      ctx.strokeStyle = style; ctx.lineWidth = w;
+      if (dash && ctx.setLineDash) ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.restore();
+    }
+    var start = pt(200, MAP_START_Y);
+    // start → row1 (양쪽)
+    for (var c = 0; c < 2; c++) {
+      var t = run.route.rows[0][c].type;
+      var onPath = (seg >= 1) && (takenColForRow(run, 1) === c);
+      line(start, pt(MAP_NODE_X[c], MAP_ROW_Y[0]), onPath ? 'rgba(243,192,82,.95)' : (seg === 0 ? 'rgba(63,224,197,.75)' : 'rgba(110,126,148,.35)'), onPath ? 3 : 2, (onPath || seg === 0) ? null : [4, 5]);
+    }
+    // row k → row k+1
+    for (var r = 0; r < 4; r++) {
+      for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
+        var reached = seg >= r + 1 && takenColForRow(run, r + 1) === a;
+        var isNext = seg === r + 1;
+        var style = (reached && (seg >= r + 2 ? takenColForRow(run, r + 2) === b : false)) ? 'rgba(243,192,82,.95)'
+          : (reached ? (isNext ? 'rgba(63,224,197,.7)' : 'rgba(110,126,148,.3)') : 'rgba(110,126,148,.28)');
+        var w = (reached && seg > r + 1) ? 3 : 1.6;
+        line(pt(MAP_NODE_X[a], MAP_ROW_Y[r]), pt(MAP_NODE_X[b], MAP_ROW_Y[r + 1]), style, w, (isNext ? null : [4, 5]));
+      }
+    }
+    // row5 → boss
+    for (var c2 = 0; c2 < 2; c2++) {
+      var onP = seg >= 5 && takenColForRow(run, 5) === c2;
+      line(pt(MAP_NODE_X[c2], MAP_ROW_Y[4]), pt(200, MAP_BOSS_Y), onP ? 'rgba(243,192,82,.95)' : (seg === 5 ? 'rgba(224,82,82,.8)' : 'rgba(110,126,148,.3)'), onP ? 3 : 2, (seg === 5 || onP) ? null : [4, 5]);
+    }
+  }
+
+  function nodeHtml(type, x, y, state, label, extraCls) {
+    var meta = D().NODE_META[type] || D().NODE_META.normal;
+    var icon = state === 'done' ? '✓' : meta.icon;
+    return '<div class="mapNode ' + state + ' ' + type + ' ' + (extraCls || '') + '" style="left:' + x + 'px;top:' + y + 'px">' + icon +
+      (label ? '<span class="nLab">' + esc(label) + '</span>' : '') + '</div>';
+  }
+
+  function renderMap(run) {
+    var d = D(), pi = d.phaseInfo(run.phaseNo);
+    setTxt($('mapCurrency'), fmt(run.currency));
+    setTxt($('mapPhase'), pi.sub + ' · ' + pi.name);
+    setTxt($('mapSub'), '경로 선택 · ' + run.seg + ' / ' + d.SEGMENTS_PER_PHASE);
+    var balls = G.ballsForRun(run);
+    setTxt($('mapBallsTxt'), '×' + balls);
+    var dots = ''; for (var i = 0; i < balls; i++) dots += '<i></i>';
+    var de = $('mapBallsDots'); if (de && de._d !== dots) { de._d = dots; de.innerHTML = dots; }
+
+    /* 노드 */
+    var html = '';
+    for (var r = 1; r <= 5; r++) {
+      for (var c = 0; c < 2; c++) {
+        var type = run.route.rows[r - 1][c].type;
+        var state = 'locked';
+        if (r <= run.seg) {
+          var tc = takenColForRow(run, r);
+          state = (tc === c) ? 'taken' : 'done';
+        } else if (r === run.seg + 1) { state = 'next cur'; }
+        html += nodeHtml(type, MAP_NODE_X[c], MAP_ROW_Y[r - 1], state, '', '');
+      }
+    }
+    /* 시작 · 보스 */
+    html += '<div class="mapNode taken" style="left:200px;top:' + MAP_START_Y + 'px">✦</div>';
+    var bossState = run.seg >= 6 ? 'taken' : (run.seg === 5 ? 'next cur' : 'locked');
+    html += '<div class="mapNode ' + bossState + ' boss" style="left:200px;top:' + MAP_BOSS_Y + 'px">☠</div>';
+    var nodesEl = $('mapNodes'); nodesEl.innerHTML = html;
+    drawMapEdges(run);
+
+    /* 하단 선택 카드 */
+    var ch = $('mapChoices');
+    if (run.seg < 5) {
+      var row = run.seg + 1;
+      setTxt($('mapHintTxt'), '구간 ' + row + ' / 6 — 경로를 선택하세요');
+      setTxt($('mapHintSub'), '상점·이벤트 각 1회 이상 보장');
+      var h = '';
+      for (var cc = 0; cc < 2; cc++) {
+        var tp = run.route.rows[row - 1][cc].type;
+        var m = d.NODE_META[tp] || d.NODE_META.normal;
+        var goalTxt = '';
+        if (tp === 'normal') goalTxt = '목표 ' + fmt(pi.goalNormal) + '점 · 카드 보상';
+        else if (tp === 'elite') goalTxt = '목표 ' + fmt(pi.goalElite) + '점 · 레어↑ 보상';
+        else if (tp === 'shop') goalTxt = '카드 · 공 회복 · 시설 강화';
+        else if (tp === 'event') goalTxt = '선택에 따라 보상 · 위험';
+        h += '<div class="mapChoice ' + tp + '" data-pick="' + row + '-' + cc + '">' +
+          '<div class="cIcon">' + m.icon + '</div>' +
+          '<div class="cName">' + esc(m.name) + '</div>' +
+          '<div class="cGoal">' + esc(goalTxt) + '</div>' +
+          '<div class="cDesc">' + esc(m.desc) + '</div>' +
+          '<div class="cGo">▶ 출발</div></div>';
+      }
+      ch.innerHTML = h;
+    } else {
+      setTxt($('mapHintTxt'), '구간 6 / 6 — 보스전');
+      setTxt($('mapHintSub'), '약점을 맞혀 HP를 0으로');
+      var hp = d.bossHpFor(run.phaseNo);
+      ch.innerHTML = '<div class="mapChoice boss" data-pick="boss" style="width:100%;flex:1 1 auto;height:196px">' +
+        '<div class="cIcon" style="width:54px;height:54px;font-size:26px">☠</div>' +
+        '<div class="cName" style="font-size:17px">' + esc(d.BOSS.phaseNames[(run.phaseNo - 1) % d.BOSS.phaseNames.length]) + ' · 보스전</div>' +
+        '<div class="cGoal">보스 HP ' + hp + ' · 약점 직접 −' + d.BOSS.directDamage + '</div>' +
+        '<div class="cDesc">보스-battle 아레나에서 약점을 맞힌다. 격파하면 ' + (run.phaseNo >= d.maxPhases() ? '런 클리어!' : '다음 Phase로 진입') + '</div>' +
+        '<div class="cGo">▶ 보스전 출발</div></div>';
+    }
+  }
+
+  /* ==========================================================================
+   * 상점
+   * ======================================================================== */
+  function slotPos(i) {
+    return i === 0 ? [24, 183] : i === 1 ? [206, 183] : i === 2 ? [24, 425] : [206, 425];
+  }
+
+  function renderShop(run) {
+    var d = D(), s = run.shop; if (!s) return;
+    setTxt($('shopCurrency'), fmt(run.currency));
+    setTxt($('shopSub'), 'PHASE ' + run.phaseNo + ' · 상점');
+    var rrBtn = $('shopReroll');
+    if (rrBtn) {
+      var maxed = s.rerolls >= d.SHOP.rerollMax;
+      rrBtn.textContent = maxed ? '↻ 새로고침 끝' : ('↻ 카드 새로고침 ◉' + s.rerollCost);
+      rrBtn.classList.toggle('dim', maxed || run.currency < s.rerollCost);
+    }
+    setTxt($('shopNote'), '산 물건은 즉시 적용');
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      var pos = slotPos(i);
+      if (i <= 1) {
+        var id = s.cards[i];
+        var def = id ? E.defOf(id) : null;
+        if (!def) {
+          html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="sold"><div class="sTop"><span class="sName">품절</span></div><div class="sDesc">남은 카드가 없다.</div></div>';
+          continue;
+        }
+        var price = G.shopCardPrice(run, i);
+        var sold = s.bought[i];
+        var poor = run.currency < price;
+        html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold ? 'sold' : 'on') + '">' +
+          '<div class="sTop"><span class="sName">' + esc(def.name) + '</span><span class="sTag ' + def.grade + '">' + esc(def.grade) + '</span></div>' +
+          '<div class="sArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + def.id + '"></canvas></div>' +
+          '<div class="sDesc">' + esc(def.effect) + '</div>' +
+          '<div class="sPrice"><span class="sCost' + ((poor && !sold) ? ' poor' : '') + '">◉ ' + price + '</span>' +
+          '<button class="btn16 sBuy' + (sold ? ' dim' : (poor ? ' dim' : '')) + '" data-buy="' + i + '" type="button">' + (sold ? '구매됨' : 'BUY') + '</button></div>' +
+          '</div>';
+      } else if (i === 2) {
+        var sold2 = s.ballBought, poor2 = run.currency < d.SHOP.ballPrice;
+        var curBalls = G.ballsForRun(run);
+        html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold2 ? 'sold' : 'on') + '">' +
+          '<div class="sTop"><span class="sName">별빛 회복</span><span class="sTag SPECIAL">공 +1</span></div>' +
+          '<div class="sArt"><span class="sIcon">●</span></div>' +
+          '<div class="sDesc">다음 전투부터 시작 공이 1개 늘어난다. (현재 ' + curBalls + ' → ' + Math.min(d.BALLS_MAX, curBalls + 1) + ')</div>' +
+          '<div class="sPrice"><span class="sCost' + ((poor2 && !sold2) ? ' poor' : '') + '">◉ ' + d.SHOP.ballPrice + '</span>' +
+          '<button class="btn16 sBuy' + (sold2 ? ' dim' : (poor2 ? ' dim' : '')) + '" data-buy="2" type="button">' + (sold2 ? '구매됨' : 'BUY') + '</button></div>' +
+          '</div>';
+      } else {
+        var sold3 = s.facilityBought, poor3 = run.currency < d.SHOP.facilityPrice;
+        html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold3 ? 'sold' : 'on') + '">' +
+          '<div class="sTop"><span class="sName">정원사의 가호</span><span class="sTag RARE">시설 ↑</span></div>' +
+          '<div class="sArt"><span class="sIcon" style="color:#F3C052">✿</span></div>' +
+          '<div class="sDesc">시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)</div>' +
+          '<div class="sPrice"><span class="sCost' + ((poor3 && !sold3) ? ' poor' : '') + '">◉ ' + d.SHOP.facilityPrice + '</span>' +
+          '<button class="btn16 sBuy' + (sold3 ? ' dim' : (poor3 ? ' dim' : '')) + '" data-buy="3" type="button">' + (sold3 ? '구매됨' : 'BUY') + '</button></div>' +
+          '</div>';
+      }
+    }
+    $('shopSlots').innerHTML = html;
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.start($('shopSlots')); } catch (e) { /* noop */ } }
+  }
+
+  /* ==========================================================================
+   * 이벤트
+   * ======================================================================== */
+  function renderEvent(run) {
+    var d = D();
+    if (!run.event) return;
+    var ev = d.eventById(run.event.id);
+    setTxt($('evCurrency'), fmt(run.currency));
+    setTxt($('evSub'), 'PHASE ' + run.phaseNo + ' · ' + run.seg + '+1 / ' + d.SEGMENTS_PER_PHASE + ' · 이벤트');
+    var art = $('evArt');
+    if (ev.id === 'fountain') {
+      art.className = 'w fountain';
+      art.innerHTML = '<div class="evPlate"><div class="evName">' + esc(ev.name) + '</div><div class="evEn">' + esc(ev.en) + '</div></div>';
+    } else {
+      art.className = 'w';
+      art.innerHTML = '<div class="evIcon">' + ev.icon + '</div><div class="evName">' + esc(ev.name) + '</div><div class="evEn">' + esc(ev.en) + '</div>';
+    }
+    setTxt($('evDesc'), ev.desc);
+    var chEl = $('evChoices'), resEl = $('evResult');
+    if (run.event.result == null) {
+      chEl.classList.remove('hidden'); resEl.classList.add('hidden');
+      var cls = ['', 'violet', 'dark'];
+      var html = '';
+      for (var i = 0; i < ev.choices.length; i++) {
+        var c = ev.choices[i];
+        var ok = G.canChooseEvent(run, i);
+        var tip = c.tip || '';
+        if (!ok && c.needCurrency) tip = '재화 부족 (필요 ◉' + c.needCurrency + ') · ' + tip;
+        html += '<button class="btn16 evChoice ' + cls[i % 3] + (ok ? '' : ' dim') + '" data-choice="' + i + '" style="top:' + (4 + i * 66) + 'px" type="button">' +
+          '<span class="chLab">' + (i + 1) + '. ' + esc(c.label) + '</span><span class="chTip">' + esc(tip) + '</span></button>';
+      }
+      chEl.innerHTML = html;
+    } else {
+      chEl.classList.add('hidden'); resEl.classList.remove('hidden');
+      var o = run.event.outcome || {};
+      var chips = '';
+      if (o.currencyDelta) chips += '<span class="rChip">별씨앗 ' + (o.currencyDelta > 0 ? '+' : '') + o.currencyDelta + '</span>';
+      if (o.ballDelta) chips += '<span class="rChip">다음 전투 공 ' + (o.ballDelta > 0 ? '+' : '') + o.ballDelta + '</span>';
+      if (o.facility) chips += '<span class="rChip">' + esc(o.facility) + ' Lv.' + o.facilityLv + '</span>';
+      if (o.cardMode) chips += '<span class="rChip">이펙트 카드 획득</span>';
+      resEl.innerHTML = '<div class="rKick">EVENT RESULT</div>' +
+        '<div class="rText">' + esc(run.event.result || '') + '</div>' +
+        '<div class="rDelta">' + chips + '</div>' +
+        '<button id="btnEvContinue" class="btn16" type="button">계속 → 경로 지도</button>';
+    }
+    var coins = $('evCurrency'); if (coins) setTxt(coins, fmt(run.currency));
+  }
+
+  /* ==========================================================================
+   * 클리어 화면
+   * ======================================================================== */
+  function renderClear(run) {
+    var res = run.lastResult; if (!res) return;
+    var isBoss = res.kind === 'boss';
+    setTxt($('clrKicker'), isBoss ? 'BOSS CLEAR' : 'STAGE CLEAR');
+    var sub = 'PHASE ' + res.phaseNo + ' · ' + D().phaseInfo(res.phaseNo).name + ' — ' + (isBoss ? '보스 격파' : (res.kind === 'elite' ? '정예 게임' : '일반 게임'));
+    setTxt($('clrSub'), sub);
+    var pie = pieModel(res.scoreSrc || {});
+    var h = '';
+    if (isBoss) {
+      h += '<div class="clrScoreRow"><span class="lbl">BOSS DOWN</span><span><span class="val">' + fmt(res.score) + '</span> <span class="goal">HP 0 / ' + res.bossMaxHp + '</span></span></div>';
+    } else {
+      h += '<div class="clrScoreRow"><span class="lbl">FINAL SCORE</span><span><span class="val">' + fmt(res.score) + '</span> <span class="goal">/ ' + fmt(res.goal) + '</span></span></div>';
+    }
+    h += '<div class="clrPie"><canvas width="84" height="84" data-pie="1" data-base="' + pie.items[0].value + '" data-effect="' + pie.items[1].value + '" data-synergy="' + pie.items[2].value + '"></canvas><div class="pl">' +
+      '<div class="row"><span>기본 점수</span><b>' + fmt(pie.items[0].value) + '</b></div>' +
+      '<div class="row"><span>✦ 이펙트 보너스</span><b>+' + fmt(pie.items[1].value) + '</b></div>' +
+      '<div class="row"><span>✧ 시너지 보너스</span><b>+' + fmt(pie.items[2].value) + '</b></div>' +
+      '</div></div>';
+    var acts = 0, synP = 0, kk;
+    for (kk in (res.activations || {})) acts += res.activations[kk] || 0;
+    for (kk in (res.synergyProcs || {})) synP += res.synergyProcs[kk] || 0;
+    var mm = Math.floor((res.time || 0) / 60), ss = Math.round((res.time || 0) % 60);
+    h += '<div class="clrStats">' +
+      '<div class="st"><div class="k">남은 공</div><div class="v">' + res.ballsLeft + '</div></div>' +
+      '<div class="st"><div class="k">별씨앗 획득</div><div class="v">+' + (res.currencyGain || 0) + '</div></div>' +
+      '<div class="st"><div class="k">최고 콤보</div><div class="v">×' + U.getMaxCombo(run) + '</div></div>' +
+      '</div>' +
+      '<div class="clrStats">' +
+      '<div class="st"><div class="k">플레이 시간</div><div class="v">' + mm + ':' + (ss < 10 ? '0' : '') + ss + '</div></div>' +
+      '<div class="st"><div class="k">이펙트 발동</div><div class="v">' + acts + '</div></div>' +
+      '<div class="st"><div class="k">시너지 발동</div><div class="v">' + synP + '</div></div>' +
+      '</div>';
+    $('clrBody').innerHTML = h;
+    /* 도넛 그리기 */
+    var cv = $('clrBody').querySelector('canvas[data-pie]');
+    if (cv) drawPieCanvas(cv, pie, 84);
+    var nb = $('btnClearNext');
+    if (isBoss) {
+      var last = res.phaseNo >= D().maxPhases();
+      nb.textContent = last ? '✦ 런 완료 보기' : '▶ 다음 Phase로 →';
+    } else {
+      nb.textContent = '다음 → 이펙트 선택 (' + (res.kind === 'elite' ? '레어↑' : '3장 중 1장') + ')';
+    }
+  }
+
+  /* ==========================================================================
+   * 카드 선택
+   * ======================================================================== */
+  function rewardCards() { return Array.prototype.slice.call($('rewardEffectBody').querySelectorAll('.card')); }
+  function applyRewardFocus(scroll) {
+    var cards = rewardCards();
+    for (var i = 0; i < cards.length; i++) setClass(cards[i], 'kbdFocus', U.rewardFocus >= 0 && i === U.rewardFocus);
+    if (scroll && U.rewardFocus >= 0 && cards[U.rewardFocus] && cards[U.rewardFocus].scrollIntoView) {
+      try { cards[U.rewardFocus].scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ }
+    }
+  }
+  U.resetRewardFocus = function () { U.rewardFocus = -1; applyRewardFocus(false); };
+  U.moveRewardFocus = function (delta) {
+    var cards = rewardCards(); if (!cards.length) return false;
+    if (U.rewardFocus < 0) U.rewardFocus = delta > 0 ? 0 : cards.length - 1;
+    else U.rewardFocus = (U.rewardFocus + delta + cards.length) % cards.length;
+    applyRewardFocus(true); return true;
+  };
+  U.getRewardFocusId = function () { if (U.rewardFocus < 0) return null; var c = rewardCards()[U.rewardFocus]; return c ? c.getAttribute('data-id') : null; };
+  U.getRewardIdAt = function (idx) { var c = rewardCards()[idx]; return c ? c.getAttribute('data-id') : null; };
+
+  function renderReward(run) {
     var elite = run.rewardMode === 'elite';
-    $('rewardEffectTitle').textContent = elite ? '✦ 정예 보상 ✦' : '✦ 이펙트 선택 ✦';
-    $('rewardEffectSub').textContent = '3장 중 1장 선택';
-    if ($('rewardOdds')) $('rewardOdds').textContent = elite
-      ? '정예 보상 확률 · 레어 80% / 레전드 20%'
-      : '보상 확률 · 55% / 30% / 13% / 2%';
+    var rare = run.rewardMode === 'rare';
+    $('rewardEffectTitle').textContent = rare ? '✦ 희귀 보상 ✦' : (elite ? '✦ 정예 보상 ✦' : '✦ 이펙트 선택 ✦');
+    $('rewardEffectSub').textContent = run.rewardOrigin === 'event' ? '이벤트 보상 · 3장 중 1장 선택' : '3장 중 1장 선택';
+    var odds = $('rewardOdds');
+    if (odds) odds.textContent = rare ? '희귀 보상 확률 · 레어 72% / 레전드 28%'
+      : (elite ? '정예 보상 확률 · 레어 80% / 레전드 20%' : '보상 확률 · 55% / 30% / 13% / 2%');
     var html = '';
     var list = run.rewardChoices || [];
     for (var i = 0; i < list.length; i++) {
-      var d = E.defOf(list[i]);
-      if (!d) continue;
-      // 실제 시너지 추천 — 컴팩트한 황금 별 태그 1줄
+      var d = E.defOf(list[i]); if (!d) continue;
       var recs = (root.PinballSynergy && root.PinballSynergy.recommendFor) ? root.PinballSynergy.recommendFor(run, d.id) : [];
-      var synHtml = '';
-      if (recs.length) {
-        synHtml = '<div class="cSyn">✦ 시너지 · ' + esc(recs[0].name) + ' — ' + esc(recs[0].reason) + '</div>';
-      }
-      // showTrigger:false(자동/단순 발동형)는 트리거 행을 숨기고 이펙트만 노출
-      var trigRow = d.showTrigger
-        ? '<div class="cardRow trigRow"><span class="lbl">트리거</span>' + esc(d.trigger) + '</div>'
-        : '';
+      var synHtml = recs.length ? '<div class="cSyn">✦ 시너지 · ' + esc(recs[0].name) + ' — ' + esc(recs[0].reason) + '</div>' : '';
+      var trigRow = d.showTrigger ? '<div class="cardRow trigRow"><span class="lbl">트리거</span>' + esc(d.trigger) + '</div>' : '';
       html += '<button class="card" data-id="' + d.id + '" data-grade="' + d.grade + '" data-show-trigger="' + (d.showTrigger ? '1' : '0') + '">' +
         '<span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>' +
         '<div class="cArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
         '<div class="cMain">' +
         '<div class="cTop"><span class="cardName">' + esc(d.name) + '</span><span class="gradeTag">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
-        '<div class="cardFoot">' + esc(d.tag) + ' · 재발동 대기 ' + d.cooldown + '초</div>' +
-        synHtml +
-        '<div class="cRows">' + trigRow +
-        '<div class="cardRow fxRow"><span class="lbl fx">이펙트</span>' + esc(d.effect) + '</div>' +
-        '</div>' +
+        '<div class="cardFoot">' + esc(d.tag) + ' · 재발동 대기 ' + d.cooldown + '초</div>' + synHtml +
+        '<div class="cRows">' + trigRow + '<div class="cardRow fxRow"><span class="lbl fx">이펙트</span>' + esc(d.effect) + '</div></div>' +
         '<div class="cSelect">✦ 선택 ✦</div>' +
-        '</div>' +
-        '</button>';
+        '</div></button>';
     }
     if (!list.length) html = '<div class="listBox none">받을 수 있는 이펙트가 없다.</div>';
     $('rewardEffectBody').innerHTML = html;
-    U.resetRewardFocus('effect');
-    if (root.PinballMiniCards) root.PinballMiniCards.start($('rewardEffectBody'));
+    U.resetRewardFocus();
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.start($('rewardEffectBody')); } catch (e) { /* noop */ } }
   }
 
-  function renderSummary(run) {
-    var v = run.victory === true;
-    var maxCombo = U.getMaxCombo(run);
-    $('summaryKicker').textContent = v ? 'RUN CLEAR' : 'GAME OVER';
-    var t = $('summaryTitle');
-    t.textContent = v ? '정원의 밤 — 통과' : 'GAME OVER · 정원의 밤';
-    t.className = 'resTitle ' + (v ? 'win' : 'fail');
-    $('summarySub').textContent = v
-      ? '일반전 · 정예전 · 보스전을 모두 통과했다.'
-      : '도전을 마쳤다 — 다시 도전하자.';
-    $('summaryScore').textContent = fmt(run.totalScore);
-    var reached = run.gameLog ? run.gameLog.length : 0;
-    $('summaryStats').innerHTML = '최고 콤보 <b>×' + maxCombo + '</b> · 도달 스테이지 <b>' + Math.min(3, reached) + ' / 3</b> · 보너스 재화 <b>' + run.currency + '</b>';
-
-    var html = '';
-    if (run.runScoreSrc) {
-      html += pieHtml('점수 구성 (런 전체)', run.runScoreSrc);
-    }
-
-    html += '<div class="ovSection">✦ 게임별 기록</div><ul class="resList">';
-    for (var i = 0; i < run.gameLog.length; i++) {
-      var g = run.gameLog[i];
-      html += '<li><span>✦ ' + esc(g.label) + ' <span class="rg ' + (g.cleared ? 'clearYes' : 'clearNo') + '">' +
-        (g.cleared ? '클리어' : '실패') + ' · ' + fmtTime(g.time) + (g.kind === 'boss' ? ' · HP ' + g.bossHp : '') + '</span></span>' +
-        '<span class="rb">' + fmt(g.score) + '</span></li>';
-    }
-    html += '</ul>';
-
-    html += '<div class="ovSection">✦ 획득한 이펙트</div>';
-    if (!run.effects.owned.length) html += '<div class="listBox"><div class="none">없음</div></div>';
-    else {
-      html += '<ul class="resList">' + run.effects.owned.map(function (id) {
-        var d = E.defOf(id);
-        if (!d) return '';
-        return '<li><span>✦ ' + esc(d.name) + ' <span class="rg">' + esc(gradeBadgeText(d.grade)) + '</span></span><span class="rb">' + (run.effectTotals[id] || 0) + '회</span></li>';
-      }).join('') + '</ul>';
-    }
-
-    html += '<div class="ovSection">✦ 시너지 총 발동</div>';
-    var total = 0, rows = '';
-    for (var sid in run.synergyTotals) {
-      total += run.synergyTotals[sid];
-      var sy = root.PinballSynergy.byId[sid];
-      rows += '<li><span>✦ ' + esc(sy ? sy.name : '시너지') + '</span><span class="rb">×' + run.synergyTotals[sid] + '</span></li>';
-    }
-    if (!total) html += '<div class="listBox"><div class="none">없음</div></div>';
-    else html += '<ul class="resList">' + rows + '</ul>';
-
-    $('summaryBody').innerHTML = html;
-    U.drawScorePies($('summaryBody'));
+  /* ==========================================================================
+   * 게임오버 / 승리
+   * ======================================================================== */
+  function renderEnd(run) {
+    var win = run.phase === 'victory';
+    setTxt($('endKicker'), win ? 'RUN COMPLETE' : 'GAME OVER');
+    var t = $('endTitle');
+    t.textContent = win ? '정원의 밤 — 통과' : '정원에 잠들다';
+    t.className = 'endTitle' + (win ? '' : ' fail');
+    setTxt($('endSub'), win ? '세 개의 Phase 를 모두 통과했다!' : ('PHASE ' + run.phaseNo + ' · ' + run.seg + ' / ' + D().SEGMENTS_PER_PHASE + '구간에서 공을 모두 잃었다'));
+    setTxt($('endScore'), fmt(run.totalScore || 0));
+    setTxt($('endStats'), '최고 콤보 ×' + U.getMaxCombo(run) + ' · 보유 이펙트 ' + (run.effects.owned.length) + ' · 별씨앗 ◉' + run.currency);
+    try { if (win || run.phase === 'gameover') G.submitBest(run); } catch (e) { /* noop */ }
+    G.clearSave();
   }
 
-  /* ---- HUD --------------------------------------------------------------- */
+  /* ==========================================================================
+   * HUD (플레이 중)
+   * ======================================================================== */
   function updateHud(run) {
-    var info = G.STAGES[run.gameIndex] || G.STAGES[1];
-    if (run.gameIndex !== U.lastGameIndex) {
-      U.lastGameIndex = run.gameIndex;
-      $('gameNo').textContent = info.label;
-      $('gameNo').className = info.kind === 'elite' ? 'elite' : (info.kind === 'boss' ? 'boss' : '');
-      $('gameName').textContent = info.name + (info.sub ? ' · ' + info.sub : '');
+    var d = D();
+    var pi = d.phaseInfo(run.phaseNo);
+    var isBoss = run.stageKind === 'boss';
+    var kindTxt = isBoss ? '보스전' : (run.stageKind === 'elite' ? '정예전' : '일반전');
+    var key = run.phaseNo + '|' + run.stageKind;
+    if (key !== U.lastPhaseKey) {
+      U.lastPhaseKey = key;
+      $('gameNo').textContent = pi.sub;
+      $('gameNo').className = isBoss ? 'boss' : (run.stageKind === 'elite' ? 'elite' : '');
+      $('gameName').textContent = pi.name + ' · ' + kindTxt;
     }
-
-    if (run.score !== U.lastScore) {
-      U.lastScore = run.score;
-      setTxt($('scoreVal'), fmt(run.score));
-    }
-
-    // 공 표시
+    if (run.score !== U.lastScore) { U.lastScore = run.score; setTxt($('scoreVal'), fmt(run.score)); }
     if (run.ballsLeft !== U.lastBalls) {
       U.lastBalls = run.ballsLeft;
       var dots = $('ballsLeft').children;
       for (var i = 0; i < dots.length; i++) dots[i].className = 'ballDot' + (i < run.ballsLeft ? '' : ' off');
     }
-
-    // v1.5.1 보스전: 별도 BOSS HP 줄 제거 → 맨 위 진행 바 자리에 빨간 HP 바로 통합
-    var isBoss = run.stageKind === 'boss';
     var objWrap = $('objWrap');
     setAttr(objWrap, 'data-boss', isBoss ? '1' : '0');
     var objBar = $('objBar');
@@ -442,76 +664,41 @@
       setTxt($('objText'), 'HP ' + run.bossHp + ' / ' + run.bossMaxHp);
       setTxt($('scoreGoal'), '');
     }
-
-    // 효과 칩 (10Hz 상태 동기화 — 값이 바뀐 칩만 DOM 갱신)
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    if (now - U.chipsAt > 100) {
-      U.chipsAt = now;
-      U.syncChips(E.getStatus(run));
-    }
+    if (now - U.chipsAt > 100) { U.chipsAt = now; U.syncChips(E.getStatus(run)); }
     U.checkChipPulse(run);
-
-    // v1.1 하단 HUD: ACTIVE CHALLENGE (CURRENT COMBO 상시 표시 없음)
     updateChallenge(run);
-
-    // 배너
-    if (run.banners.length) {
-      for (var b = 0; b < run.banners.length; b++) U.enqueueBanner(run.banners[b]);
-      run.banners.length = 0;
-    }
-    if (!U.bannerBusy && U.bannerQueue.length) {
-      showNextBanner();
-    }
+    if (run.banners.length) { for (var b = 0; b < run.banners.length; b++) U.enqueueBanner(run.banners[b]); run.banners.length = 0; }
+    if (!U.bannerBusy && U.bannerQueue.length) showNextBanner();
   }
 
-  /* ---- v1.3 상단 효과 칩: ID + 짧은 이름만 · 값이 바뀐 칩만 갱신 · 발동 펄스 ---- */
   U.syncChips = function (st) {
     var box = $('effectChips');
     if (!st || !st.length) {
       if (U.chipMode !== 'empty') {
         U.chipMode = 'empty';
         box.innerHTML = '<span class="chipEmpty">보유 이펙트 없음 — 클리어 후 카드 선택</span>';
-        U.chipEls = {};
-        U.dbg.domWrites++;
+        U.chipEls = {}; U.dbg.domWrites++;
       }
       return;
     }
-    if (U.chipMode !== 'chips') {
-      U.chipMode = 'chips';
-      box.innerHTML = '';
-      U.chipEls = {};
-      U.dbg.domWrites++;
-    }
+    if (U.chipMode !== 'chips') { U.chipMode = 'chips'; box.innerHTML = ''; U.chipEls = {}; U.dbg.domWrites++; }
     var seen = {};
     for (var i = 0; i < st.length; i++) {
-      var s = st[i];
-      seen[s.id] = true;
+      var s = st[i]; seen[s.id] = true;
       var el = U.chipEls[s.id];
       if (!el) {
-        el = document.createElement('span');
-        el.className = 'chip';
-        el.setAttribute('data-id', s.id);
-        el.setAttribute('data-grade', s.grade);
+        el = document.createElement('span'); el.className = 'chip'; el.setAttribute('data-id', s.id); el.setAttribute('data-grade', s.grade);
         var cdot = document.createElement('span'); cdot.className = 'cdot';
         var cn = document.createElement('span'); cn.className = 'cname'; cn.textContent = s.name;
-        el.appendChild(cdot); el.appendChild(cn);
-        U.chipEls[s.id] = el;
-        box.appendChild(el);
-        U.dbg.domWrites++;
+        el.appendChild(cdot); el.appendChild(cn); U.chipEls[s.id] = el; box.appendChild(el); U.dbg.domWrites++;
       }
       setAttr(el, 'data-state', s.state);
     }
     for (var id in U.chipEls) {
-      if (!seen[id]) {
-        var old = U.chipEls[id];
-        if (old.parentNode) old.parentNode.removeChild(old);
-        delete U.chipEls[id];
-        U.dbg.domWrites++;
-      }
+      if (!seen[id]) { var old = U.chipEls[id]; if (old.parentNode) old.parentNode.removeChild(old); delete U.chipEls[id]; U.dbg.domWrites++; }
     }
   };
-
-  /* 효과 발동(effectActivations 증가) 감지 → 해당 칩만 펄스/글로우 (Web Animations, 리플로우 없음) */
   U.checkChipPulse = function (run) {
     var gs = run.gameStats;
     if (!gs || !gs.effectActivations) return;
@@ -519,14 +706,11 @@
     var act = gs.effectActivations;
     for (var id in act) {
       var n = act[id] || 0, prev = U.lastAct[id] || 0;
-      if (n > prev) { U.lastAct[id] = n; U.pulseChip(id); }
-      else if (n < prev) U.lastAct[id] = n;
+      if (n > prev) { U.lastAct[id] = n; U.pulseChip(id); } else if (n < prev) U.lastAct[id] = n;
     }
   };
-
   U.pulseChip = function (id) {
-    var el = U.chipEls[id];
-    if (!el) return false;
+    var el = U.chipEls[id]; if (!el) return false;
     if (typeof el.animate === 'function') {
       try {
         el._pulseAnim = el.animate([
@@ -542,49 +726,7 @@
     return true;
   };
 
-  /* ---- v1.3 보상 카드 키보드 포커스 (←/→ 이동 · Space/Enter 확정 · 숫자키 즉시 선택) ---- */
-  function rewardCards() {
-    var id = U.rewardScreen === 'effect' ? 'rewardEffectBody' : null;
-    if (!id) return [];
-    return Array.prototype.slice.call($(id).querySelectorAll('.card'));
-  }
-  function applyRewardFocus(scroll) {
-    var cards = rewardCards();
-    for (var i = 0; i < cards.length; i++) setClass(cards[i], 'kbdFocus', U.rewardFocus >= 0 && i === U.rewardFocus);
-    if (scroll && U.rewardFocus >= 0 && cards[U.rewardFocus] && cards[U.rewardFocus].scrollIntoView) {
-      try { cards[U.rewardFocus].scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ }
-    }
-  }
-  U.resetRewardFocus = function (screen) {
-    U.rewardScreen = screen;
-    U.rewardFocus = -1;              // v1.5: 기본 금색 포커스 테두리 없음 — PC 방향키 입력 시에만 활성화
-    applyRewardFocus(false);
-  };
-  U.moveRewardFocus = function (delta) {
-    var cards = rewardCards();
-    if (!cards.length) return false;
-    if (U.rewardFocus < 0) U.rewardFocus = delta > 0 ? 0 : cards.length - 1;
-    else U.rewardFocus = (U.rewardFocus + delta + cards.length) % cards.length;
-    applyRewardFocus(true);
-    return true;
-  };
-  U.getRewardFocusId = function () {
-    if (U.rewardFocus < 0) return null;
-    var c = rewardCards()[U.rewardFocus];
-    return c ? c.getAttribute('data-id') : null;
-  };
-  U.getRewardIdAt = function (idx) {
-    var c = rewardCards()[idx];
-    return c ? c.getAttribute('data-id') : null;
-  };
-  U.getRewardFocusInfo = function () {
-    var cards = rewardCards();
-    var focused = 0;
-    for (var i = 0; i < cards.length; i++) if (cards[i].classList.contains('kbdFocus')) focused++;
-    return { screen: U.rewardScreen, focus: U.rewardFocus, count: cards.length, id: U.getRewardFocusId(), focused: focused };
-  };
-
-  /* ---- v1.2 하단 ACTIVE CHALLENGE 카드: 상세 최대 2개 + 나머지 '+N개 진행 중' 축약 ---- */
+  /* ---- ACTIVE CHALLENGE 카드 ---- */
   var CH_IDS = [
     { item: 'chItem0', name: 'chName', id: 'chId', count: 'chCount', seq: 'chSeq', time: 'chTime', bar: 'chBar', note: 'chNote' },
     { item: 'chItemB', name: 'chNameB', id: 'chIdB', count: 'chCountB', seq: 'chSeqB', time: 'chTimeB', bar: 'chBarB', note: 'chNoteB' }
@@ -618,7 +760,7 @@
     var key = items.map(function (it) {
       var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit + ':' + (it.seq.both ? 'b' : '')) : '';
       return [it.id, it.state, it.clear ? 'CLEAR' : '', it.urgent ? 'URGENT' : '', it.countText, it.note, seqKey].join('|');
-    }).join('##') + '#' + (list ? list.more : 'none');
+    }).join('##') + '#' + (list ? list.more : 'none') + '#' + (run.effects.owned.length);
     if (key !== U.chKey) {
       U.chKey = key;
       if (!items.length) {
@@ -626,9 +768,7 @@
         els[0].item.style.visibility = 'visible';
         els[0].item.setAttribute('data-state', 'none');
         els[0].name.textContent = '보유 이펙트 없음';
-        els[0].id.textContent = '';
-        els[0].count.textContent = '';
-        els[0].seq.innerHTML = '';
+        els[0].id.textContent = ''; els[0].count.textContent = ''; els[0].seq.innerHTML = '';
         els[0].note.textContent = '클리어 후 이펙트를 고르면 트리거 조건이 여기 표시된다';
         els[1].item.style.visibility = 'hidden';
         $('chMore').textContent = '';
@@ -638,11 +778,10 @@
           var it = items[k], eEl = els[k];
           if (!it) { eEl.item.style.visibility = 'hidden'; continue; }
           eEl.item.style.visibility = 'visible';
-          // v1.5.1: CLEAR 초록 플래시 · urgent 노랑/주황 강조를 ACTIVE CHALLENGE 항목으로 이동
           var effState = it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state);
           eEl.item.setAttribute('data-state', effState);
           eEl.name.textContent = it.name;
-          eEl.id.textContent = '';               // v1.5: ACTIVE CHALLENGE 는 한글 이름 중심 — 내부 ID 숨김
+          eEl.id.textContent = '';
           eEl.count.textContent = it.clear ? 'CLEAR ✓' : (it.countText || '');
           eEl.note.textContent = it.note || '';
           eEl.seq.innerHTML = it.clear ? '' : seqHtml(it.seq);
@@ -650,7 +789,6 @@
         $('chMore').textContent = list.more > 0 ? ('+ ' + list.more + '개 진행 중') : '';
       }
     }
-    // 시간·게이지는 매 프레임 — 값이 바뀔 때만 DOM 반영 (변경 체크)
     for (var j = 0; j < 2; j++) {
       var it2 = items[j], el = els[j];
       if (!it2) { setTxt(el.time, ''); setScaleX(el.bar, 0); continue; }
@@ -660,101 +798,67 @@
     }
   }
 
-  /* ---- 배너 큐: 우선순위(보스 > 시너지 > 효과)와 중복 방지 -------------- */
+  /* ---- 배너 ---- */
   var BANNER_PRIORITY = { save: 4, bossHit: 3, synergy: 2, effect: 1 };
   U.enqueueBanner = function (b) {
     var prio = BANNER_PRIORITY[b.kind] || 0;
     var key = (b.kind || '') + '|' + (b.text || '');
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     if (b.kind === 'save') {
-      // v1.2 생존 구제는 발동 순간 즉시 보여준다 — 이전 EFFECT 배너·대기열을 밀어낸다
-      U.bannerQueue.length = 0;
-      U.lastBannerKey = null;
-      if (U.bannerBusy) {
-        if (U.bannerTimer) { clearTimeout(U.bannerTimer); U.bannerTimer = null; }
-        $('banner').classList.remove('show');
-        U.bannerBusy = false;
-      }
+      U.bannerQueue.length = 0; U.lastBannerKey = null;
+      if (U.bannerBusy) { if (U.bannerTimer) { clearTimeout(U.bannerTimer); U.bannerTimer = null; } $('banner').classList.remove('show'); U.bannerBusy = false; }
     }
     if (U.lastBannerKey === key && now - (U.lastBannerShownAt || 0) < 500) return;
-    for (var i = 0; i < U.bannerQueue.length; i++) {
-      if (((U.bannerQueue[i].kind || '') + '|' + (U.bannerQueue[i].text || '')) === key) return;
-    }
+    for (var i = 0; i < U.bannerQueue.length; i++) if (((U.bannerQueue[i].kind || '') + '|' + (U.bannerQueue[i].text || '')) === key) return;
     b._prio = prio;
     var idx = U.bannerQueue.length;
-    for (var j = 0; j < U.bannerQueue.length; j++) {
-      if ((U.bannerQueue[j]._prio || 0) < prio) { idx = j; break; }
-    }
+    for (var j = 0; j < U.bannerQueue.length; j++) if ((U.bannerQueue[j]._prio || 0) < prio) { idx = j; break; }
     U.bannerQueue.splice(idx, 0, b);
     if (U.bannerQueue.length > 3) U.bannerQueue.length = 3;
   };
-
   function showNextBanner() {
-    var b = U.bannerQueue.shift();
-    if (!b) return;
+    var b = U.bannerQueue.shift(); if (!b) return;
     U.bannerBusy = true;
     var el = $('banner');
-    if (b.kicker) {
-      el.innerHTML = '<span class="bnrKick">' + esc(b.kicker) + '</span><span class="bnrMain">' + esc(b.text || '') + '</span>';
-    } else {
-      el.textContent = b.text || '';
-    }
+    if (b.kicker) el.innerHTML = '<span class="bnrKick">' + esc(b.kicker) + '</span><span class="bnrMain">' + esc(b.text || '') + '</span>';
+    else el.textContent = b.text || '';
     el.setAttribute('data-kind', b.kind || 'effect');
     el.classList.add('show');
     U.lastBannerKey = (b.kind || '') + '|' + (b.text || '');
     U.lastBannerShownAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     U.bannerTimer = setTimeout(function () {
       el.classList.remove('show');
-      U.bannerTimer = setTimeout(function () {
-        U.bannerBusy = false;
-        if (U.bannerQueue.length) showNextBanner();
-      }, 120);
+      U.bannerTimer = setTimeout(function () { U.bannerBusy = false; if (U.bannerQueue.length) showNextBanner(); }, 120);
     }, 1150);
   }
 
-  U.setPlungerCharge = function (v) {
-    // v1.5: 하단 발사 버튼 제거 → DOM 없음. 차지량은 renderer 가 캔버스에 직접 게이지로 그린다.
-    var f = Math.max(0, Math.min(1, v || 0));
-    var q = Math.round(f * 1000) / 1000;
-    if (U._plungerV !== q) { U._plungerV = q; }
-  };
+  U.setPlungerCharge = function (v) { var f = Math.max(0, Math.min(1, v || 0)); var q = Math.round(f * 1000) / 1000; if (U._plungerV !== q) U._plungerV = q; };
+  U.setPaused = function (p) { $('pausedNote').classList.toggle('show', !!p); };
 
-  U.setPaused = function (p) {
-    $('pausedNote').classList.toggle('show', !!p);
-  };
-
-  /* ---- v1.5.1 일시정지 오버레이: 보유 효과(미니 캔버스 2.1초 루프) + v1.6.0 시설 성장 레벨 요약 + 소리 ON/OFF ---- */
   U.setSoundState = function (on) {
-    var b = $('btnSound');
-    if (!b) return;
-    b.setAttribute('data-on', on ? 'true' : 'false');
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.textContent = on ? '소리 ON' : '소리 OFF';
+    var b = $('btnSound'); if (b) { b.setAttribute('data-on', on ? 'true' : 'false'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '소리 ON' : '소리 OFF'; }
   };
   U.setPerfState = function (on) {
-    var b = $('btnPerfToggle');
-    if (!b) return;
-    b.setAttribute('data-on', on ? 'true' : 'false');
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var b = $('btnPerfToggle'); if (!b) return;
+    b.setAttribute('data-on', on ? 'true' : 'false'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? '성능 수치: ON' : '성능 수치: OFF';
   };
+
+  /* ---- 일시정지 ---- */
   U.showPause = function (run) {
-    var body = $('pauseBody');
-    var html = '';
+    var body = $('pauseBody'); var html = '';
     var own = (run.effects && run.effects.owned) ? run.effects.owned : [];
     html += '<div class="ovSection">보유 이펙트 (' + own.length + ')</div>';
     if (!own.length) html += '<div class="pauseNone">아직 보유한 이펙트가 없다 — 게임을 클리어하면 이펙트 카드를 고른다.</div>';
     else {
       for (var i = 0; i < own.length; i++) {
-        var d = E.defOf(own[i]);
-        if (!d) continue;
+        var d = E.defOf(own[i]); if (!d) continue;
         html += '<div class="pauseItem" data-grade="' + d.grade + '">' +
           '<div class="pArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
           '<div class="pText"><div class="pName">' + esc(d.name) + '<span class="pGrade">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
           '<div class="pDesc">' + esc(d.effect) + '</div></div></div>';
       }
     }
-    // v1.6.0 시설 성장 요약 (선택 보상 없음 — 실제 적중 누적 레벨·다음 배율 안내)
     var FC = root.PinballCollision;
     if (FC && FC.FACILITY_META && run.facilityGrowth) {
       html += '<div class="ovSection">시설 성장</div><div class="listBox">';
@@ -770,42 +874,51 @@
     }
     body.innerHTML = html;
     var on = true;
-    try {
-      if (root.PinballApp && root.PinballApp.audio && root.PinballApp.audio.isEnabled) on = root.PinballApp.audio.isEnabled();
-    } catch (e) { on = true; }
+    try { if (root.PinballApp && root.PinballApp.audio && root.PinballApp.audio.isEnabled) on = root.PinballApp.audio.isEnabled(); } catch (e) { on = true; }
     U.setSoundState(on);
     var pon = false;
     try { if (root.PinballPerf && root.PinballPerf.isOn) pon = root.PinballPerf.isOn(); } catch (e) { pon = false; }
     U.setPerfState(pon);
     $('screenPause').classList.remove('hidden');
-    if (root.PinballMiniCards) root.PinballMiniCards.start(body);
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.start(body); } catch (e) { /* noop */ } }
   };
   U.hidePause = function () {
-    var sp = $('screenPause');
-    if (sp) sp.classList.add('hidden');
-    var body = $('pauseBody');
-    if (body) body.innerHTML = '';
-    if (root.PinballMiniCards) root.PinballMiniCards.stopAll();
+    var sp = $('screenPause'); if (sp) sp.classList.add('hidden');
+    var body = $('pauseBody'); if (body) body.innerHTML = '';
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.stopAll(); } catch (e) { /* noop */ } }
   };
 
+  /* ==========================================================================
+   * update — phase 변화 감지 → 장면 렌더
+   * ======================================================================== */
   U.update = function (run) {
     trackCombo(run);
     var phase = run.phase;
-    var key = phase + ':' + run.gameIndex + ':' + (run.lastResult ? run.lastResult.game + ':' + run.lastResult.cleared : '');
-    if (key !== U.lastPhaseKey) {
+    var key = phase + ':' + run.phaseNo + ':' + run.seg + ':' + (run.nodeType || '') + ':' + (run.lastResult ? run.lastResult.kind + run.lastResult.score : '') + ':' + (run.event ? (run.event.id + ':' + (run.event.result != null ? 'r' : 'c')) : '') + ':' + (run.shop ? (run.shop.rerolls + ':' + run.shop.ballsBought + run.shop.facilityBought + run.shop.bought.join('')) : '') ;
+    if (key !== U.lastPhaseKey && phase !== 'playing') {
       U.lastPhaseKey = key;
       document.getElementById('app').setAttribute('data-phase', phase);
-      // v1.5.1: 화면이 바뀌면 미니 캔버스 rAF 루프를 반드시 정지 (플레이 중 렉 0)
-      if (root.PinballMiniCards) root.PinballMiniCards.stopAll();
-      if (phase === 'intro') { U.rewardScreen = null; showScreen('screenStart'); }
-      else if (phase === 'playing') { U.rewardScreen = null; showScreen(''); U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastBoss = -1; U.lastGoal = -1; }
-      else if (phase === 'result') { U.rewardScreen = null; renderResult(run); showScreen('screenResult'); }
-      else if (phase === 'rewardEffect') { renderRewardEffect(run); showScreen('screenRewardEffect'); }
-      else if (phase === 'summary') { U.rewardScreen = null; renderSummary(run); showScreen('screenSummary'); }
+      if (root.PinballMiniCards) { try { root.PinballMiniCards.stopAll(); } catch (e) { /* noop */ } }
+      U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastGoal = -1;
+      if (phase === 'title') { showScene('scTitle'); showOverlay(''); U.refreshTitle(); }
+      else if (phase === 'map') { showScene('scMap'); showOverlay(''); renderMap(run); }
+      else if (phase === 'shop') { showScene('scShop'); showOverlay(''); renderShop(run); }
+      else if (phase === 'event') { showScene('scEvent'); showOverlay(''); renderEvent(run); }
+      else if (phase === 'clear') { showScene('scClear'); showOverlay(''); renderClear(run); }
+      else if (phase === 'reward') { showScene(''); showOverlay('screenReward'); renderReward(run); }
+      else if (phase === 'gameover' || phase === 'victory') { showScene(''); showOverlay('screenEnd'); renderEnd(run); }
+      return;
     }
-    updateHud(run);
+    if (phase === 'playing') {
+      if (document.getElementById('app').getAttribute('data-phase') !== 'playing') {
+        document.getElementById('app').setAttribute('data-phase', 'playing');
+        showScene(''); showOverlay('');
+        U.lastPhaseKey = ''; U.lastScore = -1; U.lastObjScore = -1; U.lastObjGoal = -1; U.lastBalls = -1; U.lastGoal = -1;
+        U.chKey = undefined;
+      }
+      updateHud(run);
+    }
   };
 
   root.PinballUI = U;
-
 })(typeof globalThis !== 'undefined' ? globalThis : this);

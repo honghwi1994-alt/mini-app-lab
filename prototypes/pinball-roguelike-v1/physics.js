@@ -189,15 +189,31 @@
       kickback: {"cx":29.0,"cy":673.5,"moonX":28.4,"moonY":673.6,"triggerY":650.0,"xMax":42.0,"startX":61.0,"startY":600.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":22,"y":724,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":16,"y":576,"w":26,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":49,"y":576,"w":22,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":298,"y":576,"w":22,"h":55}],
       safety: {"x":188.0,"y":762.0,"r":12.0}
+    },
+    4: {
+      drainY: 735,
+      boundary: [[24.0,292],[24.0,280],[25.3,270],[28.5,260],[31.3,250],[33.3,240],[36.7,230],[41.3,220],[46.0,210],[52.7,200],[58.7,190],[66.7,180],[76.0,170],[85.3,160],[100.7,150],[118.0,140],[124.0,135],[135.3,130],[155.0,124.5],[176.0,120.5],[200.0,119.3],[200.0,119.3],[224.0,120.5],[245.0,124.5],[264.7,130],[276.0,135],[282.0,140],[299.3,150],[314.7,160],[324.0,170],[333.3,180],[341.3,190],[347.3,200],[354.0,210],[358.7,220],[363.3,230],[366.7,240],[368.7,250],[371.5,260],[374.7,270],[376.0,280],[377.0,292.0],[377.0,594.0],[351.0,594.0],[351.0,290.0],[352.5,279.5],[350.4,269.4],[348.7,259.0],[344.3,248.8],[341.6,238.8],[336.7,228.4],[331.0,218.1],[323.5,207.6],[311.5,197.6],[304.9,188.0],[300.0,187.1],[299.1,192.0],[306.5,202.4],[318.5,212.4],[325.0,221.9],[330.5,231.6],[335.0,241.2],[337.7,251.2],[341.9,261.0],[343.6,270.6],[345.5,280.5],[346.1,290.2],[346.0,290.0],[346.0,659.5],[259.0,720.0],[200.0,763.0],[141.0,720.0],[24.2,640.0]],
+      extraWalls: [[[101.6,192.3],[92.6,202.3],[83.7,212.2],[76.4,222.0],[70.6,231.7],[65.7,241.5],[61.3,251.2],[58.4,261.0],[55.4,270.8],[53.8,280.4],[53.1,290.1],[53.1,299.8],[54.5,309.4],[56.4,319.3],[58.4,329.3],[60.3,338.9],[65.0,348.8],[67.7,359.1],[60.9,360.9],[58.4,351.2],[53.7,341.1],[51.6,330.7],[49.6,320.7],[47.5,310.6],[46.1,300.2],[46.1,289.9],[46.8,279.6],[48.6,269.2],[51.6,259.0],[54.7,248.8],[59.3,238.5],[64.4,228.3],[70.6,218.0],[78.3,207.8],[87.4,197.7],[96.4,187.7]]],
+      railPolys: [],
+      bumpers: [{"id":"A","x":128.3,"y":377.3,"r":30},{"id":"B","x":270.7,"y":377.7,"r":30},{"id":"C","x":199.7,"y":427.3,"r":30}],
+      targets: [{"id":"T1","num":1,"x":154.7,"y":512.0,"r":17},{"id":"T2","num":2,"x":199.7,"y":512.0,"r":17},{"id":"T3","num":3,"x":244.7,"y":512.0,"r":17}],
+      boss: {"x":199.7,"y":300.3,"r":20},
+      slings: {"SL":{"hy":[[97,530],[129,617]],"sup":[[[86.5,540],[86.5,598]],[[86.5,598],[126,617]]]},"SR":{"hy":[[290,530],[258,617]],"sup":[[[299.0,540],[299.0,598]],[[299.0,598],[261,617]]]}},
+      posts: [],
+      flippers: [{"side":"L","px":135.0,"py":669.3,"rest":30.9,"active":-27.1,"len":47},{"side":"R","px":256.7,"py":669.7,"rest":148.8,"active":206.8,"len":47}],
+      lane: {"dividerX":351.0,"wallX":377.0,"dividerTopY":290,"floorY":594.0,"x":364.0,"restY":584.0,"gate":[[351.5,289.0],[377.0,281.0]],"gateClearY":270.0,"laneArmY":287.0},
+      kickback: {"cx":42.0,"cy":612.0,"moonX":42.0,"moonY":612.0,"triggerY":590.0,"xMax":54.0,"startX":74.0,"startY":556.0,"vx":170.0,"speed":1150.0},
+      sensors: [{"id":"danger","kind":"drainDanger","x":26,"y":655,"w":318,"h":66},{"id":"outlaneL","kind":"outlane","side":"L","x":25,"y":530,"w":24,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":54,"y":540,"w":26,"h":60},{"id":"inlaneR","kind":"inlane","side":"R","x":300,"y":540,"w":26,"h":60}],
+      safety: {"x":200.0,"y":706.0,"r":12.0}
     }
   };
-  function stageGeom(stage) { return STAGE_TABLES[(stage === 2 || stage === 3) ? stage : 1]; }
+  function stageGeom(stage) { return STAGE_TABLES[(stage === 2 || stage === 3 || stage === 4) ? stage : 1]; }
 
   function deg(d) { return d * Math.PI / 180; }
 
   /* ---- 테이블 형상 (v1.9.0: 스테이지 실측 테이블) --------------------------- */
   function buildTable(stage) {
-    var stg = (stage === 2 || stage === 3) ? stage : 1;
+    var stg = (stage === 2 || stage === 3 || stage === 4) ? stage : 1;
     var G = STAGE_TABLES[stg];
     var segments = [];
     function seg(ax, ay, bx, by, kind, e, r) {
@@ -290,7 +306,7 @@
       laneX: G.lane.x,
       laneRestY: G.lane.restY,
       dividerX: G.lane.dividerX,
-      drainY: DRAIN_Y,
+      drainY: (G.drainY != null ? G.drainY : DRAIN_Y),
       gate: gateSeg,
       flipperDefs: G.flippers
     };
@@ -306,7 +322,7 @@
   /* opts (선택): { stage, bumpers, targets, slings, sensors, kickback } */
   function createWorld(opts) {
     opts = opts || {};
-    var stage = (opts.stage === 2 || opts.stage === 3) ? opts.stage : 1;
+    var stage = (opts.stage === 2 || opts.stage === 3 || opts.stage === 4) ? opts.stage : 1;
     var table = buildTable(stage);
     if (opts.bumpers) table.bumpers = opts.bumpers;
     if (opts.targets) table.targets = opts.targets;
@@ -1074,7 +1090,8 @@
       checkKickback(world, b);
 
       // 드레인
-      if (b.y > DRAIN_Y) {
+      var drainYv = (world.table && world.table.drainY != null) ? world.table.drainY : DRAIN_Y;
+      if (b.y > drainYv) {
         b.alive = false;
         world.stats.drains++;
         world.events.push({ type: 'drain', x: b.x, y: b.y, ballId: b.id });

@@ -81,6 +81,7 @@
         case 'bloom': tone(523, 0.09, 'sine', 0.06, 659, 0); tone(784, 0.14, 'sine', 0.07, 1047, 0.08); break;
         case 'launch': tone(200, 0.18, 'triangle', 0.07, 720); break;
         case 'click': tone(620, 0.04, 'square', 0.03); break;
+        case 'buy': tone(660, 0.07, 'triangle', 0.06, 880); tone(990, 0.1, 'triangle', 0.06, 0, 0.06); break;
         case 'win': tone(523, 0.12, 'triangle', 0.07, 0, 0); tone(659, 0.12, 'triangle', 0.07, 0, 0.1); tone(784, 0.12, 'triangle', 0.07, 0, 0.2); tone(1047, 0.3, 'triangle', 0.07, 0, 0.3); break;
         case 'lose': tone(330, 0.2, 'sawtooth', 0.07, 220, 0); tone(220, 0.35, 'sawtooth', 0.07, 110, 0.18); break;
         default: break;
@@ -230,9 +231,9 @@
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* noop */ }
   }
   function overlayActionKey() {
-    if (run.phase === 'intro') { UI.handlers.onStart(); return true; }
-    if (run.phase === 'result') { UI.handlers.onAdvance(); return true; }
-    if (run.phase === 'summary') { UI.handlers.onNewGame(); return true; }
+    if (run.phase === 'title') { UI.handlers.onStart(); return true; }
+    if (run.phase === 'clear') { UI.handlers.onClearNext(); return true; }
+    if (run.phase === 'gameover' || run.phase === 'victory') { UI.handlers.onEndRetry(); return true; }
     return false;
   }
 
@@ -249,7 +250,7 @@
     }
 
     // 1) 오버레이 화면 전환: Space / Enter → 시작 · 다음 · 새 게임 (repeat 무시, 누름 상태가 게임으로 새지 않게 가드)
-    if (phase === 'intro' || phase === 'result' || phase === 'summary') {
+    if (phase === 'title' || phase === 'clear' || phase === 'gameover' || phase === 'victory') {
       if (isSpaceKey(ev) || isEnterKey(ev)) {
         ev.preventDefault();
         if (ev.repeat) return;
@@ -261,8 +262,8 @@
       return;
     }
 
-    // 2) 보상 이펙트 카드 선택(v1.6.0: 시설 보상 단계 제거): 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
-    if (phase === 'rewardEffect') {
+    // 2) 보상 이펙트 카드 선택: 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
+    if (phase === 'reward') {
       if (isSpaceKey(ev) || isEnterKey(ev)) {
         ev.preventDefault();
         if (ev.repeat) return;
@@ -332,33 +333,92 @@
     }
   });
 
-  /* ── UI 핸들러 ──────────────────────────────────────────────────── */
+  /* ── UI 핸들러 (v2.0: 타이틀 → 경로 지도 → 노드 → 클리어/보상 → …) ── */
+  function startNodeType(type) {
+    resetPlunger();
+    G.startNode(run, type);
+    renderer.reset();
+  }
   UI.init({
     onPause: function () { pauseGame(); },
     onResume: function () { resumeGame(); },
     onToggleSound: function () { return toggleSound(); },
     onTogglePerf: function () { return togglePerfHud(); },
+    /* 타이틀 */
     onStart: function () {
       AudioFx.unlock(); AudioFx.play('click');
       resetPlunger();
-      G.startRun(run);
+      G.beginRun(run, seedNow());
       renderer.reset();
     },
-    onAdvance: function () {
+    onContinue: function () {
+      AudioFx.unlock(); AudioFx.play('click');
+      var s = G.loadSave();
+      if (!s) { UI.refreshTitle(); return; }
+      resetPlunger();
+      G.restoreRun(run, s);
+      renderer.reset();
+    },
+    /* 경로 지도 */
+    onPickNode: function (row, col) {
+      AudioFx.unlock(); AudioFx.play('click');
+      var t = G.routeRowType(run, row, col);
+      startNodeType(t);
+    },
+    onPickBoss: function () {
+      AudioFx.unlock(); AudioFx.play('bossHit');
+      startNodeType('boss');
+    },
+    /* 상점 */
+    onShopBuy: function (slot) {
+      var r = G.buyShopSlot(run, slot);
+      if (r && r.ok) AudioFx.play('buy'); else AudioFx.play('click');
+    },
+    onShopReroll: function () {
+      var r = G.rerollShop(run);
+      AudioFx.play(r && r.ok ? 'effect' : 'click');
+    },
+    onShopLeave: function () {
+      AudioFx.play('click');
+      if (G.leaveShop(run)) { G.saveRun(run); renderer.reset(); }
+    },
+    /* 이벤트 */
+    onEventChoose: function (idx) {
+      AudioFx.unlock();
+      if (G.chooseEvent(run, idx)) AudioFx.play('effect');
+    },
+    onEventContinue: function () {
+      AudioFx.play('click');
+      if (G.finishEvent(run)) { G.saveRun(run); renderer.reset(); }
+    },
+    /* 클리어 */
+    onClearNext: function () {
       AudioFx.play('click');
       resetPlunger();
-      G.advance(run);
-      if (run.phase === 'summary') AudioFx.play(run.victory ? 'win' : 'lose');
+      G.advanceFromClear(run);
+      if (run.phase === 'map') G.saveRun(run);
+      if (run.phase === 'victory') AudioFx.play('win');
     },
-    onChooseEffect: function (id) {
+    /* 카드 선택 */
+    onChooseReward: function (id) {
       resetPlunger();
-      if (G.chooseEffect(run, id)) { AudioFx.play('click'); renderer.reset(); }
+      if (G.chooseReward(run, id)) {
+        AudioFx.play('click');
+        renderer.reset();
+        if (run.phase === 'map') G.saveRun(run);
+      }
     },
-    onNewGame: function () {
+    /* 종료 화면 */
+    onEndTitle: function () {
       AudioFx.play('click');
       resetPlunger();
       run = G.newRun(seedNow());
-      G.startRun(run);
+      renderer.reset();
+    },
+    onEndRetry: function () {
+      AudioFx.play('click');
+      resetPlunger();
+      G.beginRun(run, seedNow());
       renderer.reset();
     }
   });
@@ -576,7 +636,9 @@
         return true;
       },
       setScore: function (n) { run.score = n; },
-      setBossHp: function (n) { run.bossHp = n; }
+      setBossHp: function (n) { run.bossHp = n; },
+      startNode: function (type) { startNodeType(type); return run.phase; },
+      setCurrency: function (n) { run.currency = n; }
     }
   };
 

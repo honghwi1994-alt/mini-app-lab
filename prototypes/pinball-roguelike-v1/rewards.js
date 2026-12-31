@@ -15,7 +15,8 @@
 
   var GRADE_WEIGHTS = {
     normal: [['NORMAL', 55], ['SPECIAL', 30], ['RARE', 13], ['LEGEND', 2]],
-    elite: [['RARE', 80], ['LEGEND', 20]]
+    elite: [['RARE', 80], ['LEGEND', 20]],
+    rare: [['RARE', 72], ['LEGEND', 28]]
   };
 
   /* 시드 고정 가능한 RNG (mulberry32) */

@@ -29,7 +29,7 @@
   /* v1.9.0: 첨부 배경 PNG(bg_stage1~3.png)가 world 0..800 전체에 매핑되므로 크롭 상단을 최소화한다 */
   var VIEW_TOP = 4, VIEW_BOTTOM = 800;
   /* v1.9.0: 배경 PNG 바깥(월드 밖 여백) 프레임 색 — 각 PNG 가장자리 남색과 동일 계열 */
-  var STAGE_FRAME_BG = { 1: '#121e2e', 2: '#182535', 3: '#192840' };
+  var STAGE_FRAME_BG = { 1: '#121e2e', 2: '#182535', 3: '#192840', 4: '#0f1c2b' };
   /* v1.6.0: Canvas 렌더 dpr 상한 — 실기 렉 비교 실험용 1.0 에서 1.5 로 원복. 상수 하나로 관리 */
   var MAX_DPR = 1.5;
   /* v1.8.1 시각 스프라이트 확대(중앙 밀도·존재감) — 물리 좌표·반지름·히트박스는 그대로,
@@ -123,13 +123,14 @@
     var bgW = -1, bgH = -1, bgDpr = -1, bgTable = null, bgSig = '', bgStage = 0;
     var bgLayoutTbl = null, bgLayoutCount = '', bgLayoutSig = '';
     var bgImgTag = 0;
+    var bgViewTag = '';
     /* v1.9.0: 첨부 3스테이지 배경 PNG 직접 출력 — 부팅 시 비동기 프리로드, 로드 완료 시 정적 레이어 1회 재구축 */
-    var BG_SRC = ['bg_stage1.png', 'bg_stage2.png', 'bg_stage3.png'];
-    var bgImgs = [null, null, null], bgLoadStarted = false;
+    var BG_SRC = ['bg_stage1.png', 'bg_stage2.png', 'bg_stage3.png', 'bg_boss.png'];
+    var bgImgs = [null, null, null, null], bgLoadStarted = false;
     function preloadBg() {
       if (bgLoadStarted || typeof root.Image === 'undefined') return;
       bgLoadStarted = true;
-      for (var bi = 0; bi < 3; bi++) {
+      for (var bi = 0; bi < 4; bi++) {
         (function (bi2) {
           var im = new root.Image();
           im.onload = function () { bgImgs[bi2] = im; bgW = -1; bgH = -1; bgDpr = -1; };   // 다음 프레임 재구축
@@ -139,8 +140,8 @@
       }
     }
     /* v1.6.x 아트: 오프스크린 사전 캐시 스프라이트(VFX 포함) — 매 프레임 굽지 않는다 */
-    var SF = root.PinballStarfallSprites || null;
-    var SB = root.StarfallBotanical || null;
+    var ART = root.PinballArt || null;      // v2.0: 드라이브 풀아트 PNG (공·플리퍼·시설 9프레임·VFX 12프레임)
+    var SF = null, SB = null;
     var gradVignette = null;
 
     /* v1.6.x: 글리프 예열 — 팝업·연출 문자가 처음 그려질 때만 튀던 텍스트 래스터라이즈 비용을
@@ -251,6 +252,31 @@
       spritesWarmed: false
     };
 
+    /* v2.0: 스테이지별 뷰 크롭 — 일반/정예는 world 4..800, 보스 아레나(boss-battle.png)는 65..775 로
+     *  보스 플레이필드(아치 118 ~ 드레인 722)를 화면 중앙에 맞춘다. 스테이지가 바뀌면 그 때 1회만 재구축. */
+    var VIEW_RANGES = { normal: [VIEW_TOP, VIEW_BOTTOM], boss: [65, 775] };
+    R._vw = 0; R._vh = 0; R._viewRange = 'normal';
+    function computeView() {
+      var w = R._vw, h = R._vh;
+      if (!w || !h) return;
+      var rng = VIEW_RANGES[R._viewRange] || VIEW_RANGES.normal;
+      var top = rng[0], bottom = rng[1];
+      var dpr = R.view.dpr || 1;
+      var ch = bottom - top;
+      var scale = Math.min(h / ch, w / 404);
+      var cw = w / scale;
+      var crop = { x0: 200 - cw / 2, y0: top, x1: 200 + cw / 2, y1: bottom };
+      R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: -crop.x0 * scale, oy: -crop.y0 * scale, crop: crop };
+    }
+    R.setViewRange = function (name) {
+      name = (name === 'boss') ? 'boss' : 'normal';
+      if (R._viewRange === name) return false;
+      R._viewRange = name;
+      computeView();
+      bgW = -1; bgH = -1; bgDpr = -1;
+      return true;
+    };
+
     R.resize = function () {
       var rect = stageEl.getBoundingClientRect();
       var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
@@ -260,24 +286,15 @@
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       lastFont = '';                       // 캔버스 크기 변경은 ctx 상태를 초기화한다
-      var ch = VIEW_BOTTOM - VIEW_TOP;
-      // 세로 꽉 채움 우선(scale 최대) · 단 가로가 404 world 보다 좁아져 테이블 벽이 잘리지 않게 상한
-      var scale = Math.min(h / ch, w / 404);
-      var cw = w / scale;
-      var crop = { x0: 200 - cw / 2, y0: VIEW_TOP, x1: 200 + cw / 2, y1: VIEW_BOTTOM };
-      var ox = -crop.x0 * scale;
-      var oy = -crop.y0 * scale;
-      R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: ox, oy: oy, crop: crop };
+      R._vw = w; R._vh = h;
+      R.view.dpr = dpr;
+      computeView();
       bgW = -1; bgH = -1; bgDpr = -1;                    // v1.4: 리사이즈 → 정적 레이어 다음 프레임 1회 재구축
       ctx.imageSmoothingEnabled = false;                 // v1.6.x: 픽셀 아트 — 안티앨리어싱 끔 (캔버스 크기 변경이 상태를 초기화하므로 매 resize 마다)
       if (bgCtx) bgCtx.imageSmoothingEnabled = false;
-      // v1.8.0: ref1/ref3 PNG 11종 비동기 프리로드 (부팅 즉시 시작 — 로비 화면 동안 로드 완료)
-      if (SF && SF.preload) { try { SF.preload(); } catch (e) { /* noop */ } }
-      preloadBg();                                       // v1.9.0: 배경 PNG 3장 프리로드
-      // v1.6.x: VFX·공 오프스크린 예열 (첫 타격 프레임 베이킹 스파이크 0)
-      if (SF && !R.spritesWarmed && SF.warm) {
-        try { SF.warm(); R.spritesWarmed = true; } catch (e) { /* noop */ }
-      }
+      // v2.0: 풀아트 PNG(공·플리퍼·시설·VFX) 비동기 프리로드 — 로드 완료 시 다음 프레임에 자동 반영
+      if (ART && ART.preload) { try { ART.preload(); } catch (e) { /* noop */ } }
+      preloadBg();                                       // 배경 PNG 4장(스테이지1~3 + 보스) 프리로드
       warmGlyphs();                                      // v1.6.x: 새 scale 의 폰트 크기까지 글리프 예열
       // v1.6.x: 첫 테이블의 정적 레이어(배경·벽)도 여기서 미리 구축 — 게임 시작 첫 프레임의 draw 스파이크 제거
       if (root.PinballCollision && root.PinballCollision.createStageWorld) {
@@ -417,6 +434,9 @@
           case 'effect':
             R.effectFlash = 0.6;
             R.effectColor = '#7dd3fc';
+            if (f.id === 'L26') { R.effectColor = '#B57CFF'; spawnVfx('chaos', 200, 316, 0, 0.5); }
+            else if (f.id === 'L27') { R.effectColor = '#B57CFF'; spawnVfx('explosion', 200, 300, 0, 0.46); }
+            else if (f.id === 'R20' || f.id === 'S13') { R.effectColor = '#FF8A3D'; spawnVfx('explosion', 200, 372, 0, 0.44); }
             break;
           case 'synergy':
             R.effectFlash = 0.6;
@@ -1143,7 +1163,7 @@
     }
 
     function buildStaticLayer(world, stage) {
-      var st1 = (stage === 2 || stage === 3) ? stage : 1;
+      var st1 = (stage === 2 || stage === 3 || stage === 4) ? stage : 1;
       if (!bgCtx) return;
       var v = R.view;
       bgCanvas.width = Math.round(v.w * v.dpr);
@@ -1185,14 +1205,17 @@
     }
 
     function ensureStaticLayer(world, stage) {
-      var v = R.view, tbl = world ? world.table : null;
-      var st = (stage === 2 || stage === 3) ? stage : 1;
-      var sameSize = bgCtx && bgW === v.w && bgH === v.h && bgDpr === v.dpr && bgImgTag === ((bgImgs[st - 1] ? 1 : 0));
+      var tbl = world ? world.table : null;
+      var st = (stage === 2 || stage === 3 || stage === 4) ? stage : 1;
+      if (R.setViewRange) R.setViewRange(st === 4 ? 'boss' : 'normal');
+      var v = R.view;
+      var sameSize = bgCtx && bgW === v.w && bgH === v.h && bgDpr === v.dpr && bgImgTag === ((bgImgs[st - 1] ? 1 : 0)) && bgViewTag === R._viewRange;
       if (!tbl) {
-        // 테이블 없는 화면(시작/요약)은 오버레이가 캔버스 전체를 덮는다 → 지금 레이어를 그대로 둠(게임 시작 재구축 0)
+        // 테이블 없는 화면(메뉴 오버레이)은 캔버스 전체를 덮는다 → 지금 레이어를 그대로 둠(게임 시작 재구축 0)
         if (sameSize) return;
         bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = null; bgSig = '0'; bgStage = st;
         bgImgTag = (bgImgs[st - 1] ? 1 : 0);
+        bgViewTag = R._viewRange;
         buildStaticLayer(null, st);
         R.bgRebuilds++;
         return;
@@ -1201,6 +1224,7 @@
       if (sameSize && bgSig === sig && bgStage === st) { bgTable = tbl; return; }     // 같은 도형 + 같은 스테이지 → 레이어 재사용
       bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = tbl; bgSig = sig; bgStage = st;
       bgImgTag = (bgImgs[st - 1] ? 1 : 0);
+      bgViewTag = R._viewRange;
       buildStaticLayer(world, st);
       R.bgRebuilds++;
     }
@@ -1328,7 +1352,7 @@
 
       /* ══ v1.9.0: 슬링샷·범퍼·타깃 그림은 배경 PNG 에 이미 있다 → 실시간 투명 레이어(피격 발광·상태 표시)만 ══ */
       var stg = world.table.stage || 1;
-      var paintedLabels = (stg === 2);          // STAGE 2 PNG 에 A/B/C · 1/2/3 명판이 이미 그려져 있음
+      var paintedLabels = (stg === 2 || stg === 4);   // STAGE 2·보스 PNG 에 A/B/C · 1/2/3 명판이 이미 그려져 있음
       var sls = world.table.slings;
       var slb = R.bloomFlash.sling > 0 ? R.bloomFlash.sling / 0.8 : 0;
       for (i = 0; i < sls.length; i++) {
@@ -1401,6 +1425,14 @@
           ctx.lineWidth = 2.2;
           ctx.stroke();
         }
+        // v2.0: 시설 성장 — Lv.2~3 이면 해당 PNG 프레임(꽃 개화·별 폭발)을 충돌체 중심에 stamp (물리 반지름 고정)
+        var bLvImg = (ART && blv >= 2) ? ART.bumper(blv) : null;
+        if (bLvImg) {
+          var bLvS = bmp.r * 2.42;
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(bLvImg, bmp.x - bLvS / 2, bmp.y - bLvS / 2, bLvS, bLvS);
+          ctx.imageSmoothingEnabled = false;
+        }
         var bLabY = bmp.y + (stg === 3 ? 46 : 35);
         if (!paintedLabels) {
           setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
@@ -1420,13 +1452,26 @@
         var tbf = R.bloomFlash.target > 0 ? R.bloomFlash.target / 0.8 : 0;
         if (isBoss) {
           var bp = 0.5 + 0.5 * Math.sin(run.time * 5);
+          if (stg === 4) {
+            /* v2.0: boss-battle.png 아트에 조준선·WEAKPOINT 문구가 이미 그려져 있다 → 펄스 링·발광만 겹친다 */
+            ctx.beginPath();
+            ctx.arc(tg.x, tg.y, tg.r + 6 + bp * 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(248,113,113,' + (0.08 + 0.08 * bp).toFixed(3) + ')';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(tg.x, tg.y, tg.r + 2 + bp * 2, 0, Math.PI * 2);
+            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = tf > 0 ? '#ffffff' : 'rgba(252,165,165,' + (0.55 + 0.35 * bp).toFixed(2) + ')';
+            ctx.stroke();
+            continue;
+          }
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r + 9 + bp * 4, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(248,113,113,' + (0.10 + 0.10 * bp).toFixed(3) + ')';
           ctx.fill();
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
-          ctx.fillStyle = tf > 0 ? 'rgba(254,202,202,' + (0.4 + 0.5 * tf).toFixed(3) + ')' : '#450a0a';
+          ctx.fillStyle = tf > 0 ? 'rgba(254,202,202,' + (0.4 + 0.5 * tf).toFixed(3) + ')' : 'rgba(69,10,10,0.42)';
           ctx.fill();
           ctx.lineWidth = 3;
           ctx.strokeStyle = tf > 0 ? '#ffffff' : '#f87171';
@@ -1481,6 +1526,13 @@
           ctx.lineWidth = 1.8;
           ctx.stroke();
         }
+        var tLvImg = (ART && tlv >= 2) ? ART.target(tlv) : null;
+        if (tLvImg) {
+          var tLvS = tg.r * 2.75;
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(tLvImg, tg.x - tLvS / 2, tg.y - tLvS / 2 + tg.r * 0.35, tLvS, tLvS);
+          ctx.imageSmoothingEnabled = false;
+        }
         if (!paintedLabels) {
           var tLabY = tg.y + (stg === 3 ? 36.5 : 25.7);
           setFont('800 11.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
@@ -1524,18 +1576,18 @@
           ctx.lineWidth = f.r * 2 + 5;
           ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(tx, ty); ctx.stroke();
         }
-        // 별의 꽃잎 STAR PETALS — v1.8.0 ref3 PNG(피벗 50,60 · 피벗→끝 187px = f.len+8 world). 회전·길이·히트박스는 f 그대로
-        var fSpr = SF ? SF.getFlipper() : null;
-        if (fSpr && fSpr.img) {
-          var fx = fSpr.w / 264, fy = fSpr.h / 120;
-          var wpp = (f.len + 8) / (fSpr.tipPx * fx);       // PNG px → world
+        // v2.0 풀아트 플리퍼 — 드라이브 flipper-left.png (피벗→팁 = f.len + FLIP_R world · 우측은 상하 반전)
+        var fImg = ART ? ART.flipper() : null;
+        if (fImg) {
+          var FM = ART.FLIPPER;
+          var wpp = (f.len + 8) / ART.FLIPPER_TIP_LEN;
           ctx.save();
           ctx.translate(f.px, f.py);
-          ctx.rotate(f.angle);
-          if (f.side === 'R') ctx.scale(1, -1);            // 우측 플리퍼 좌우 반전(위쪽 하이라이트 유지)
+          ctx.rotate(f.angle - ART.FLIPPER_BASE_ANG);
+          if (f.side === 'R') ctx.scale(1, -1);
           ctx.scale(wpp, wpp);
           ctx.imageSmoothingEnabled = true;
-          ctx.drawImage(fSpr.img, -fSpr.pivotX * fx, -fSpr.pivotY * fy, fSpr.w, fSpr.h);
+          ctx.drawImage(fImg, -FM.pivotX, -FM.pivotY, FM.w, FM.h);
           ctx.imageSmoothingEnabled = false;
           ctx.restore();
           if (ffl > 0) {
@@ -1646,16 +1698,10 @@
             var ddx = tp.x - bRef.x, ddy = tp.y - bRef.y;
             if (ddx * ddx + ddy * ddy < (bRef.r + 4) * (bRef.r + 4)) continue;   // 공 몸통·금테 안쪽은 그리지 않음
           }
-          var fIdx = a0 > 0.78 ? 0 : (a0 > 0.58 ? 1 : (a0 > 0.38 ? 2 : (a0 > 0.18 ? 3 : 4)));
-          var tSpr = SF ? SF.getVfx('trail', fIdx, 0) : null;
-          if (tSpr) {
-            ctx.globalAlpha = Math.max(0, Math.min(1, a0 * 0.85));
-            var tw = 6 * (0.5 + 0.7 * a0);
-            ctx.drawImage(tSpr, tp.x - tw / 2, tp.y - tw / 2, tw, tw);
-          } else {
-            ctx.fillStyle = 'rgba(243,192,82,' + (a0 * 0.45).toFixed(3) + ')';
-            ctx.fillRect(tp.x - 1, tp.y - 1, 2, 2);
-          }
+          // v2.0: 별가루 꼬리 — 금빛→민트 2px 스퀘어 점묘 (사전 캐시 없음)
+          ctx.fillStyle = a0 > 0.55 ? 'rgba(255,232,158,' + (a0 * 0.62).toFixed(3) + ')' : 'rgba(63,224,197,' + (a0 * 0.42).toFixed(3) + ')';
+          var tw2 = a0 > 0.6 ? 3 : 2;
+          ctx.fillRect(tp.x - tw2 / 2, tp.y - tw2 / 2, tw2, tw2);
         }
       }
       ctx.globalAlpha = 1;
@@ -1699,9 +1745,12 @@
           ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 4, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(63,224,197,0.18)'; ctx.fill();
         }
-        var balSpr = SF ? SF.getBall() : null;
-        if (balSpr) {
-          ctx.drawImage(balSpr, ball.x - SF.BALL_C, ball.y - SF.BALL_C, SF.BALL_SIZE, SF.BALL_SIZE);
+        var bImg = ART ? ART.ball() : null;
+        if (bImg) {
+          var bSize = ball.r * 2.6;                 // 별 구슬 트레일 공 (r=10 → 26 world)
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(bImg, ball.x - bSize / 2, ball.y - bSize / 2, bSize, bSize);
+          ctx.imageSmoothingEnabled = false;
           if (ball.extra) {
             ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 1.4, 0, Math.PI * 2);
             ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(63,224,197,0.9)'; ctx.stroke();
@@ -1773,18 +1822,22 @@
       }
       ctx.globalAlpha = 1;
 
-      // v1.6.x VFX 6종 — 사전 캐시 프레임 재생 (sync 에서 스폰된 것만 · bench C 는 R.vfx 비어 있음 → 0건)
-      if (SF && R.vfx.length) {
+      // v2.0 VFX 시트 3종(범퍼 충격파 · 폭발 링 · 카오스 리액터) 4프레임 재생 — sync 에서만 스폰(bench C 0건)
+      if (ART && R.vfx.length) {
         for (i = 0; i < R.vfx.length; i++) {
           var vf2 = R.vfx[i];
+          var vKind = vf2.type === 'bumper' ? 'bumper' : (vf2.type === 'chaos' ? 'chaos' : ((vf2.type === 'explosion' || vf2.type === 'strong' || vf2.type === 'combo' || vf2.type === 'multiball') ? 'explosion' : null));
+          if (!vKind) continue;
           var vk = Math.max(0, Math.min(0.999, vf2.age / vf2.life));
-          var vFrame = Math.floor(vk * SF.VFX_FRAMES);
-          var vSpr = SF.getVfx(vf2.type, vFrame, vf2.count);
-          if (!vSpr) continue;
-          var vSize = SF.VFX_SIZE[vf2.type] || vSpr.width;
-          var vA = vf2.type === 'combo' ? 1 : (0.9 * (1 - vk * 0.55));
+          var vFrame = Math.floor(vk * ART.VFX_N);
+          var vImg = ART.vfx(vKind, vFrame);
+          if (!vImg) continue;
+          var vSize = vKind === 'bumper' ? 58 : (vKind === 'chaos' ? 78 : (vf2.type === 'combo' ? 96 : 78));
+          var vA = 0.94 * (1 - vk * 0.5);
           ctx.globalAlpha = Math.max(0, Math.min(1, vA));
-          ctx.drawImage(vSpr, vf2.x - vSize / 2, vf2.y - vSize / 2, vSize, vSize);
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(vImg, vf2.x - vSize / 2, vf2.y - vSize / 2, vSize, vSize);
+          ctx.imageSmoothingEnabled = false;
         }
         ctx.globalAlpha = 1;
       }

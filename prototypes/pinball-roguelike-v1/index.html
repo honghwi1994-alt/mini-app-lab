@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v1.9.0">
-<title>핀볼 로그라이크 v1.9.0</title>
+<meta name="version" content="v2.0.0">
+<title>STARFALL GARDEN v2.0</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -21,7 +21,7 @@
     position: fixed; inset: 0;
   }
   button { font-family: inherit; color: inherit; }
-  /* v1.6.x STARFALL GARDEN 픽셀 아트: 모든 캔버스는 픽셀 확대 (안티앨리어싱 끔) */
+  .hidden { display: none !important; }
   canvas { image-rendering: crisp-edges; image-rendering: pixelated; }
   #app {
     position: fixed; inset: 0;
@@ -32,15 +32,14 @@
     overscroll-behavior: none;
   }
 
-  /* ── HUD ─────────────────────────────────── */
+  /* ── HUD (2줄 압축 유지) ─────────────────────────────────── */
   #hud {
     flex: 0 0 auto;
-    box-sizing: border-box;             /* v1.8.1: 좌우 12px 대칭 내부 패딩 고정 — 진행바·점수가 프레임 밖으로 밀리지 않는다 */
-    padding: 2px 12px 1px;              /* v1.5.2 컴팩트: 390×712(헤더 98 + 홈 바 34 제외)에서도 하단 HUD 여유 확보 */
+    box-sizing: border-box;
+    padding: 2px 12px 1px;
     display: flex; flex-direction: column; gap: 2px;
     position: relative; z-index: 5;
   }
-  /* v1.6.x: ⏸ 버튼 유무로 HUD 줄 높이가 6px 널뛰어 stage 크기·bgCanvas 가 phase 마다 재구축되던 문제 방지 — row 높이를 재생 중 값(24px)으로 고정 */
   .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 24px; }
   #gameTag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
   #gameNo { font-weight: 900; font-size: 15px; letter-spacing: .4px; color: #3FE0C5; }
@@ -49,7 +48,6 @@
   #gameNo.boss { color: #F87171; }
   #hudRight { display: flex; align-items: center; gap: 6px; }
   #ballsWrap { display: flex; align-items: center; gap: 5px; }
-  /* v1.5.1: 우상단 ⏸ 일시정지 버튼 (플레이 중에만 표시 · PC P / Esc) */
   #btnPause {
     display: none; width: 28px; height: 28px; margin: -2px -1px -2px 0;
     align-items: center; justify-content: center; padding: 0;
@@ -61,58 +59,27 @@
   #app[data-phase="playing"] #btnPause { display: inline-flex; }
   #ballsLabel { font-size: 11px; color: #9FB0C0; font-weight: 700; }
   #ballsLeft { display: flex; gap: 4px; }
-  .ballDot {
-    width: 13px; height: 13px; border-radius: 50%;
-    background: #F8FAFC; box-shadow: 0 0 6px rgba(243,192,82,.8);
-  }
+  .ballDot { width: 13px; height: 13px; border-radius: 50%; background: #F8FAFC; box-shadow: 0 0 6px rgba(243,192,82,.8); }
   .ballDot.off { background: rgba(159,176,192,.16); box-shadow: none; }
-
-  /* v1.8.1 2줄 HUD: 1줄 GAME·타이틀·남은 공·⏸ / 2줄 목표 라벨 + 진행바 + 우측 [현재]/[목표] 점수 블록 */
   #objRow { display: flex; align-items: center; gap: 8px; height: 24px; width: 100%; min-width: 0; }
   #objWrap { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
-  .barOuter {
-    position: relative; flex: 1 1 auto; min-width: 0; height: 8px; border-radius: 5px;
-    background: rgba(201,169,110,.16); overflow: hidden;
-  }
-  /* v1.6.x 세그먼트 감성 게이지 바: 채움 위에 고정 간격 홈(눈금) 오버레이 — transform 과 무관하게 균일 */
+  .barOuter { position: relative; flex: 1 1 auto; min-width: 0; height: 8px; border-radius: 5px; background: rgba(201,169,110,.16); overflow: hidden; }
   .barOuter::after, .chBarOuter::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(90deg, transparent 0 5px, rgba(10,18,29,.92) 5px 6.4px);
   }
-  /* v1.4: 진행 바 CSS transition 제거 — JS 가 매 프레임 직접 갱신하므로 트랜지션 재시작 병목만 만든다 */
   .barInner { height: 100%; width: 100%; border-radius: 5px; transform-origin: left center; transform: scaleX(0); will-change: transform; }
   #objBar { background: linear-gradient(90deg, #3FE0C5, #1E9E8E); }
   #objText { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #F5EBD6; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-  /* [현재점수] / [목표점수] 한 줄·한 블록 — 우측 정렬 고정 */
   #scoreRow { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; margin-left: auto; white-space: nowrap; }
-  #scoreVal {
-    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-    font-size: 24px; font-weight: 800; letter-spacing: -.5px; color: #F5EBD6;
-    font-variant-numeric: tabular-nums; line-height: 1;
-    text-shadow: 0 0 14px rgba(243,192,82,.42);
-  }
+  #scoreVal { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 24px; font-weight: 800; letter-spacing: -.5px; color: #F5EBD6; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 14px rgba(243,192,82,.42); }
   #scoreGoal { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #C9A96E; font-weight: 700; }
-
-  /* v1.5.1: 보스전은 별도 줄 없이 맨 위 진행 바 자리에 빨간 HP 바로 통합 */
   #objWrap[data-boss="1"] .barOuter { height: 8px; border-radius: 6px; background: rgba(127,29,29,.45); box-shadow: inset 0 0 0 1px rgba(248,113,113,.7), 0 0 6px rgba(248,113,113,.4); }
   #objWrap[data-boss="1"] #objBar { background: linear-gradient(90deg, #ef4444, #f97316); }
   #objWrap[data-boss="1"] #objText { color: #FECACA; font-size: 11px; font-weight: 900; letter-spacing: .2px; }
-
-  /* v1.3: 상단 효과 칩 — ID + 짧은 이름만, 한 줄 높이로 축소, 3개 초과 시 가로 스크롤(잘림 0) */
-  #effectChips {
-    display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; max-width: 100%;
-    height: 18px; padding: 0 1px; touch-action: pan-x; overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  }
+  #effectChips { display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; max-width: 100%; height: 18px; padding: 0 1px; touch-action: pan-x; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   #effectChips::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
-    height: 18px; padding: 0 6px; border-radius: 7px;
-    font-size: 10px; line-height: 1; font-weight: 700;
-    background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.45); color: #F5EBD6;
-    white-space: nowrap; overflow: visible;
-  }
+  .chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px; border-radius: 7px; font-size: 10px; line-height: 1; font-weight: 700; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.45); color: #F5EBD6; white-space: nowrap; overflow: visible; }
   .chip .cdot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; flex: 0 0 auto; }
   .chip .cname { font-size: 10.5px; font-weight: 800; }
   .chip[data-state="active"] { border-color: #F3C052; color: #FFE89E; box-shadow: 0 0 8px rgba(243,192,82,.35); }
@@ -125,26 +92,14 @@
   .chip[data-grade="RARE"] .cdot { background: #F3C052; }
   .chip[data-grade="LEGEND"] { border-color: rgba(181,124,255,.85); }
   .chip[data-grade="LEGEND"] .cdot { background: #B57CFF; }
-  @keyframes chipFire {
-    0% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); }
-    30% { transform: scale(1.16); box-shadow: 0 0 10px rgba(243,192,82,.95); border-color: #F3C052; }
-    100% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); }
-  }
+  @keyframes chipFire { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); } 30% { transform: scale(1.16); box-shadow: 0 0 10px rgba(243,192,82,.95); border-color: #F3C052; } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); } }
   .chip.firing { animation: chipFire .64s ease-out; z-index: 1; }
   .chipEmpty { font-size: 10px; color: #64748b; padding: 0 2px; white-space: nowrap; }
 
   /* ── 무대 ────────────────────────────────── */
   #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #banner {
-    position: absolute; left: 50%; top: 8px; transform: translate(-50%, -12px);
-    max-width: 92%; padding: 7px 14px; border-radius: 12px;
-    background: rgba(10,18,29,.94); border: 1px solid #C9A96E; color: #F5EBD6;
-    font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap;
-    opacity: 0; pointer-events: none; z-index: 6;
-    transition: opacity .14s ease, transform .14s ease;
-    box-shadow: 0 0 18px rgba(201,169,110,.35);
-  }
+  #banner { position: absolute; left: 50%; top: 8px; transform: translate(-50%, -12px); max-width: 92%; padding: 7px 14px; border-radius: 12px; background: rgba(10,18,29,.94); border: 1px solid #C9A96E; color: #F5EBD6; font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 6; transition: opacity .14s ease, transform .14s ease; box-shadow: 0 0 18px rgba(201,169,110,.35); }
   #banner.show { opacity: 1; transform: translate(-50%, 0); }
   #banner .bnrKick { display: block; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: 1.1px; color: #C9A96E; line-height: 1.2; }
   #banner .bnrMain { display: block; font-size: 13px; font-weight: 900; line-height: 1.25; }
@@ -155,20 +110,9 @@
   #banner[data-kind="save"] { border-color: #3FE0C5; color: #D8FFF5; box-shadow: 0 0 20px rgba(63,224,197,.55); }
   #banner[data-kind="save"] .bnrKick { color: #3FE0C5; }
 
-  /* ── 하단 HUD: ACTIVE CHALLENGE (v1.5 — 슬림: 헤더 1줄 + 상세 최대 2개 한 줄) ── */
-  #bottomHud {
-    flex: 0 0 auto;
-    padding: 2px 10px calc(6px + env(safe-area-inset-bottom));   /* v1.5.2: 홈 바 safe-area + 6px 여유 */
-    position: relative; z-index: 5;
-    pointer-events: none;                 /* 터치 영역을 막지 않는다 */
-  }
-  #chCard {
-    height: 78px; overflow: hidden;       /* v1.5.2 컴팩트: 86→78px — 2개 표시 잘림 0 · 가용 높이 712에서도 끝줄 여유 */
-    border-radius: 12px; padding: 2px 10px 2px;   /* 내용 72 + 패딩 4 = 76 (테두리 2 제외 clientH 76과 정확히 일치) */
-    background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.32);
-    display: flex; flex-direction: column; gap: 2px; min-width: 0;
-  }
-  /* v1.6.x 미니루프 카드 상태 (ref6): IDLE / PROGRESS / ACTIVE / DONE(cd·spent) — 테두리·명암 차이 */
+  /* ── 하단 HUD: ACTIVE CHALLENGE ── */
+  #bottomHud { flex: 0 0 auto; padding: 2px 10px calc(6px + env(safe-area-inset-bottom)); position: relative; z-index: 5; pointer-events: none; }
+  #chCard { height: 78px; overflow: hidden; border-radius: 12px; padding: 2px 10px 2px; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.32); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   #chCard[data-state="idle"] { border-color: rgba(201,169,110,.30); opacity: .9; }
   #chCard[data-state="progress"] { border-color: rgba(63,224,197,.6); background: linear-gradient(180deg, rgba(10,34,36,.92), rgba(10,18,29,.92)); box-shadow: 0 0 10px rgba(63,224,197,.16); }
   #chCard[data-state="active"] { border-color: rgba(243,192,82,.8); background: linear-gradient(180deg, rgba(30,24,10,.94), rgba(10,18,29,.94)); box-shadow: 0 0 12px rgba(243,192,82,.24); }
@@ -188,10 +132,7 @@
   .chItem[data-state="clear"] { background: rgba(110,231,183,.16); box-shadow: inset 0 0 0 1px rgba(110,231,183,.75); animation: chClear .6s ease-out; }
   .chItem[data-state="clear"] .chName, .chItem[data-state="clear"] .chCount { color: #a7f3d0; }
   .chItem[data-state="clear"] .chBar { background: linear-gradient(90deg, #6ee7b7, #a7f3d0); }
-  @keyframes chClear {
-    0% { box-shadow: inset 0 0 0 2px rgba(110,231,183,1), 0 0 14px rgba(110,231,183,.85); }
-    100% { box-shadow: inset 0 0 0 1px rgba(110,231,183,.75); }
-  }
+  @keyframes chClear { 0% { box-shadow: inset 0 0 0 2px rgba(110,231,183,1), 0 0 14px rgba(110,231,183,.85); } 100% { box-shadow: inset 0 0 0 1px rgba(110,231,183,.75); } }
   .chRow { display: flex; align-items: center; gap: 6px; min-width: 0; height: 16px; }
   .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: .9px; color: #C9A96E; white-space: nowrap; }
   .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800; color: #F3C052; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -208,86 +149,36 @@
   .chBarOuter { position: relative; flex: 1 1 auto; height: 4px; border-radius: 3px; background: rgba(201,169,110,.16); overflow: hidden; min-width: 28px; }
   .chBar { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #3FE0C5, #F3C052); transform-origin: left center; transform: scaleX(0); will-change: transform; }
   .chNote { flex: 0 1 auto; font-size: 10px; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
-  #pausedNote {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9);
-    border: 1px solid #facc15; color: #fef08a; font-weight: 800; font-size: 14px;
-    display: none; z-index: 7; text-align: center;
-  }
+  #pausedNote { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9); border: 1px solid #facc15; color: #fef08a; font-weight: 800; font-size: 14px; display: none; z-index: 7; text-align: center; }
   #pausedNote.show { display: block; }
-
-  /* ── v1.5 초소형 실시간 ms 계측기 (터치 통과 · 9px 고정폭 모노 · 반투명) ── */
-  #perfHud {
-    position: absolute; right: 5px; top: 4px; z-index: 4; pointer-events: none;
-    padding: 1px 4px; border-radius: 5px; background: rgba(4,10,24,.55);
-    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; line-height: 1.25;
-    color: #94a3b8; letter-spacing: -.2px; white-space: pre; font-variant-numeric: tabular-nums;
-  }
+  #perfHud { position: absolute; right: 5px; top: 4px; z-index: 4; pointer-events: none; padding: 1px 4px; border-radius: 5px; background: rgba(4,10,24,.55); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; line-height: 1.25; color: #94a3b8; letter-spacing: -.2px; white-space: pre; font-variant-numeric: tabular-nums; }
   #perfHud[data-lvl="warn"] { color: #fde047; }
   #perfHud[data-lvl="bad"] { color: #f87171; }
 
-  /* ── 오버레이 화면 ───────────────────────── */
-  .overlay {
-    position: absolute; inset: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);
-    background: radial-gradient(circle at 50% 22%, #0E1C2E, #060A12 72%);
-    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column;
-  }
+  /* ── 오버레이 (카드 선택 · 게임오버 · 일시정지) ───────────────── */
+  .overlay { position: absolute; inset: 0; z-index: 40; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px); background: radial-gradient(circle at 50% 22%, #0E1C2E, #060A12 72%); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
   .overlay.hidden { display: none; }
-  /* v1.5.2 결과/런 요약: 본문만 스크롤 + 주요 버튼은 하단 고정(잘림 0) */
-  .overlay.ovFixed { overflow: hidden; padding-bottom: 0; }
-  .ovFixed .ovBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .ovFixed > .bigBtn { flex: 0 0 auto; margin-top: 6px; margin-bottom: calc(env(safe-area-inset-bottom) + 8px); min-height: 46px; }
   .ovTitle { font-weight: 900; font-size: 22px; letter-spacing: -.5px; margin: 0 0 2px; color: #F5EBD6; text-shadow: 0 0 18px rgba(243,192,82,.45); }
-  .ovTitle.win { color: #FFE89E; text-shadow: 0 0 18px rgba(243,192,82,.55); }
-  .ovTitle.fail { color: #FCA5A5; text-shadow: 0 0 18px rgba(248,113,113,.55); }
-  .ovVer { display: inline-block; align-self: flex-start; margin: 0 0 2px; padding: 1px 8px; border-radius: 999px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #C9A96E; border: 1px solid rgba(201,169,110,.5); background: rgba(10,18,29,.85); }
+  .ovTitle.win { color: #FFE89E; }
+  .ovTitle.fail { color: #FCA5A5; }
   .ovSub { font-size: 12px; color: #A9B6C2; font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
   .ovSection { margin: 8px 0 4px; font-size: 12px; font-weight: 800; color: #C9A96E; letter-spacing: .3px; }
-  .ruleList { margin: 0 0 10px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  .ruleList li {
-    padding: 8px 10px; border-radius: 11px; background: rgba(10,18,29,.88);
-    border: 1px solid rgba(201,169,110,.22); font-size: 12px; line-height: 1.4; color: #E4DED1;
-  }
-  .ruleList b { color: #FFE89E; }
-  .bigBtn {
-    width: 100%; min-height: 48px; border-radius: 15px; margin-top: 8px;
-    font-size: 16px; font-weight: 900; letter-spacing: .2px;
-    border: 2px solid #F3C052; color: #1B1405;
-    background: linear-gradient(180deg, #FFE89E, #F3C052 55%, #C9A96E);
-    box-shadow: 0 0 22px rgba(243,192,82,.42);
-    touch-action: manipulation;
-  }
+  .bigBtn { width: 100%; min-height: 48px; border-radius: 15px; margin-top: 8px; font-size: 16px; font-weight: 900; letter-spacing: .2px; border: 2px solid #F3C052; color: #1B1405; background: linear-gradient(180deg, #FFE89E, #F3C052 55%, #C9A96E); box-shadow: 0 0 22px rgba(243,192,82,.42); touch-action: manipulation; }
   .bigBtn.gold { border-color: #FFE89E; background: linear-gradient(180deg, #FFF3C4, #F3C052 60%, #C9A96E); color: #2B1A04; box-shadow: 0 0 22px rgba(243,192,82,.5); }
   .bigBtn:active { transform: scale(.98); filter: brightness(1.1); }
   .bigBtn.ghost { background: rgba(10,18,29,.88); color: #F5EBD6; border-color: rgba(201,169,110,.55); box-shadow: none; }
+  .bigBtn.mint { border-color: #A8FFF0; color: #04211C; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); box-shadow: 0 0 20px rgba(63,224,197,.42); }
 
-  /* ── v1.8.0 게임 카드 (ref5 TRIGGER/EFFECT SELECTION 감성 — SaaS 폼 레이아웃 폐기) ── */
-  .card {
-    position: relative; flex: 0 0 auto; display: flex; align-items: stretch; gap: 8px;
-    width: 100%; text-align: left; cursor: pointer;
-    padding: 7px; margin: 0 0 8px; border-radius: 3px;
-    background: linear-gradient(180deg, #12213A, #0A121D);
-    border: 2px solid #7E93A6; color: #A9C0D2;
-    box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 10px rgba(126,147,166,.16);
-    touch-action: manipulation; overflow: hidden;
-  }
+  /* ── 카드 선택 (v1.8.0 ref5 TRIGGER SELECTION · 미니루프 HD) ── */
+  .card { position: relative; flex: 0 0 auto; display: flex; align-items: stretch; gap: 8px; width: 100%; text-align: left; cursor: pointer; padding: 7px; margin: 0 0 8px; border-radius: 3px; background: linear-gradient(180deg, #12213A, #0A121D); border: 2px solid #7E93A6; color: #A9C0D2; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 10px rgba(126,147,166,.16); touch-action: manipulation; overflow: hidden; }
   .card:active { transform: scale(.988); filter: brightness(1.18); }
   .card .cnr { position: absolute; width: 9px; height: 9px; border: 2px solid currentColor; pointer-events: none; opacity: .9; }
   .card .cnr.tl { left: 2px; top: 2px; border-right: 0; border-bottom: 0; }
   .card .cnr.tr { right: 2px; top: 2px; border-left: 0; border-bottom: 0; }
   .card .cnr.bl { left: 2px; bottom: 2px; border-right: 0; border-top: 0; }
   .card .cnr.br { right: 2px; bottom: 2px; border-left: 0; border-top: 0; }
-  .card.kbdFocus {
-    outline: 3px solid #F3C052; outline-offset: 2px;
-    border-color: #F3C052 !important;
-    box-shadow: 0 0 0 4px rgba(243,192,82,.25), 0 0 26px rgba(243,192,82,.55), inset 0 0 0 1px rgba(4,8,16,.9) !important;
-    transform: scale(1.012);
-  }
+  .card.kbdFocus { outline: 3px solid #F3C052; outline-offset: 2px; border-color: #F3C052 !important; box-shadow: 0 0 0 4px rgba(243,192,82,.25), 0 0 26px rgba(243,192,82,.55), inset 0 0 0 1px rgba(4,8,16,.9) !important; transform: scale(1.012); }
   .card.kbdFocus .cardName::before { content: '▶ '; color: #F3C052; }
-  /* 4등급 각진 이중 프레임 — Normal 스틸 · Special 에메랄드 · Rare 골드 · Legend 퍼플+골드 */
   .card[data-grade="NORMAL"] { border: 2px solid #7E93A6; background: linear-gradient(180deg, #12213A, #0A121D); color: #A9C0D2; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 10px rgba(126,147,166,.16); }
   .card[data-grade="SPECIAL"] { border: 2px solid #3FE0C5; background: linear-gradient(180deg, #0B2B2C, #071A1C); color: #8CF0CE; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 14px rgba(63,224,197,.28); }
   .card[data-grade="RARE"] { border: 3px solid #F3C052; background: linear-gradient(135deg, #2E2510 0%, #1B160A 55%, #251D0C 100%); color: #FFE89E; box-shadow: inset 0 0 0 1px #5A3E14, 0 0 16px rgba(243,192,82,.38); }
@@ -314,17 +205,17 @@
   .cardFoot { margin-top: 1px; font-size: 9.5px; color: #8FA3B6; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cRows { margin-top: 3px; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
   .cardRow { display: block; font-size: 11.5px; line-height: 1.32; color: #E8EEF4; font-weight: 600; word-break: keep-all; overflow-wrap: break-word; overflow: hidden; }
-  /* 라벨은 작은 다이아 칩 — 한 줄 고정(white-space: nowrap) · 절대 2줄 안 됨 */
   .cardRow .lbl { display: inline-block; white-space: nowrap; font-size: 9.5px; font-weight: 900; line-height: 14px; padding: 0 4px 0 12px; margin-right: 4px; border-radius: 1px; color: #04231F; background: #3FE0C5; position: relative; vertical-align: 1px; }
   .cardRow .lbl::before { content: ''; position: absolute; left: 4px; top: 4.5px; width: 5px; height: 5px; transform: rotate(45deg); background: #04231F; }
   .cardRow .lbl.fx { color: #2B1A04; background: #F3C052; }
   .cardRow .lbl.fx::before { background: #2B1A04; }
   .cSyn { margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #FFE89E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cSelect { margin-top: auto; height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 2px; border: 1px solid #FFE89E; background: linear-gradient(180deg, #FFF3C4, #F3C052 55%, #C9A96E); color: #2B1A04; font-size: 12.5px; font-weight: 900; letter-spacing: .5px; box-shadow: 0 0 10px rgba(243,192,82,.3), inset 0 1px 0 rgba(255,255,255,.6); }
-  .card[data-grade="SPECIAL"] .cSelect { border-color: #A8FFF0; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); color: #04211C; box-shadow: 0 0 10px rgba(63,224,197,.32), inset 0 1px 0 rgba(255,255,255,.6); }
+  .card[data-grade="SPECIAL"] .cSelect { border-color: #A8FFF0; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); color: #04211C; }
   .card[data-grade="LEGEND"] .cSelect { border-color: #FFF3C4; background: linear-gradient(180deg, #FFF3C4, #F3C052 55%, #B57CFF); color: #1B0E2E; }
-  /* ── v1.8.0 보상 선택 화면 (ref5 TRIGGER SELECTION) ── */
-  #screenRewardEffect { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px); }
+  #screenReward { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px); z-index: 45; }
+  #screenReward { background: radial-gradient(circle at 50% 18%, #13253D 0%, #0A1322 46%, #050a14 78%); }
+  #screenReward > * { position: relative; z-index: 1; }
   .rvHead { flex: 0 0 auto; text-align: center; }
   .rvRule { display: flex; align-items: center; justify-content: center; gap: 8px; color: #C9A96E; font-size: 9px; line-height: 1; }
   .rvRule i { display: block; height: 1px; width: 64px; background: linear-gradient(90deg, rgba(201,169,110,0), #C9A96E); }
@@ -335,7 +226,8 @@
   #rewardEffectBody > .card:first-child { margin-top: auto; }
   #rewardEffectBody > .card:last-child { margin-bottom: auto; }
   .rvOdds { flex: 0 0 auto; text-align: center; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 700; letter-spacing: .3px; color: #6E8296; margin-top: 2px; }
-  /* ── v1.8.0 일시정지 보유 이펙트 — 새 게임 카드 축소판 (등급 프레임 공유) ── */
+
+  /* ── 일시정지 ── */
   .pauseItem { position: relative; display: flex; gap: 8px; align-items: center; padding: 5px 6px; margin-bottom: 6px; border-radius: 3px; background: linear-gradient(180deg, #0F1B2D, #091220); border: 2px solid #7E93A6; color: #A9C0D2; }
   .pauseItem[data-grade="SPECIAL"] { border-color: #3FE0C5; background: linear-gradient(180deg, #0B2B2C, #071A1C); }
   .pauseItem[data-grade="RARE"] { border-color: #F3C052; background: linear-gradient(135deg, #2E2510, #1B160A); }
@@ -345,53 +237,18 @@
   .pauseItem .pName { font-size: 13.5px; font-weight: 900; color: #FFF6E0; display: flex; align-items: center; gap: 5px; min-width: 0; }
   .pauseItem .pGrade { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8px; font-weight: 900; letter-spacing: .5px; padding: 1px 4px; border: 1px solid currentColor; color: #A9C0D2; }
   .pauseItem .pDesc { font-size: 10.5px; color: #C7D5E2; line-height: 1.3; margin-top: 2px; }
-  /* ── v1.8.0 결과 / 런 요약 (ref5 GAME OVER & RESULTS) ── */
-  .resOv { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px); overflow: hidden; }
-  .resFrame { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px 6px; border-radius: 3px; border: 2px solid #C9A96E; background: radial-gradient(120% 80% at 50% 0%, #16273F 0%, #0B1626 52%, #060B14 100%); box-shadow: inset 0 0 0 1px #05080F, inset 0 0 30px rgba(0,0,0,.55), 0 0 20px rgba(201,169,110,.16); }
-  .resFrame::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(201,169,110,.28); pointer-events: none; }
-  .resFrame .cnr { position: absolute; width: 14px; height: 14px; border: 2.5px solid #F3C052; pointer-events: none; z-index: 1; }
-  .resFrame .cnr.tl { left: 2px; top: 2px; border-right: 0; border-bottom: 0; }
-  .resFrame .cnr.tr { right: 2px; top: 2px; border-left: 0; border-bottom: 0; }
-  .resFrame .cnr.bl { left: 2px; bottom: 2px; border-right: 0; border-top: 0; }
-  .resFrame .cnr.br { right: 2px; bottom: 2px; border-left: 0; border-top: 0; }
-  .resKicker { text-align: center; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 900; letter-spacing: 2.2px; color: #C9A96E; }
-  .resTitle { margin: 2px 0 0; text-align: center; font-size: 21px; font-weight: 900; letter-spacing: -.3px; color: #FFE89E; text-shadow: 0 0 18px rgba(243,192,82,.5), 0 2px 0 #5C4318; }
-  .resTitle.win { color: #FFE89E; text-shadow: 0 0 18px rgba(243,192,82,.55), 0 2px 0 #5C4318; }
-  .resTitle.fail { color: #FFD3CC; text-shadow: 0 0 16px rgba(248,113,113,.45), 0 2px 0 #5A2020; }
-  .resSub { text-align: center; font-size: 11.5px; color: #A9B6C2; font-weight: 700; margin: 2px 0 6px; }
-  .resScoreBox { position: relative; flex: 0 0 auto; text-align: center; padding: 5px 0 7px; margin-bottom: 6px; border-top: 1px solid rgba(201,169,110,.4); border-bottom: 1px solid rgba(201,169,110,.4); }
-  .resScoreLabel { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 900; letter-spacing: 2.4px; color: #C9A96E; }
-  .resScore { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 40px; font-weight: 900; line-height: 1.02; color: #FFE89E; text-shadow: 0 0 22px rgba(243,192,82,.55), 0 2px 0 #7C5F30; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-  .resStats { margin-top: 2px; font-size: 11px; font-weight: 800; color: #C7D3DE; }
-  .resStats b { color: #FFE89E; }
-  .resBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .resList { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: #E4DED1; }
-  .resList li { padding: 4px 8px; border-radius: 2px; background: rgba(8,16,28,.72); border: 1px solid rgba(201,169,110,.2); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .resList li .rb { color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-weight: 800; white-space: nowrap; }
-  .resList li .rg { color: #8FA3B6; font-size: 10px; }
-  .resBtns { flex: 0 0 auto; display: flex; gap: 8px; margin-top: 6px; }
-  .resBtns .bigBtn { flex: 1 1 0; margin-top: 0; min-height: 46px; font-size: 15px; }
-  .bigBtn.mint { border-color: #A8FFF0; color: #04211C; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); box-shadow: 0 0 20px rgba(63,224,197,.42); }
   .pauseNone { font-size: 12.5px; color: #64748b; padding: 6px 2px 10px; }
   .pauseBtns { display: flex; gap: 8px; }
   .pauseBtns .bigBtn { flex: 1 1 0; margin-top: 8px; min-height: 50px; font-size: 15px; }
   #btnSound[data-on="true"] { border-color: #6ee7b7; color: #d1fae5; }
   #btnSound[data-on="false"] { border-color: #f87171; color: #fecaca; }
-  /* v1.6.x: 우상단 ms 계측기는 기본 OFF — 일시정지 화면의 작은 토글로만 켠다 */
-  #btnPerfToggle {
-    margin-top: 8px; width: 100%; min-height: 40px; border-radius: 13px;
-    border: 1px solid rgba(148,163,184,.4); background: rgba(10,20,38,.6); color: #94a3b8;
-    font-size: 12px; font-weight: 800; letter-spacing: .2px; touch-action: manipulation;
-  }
+  #btnPerfToggle { margin-top: 8px; width: 100%; min-height: 40px; border-radius: 13px; border: 1px solid rgba(148,163,184,.4); background: rgba(10,20,38,.6); color: #94a3b8; font-size: 12px; font-weight: 800; letter-spacing: .2px; touch-action: manipulation; }
   #btnPerfToggle[data-on="true"] { border-color: rgba(125,211,252,.55); background: rgba(56,189,248,.12); color: #bae6fd; }
   #btnPerfToggle:active { transform: scale(.98); filter: brightness(1.2); }
+  #btnBench { margin-top: 6px; width: 100%; min-height: 38px; border-radius: 13px; border: 1px solid rgba(148,163,184,.35); background: rgba(10,20,38,.5); color: #94a3b8; font-size: 12px; font-weight: 800; }
 
   .statGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 2px; }
-  .statGrid.two { grid-template-columns: 1fr 1fr; }
-  .stat {
-    padding: 6px 8px; border-radius: 10px; background: rgba(10,18,29,.88);
-    border: 1px solid rgba(201,169,110,.24); min-width: 0;
-  }
+  .stat { padding: 6px 8px; border-radius: 10px; background: rgba(10,18,29,.88); border: 1px solid rgba(201,169,110,.24); min-width: 0; }
   .stat .k { font-size: 10px; color: #9FB0C0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stat .v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16px; font-weight: 800; color: #F5EBD6; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat .v.small { font-size: 13px; }
@@ -399,12 +256,6 @@
   .listBox .row { display: flex; justify-content: space-between; gap: 8px; }
   .listBox .row b { font-family: 'JetBrains Mono', ui-monospace, monospace; color: #F3C052; }
   .listBox .none { color: #64748b; }
-  .gRow { padding: 5px 0; border-bottom: 1px dashed rgba(148,163,184,.18); }
-  .gRow:last-child { border-bottom: none; }
-  .gRow .gl { display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; }
-  .gRow .gs { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-
-  /* ── v1.5.2 점수 구성 도넛 원그래프 (순수 Canvas) ── */
   .pieBox { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(10,18,29,.88); border: 1px solid rgba(201,169,110,.22); }
   .pieCv { flex: 0 0 auto; width: 96px; height: 96px; display: block; }
   .pieLegend { flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; }
@@ -417,8 +268,179 @@
   .pieLegend b { font-family: 'JetBrains Mono', ui-monospace, monospace; color: #F3C052; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pieLegend .row.pieTotal { border-top: 1px dashed rgba(148,163,184,.28); margin-top: 2px; padding-top: 2px; font-weight: 800; color: #f8fafc; }
   .pieLegend .row.pieTotal b { color: #f8fafc; }
-  .clearYes { color: #6ee7b7; }
-  .clearNo { color: #fca5a5; }
+  .resList { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: #E4DED1; }
+  .resList li { padding: 4px 8px; border-radius: 2px; background: rgba(8,16,28,.72); border: 1px solid rgba(201,169,110,.2); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .resList li .rb { color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-weight: 800; white-space: nowrap; }
+  .resList li .rg { color: #8FA3B6; font-size: 10px; }
+
+  /* ── v2.0 장면(Scene): 400×800 world 좌표 박스 + 덮개 맞춤(cover) ── */
+  .scene { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #070d18; overscroll-behavior: contain; touch-action: manipulation; }
+  .scene.hidden { display: none; }
+  .sceneBox { position: absolute; left: 50%; top: 0; width: 400px; height: 800px; transform: translate(-50%, 0); transform-origin: 50% 0; }
+  .sceneBg { position: absolute; left: 0; top: 0; width: 400px; height: 800px; display: block; pointer-events: none; }
+  .w { position: absolute; }                       /* world 좌표 절대 배치 */
+  .wnowrap { white-space: nowrap; }
+
+  /* 16-bit 골드 베벨 버튼 */
+  .btn16 {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0; margin: 0; cursor: pointer; border: 0; touch-action: manipulation;
+    font-weight: 900; letter-spacing: .3px; line-height: 1.05;
+    color: #2B1A04; background: linear-gradient(180deg, #FFF3C4 0%, #F3C052 48%, #D8A545 100%);
+    border: 2px solid #FFE89E; border-radius: 5px;
+    box-shadow: inset 0 -5px 0 #8C561B, inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 #4B3D24, 0 0 14px rgba(243,192,82,.35);
+    text-shadow: 0 1px 0 rgba(255,242,205,.65);
+  }
+  .btn16:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 #8C561B, inset 0 2px 0 rgba(255,255,255,.55), 0 1px 0 #4B3D24; }
+  .btn16.mint { border-color: #A8FFF0; background: linear-gradient(180deg, #D6FFF7 0%, #3FE0C5 50%, #1E9E8E 100%); color: #04211C; box-shadow: inset 0 -5px 0 #0F6157, inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #0C3E39, 0 0 14px rgba(63,224,197,.35); text-shadow: 0 1px 0 rgba(220,255,248,.6); }
+  .btn16.violet { border-color: #E6D2FF; background: linear-gradient(180deg, #F1E4FF 0%, #B57CFF 52%, #7B4BD1 100%); color: #180B2C; box-shadow: inset 0 -5px 0 #4E2C8A, inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #2C1852, 0 0 14px rgba(181,124,255,.4); }
+  .btn16.dark { border-color: rgba(201,169,110,.65); background: linear-gradient(180deg, #1B2A40 0%, #101B2C 100%); color: #F5EBD6; box-shadow: inset 0 -4px 0 #070d18, inset 0 2px 0 rgba(255,255,255,.08), 0 3px 0 #04080f; text-shadow: none; }
+  .btn16.dim { filter: grayscale(.35) brightness(.72); }
+  .btn16 .sub { display: block; font-size: 10px; font-weight: 800; opacity: .82; letter-spacing: 0; }
+  .btn16.col { flex-direction: column; gap: 0; }
+
+  /* 패널 (장면 위 불투명 네이비 패널) */
+  .panel { position: absolute; background: linear-gradient(180deg, #0D1828, #08101B); border: 2px solid #C9A96E; border-radius: 6px; box-shadow: inset 0 0 0 1px #05080F, 0 0 16px rgba(0,0,0,.5); }
+  .panel.thin { border-color: rgba(201,169,110,.55); }
+
+  /* ── 타이틀 ── */
+  #scTitle .topBar { left: 16px; top: 2px; width: 368px; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .bestTxt { font-size: 12.5px; font-weight: 900; color: #FFE89E; letter-spacing: .2px; }
+  .bestTxt .k { color: #C9A96E; font-size: 10px; font-weight: 800; margin-right: 4px; }
+  #btnTitleSound { height: 30px; padding: 0 10px; font-size: 12px; }
+  #btnPlay { left: 82px; top: 592px; width: 236px; height: 66px; font-size: 21px; }
+  #btnContinue { left: 18px; top: 682px; width: 182px; height: 44px; font-size: 14px; }
+  #btnRecords { left: 200px; top: 682px; width: 182px; height: 44px; font-size: 14px; }
+  #recordsPanel { left: 30px; top: 372px; width: 340px; height: 268px; padding: 12px 14px; z-index: 5; }
+  #recordsPanel .rTitle { font-size: 16px; font-weight: 900; color: #FFE89E; margin-bottom: 8px; }
+  #recordsPanel .rRow { display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed rgba(148,163,184,.2); color: #CBD5E1; }
+  #recordsPanel .rRow b { color: #F3C052; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  #recordsPanel .rClose { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; font-size: 16px; }
+
+  /* ── 경로 지도 ── */
+  #scMap .topBar { left: 16px; top: 2px; width: 368px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+  .mapCur { font-size: 13px; font-weight: 900; color: #3FE0C5; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .mapMid { text-align: center; line-height: 1.15; }
+  .mapMid .t1 { font-size: 13.5px; font-weight: 900; color: #FFE89E; }
+  .mapMid .t2 { font-size: 9.5px; font-weight: 800; color: #C9A96E; letter-spacing: .4px; }
+  .mapBalls { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 900; color: #F5EBD6; }
+  .mapBalls i { width: 9px; height: 9px; border-radius: 50%; background: #F8FAFC; box-shadow: 0 0 5px rgba(243,192,82,.8); display: block; }
+  #mapPanel { left: 16px; top: 50px; width: 368px; height: 442px; background: linear-gradient(180deg, #071120, #050a14); border-color: rgba(201,169,110,.55); }
+  #mapEdges { position: absolute; left: 16px; top: 50px; width: 368px; height: 442px; pointer-events: none; }
+  .mapNode { position: absolute; width: 46px; height: 46px; margin-left: -23px; margin-top: -23px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; border: 2px solid #4B5E74; background: rgba(12,22,36,.95); color: #6B7C92; z-index: 2; }
+  .mapNode .nLab { display: none; }
+  .mapNode.done { border-color: #C9A96E; color: #FFE89E; background: rgba(50,38,14,.95); }
+  .mapNode.taken { border-color: #FFE89E; color: #2B1A04; background: radial-gradient(circle at 40% 30%, #FFF3C4, #F3C052 60%, #C9A96E); box-shadow: 0 0 14px rgba(243,192,82,.7); }
+  .mapNode.cur { animation: nodePulse 1.1s ease-in-out infinite; }
+  .mapNode.next { border-color: #3FE0C5; color: #04211C; background: radial-gradient(circle at 40% 30%, #D6FFF7, #3FE0C5 60%, #1E9E8E); box-shadow: 0 0 16px rgba(63,224,197,.8); }
+  .mapNode.next.elite { border-color: #FFE89E; background: radial-gradient(circle at 40% 30%, #FFF3C4, #F3C052 60%, #C9A96E); box-shadow: 0 0 16px rgba(243,192,82,.85); }
+  .mapNode.next.shop { border-color: #A8FFF0; }
+  .mapNode.next.event { border-color: #E6D2FF; background: radial-gradient(circle at 40% 30%, #F1E4FF, #B57CFF 60%, #7B4BD1); box-shadow: 0 0 16px rgba(181,124,255,.85); }
+  .mapNode.next.boss { border-color: #FFD3CC; background: radial-gradient(circle at 40% 30%, #FFE4E1, #E05252 60%, #8E2B2B); box-shadow: 0 0 18px rgba(224,82,82,.9); color: #2B0A0A; }
+  .mapNode.next .nLab { color: #D8FFF5; }
+  .mapNode.taken .nLab { color: #FFE89E; }
+  .mapNode.done .nLab { color: #C9A96E; }
+  .mapNode.next .nLab { color: #FFE89E; }
+  @keyframes nodePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  #mapBottom { left: 16px; top: 490px; width: 368px; height: 304px; background: linear-gradient(180deg, #0A1424, #050a14); border-color: #C9A96E; padding: 7px 9px; }
+  .mapHint { font-size: 11px; font-weight: 900; color: #C9A96E; letter-spacing: .3px; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .mapHint span:last-child { color: #6E7E94; font-weight: 800; }
+  .mapChoices { display: flex; gap: 8px; height: 196px; }
+  .mapChoice { flex: 1 1 0; min-width: 0; height: 196px; border-radius: 6px; padding: 8px 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; border: 2px solid #7E93A6; background: linear-gradient(180deg, #16263C, #0A121D); color: #E8EEF4; cursor: pointer; touch-action: manipulation; }
+  .mapChoice:active { transform: scale(.97); filter: brightness(1.15); }
+  .mapChoice .cIcon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; border: 2px solid currentColor; }
+  .mapChoice .cName { font-size: 15px; font-weight: 900; color: #FFF6E0; }
+  .mapChoice .cDesc { font-size: 10px; line-height: 1.3; color: #B9C7D4; text-align: center; word-break: keep-all; }
+  .mapBalls i { display: block; }
+  #mapBallsDots { display: inline-flex; gap: 3px; align-items: center; }
+  .mapChoice .cGo { margin-top: auto; font-size: 12px; font-weight: 900; color: #2B1A04; background: linear-gradient(180deg, #FFF3C4, #F3C052 60%, #C9A96E); border-radius: 4px; padding: 4px 10px; border: 1px solid #FFE89E; }
+  .mapChoice.normal { border-color: #8FA3B6; } .mapChoice.normal .cIcon { color: #C7D3DE; }
+  .mapChoice.elite { border-color: #F3C052; } .mapChoice.elite .cIcon { color: #F3C052; }
+  .mapChoice.shop { border-color: #3FE0C5; } .mapChoice.shop .cIcon { color: #3FE0C5; }
+  .mapChoice.event { border-color: #B57CFF; } .mapChoice.event .cIcon { color: #B57CFF; }
+  .mapChoice.boss { border-color: #E05252; } .mapChoice.boss .cIcon { color: #E05252; }
+  .mapChoice .cGoal { font-size: 10px; font-weight: 800; color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* ── 상점 ── */
+  #scShop .topBar { left: 16px; top: 92px; width: 368px; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+  .curTxt { font-size: 15px; font-weight: 900; color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .curTxt .k { font-size: 10px; color: #C9A96E; font-family: Pretendard, sans-serif; margin-right: 4px; }
+  .subTxt { font-size: 11px; font-weight: 800; color: #8FA3B6; }
+  #shopReroll { left: 206px; top: 143px; width: 178px; height: 34px; font-size: 12.5px; }
+  #shopNote { left: 26px; top: 143px; width: 175px; height: 34px; display: flex; align-items: center; font-size: 10.5px; font-weight: 700; color: #9FB0C0; }
+  .shopSlot { position: absolute; width: 170px; height: 242px; padding: 5px 6px 5px; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; border: 2px solid #4B5E74; background: linear-gradient(180deg, #101C2E, #070D18); }
+  .shopSlot[data-state="sold"] { opacity: .55; }
+  .shopSlot .sTop { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .shopSlot .sName { font-size: 13.5px; font-weight: 900; color: #FFF6E0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shopSlot .sTag { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 8px; font-weight: 900; padding: 1px 4px; border: 1px solid currentColor; color: #A9C0D2; white-space: nowrap; }
+  .shopSlot .sTag.NORMAL { color: #A9C0D2; } .shopSlot .sTag.SPECIAL { color: #3FE0C5; } .shopSlot .sTag.RARE { color: #F3C052; } .shopSlot .sTag.LEGEND { color: #B57CFF; }
+  .shopSlot .sArt { width: 154px; height: 70px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201,169,110,.5); background: #0A1322; border-radius: 3px; overflow: hidden; }
+  .shopSlot .sArt canvas { width: 140px; height: 68px; }
+  .shopSlot .sIcon { font-size: 34px; line-height: 1; color: #3FE0C5; }
+  .shopSlot .sDesc { font-size: 10px; line-height: 1.3; color: #C7D5E2; font-weight: 600; word-break: keep-all; }
+  .shopSlot .sPrice { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .shopSlot .sCost { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 900; color: #FFE89E; white-space: nowrap; }
+  .shopSlot .sCost.poor { color: #E05252; }
+  .shopSlot .sBuy { height: 36px; padding: 0 14px; font-size: 13px; }
+  #shopLeave { left: 96px; top: 672px; width: 208px; height: 52px; font-size: 16px; z-index: 3; }
+  #shopMask { left: 0; top: 667px; width: 400px; height: 133px; background: #070d18; pointer-events: none; }
+
+  /* ── 이벤트 ── */
+  #scEvent .topBar { left: 16px; top: 2px; width: 368px; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+  #evArt { left: 18px; top: 66px; width: 364px; height: 286px; border-radius: 6px; border: 2px solid #C9A96E; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  #evArt.fountain { background: transparent; border-color: transparent; align-items: center; justify-content: flex-end; padding-bottom: 10px; }
+  #evArt .evPlate { background: rgba(8,14,26,.86); border: 1px solid rgba(201,169,110,.6); border-radius: 5px; padding: 4px 12px; text-align: center; }
+  #evArt .evIcon { font-size: 64px; line-height: 1; color: #FFE89E; text-shadow: 0 0 18px rgba(243,192,82,.7); }
+  #evArt .evName { font-size: 22px; font-weight: 900; color: #FFE89E; text-shadow: 0 2px 0 #5C4318; letter-spacing: .5px; }
+  #evArt .evEn { font-size: 9.5px; font-weight: 900; letter-spacing: 1.6px; color: #C9A96E; }
+  #evText { left: 18px; top: 356px; width: 364px; height: 168px; padding: 14px 16px; display: flex; align-items: center; }
+  #evText .evDesc { font-size: 14.5px; line-height: 1.55; font-weight: 700; color: #F5EBD6; word-break: keep-all; }
+  #evChoices { position: absolute; left: 8px; top: 522px; width: 384px; height: 206px; background: #050a14; border-radius: 6px; }
+  .evChoice { position: absolute; left: 14px; width: 356px; height: 60px; border-radius: 6px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 14px; gap: 1px; text-align: left; }
+  .evChoice .chLab { font-size: 15px; font-weight: 900; color: #2B1A04; }
+  .evChoice .chTip { font-size: 11px; font-weight: 800; opacity: .82; color: #2B1A04; }
+  .evChoice.violet .chLab, .evChoice.violet .chTip { color: #180B2C; }
+  .evChoice.dark .chLab { color: #F5EBD6; font-size: 14.5px; }
+  .evChoice.dark .chTip { color: #A9B6C2; }
+  #evResult { left: 18px; top: 526px; width: 364px; height: 198px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  #evMask { left: 0; top: 724px; width: 400px; height: 76px; background: #070d18; pointer-events: none; }
+  #evArt.fountain .evPlate { margin-bottom: 2px; }
+  #evResult .rKick { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: #C9A96E; }
+  #evResult .rText { font-size: 15px; line-height: 1.5; font-weight: 800; color: #FFF6E0; word-break: keep-all; }
+  #evResult .rDelta { display: flex; gap: 8px; flex-wrap: wrap; }
+  #evResult .rChip { font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 5px; border: 1px solid rgba(201,169,110,.5); background: rgba(10,18,29,.8); color: #FFE89E; }
+  #btnEvContinue { margin-top: auto; height: 50px; font-size: 16px; }
+
+  /* ── 클리어 ── */
+  #scClear .clrHead { left: 34px; top: 40px; width: 332px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .clrKicker { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 17px; font-weight: 900; letter-spacing: 2.5px; color: #FFE89E; text-shadow: 0 2px 0 #5C4318; }
+  .clrSub { font-size: 11.5px; font-weight: 800; color: #C9A96E; }
+  #clrBody { left: 30px; top: 380px; width: 340px; height: 278px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .clrScoreRow { display: flex; align-items: baseline; justify-content: space-between; }
+  .clrScoreRow .lbl { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; font-weight: 900; letter-spacing: 1.6px; color: #C9A96E; }
+  .clrScoreRow .val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 26px; font-weight: 900; color: #FFE89E; text-shadow: 0 0 14px rgba(243,192,82,.5); }
+  .clrScoreRow .goal { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #C9A96E; font-weight: 800; }
+  .clrPie { display: flex; align-items: center; gap: 8px; }
+  .clrPie canvas { flex: 0 0 auto; width: 84px; height: 84px; }
+  .clrPie .pl { flex: 1 1 auto; font-size: 12px; line-height: 1.6; color: #CBD5E1; }
+  .clrPie .pl .row { display: flex; justify-content: space-between; gap: 6px; }
+  .clrPie .pl b { color: #F3C052; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .clrStats { display: flex; gap: 6px; }
+  .clrStats .st { flex: 1 1 0; padding: 4px 6px; border-radius: 6px; background: rgba(10,18,29,.85); border: 1px solid rgba(201,169,110,.25); text-align: center; }
+  .clrStats .st .k { font-size: 9px; font-weight: 800; color: #9FB0C0; }
+  .clrStats .st .v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 900; color: #FFFDF5; }
+  #btnClearNext { left: 60px; top: 664px; width: 280px; height: 54px; font-size: 16.5px; }
+  #clearMask { left: 0; top: 722px; width: 400px; height: 78px; background: #070d18; pointer-events: none; }
+
+  /* ── 게임오버 / 승리 ── */
+  .endWrap { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 6px; }
+  .endKicker { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 900; letter-spacing: 2.4px; color: #C9A96E; text-align: center; }
+  .endTitle { text-align: center; font-size: 32px; font-weight: 900; margin: 0; letter-spacing: -.5px; color: #FFE89E; text-shadow: 0 0 22px rgba(243,192,82,.5), 0 2px 0 #5C4318; }
+  .endTitle.fail { color: #FFD3CC; text-shadow: 0 0 18px rgba(248,113,113,.5), 0 2px 0 #5A2020; }
+  .endScore { text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 42px; font-weight: 900; color: #FFE89E; text-shadow: 0 0 22px rgba(243,192,82,.55), 0 2px 0 #7C5F30; }
+  .endSub { text-align: center; font-size: 12.5px; color: #A9B6C2; font-weight: 700; }
+  .endBtns { display: flex; gap: 10px; margin-top: 6px; }
+  .endBtns .bigBtn { flex: 1 1 0; margin-top: 0; min-height: 54px; font-size: 16px; }
 
   @media (max-height: 700px) {
     #scoreVal { font-size: 22px; }
@@ -427,10 +449,10 @@
 </style>
 </head>
 <body>
-<div id="app" data-phase="intro">
+<div id="app" data-phase="title">
   <header id="hud">
     <div class="hrow">
-      <div id="gameTag"><span id="gameNo">GAME 1</span><span id="gameName">잠든 정원 · 일반전</span></div>
+      <div id="gameTag"><span id="gameNo">PHASE 1</span><span id="gameName">잠든 정원 · 일반전</span></div>
       <div id="hudRight">
         <div id="ballsWrap"><span id="ballsLabel">남은 공</span><span id="ballsLeft"><i class="ballDot"></i><i class="ballDot"></i><i class="ballDot"></i></span></div>
         <button id="btnPause" aria-label="일시정지" title="일시정지 (P / Esc)">⏸</button>
@@ -438,12 +460,12 @@
     </div>
     <div id="objRow">
       <div id="objWrap">
-        <span id="objText">목표 10,000점 · 0%</span>
+        <span id="objText">목표 6,000점 · 0%</span>
         <div class="barOuter"><div id="objBar" class="barInner"></div></div>
       </div>
       <div id="scoreRow">
         <span id="scoreVal">0</span>
-        <span id="scoreGoal">/ 10,000</span>
+        <span id="scoreGoal">/ 6,000</span>
       </div>
     </div>
     <div id="effectChips"><span class="chipEmpty">보유 이펙트 없음 — 클리어 후 카드 선택</span></div>
@@ -456,7 +478,6 @@
     <div id="pausedNote">일시정지됨<br><span style="font-weight:600;font-size:12px;color:#fde68a">화면으로 돌아오면 계속됩니다</span></div>
   </main>
 
-  <!-- 하단 HUD: ACTIVE CHALLENGE (고정 높이 · 상세 최대 2개 + 나머지 축약) -->
   <section id="bottomHud" aria-live="off">
     <div id="chCard" data-state="idle">
       <div class="chRow chHead">
@@ -492,47 +513,92 @@
     </div>
   </section>
 
-  <!-- 시작 화면 -->
-  <section id="screenStart" class="overlay">
-    <div class="ovVer">v1.9.0</div>
-    <h1 class="ovTitle">🕹️ 핀볼 로그라이크</h1>
-    <p class="ovSub">STARFALL GARDEN — 별빛 정원 · 3게임 연속 플레이 프로토타입 (잠든 정원 → 달빛 정원 → 별빛 정원)</p>
-    <ul class="ruleList">
-      <li><b>GAME 1 · 잠든 정원</b> (일반전) — 목표 10,000점, 공 3개. 클리어하면 <b>이펙트 카드 3택1</b> → 곧바로 GAME 2.</li>
-      <li><b>GAME 2 · 달빛 정원</b> (정예전) — 목표 20,000점. <b>장갑 범퍼</b>(1타 장갑 해제 → 2타 파괴 보너스) + <b>순차 타깃 1→2→3</b>. 보상은 레어·레전드만.</li>
-      <li><b>GAME 3 · 별빛 정원</b> (보스전) — 보스 HP 100. 빨간 <b>약점</b>을 실제로 맞히면 HP −10 (가상 타격 HP −2). HP 0이면 승리.</li>
-      <li><b>시설 자동 성장</b> — <b>별꽃 범퍼</b>(A·B·C)·<b>달빛 열매</b>(타깃 1·2·3)는 누적 10·25회, <b>탄성 덩굴</b>(슬링샷 좌·우)은 누적 7·15회 실제로 맞히면 Lv.2(×1.2) → Lv.3(×1.4)로 자란다. 레벨은 시설에 붙은 작은 점 1~3개로 보이고, 오르는 순간 <b>BLOOM UP!</b>이 뜬다. 레벨은 GAME 1→2→3 동안 유지된다(슬링샷 반발력은 그대로).</li>
-      <li>화면 <b>왼쪽 절반을 터치하면 왼쪽 플리퍼</b>, <b>오른쪽 절반을 터치하면 오른쪽 플리퍼</b>가 작동한다(양손 동시 멀티터치). <b>공이 발사 레인에 있을 때</b> 공 위 <b>“길게 눌러 발사”</b> 힌트 근처(오른쪽 발사 레인 영역)를 <b>꾹 누르면 스프링 게이지가 차오르고, 떼면 그만큼 발사</b>한다(하단 버튼 줄 없음). 이펙트는 트리거 조건을 스스로 달성하면 자동 발동한다.</li>
-      <li>범퍼·타깃·슬링샷을 연속으로 맞히면 <b>COMBO</b> 상승(공마다 별도, 플리퍼에 닿으면 초기화). <b>×5 달성 시 즉시 +300</b>, <b>×10 달성 시 즉시 +700</b> 보너스. 필드의 <b>TARGET LOCK</b>(노란 2중 링·화살표·번호/체크, 플리퍼는 초록 완료·노랑 다음·회색 대기, 보조 플리퍼는 연한 노란 링)이 지금 칠 대상을 알려 준다. 하단 <b>ACTIVE CHALLENGE</b>는 보유 조건의 진행률·남은 시간을 보여 주고, 시간이 임박하면 노랑/주황으로 켜지며 달성하면 초록 <b>CLEAR</b>로 반짝인다.</li>
-      <li><b>왼쪽 아웃레인 1회 구제</b> — 왼쪽 아웃레인 하단 구제 장치가 켜져(민트 불빛) 있으면 스테이지당 1회 공을 인레인으로 튕겨 살린다. 쓰면 불이 꺼지고(어두운 회색) 다음 스테이지에서 다시 켜진다. 오른쪽 아웃레인은 구제 없음. 인레인 갈림길을 넘기면 작은 <b>RETURN!</b> 피드백이 뜬다.</li>
-      <li><b>일시정지</b> — 플레이 중 우상단 <b>⏸</b> 버튼(PC <b>P / Esc</b>). 보유 이펙트와 시설 성장 레벨을 다시 보고 <b>소리 ON / OFF</b>를 바꿀 수 있다. <b>계속하기</b>(또는 P / Esc)로 돌아온다.</li>
-      <li><b>PC 키보드</b> — <b>← / →</b> 좌우 플리퍼, <b>Space</b>(또는 ↑) 누르고 있으면 발사 충전·떼면 발사, <b>P / Esc</b> 일시정지. 시작·결과·요약 화면은 <b>Space / Enter</b>, 보상 카드 선택은 <b>1·2·3</b> 즉시 선택 또는 <b>방향키</b>로 포커스 이동 + <b>Space / Enter</b> 확정(방향키를 누르기 전에는 어떤 카드도 테두리 강조되지 않는다).</li>
-    </ul>
-    <button id="btnStart" class="bigBtn gold">게임 시작</button>
-  </section>
-
-  <!-- 게임 결과 화면 (v1.8.0 — ref5 GAME OVER & RESULTS 프레임) -->
-  <section id="screenResult" class="overlay resOv hidden">
-    <div class="resFrame">
-      <span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>
-      <div class="resKicker" id="resultKicker">STAGE CLEAR</div>
-      <h2 id="resultTitle" class="resTitle">GAME 1 · 잠든 정원</h2>
-      <p id="resultSub" class="resSub"></p>
-      <div class="resScoreBox">
-        <div class="resScoreLabel">FINAL SCORE</div>
-        <div class="resScore" id="resultScore">0</div>
-        <div class="resStats" id="resultStats"></div>
+  <!-- ═══ 타이틀 (title-bg.png) ═══ -->
+  <section id="scTitle" class="scene hidden" data-scene="title">
+    <div class="sceneBox">
+      <img class="sceneBg" src="s_title.jpg" alt="">
+      <div class="panel w topBar">
+        <span class="bestTxt"><span class="k">★ 최고 기록</span><span id="titleBest">0</span></span>
+        <button id="btnTitleSound" class="btn16 dark" type="button">♪ 소리 ON</button>
       </div>
-      <div id="resultBody" class="resBody"></div>
-      <div class="resBtns">
-        <button id="btnResultRetry" class="bigBtn mint">다시 도전</button>
-        <button id="btnResultNext" class="bigBtn gold">계속</button>
+      <button id="btnPlay" class="btn16 w" type="button">▶ 게임 시작</button>
+      <button id="btnContinue" class="btn16 w mint" type="button"><span class="sub" id="continueSub">이어하기</span></button>
+      <button id="btnRecords" class="btn16 w dark" type="button">✦ 기록</button>
+      <div id="recordsPanel" class="panel hidden">
+        <button id="btnRecordsClose" class="btn16 dark rClose" type="button">✕</button>
+        <div class="rTitle">✦ 최고 기록</div>
+        <div id="recordsBody"></div>
       </div>
     </div>
   </section>
 
-  <!-- 이펙트 보상 선택 (v1.8.0 — ref5 TRIGGER SELECTION) -->
-  <section id="screenRewardEffect" class="overlay hidden">
+  <!-- ═══ Phase 경로 지도 (phase-map-bg.png) ═══ -->
+  <section id="scMap" class="scene hidden" data-scene="map">
+    <div class="sceneBox">
+      <img class="sceneBg" src="s_map.jpg" alt="">
+      <div class="panel w topBar">
+        <span class="mapCur">◉ <span id="mapCurrency">0</span></span>
+        <div class="mapMid"><div class="t1" id="mapPhase">PHASE 1 · 잠든 정원</div><div class="t2" id="mapSub">경로 선택 · 0 / 6</div></div>
+        <span class="mapBalls"><span id="mapBallsTxt">×3</span><span id="mapBallsDots"></span></span>
+      </div>
+      <div id="mapPanel" class="panel"></div>
+      <canvas id="mapEdges" width="368" height="442"></canvas>
+      <div id="mapNodes"></div>
+      <div id="mapBottom" class="panel">
+        <div class="mapHint"><span id="mapHintTxt">다음 구간을 선택하세요</span><span id="mapHintSub"></span></div>
+        <div class="mapChoices" id="mapChoices"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 상점 (shop-bg.png) ═══ -->
+  <section id="scShop" class="scene hidden" data-scene="shop">
+    <div class="sceneBox">
+      <img class="sceneBg" src="s_shop.jpg" alt="">
+      <div class="panel w topBar">
+        <span class="curTxt"><span class="k">별씨앗</span>◉ <span id="shopCurrency">0</span></span>
+        <span class="subTxt" id="shopSub">PHASE 1 · 상점</span>
+      </div>
+      <div id="shopNote" class="w"></div>
+      <button id="shopReroll" class="btn16 w mint" type="button">↻ 카드 새로고침 ◉3</button>
+      <div id="shopSlots"></div>
+      <button id="shopLeave" class="btn16 w" type="button">나가기 → 경로 지도</button>
+      <div id="shopMask" class="w bleed"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 이벤트 (event-bg.png) ═══ -->
+  <section id="scEvent" class="scene hidden" data-scene="event">
+    <div class="sceneBox">
+      <img class="sceneBg" src="s_event.jpg" alt="">
+      <div class="panel w topBar">
+        <span class="curTxt"><span class="k">별씨앗</span>◉ <span id="evCurrency">0</span></span>
+        <span class="subTxt" id="evSub">EVENT</span>
+      </div>
+      <div id="evArt" class="w"></div>
+      <div id="evText" class="panel w"><div class="evDesc" id="evDesc"></div></div>
+      <div id="evChoices"></div>
+      <div id="evResult" class="panel w hidden"></div>
+      <div id="evMask" class="w bleed"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 클리어 / 보상 (stage-clear.png) ═══ -->
+  <section id="scClear" class="scene hidden" data-scene="clear">
+    <div class="sceneBox">
+      <img class="sceneBg" src="s_clear.jpg" alt="">
+      <div class="panel w clrHead">
+        <div class="clrKicker" id="clrKicker">STAGE CLEAR</div>
+        <div class="clrSub" id="clrSub">PHASE 1 · 잠든 정원 — 일반 게임</div>
+      </div>
+      <div id="clrBody" class="panel w"></div>
+      <button id="btnClearNext" class="btn16 w" type="button">다음 → 이펙트 선택</button>
+      <div id="clearMask" class="w bleed"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 이펙트 카드 선택 (3장 중 1장) ═══ -->
+  <section id="screenReward" class="overlay hidden">
     <div class="rvHead">
       <div class="rvRule"><i></i><span>◆</span><i></i></div>
       <h2 id="rewardEffectTitle" class="rvTitle">✦ 이펙트 선택 ✦</h2>
@@ -542,7 +608,22 @@
     <div id="rewardOdds" class="rvOdds"></div>
   </section>
 
-  <!-- v1.5.1 일시정지 오버레이 -->
+  <!-- ═══ 게임오버 / 런 승리 ═══ -->
+  <section id="screenEnd" class="overlay hidden">
+    <div class="endWrap">
+      <div class="endKicker" id="endKicker">GAME OVER</div>
+      <h1 class="endTitle fail" id="endTitle">정원에 잠들다</h1>
+      <div class="endSub" id="endSub"></div>
+      <div class="endScore" id="endScore">0</div>
+      <div class="endSub" id="endStats"></div>
+      <div class="endBtns">
+        <button id="btnEndTitle" class="bigBtn ghost" type="button">타이틀로</button>
+        <button id="btnEndRetry" class="bigBtn gold" type="button">다시 도전</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 일시정지 ═══ -->
   <section id="screenPause" class="overlay hidden">
     <h2 class="ovTitle">일시정지</h2>
     <p class="ovSub">잠깐 쉬는 중 — 보유 이펙트와 시설 성장을 확인한다.</p>
@@ -554,36 +635,16 @@
     <button id="btnPerfToggle" type="button" data-on="false" aria-pressed="false">성능 수치: OFF</button>
     <button id="btnBench" type="button">성능 벤치마크 열기</button>
   </section>
-
-  <!-- 런 요약 (v1.8.0 — ref5 GAME OVER & RESULTS) -->
-  <section id="screenSummary" class="overlay resOv hidden">
-    <div class="resFrame">
-      <span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>
-      <div class="resKicker" id="summaryKicker">RUN COMPLETE</div>
-      <h2 id="summaryTitle" class="resTitle">런 요약</h2>
-      <p id="summarySub" class="resSub"></p>
-      <div class="resScoreBox">
-        <div class="resScoreLabel">FINAL SCORE</div>
-        <div class="resScore" id="summaryScore">0</div>
-        <div class="resStats" id="summaryStats"></div>
-      </div>
-      <div id="summaryBody" class="resBody"></div>
-      <div class="resBtns">
-        <button id="btnNewGame" class="bigBtn mint">다시 도전</button>
-        <button id="btnSummaryLobby" class="bigBtn gold">로비로</button>
-      </div>
-    </div>
-  </section>
 </div>
 
+<script src="v2data.js"></script>
 <script src="physics.js"></script>
 <script src="collision.js"></script>
 <script src="effects.js"></script>
 <script src="synergy.js"></script>
 <script src="rewards.js"></script>
 <script src="game.js"></script>
-<script src="starfallBotanical.js"></script>
-<script src="starfallSprites.js"></script>
+<script src="starfallArt.js"></script>
 <script src="render.js"></script>
 <script src="minicards.js"></script>
 <script src="ui.js"></script>

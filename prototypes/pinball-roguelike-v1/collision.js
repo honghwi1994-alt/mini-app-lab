@@ -114,9 +114,9 @@
 
   /* ---- 단계별 테이블 구성 (v1.9.0: physics.STAGE_TABLES 실측 좌표) ------ */
   function stageIdxOf(kindOrStage) {
-    if (kindOrStage === 2 || kindOrStage === 3) return kindOrStage;
+    if (kindOrStage === 2 || kindOrStage === 3 || kindOrStage === 4) return kindOrStage;
     if (kindOrStage === 'elite') return 2;
-    if (kindOrStage === 'boss') return 3;
+    if (kindOrStage === 'boss') return 4;     // v2.0: 보스전은 boss-battle.png 실측 테이블(4)
     return 1;
   }
   function makeBumpers(stage) {
