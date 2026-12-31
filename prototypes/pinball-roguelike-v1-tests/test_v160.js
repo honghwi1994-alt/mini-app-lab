@@ -360,30 +360,32 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.names = sec;
 })();
 
-/* ==================== 5. minicards.js — 17종 고유 핀볼 미니루프 (~2.1초) ==================== */
+/* ==================== 5. minicards.js — B안 64×20 2칸 도식 + 2.1초 점등 (v1.6.x) ==================== */
 (function () {
   const sec = {};
-  check('5a. minicards.js: LOOP_MS === 2100 · 92×72 · dpr 1.5 상한 · 외부 이미지/영상 0',
-    /var LOOP_MS = 2100;/.test(miniSrc) && /var W = 92, H = 72;/.test(miniSrc) && /var MAX_DPR = 1\.5;/.test(miniSrc) &&
-    !/new Image|https?:\/\//.test(miniSrc), null);
+  check('5a. minicards.js: LOOP_MS === 2100 · 카드 슬롯 92×72 · B안 논리 그리드 64×20 · dpr 1.5 상한 · 외부 이미지/영상 0',
+    /var LOOP_MS = 2100;/.test(miniSrc) && /var W = 92, H = 72;/.test(miniSrc) && /var GW = 64, GH = 20;/.test(miniSrc) &&
+    /var MAX_DPR = 1\.5;/.test(miniSrc) && !/new Image|https?:\/\//.test(miniSrc), null);
 
   const badStr = { beat1: /1박자/.test(miniSrc), beat2: /2박자/.test(miniSrc), trigGroup: /TRIG_GROUP/.test(miniSrc), flipSeq: /FLIP_SEQ/.test(miniSrc), hitCount: /HIT_COUNT/.test(miniSrc), drawTriggerBeat: /drawTriggerBeat/.test(miniSrc), drawFacility: /drawFacility/.test(miniSrc) };
   sec.removedAbstraction = badStr;
-  check('5b. 공용 점등 도식 완전 제거: "1박자"/"2박자" 0건 · TRIG_GROUP/FLIP_SEQ/HIT_COUNT/drawTriggerBeat/drawFacility 0건',
-    Object.values(badStr).every(v => v === false), badStr);
+  check('5b. 공용 점등 도식·박자 문구 0건 · 64×20 2칸 분할(좌 26 트리거 / 중앙 12 화살표 / 우 26 이펙트) · MINI_LOOP_SPECS 17종 · ⇒ 는 R21 뿐',
+    Object.values(badStr).every(v => v === false) &&
+    /var TRIG_BOX = \{ x: 2, y: 3, w: 24, h: 14 \};/.test(miniSrc) && /var EFF_BOX = \{ x: 38, y: 3, w: 24, h: 14 \};/.test(miniSrc) &&
+    /trig: 'AUTO', sep: '→', eff: 'SAV1'/.test(miniSrc) && /sep: '⇒'/.test(miniSrc) && (miniSrc.match(/sep: '⇒'/g) || []).length === 1 &&
+    /R21: \{ trig: '123O', sep: '⇒'/.test(miniSrc), null);
 
   function mockCtx() {
-    const c = { n: 0, texts: [], arcs: 0, lines: 0, rects: 0, grads: 0, alphas: [] };
-    const bump = (k) => function () { c.n++; c[k]++; };
+    const c = { n: 0, texts: [], buf: new Map() };
+    const bump = (k) => function () { c.n++; if (c[k] != null) c[k]++; };
     return {
-      _c: c, setTransform() {}, clearRect() {}, strokeRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
+      _c: c, setTransform() {}, clearRect() { c.buf.clear(); }, strokeRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
       arc: bump('arcs'), fill() {}, stroke() {}, save() {}, restore() {}, translate() {}, scale() {}, measureText: (t) => ({ width: String(t).length * 6 }),
-      fillRect: bump('rects'),
+      fillRect(x, y, w, h) { c.n++; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) c.buf.set((x + i) + ',' + (y + j), this.fillStyle); },
       fillText(t) { c.n++; c.texts.push(String(t)); },
-      createRadialGradient() { c.grads++; return { addColorStop() {} }; },
-      createLinearGradient() { c.grads++; return { addColorStop() {} }; },
-      set fillStyle(v) {}, get fillStyle() { return ''; }, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) { c.alphas.push(Math.round(v * 1000) / 1000); },
-      set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
+      createRadialGradient() { c.grads = (c.grads || 0) + 1; return { addColorStop() {} }; },
+      createLinearGradient() { c.grads = (c.grads || 0) + 1; return { addColorStop() {} }; },
+      set fillStyle(v) { this._f = v; }, get fillStyle() { return this._f || ''; }, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) {}, set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
     };
   }
   let rafCb = null, rafCalls = 0;
@@ -395,10 +397,13 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     const M = globalThis.PinballMiniCards;
     const ids = E.EFFECTS.map(d => d.id);
     const sc = M.SCENES || {};
-    const fns = Object.values(sc);
-    sec.scenes = { keys: Object.keys(sc).length, uniqFn: new Set(fns).size, allFn: fns.every(f => typeof f === 'function'), idsOk: ids.every(id => typeof sc[id] === 'function'), loopMs: M.LOOP_MS };
-    check('5c. SCENES: 17개 ID 각각 고유 함수 등록 (17키 · 중복 함수 0 · 전부 function) · LOOP_MS === 2100',
-      Object.keys(sc).length === 17 && new Set(fns).size === 17 && sec.scenes.allFn && sec.scenes.idsOk && M.LOOP_MS === 2100 && M.LOOP_MS === 2100, sec.scenes);
+    const specs = M.MINI_LOOP_SPECS || {};
+    const specOk = ids.every(id => specs[id] && typeof specs[id].trig === 'string' && typeof specs[id].eff === 'string' && (specs[id].sep === '→' || specs[id].sep === '⇒') && /^#[0-9A-F]{6}$/.test(specs[id].accent));
+    sec.specs = { keys: Object.keys(specs).length, specOk };
+    check('5c. SCENES 17개 ID 각각 고유 trig/eff 함수 (중복 0) · MINI_LOOP_SPECS 17종 코드·구분·강조색 정합 · LOOP_MS 2100',
+      Object.keys(sc).length === 17 && ids.every(id => sc[id] && typeof sc[id].trig === 'function' && typeof sc[id].eff === 'function') &&
+      new Set(ids.map(id => sc[id].trig)).size === 17 && new Set(ids.map(id => sc[id].eff)).size === 17 &&
+      specOk && Object.keys(specs).length === 17 && M.LOOP_MS === 2100, sec.specs);
 
     // LOOPS: effects 정의 미러 · S16만 showTrigger:false
     const noTrig = ids.filter(id => M.LOOPS[id] && M.LOOPS[id].showTrigger === false);
@@ -407,91 +412,70 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     check('5d. LOOPS 17종 effects 정의 일치 · showTrigger:false 는 S16 마지막 꽃잎 1종뿐',
       loopsOk && noTrig.length === 1 && noTrig[0] === 'S16', sec.loops);
 
-    // 17종 × 9시점 render: 예외 0 + 장면마다 시점별 픽셀(드로잉 호출) 변화
-    const phases = [0, 0.08, 0.2, 0.35, 0.5, 0.62, 0.75, 0.88, 0.98];
+    // 17종 × 8시점: 예외 0 + 시점별 픽셀 버퍼 해시 변화 (2.1초 타임라인)
+    const phases = [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 0.97];
     let threw = null, totalCalls = 0;
     const perScene = {};
     try {
       for (const id of ids) {
-        perScene[id] = { calls: [], sigs: [], texts: {}, arcs: 0 };
+        perScene[id] = { hashes: [], px: 0 };
         for (const ph of phases) {
           const c = mockCtx();
           M.drawEffect(c, id, ph);
           totalCalls += c._c.n;
-          perScene[id].calls.push(c._c.n);
-          perScene[id].sigs.push(c._c.n + '|' + c._c.arcs + '|' + c._c.rects + '|' + c._c.texts.join(',') + '|' + c._c.alphas.join(','));
-          perScene[id].arcs = Math.max(perScene[id].arcs, c._c.arcs);
-          if (c._c.texts.length) perScene[id].texts[ph] = c._c.texts.slice();
+          const keys = [...c._c.buf.keys()].sort();
+          let h = 2166136261 >>> 0;
+          for (const k of keys) { const str = k + c._c.buf.get(k); for (let q = 0; q < str.length; q++) { h ^= str.charCodeAt(q); h = Math.imul(h, 16777619) >>> 0; } }
+          perScene[id].hashes.push(h);
+          perScene[id].px = keys.length;
         }
       }
     } catch (e) { threw = String(e); }
-    const changed = ids.filter(id => new Set(perScene[id].sigs).size > 1).length;
-    const withText = ids.filter(id => Object.keys(perScene[id].texts).length > 0).length;
-    sec.render = { threw, totalCalls, changed, withText };
-    check('5e. 17종 × 9시점 drawEffect 예외 0 · 모든 장면이 시점에 따라 드로잉 변화(공 이동/타격 연출) · 라벨 표시 장면 존재',
-      threw === null && totalCalls > 2000 && changed === 17 && withText >= 12, sec.render);
+    const changed = ids.filter(id => new Set(perScene[id].hashes).size >= 4).length;
+    const minPx = Math.min(...ids.map(id => perScene[id].px));
+    sec.render = { threw, totalCalls, changed, minPx };
+    check('5e. 17종 × 8시점 drawEffect 예외 0 · 전 장면 시점별 픽셀 변화(해시 ≥ 4단계) · 캔버스 안 픽셀 ≥ 5000 (128×40 정수 2배)',
+      threw === null && totalCalls > 10000 && changed === 17 && minPx >= 5000, sec.render);
 
-    // 장면 블록 추출 (17개 본문 서로 다름 + 의미 규칙)
     function block(id) {
-      const at = miniSrc.indexOf('    ' + id + ': function (ctx, p) {');
-      let start = at;
-      const cs = miniSrc.lastIndexOf('\n    /*', at);       // 바로 위 장면 설명 주석 포함
-      if (cs >= 0 && at - cs < 400) start = cs + 1;
-      const ends = Object.keys(sc).map(k => miniSrc.indexOf('    ' + k + ': function (ctx, p) {', at + 10)).filter(x => x > at);
-      let end = ends.length ? Math.min.apply(null, ends) : miniSrc.length;
-      const comboEnd = miniSrc.indexOf('  };\n\n  /* ── 프레임 진입점', at);
-      if (comboEnd > 0 && comboEnd < end) end = comboEnd;
-      return miniSrc.slice(start, end);
+      const at = miniSrc.indexOf('    ' + id + ': {\n      trig:', 0);
+      const end = miniSrc.indexOf('\n    },', at + 10);
+      return miniSrc.slice(at, end < 0 ? at + 3000 : end + 7);
     }
     const bodies = ids.map(block);
-    const lens = ids.map(id => ({ id, len: block(id).length }));
-    sec.bodies = { uniq: new Set(bodies).size, minLen: Math.min(...lens.map(x => x.len)) };
-    check('5f. 17개 장면 본문 서로 다름 (고유 본문 17개 · 공용 도식 반복 아님)',
-      new Set(bodies).size === 17 && sec.bodies.minLen > 300, sec.bodies);
+    sec.bodies = { uniq: new Set(bodies).size, minLen: Math.min(...bodies.map(b => b.length)) };
+    check('5f. 17개 장면 블록 서로 다름 (고유 본문 17 · 각자 고유 아이콘 코드)', new Set(bodies).size === 17 && sec.bodies.minLen > 300, sec.bodies);
 
-    const b = {};
-    const bc = {};
-    for (const id of ids) { b[id] = block(id); bc[id] = stripComments(b[id]); }
-    // S16: 트리거 없음(자동 충전 → SAVE → 꺼짐 유지)
-    sec.s16 = { save: /SAVE!/.test(b.S16), offKeep: /lampOn = p < 0\.55/.test(b.S16) && /꺼짐 유지/.test(b.S16), one: /1회/.test(b.S16), noTriggerWords: !/트리거/.test(b.S16) };
-    check('5g. S16 마지막 꽃잎: 자동 충전 표시등 → Drain 구제 SAVE! → 꺼짐 유지(1회 소진) · 트리거 장면 없음(showTrigger:false)',
-      sec.s16.save && sec.s16.offKeep && sec.s16.one && sec.s16.noTriggerWords && M.LOOPS.S16.showTrigger === false, sec.s16);
+    const b = {}; ids.forEach(id => { b[id] = block(id); });
+    // S16: AUTO 배지 (체크 아이콘 없음) · showTrigger:false
+    sec.s16 = { autoText: /b\.text\('AUTO'/.test(b.S16), specAuto: specs.S16.trig === 'AUTO', noCheck: !/✓|CHECK/.test(b.S16), showTriggerFalse: M.LOOPS.S16.showTrigger === false, crescent: /iconCrescent\(/.test(b.S16) };
+    check('5g. S16 마지막 꽃잎: 체크 대신 AUTO 배지(트리거 슬롯) · 자동 발동형(showTrigger:false) · 이펙트는 초승달 구제 1회',
+      sec.s16.autoText && sec.s16.specAuto && sec.s16.noCheck && sec.s16.showTriggerFalse && sec.s16.crescent, sec.s16);
 
-    // N08: 순서 무관 (→ 화살표 없음 · 1→2→3 없음) + 종료 코인 +1
-    sec.n08 = { noArrow: bc.N08.indexOf('→') < 0 && bc.N08.indexOf('1→2→3') < 0, orderFree: /순서 무관/.test(b.N08), plus1: /\+1/.test(bc.N08), coin: /coinY/.test(bc.N08), threeTargets: /target\(ctx, tx\[i\]/.test(bc.N08) && /i \+ 1/.test(bc.N08) && /타깃 1·2·3/.test(b.N08) };
-    check('5h. N08 별씨앗 수집: 순서 무관 표현(코드에 → 화살표 0 · "순서 무관") + 타깃 3개 + 게임 종료 패널·코인 → +1 재화',
-      sec.n08.noArrow && sec.n08.orderFree && sec.n08.plus1 && sec.n08.coin && sec.n08.threeTargets, sec.n08);
+    // 누적형 N08·S14: 진행률 핍 (체크 아이콘 0)
+    sec.pips = { n08: (b.N08.match(/iconPip\(/g) || []).length, s14: (b.S14.match(/iconPip\(/g) || []).length, noCheck: !/✓/.test(miniSrc) };
+    check('5h. 누적형 N08·S14 는 체크 아이콘 대신 진행률 핍(iconPip)으로만 매핑 · 전체 소스에 ✓ 체크 아이콘 0',
+      sec.pips.n08 >= 1 && sec.pips.s14 >= 1 && sec.pips.noCheck, sec.pips);
 
-    // N04: 동일 공 1개가 좌/우 플리퍼 연속 궤적 + Drain 구제
-    sec.n04 = { oneBall: /같은 공 1개/.test(b.N04), leftRight: /lUp/.test(b.N04) && /rUp/.test(b.N04), save: /SAVE!/.test(b.N04), drain: /Drain/.test(b.N04) };
-    check('5i. N04 뿌리의 가호: 동일 공 1개의 연속 궤적(왼쪽→오른쪽 플리퍼) + Drain 1번 구제 SAVE!',
-      sec.n04.oneBall && sec.n04.leftRight && sec.n04.save && sec.n04.drain && (b.N04.match(/ball\(ctx/g) || []).length <= 3, sec.n04);
+    // N08: 순서 무관(트리거 화살표 없음 · 순서 [1,0,2]) + 실제 효과 +1 재화(effects.js)
+    const n08trigCode = stripComments(b.N08.slice(0, b.N08.indexOf('eff:')));
+    sec.n08 = { order: /var order = \[1, 0, 2\]/.test(b.N08), noArrowInTrig: n08trigCode.indexOf('→') < 0, plus1: /b\.text\('\+1'/.test(b.N08), threeTargets: /var order = \[1, 0, 2\], n = k \* 3, pos = \[7, 14, 21\]/.test(b.N08) && /iconTarget\(b, pos\[i\]/.test(b.N08), effectsText: E.defOf('N08').effect.indexOf('보너스 재화 +1') >= 0 };
+    check('5i. N08 별씨앗 수집: 트리거 순서 무관(1→2→3 화살표 없음) · 타깃 3개 · 이펙트 +1 재화(effects.js "보너스 재화 +1" 기준)',
+      sec.n08.order && sec.n08.noArrowInTrig && sec.n08.plus1 && sec.n08.threeTargets && sec.n08.effectsText, sec.n08);
 
-    // S13 좁은 청록(범퍼 2) vs R20 넓은 주황(범퍼+타깃)
-    sec.s13r20 = {
-      s13Teal: /#2dd4bf/.test(b.S13), s13NoTarget: !/target\(ctx/.test(b.S13), s13Narrow: /좁은 청록/.test(b.S13), s13TwoNeighbors: /sparkLine\(ctx, B\.x, B\.y \+ 6, A\.x/.test(b.S13) && /sparkLine\(ctx, B\.x, B\.y \+ 6, C\.x/.test(b.S13),
-      r20Orange: /#fb923c/.test(b.R20), r20Targets: (b.R20.match(/target\(ctx/g) || []).length >= 2, r20Wide: /넓은 주황/.test(b.R20) && /glow\(ctx, B\.x, B\.y \+ 6, rr2/.test(b.R20), r20FourLines: (b.R20.match(/sparkLine\(/g) || []).length >= 4
-    };
-    check('5j. S13 꽃가루 파동(좁은 청록 · 인접 범퍼 2개만 · 타깃 0) vs R20 꽃가루 폭풍(넓은 주황 파동 · 범퍼+타깃 동시 점등)',
-      Object.values(sec.s13r20).every(Boolean), sec.s13r20);
+    // S13 좁은 민트 파동 vs R20 넓은 앰버 폭발
+    sec.s13r20 = { s13Narrow: /iconWave\(b, 50, 10, [^)]*, false\)/.test(b.S13), r20Wide: /iconWave\(b, 50, 10, [^)]*, true\)/.test(b.R20), r20Amber: /PAL\.amberHi/.test(miniSrc) };
+    check('5j. S13 꽃가루 파동(좁은 민트 파동) vs R20 꽃가루 폭풍(넓은 앰버 폭발) 구분', sec.s13r20.s13Narrow && sec.s13r20.r20Wide && sec.s13r20.r20Amber, sec.s13r20);
 
-    // R19 공 3개+30% vs L27 공 3개+최근접 타깃 1개 무지개 빔 1줄(HP −2)
-    sec.r19l27 = {
-      r19ThreeBalls: (b.R19.match(/ball\(ctx, lerp\(46/g) || []).length >= 3, r19Bonus: /\+30%/.test(b.R19) && /×3/.test(b.R19), r19NoBeam: !/prismBeam/.test(b.R19),
-      l27ThreeBalls: (bc.L27.match(/ball\(ctx, lerp\(46/g) || []).length >= 3, l27Beam1: (bc.L27.match(/prismBeam\(/g) || []).length === 1, l27Nearest: /가장 가까운 타깃/.test(b.L27), l27BossHp: /HP −2/.test(bc.L27), l27BossWeak1: (bc.L27.match(/bossWeak\(ctx/g) || []).length >= 1 && (bc.L27.match(/bossWeak\(ctx, BOSS\.x, BOSS\.y/g) || []).length >= 1
-    };
-    check('5k. R19 삼중 별씨앗(공 3개 + "+30%" · 빔 없음) vs L27 프리즘 개화(공 3개 + 최근접 타깃 1개 무지개 빔 정확히 1줄 · 보스 약점 HP −2)',
-      Object.values(sec.r19l27).every(Boolean), sec.r19l27);
+    // R19 3볼 +30% vs L27 3볼 + 프리즘 빔 HP-2
+    sec.r19l27 = { r19: (b.R19.match(/iconBall\(/g) || []).length === 3 && /\+30%/.test(b.R19), l27: (b.L27.match(/iconBall\(/g) || []).length === 3 && (b.L27.match(/prismLine\(/g) || []).length === 1 && /HP-2/.test(b.L27) };
+    check('5k. R19 삼중 별씨앗(공 3개 + "+30%") vs L27 프리즘 개화(공 3개 + 무지개 프리즘 빔 1줄 + HP-2)',
+      sec.r19l27.r19 && sec.r19l27.l27, sec.r19l27);
 
-    // 전반: 실제 회전 플리퍼 사용 장면 + 범퍼/타깃/슬링샷 실루엣
-    const flipScenes = ids.filter(id => /flipper\(ctx/.test(b[id]));
-    const bumperScenes = ids.filter(id => /bumper\(ctx/.test(b[id]));
-    const targetScenes = ids.filter(id => /target\(ctx/.test(b[id]));
-    const slingScenes = ids.filter(id => /sling\(ctx/.test(b[id]));
-    sec.silhouettes = { flipScenes, bumperScenes: bumperScenes.length, targetScenes: targetScenes.length, slingScenes: slingScenes.length };
-    check('5l. 실제 회전 플리퍼 장면 7종(N03·N04·S11·R19·L27 + 트리거 보조) · 범퍼/타깃/슬링샷 실루엣 장면 모두 존재',
-      flipScenes.length >= 5 && bumperScenes.length >= 6 && targetScenes.length >= 6 && slingScenes.length >= 3 &&
-      ['N03', 'N04', 'S11', 'R19', 'L27'].every(id => flipScenes.includes(id)), sec.silhouettes);
+    // 2.1초 타임라인 상수 + 상태 4종
+    sec.timeline = { trig: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc), states: /st === 'DONE' \? 0\.45 : \(st === 'IDLE' \? 0\.7 : 1\)/.test(miniSrc), activeBorder: /state === 'ACTIVE' \? PAL\.gold/.test(miniSrc) };
+    check('5l. 2.1초 타임라인(0~0.7 트리거 · 0.7~1.1 화살표 · 1.1~1.85 이펙트 · 이후 휴지) · IDLE/PROGRESS/ACTIVE/DONE 상태 알파·테두리 지원',
+      sec.timeline.trig && sec.timeline.states && sec.timeline.activeBorder, sec.timeline);
 
     // 수명주기: start/stopAll
     const canvas = { isConnected: true, width: 0, height: 0, getContext: () => mockCtx(), getAttribute: (k) => k === 'data-id' ? 'L27' : 'effect' };

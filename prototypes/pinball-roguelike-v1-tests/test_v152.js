@@ -529,9 +529,9 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     const sc = M.SCENES || {};
     const fnList = Object.values(sc);
     const uniq = new Set(fnList).size;
-    sec.scenes = { keys: Object.keys(sc).length, uniqueFns: uniq, allFn: fnList.every(f => typeof f === 'function'), idsOk: ids.every(id => typeof sc[id] === 'function') };
-    check('7e. minicards SCENES: 17종 각각 고유 함수 등록 (전부 function · 중복 함수 0)',
-      Object.keys(sc).length === 17 && uniq === 17 && sec.scenes.allFn && sec.scenes.idsOk, sec.scenes);
+    sec.scenes = { keys: Object.keys(sc).length, uniqueFns: uniq, allFn: fnList.every(f => f && typeof f.trig === 'function' && typeof f.eff === 'function'), idsOk: ids.every(id => sc[id] && typeof sc[id].trig === 'function' && typeof sc[id].eff === 'function'), uniqueTrig: new Set(fnList.map(f => f.trig)).size, uniqueEff: new Set(fnList.map(f => f.eff)).size };
+    check('7e. minicards SCENES(B안 64×20 도식): 17종 각각 고유 trig/eff 함수 등록 (전부 function · 중복 0)',
+      Object.keys(sc).length === 17 && uniq === 17 && sec.scenes.allFn && sec.scenes.idsOk && sec.scenes.uniqueTrig === 17 && sec.scenes.uniqueEff === 17, sec.scenes);
 
     sec.triggerCoverage = {
       noOldAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc),
@@ -544,15 +544,14 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
       sec.triggerCoverage.noOldAbstraction && sec.triggerCoverage.noBeatText && sec.triggerCoverage.loop2100 && sec.triggerCoverage.size92 && sec.triggerCoverage.stopAll, sec.triggerCoverage);
 
     // L27 프리즘 개화: 무지개 빔 한 줄(prismBeam 1회) · 가장 가까운 타깃 1개(보스 약점) · HP −2
-    const i27 = miniSrc.indexOf('    L27: function (ctx, p) {');
-    const i27end = miniSrc.indexOf('  };\n\n  /* ── 프레임 진입점', i27);
+    const i27 = miniSrc.indexOf('    L27: {\n      trig:');
+    const i27end = miniSrc.indexOf('  };\n\n  /* ── 한 장면 그리기', i27);
     const block27 = miniSrc.slice(i27, i27end);
-    const beamCount = (block27.match(/prismBeam\(/g) || []).length;
-    const bossCount = (block27.match(/bossWeak\(ctx/g) || []).length;
-    const tgtCount = (block27.match(/target\(ctx/g) || []).length;
-    sec.l27 = { beamCount, bossCount, tgtCount, nearest: /가장 가까운 타깃/.test(block27), hp: /HP −2/.test(block27) };
-    check('7g. L27 미니 루프: 무지개 프리즘 빔 정확히 1줄(prismBeam 1) · 가장 가까운 타깃 1개(보스 약점)로만 · "HP −2" 표시',
-      beamCount === 1 && bossCount >= 1 && bossCount <= 2 && tgtCount >= 1 && sec.l27.nearest && sec.l27.hp, sec.l27);
+    const beamCount = (block27.match(/prismLine\(b, 40, 15, 60, 15\)/g) || []).length;
+    const balls = (block27.match(/iconBall\(b, /g) || []).length;
+    sec.l27 = { beamCount, balls, hp: /HP-2/.test(block27), flippers4: /i < 4/.test(block27) };
+    check('7g. L27 미니 루프(B안): 공 3개 + 무지개 프리즘 빔 정확히 1줄 + HP-2 표시 + L→R→L→R 4플리퍼 트리거',
+      beamCount === 1 && balls === 3 && sec.l27.hp && sec.l27.flippers4, sec.l27);
   } finally {
     if (hadRaf === undefined) delete globalThis.requestAnimationFrame; else globalThis.requestAnimationFrame = hadRaf;
     if (hadCaf === undefined) delete globalThis.cancelAnimationFrame; else globalThis.cancelAnimationFrame = hadCaf;

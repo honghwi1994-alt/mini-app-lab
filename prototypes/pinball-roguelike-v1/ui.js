@@ -82,9 +82,9 @@
   /* ── v1.5.2 점수 구성 원그래프(도넛) — 순수 Canvas 2D, 외부 라이브러리 없음 ── */
   var PIE_SIZE = 96;
   var PIE_DEF = [
-    { key: 'base', label: '기본 점수', cls: 'base', color: '#38bdf8' },
-    { key: 'effect', label: '✦ 이펙트 보너스', cls: 'effect', color: '#fbbf24' },
-    { key: 'synergy', label: '✧ 시너지 보너스', cls: 'synergy', color: '#2dd4bf' }
+    { key: 'base', label: '기본 점수', cls: 'base', color: '#C9A96E' },
+    { key: 'effect', label: '✦ 이펙트 보너스', cls: 'effect', color: '#F3C052' },
+    { key: 'synergy', label: '✧ 시너지 보너스', cls: 'synergy', color: '#3FE0C5' }
   ];
 
   /* 실제 수치 → 비율 구간(0..1) 모델. 항목 0 / 합계 0 이어도 NaN 없이 안전. */

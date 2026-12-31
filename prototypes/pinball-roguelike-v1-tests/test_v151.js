@@ -218,10 +218,10 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   sec.ui = {
     badge: /🔗 시너지 · /.test(uiSrc) && /synergyBadge/.test(uiSrc) && /synergyReason/.test(uiSrc),
     calls: /recommendFor\(run, d\.id\)/.test(uiSrc),
-    colors: /\.synergyBadge \{[^}]*border: 1px solid #2dd4bf[^}]*color: #99f6e4/.test(htmlSrc) && /\.synergyReason \{[^}]*color: #a5f3fc/.test(htmlSrc),
-    focusGold: /\.card\.kbdFocus \{[^}]*outline: 3px solid #fde047/.test(htmlSrc)
+    colors: /\.synergyBadge \{[^}]*border: 1px solid #3FE0C5[^}]*color: #A8FFF0/.test(htmlSrc) && /\.synergyReason \{[^}]*color: #A8FFF0/.test(htmlSrc),
+    focusGold: /\.card\.kbdFocus \{[^}]*outline: 3px solid #F3C052/.test(htmlSrc)
   };
-  check('14d. 보상 카드 상단 민트/시안 배지 + 이유 1줄 · 기본 포커스 금색(#fde047)과 색 분리', sec.ui.badge && sec.ui.calls && sec.ui.colors && sec.ui.focusGold, sec.ui);
+  check('14d. 보상 카드 상단 민트 배지 + 이유 1줄 · 기본 포커스 금색(#F3C052) — v1.6.x STARFALL GARDEN 팔레트', sec.ui.badge && sec.ui.calls && sec.ui.colors && sec.ui.focusGold, sec.ui);
   out.sections.synergy = sec;
 })();
 
@@ -362,7 +362,7 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   // HTML/CSS
   sec.css = {
     height: /#chCard \{[^}]*height: 78px/.test(htmlSrc),
-    urgent: /\.chItem\[data-state="urgent"\]/.test(htmlSrc) && /\.chItem\[data-state="urgent"\] \.chTime \{ color: #fb923c/.test(htmlSrc),
+    urgent: /\.chItem\[data-state="urgent"\]/.test(htmlSrc) && /\.chItem\[data-state="urgent"\] \.chTime \{ color: #FF8A3D/.test(htmlSrc),
     clear: /\.chItem\[data-state="clear"\]/.test(htmlSrc) && /@keyframes chClear/.test(htmlSrc),
     fonts: /\.chName \{ font-size: 12\.5px/.test(htmlSrc) && /\.chTime \{[^}]*font-size: 11px/.test(htmlSrc) && /\.chBarOuter \{[^}]*height: 4px/.test(htmlSrc),
     seq: /\.step\.done/.test(htmlSrc) && /\.step\.next/.test(htmlSrc) && /\.step\.both/.test(htmlSrc),
@@ -481,17 +481,17 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
 (function () {
   const sec = {};
   const ids = E.EFFECTS.map(d => d.id);
-  const cases = (miniSrc.match(/^    [A-Z]\d+: function \(ctx, p\) \{/gm) || []).length;
+  const cases = (miniSrc.match(/^    [A-Z]\d+: \{\n      trig:/gm) || []).length;
   sec.struct = {
     maxDpr: /var MAX_DPR = 1\.5;/.test(miniSrc) && /Math\.min\(\(root\.devicePixelRatio \|\| 1\), MAX_DPR\)/.test(miniSrc),
     loopMs: /var LOOP_MS = 2100;/.test(miniSrc),
     size: /var W = 92, H = 72;/.test(miniSrc) && /\.miniCv \{[^}]*width: 92px; height: 72px/.test(htmlSrc),
-    cases, allIds: ids.every(id => new RegExp('\\n    ' + id + ': function \\(ctx, p\\) \\{').test(miniSrc)),
+    cases, allIds: ids.every(id => new RegExp('\\n    ' + id + ': \\{').test(miniSrc)),
     noAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc) && !/1박자|2박자/.test(miniSrc),
     noExternal: !/new Image|https?:\/\//.test(miniSrc),
     stopAll: /function stopAll\(\)[\s\S]{0,260}cancelAnimationFrame/.test(miniSrc)
   };
-  check('6a. minicards.js: 17종 고유 장면 함수 전부 구현 · 92×72 · 2.1초 루프(LOOP_MS 2100) · dpr 1.5 상한 · 공용 점등 도식/박자 문구 0 · 외부 이미지/영상 0',
+  check('6a. minicards.js(B안 64×20 2칸 도식): 17종 고유 장면 블록 전부 구현 · 92×72 슬롯 · 2.1초 루프(LOOP_MS 2100) · dpr 1.5 상한 · 공용 점등 도식/박자 문구 0 · 외부 이미지/영상 0',
     sec.struct.allIds && sec.struct.cases === 17 && sec.struct.loopMs && sec.struct.maxDpr && sec.struct.size && sec.struct.noAbstraction && sec.struct.noExternal, sec.struct);
   check('7a. v1.6.0 시설 성장: 선택형 시설 비교 캔버스 제거 · 필드 시설 자체 레벨 문양(drawLvPips) + BLOOM UP! 연출',
     /function drawLvPips/.test(renderSrc) && /BLOOM UP!/.test(renderSrc) && /bloomUp/.test(renderSrc) && !/drawFacility/.test(miniSrc) && !/run\.facilities/.test(renderSrc), null);
@@ -556,16 +556,16 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
 /* ==================== 15. 4등급 시각 차이 + 기본 포커스 OFF ==================== */
 (function () {
   const sec = {
-    normal: /\.card\[data-grade="NORMAL"\] \{ border: 1\.5px solid #64748b/.test(htmlSrc),
-    special: /\.card\[data-grade="SPECIAL"\] \{ border: 2px solid #38bdf8; background: linear-gradient\(180deg, #0d2542/.test(htmlSrc) && /\.card\[data-grade="SPECIAL"\] \.gradeBadge \{[^}]*linear-gradient/.test(htmlSrc),
-    rare: /\.card\[data-grade="RARE"\] \{ border: 2\.5px solid #a855f7; background: linear-gradient\(135deg/.test(htmlSrc),
-    legend: /\.card\[data-grade="LEGEND"\] \{ border: 3px solid #fbbf24; background: linear-gradient\(120deg[\s\S]{0,260}animation: legendShimmer/.test(htmlSrc) && /@keyframes legendShimmer/.test(htmlSrc),
+    normal: /\.card\[data-grade="NORMAL"\] \{ border: 1\.5px solid #9FB0C0/.test(htmlSrc),
+    special: /\.card\[data-grade="SPECIAL"\] \{ border: 2px solid #3FE0C5; background: linear-gradient\(180deg, #0C2A2C/.test(htmlSrc) && /\.card\[data-grade="SPECIAL"\] \.gradeBadge \{[^}]*linear-gradient/.test(htmlSrc),
+    rare: /\.card\[data-grade="RARE"\] \{ border: 2\.5px solid #F3C052; background: linear-gradient\(135deg/.test(htmlSrc),
+    legend: /\.card\[data-grade="LEGEND"\] \{ border: 3px solid #B57CFF; background: linear-gradient\(120deg[\s\S]{0,260}animation: legendShimmer/.test(htmlSrc) && /@keyframes legendShimmer/.test(htmlSrc),
     badges: /if \(grade === 'RARE'\) return '◆ 레어'/.test(uiSrc) && /if \(grade === 'LEGEND'\) return '★ 레전드'/.test(uiSrc) && /gradeBadgeText\(d\.grade\)/.test(uiSrc),
     focusOff: /rewardFocus: -1/.test(uiSrc) && /U\.rewardFocus = -1;/.test(uiSrc) && /U\.rewardFocus >= 0 && i === U\.rewardFocus/.test(uiSrc)
   };
-  check('15a. 노멀 1.5px 회색 · 스페셜 2px 스카이+블루 틴트+광택 뱃지 · 레어 2.5px 보라 그라데이션+◆ 레어+글로우',
+  check('15a. (v1.6.x 팔레트) 노멀 1.5px 민트/실버 · 스페셜 2px 에메랄드+틴트 뱃지 · 레어 2.5px 골드 그라데이션+◆ 레어+글로우',
     sec.normal && sec.special && sec.rare && sec.badges, sec);
-  check('15b. 레전드 3px 황금 글로우+골드/앰버 그라데이션+★ 레전드+쉬머 애니메이션(legendShimmer)', sec.legend, sec);
+  check('15b. (v1.6.x 팔레트) 레전드 3px 퍼플 테두리+퍼플/골드 그라데이션+★ 레전드+쉬머 애니메이션(legendShimmer)', sec.legend, sec);
   check('15c. PC 키보드 기본 포커스 OFF(rewardFocus=-1 · 방향키 전 .kbdFocus 0) 유지', sec.focusOff, sec);
   out.sections.grades = sec;
 })();
