@@ -337,6 +337,7 @@
     onPause: function () { pauseGame(); },
     onResume: function () { resumeGame(); },
     onToggleSound: function () { return toggleSound(); },
+    onTogglePerf: function () { return togglePerfHud(); },
     onStart: function () {
       AudioFx.unlock(); AudioFx.play('click');
       resetPlunger();
@@ -427,16 +428,33 @@
     }
   }
 
-  /* ── v1.5 초소형 실시간 ms 계측기 (SHOW_PERF_HUD 상수 하나로 끔) ──────────── *
+  /* ── v1.5 초소형 실시간 ms 계측기 ────────────────────────────────────────── *
    *  표시: P물리 / R렌더 / UUI ms + M(최근 2초 창 최대 프레임 간격) + FPS + dpr
+   *  · v1.6.x: 기본 OFF — 일시정지 화면의 '성능 수치: OFF/ON' 토글(#btnPerfToggle)로만 켠다.
+   *    꺼져 있으면 display:none + perfTick 즉시 반환(누적·할당·DOM 갱신 0, 프레임 루프에서 perfNow 호출도 0).
+   *    토글은 현재 세션에만 적용 (앱을 다시 열면 항상 OFF 로 시작).
    *  · 200~300ms 간격으로만 DOM 텍스트 갱신 (계측기 자체가 렉을 만들지 않게)
    *  · M > 20ms 노랑, > 33ms 빨강 */
-  var SHOW_PERF_HUD = true;
+  var SHOW_PERF_HUD = false;             // 기본값 OFF (토글로 켜는 값이 perfOn)
+  var perfOn = false;
   var perfEl = document.getElementById('perfHud');
   var perf = { P: 0, R: 0, U: 0, Pmax: 0, Rmax: 0, Umax: 0, M: 0, fps: 0, writes: 0, updates: 0, lastUpd: -1e9, intervals: [], samples: [], _start: 0 };
   var perfNow = function () { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); };
+  function setPerfHud(on) {
+    perfOn = !!on;
+    if (perfEl) {
+      perfEl.style.display = perfOn ? '' : 'none';
+      perfEl.setAttribute('aria-hidden', perfOn ? 'false' : 'true');
+    }
+    // 꺼질 때는 누적 버퍼까지 비워 완전 정지 (켤 때는 새 측정창으로 시작)
+    perf.intervals.length = 0; perf.samples.length = 0; perf._start = 0; perf.lastUpd = -1e9;
+    if (!perfOn && perfEl) perfEl.textContent = '';
+    if (UI && UI.setPerfState) UI.setPerfState(perfOn);
+    return perfOn;
+  }
+  function togglePerfHud() { return setPerfHud(!perfOn); }
   function perfTick(now, pMs, rMs, uMs) {
-    if (!SHOW_PERF_HUD || !perfEl) return;
+    if (!perfOn || !perfEl) return;
     if (!perf._start) perf._start = now;
     var it = perf.intervals;
     it.push({ t: now, ms: it.length ? now - it[it.length - 1].t : 16.7 });
@@ -473,11 +491,15 @@
     SHOW_PERF_HUD: SHOW_PERF_HUD,
     intervalMs: 250, maxWindowMs: 2000, warnMs: 20, badMs: 33,
     element: perfEl,
+    isOn: function () { return perfOn; },
+    setOn: function (v) { return setPerfHud(!!v); },
+    toggle: function () { return togglePerfHud(); },
     stats: function () {
-      return { SHOW_PERF_HUD: SHOW_PERF_HUD, P: perf.P, R: perf.R, U: perf.U, Pmax: perf.Pmax, Rmax: perf.Rmax, Umax: perf.Umax, M: perf.M, fps: perf.fps, writes: perf.writes, updates: perf.updates, text: perfEl ? perfEl.textContent : '' };
+      return { SHOW_PERF_HUD: SHOW_PERF_HUD, on: perfOn, P: perf.P, R: perf.R, U: perf.U, Pmax: perf.Pmax, Rmax: perf.Rmax, Umax: perf.Umax, M: perf.M, fps: perf.fps, writes: perf.writes, updates: perf.updates, text: perfEl ? perfEl.textContent : '' };
     },
     disable: function () { if (perfEl) perfEl.style.display = 'none'; }
   };
+  setPerfHud(perfOn);    // 부팅 시 초기 상태 적용 (기본 OFF → display:none)
 
   /* ── 메인 루프 (고정 1/60s · dt 클램프 · 최대 4스텝) ────────────── */
   var last = 0, acc = 0;
@@ -489,7 +511,8 @@
     if (dt < 0) dt = 0;
     if (dt > 0.05) dt = 0.05;
 
-    var tP0 = perfNow();
+    var pOn = perfOn;
+    var tP0 = pOn ? perfNow() : 0;
     if (!paused && !manualPause) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
       if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
@@ -508,13 +531,15 @@
         renderer.sync(run, Math.min(dt, 0.05));
       }
     }
-    var tP1 = perfNow();
+    var tP1 = pOn ? perfNow() : 0;
     renderer.draw(run, { plungerCharge: plunger.charge });
-    var tR1 = perfNow();
+    var tR1 = pOn ? perfNow() : 0;
     UI.setPlungerCharge(plunger.down ? plunger.charge : 0);
     UI.update(run);
-    var tU1 = perfNow();
-    perfTick(now, tP1 - tP0, tR1 - tP1, tU1 - tR1);
+    if (pOn) {
+      var tU1 = perfNow();
+      perfTick(now, tP1 - tP0, tR1 - tP1, tU1 - tR1);
+    }
   }
 
   /* 테스트/디버그용 핸들 (Playwright 실측에서 사용) */

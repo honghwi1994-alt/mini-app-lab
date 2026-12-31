@@ -194,6 +194,12 @@
     if (br) br.addEventListener('click', function () { if (handlers.onResume) handlers.onResume(); });
     var bs = $('btnSound');
     if (bs) bs.addEventListener('click', function () { if (handlers.onToggleSound) { var on = handlers.onToggleSound(); U.setSoundState(on); } });
+    // v1.6.x 성능 수치 계측기 토글 (기본 OFF — 일시정지 화면에서만 켜고 끈다)
+    var bpt = $('btnPerfToggle');
+    if (bpt) {
+      bpt.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      bpt.addEventListener('click', function (ev) { ev.stopPropagation(); if (handlers.onTogglePerf) handlers.onTogglePerf(); });
+    }
     $('btnStart').addEventListener('click', function () { handlers.onStart(); });
     $('btnResultNext').addEventListener('click', function () { handlers.onAdvance(); });
     $('btnNewGame').addEventListener('click', function () { handlers.onNewGame(); });
@@ -699,6 +705,13 @@
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? '소리 ON' : '소리 OFF';
   };
+  U.setPerfState = function (on) {
+    var b = $('btnPerfToggle');
+    if (!b) return;
+    b.setAttribute('data-on', on ? 'true' : 'false');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '성능 수치: ON' : '성능 수치: OFF';
+  };
   U.showPause = function (run) {
     var body = $('pauseBody');
     var html = '';
@@ -734,6 +747,9 @@
       if (root.PinballApp && root.PinballApp.audio && root.PinballApp.audio.isEnabled) on = root.PinballApp.audio.isEnabled();
     } catch (e) { on = true; }
     U.setSoundState(on);
+    var pon = false;
+    try { if (root.PinballPerf && root.PinballPerf.isOn) pon = root.PinballPerf.isOn(); } catch (e) { pon = false; }
+    U.setPerfState(pon);
     $('screenPause').classList.remove('hidden');
     if (root.PinballMiniCards) root.PinballMiniCards.start(body);
   };

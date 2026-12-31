@@ -547,9 +547,11 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
   const noBall = P.getLaneBall(w2);
   check('6c. 발사 물리: 레인 대기 공에 차지 100% → vy -2100 · 레인에 공 없으면 발사 null', b && b.vy === -2100 && noBall === null, { vy: b && b.vy, noBall });
 
-  // 7. perf HUD
+  // 7. perf HUD (v1.6.x: 기본 OFF + 일시정지 화면 토글 #btnPerfToggle)
   sec.perf = {
-    constOn: /var SHOW_PERF_HUD = true;/.test(mainSrc),
+    constOff: /var SHOW_PERF_HUD = false;/.test(mainSrc) && /var perfOn = false;/.test(mainSrc),
+    toggle: /id="btnPerfToggle"/.test(html) && /function setPerfHud\(on\)/.test(mainSrc) && /onTogglePerf/.test(mainSrc) && /U\.setPerfState/.test(uiSrc) && /성능 수치: ON/.test(uiSrc),
+    defaultHidden: /id="perfHud"[^>]*style="display:none"/.test(html) && /if \(!perfOn \|\| !perfEl\) return;/.test(mainSrc),
     interval: /now - perf\.lastUpd >= 250/.test(mainSrc) && /intervalMs: 250, maxWindowMs: 2000/.test(mainSrc),
     warnBad: /m > 33 \? 'bad' : \(m > 20 \? 'warn' : 'ok'\)/.test(mainSrc),
     // v1.5.1 의도 변경: P/R/U 뒤 괄호로 최근 2초 최대값 Pmax/Rmax/Umax 표시
@@ -557,8 +559,8 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
     css: /#perfHud/.test(html) && /pointer-events:\s*none/.test(html.slice(html.indexOf('#perfHud'))),
     el: /id="perfHud"/.test(html)
   };
-  check('7a. SHOW_PERF_HUD=true 상수 · P/R/U/M+FPS+dpr 형식 · 250ms 간격 갱신 · M>20 노랑 >33 빨강 · pointer-events none',
-    sec.perf.constOn && sec.perf.interval && sec.perf.warnBad && sec.perf.fmt && sec.perf.css && sec.perf.el, sec.perf);
+  check('7a. 계측기 기본 OFF(SHOW_PERF_HUD=false·perfOn=false) · 일시정지 토글 #btnPerfToggle · P/R/U/M+FPS+dpr 형식 · 250ms 간격 갱신 · M>20 노랑 >33 빨강 · pointer-events none',
+    sec.perf.constOff && sec.perf.toggle && sec.perf.defaultHidden && sec.perf.interval && sec.perf.warnBad && sec.perf.fmt && sec.perf.css && sec.perf.el, sec.perf);
   check('7b. v1.4 최적화 유지: strokeText 0 · setLineDash 0 · bgCanvas 캐시 · dpr MAX_DPR 상수(1.0) · 바 transition 0',
     (renderSrc.match(/strokeText/g) || []).length === 0 && (renderSrc.match(/setLineDash/g) || []).length === 0 &&
     /ctx\.drawImage\(bgCanvas, 0, 0\)/.test(renderCode) && /var MAX_DPR = 1\.0;/.test(renderCode) && /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderCode) &&

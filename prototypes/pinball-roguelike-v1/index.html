@@ -300,6 +300,14 @@
   .pauseBtns .bigBtn { flex: 1 1 0; margin-top: 8px; min-height: 50px; font-size: 15px; }
   #btnSound[data-on="true"] { border-color: #6ee7b7; color: #d1fae5; }
   #btnSound[data-on="false"] { border-color: #f87171; color: #fecaca; }
+  /* v1.6.x: 우상단 ms 계측기는 기본 OFF — 일시정지 화면의 작은 토글로만 켠다 */
+  #btnPerfToggle {
+    margin-top: 8px; width: 100%; min-height: 40px; border-radius: 13px;
+    border: 1px solid rgba(148,163,184,.4); background: rgba(10,20,38,.6); color: #94a3b8;
+    font-size: 12px; font-weight: 800; letter-spacing: .2px; touch-action: manipulation;
+  }
+  #btnPerfToggle[data-on="true"] { border-color: rgba(125,211,252,.55); background: rgba(56,189,248,.12); color: #bae6fd; }
+  #btnPerfToggle:active { transform: scale(.98); filter: brightness(1.2); }
 
   .statGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 2px; }
   .statGrid.two { grid-template-columns: 1fr 1fr; }
@@ -364,7 +372,7 @@
 
   <main id="stage">
     <canvas id="cv"></canvas>
-    <div id="perfHud" aria-hidden="true"></div>
+    <div id="perfHud" aria-hidden="true" style="display:none"></div>
     <div id="banner" role="status" aria-live="polite"></div>
     <div id="pausedNote">일시정지됨<br><span style="font-weight:600;font-size:12px;color:#fde68a">화면으로 돌아오면 계속됩니다</span></div>
   </main>
@@ -448,6 +456,8 @@
       <button id="btnSound" class="bigBtn ghost" data-on="true">소리 ON</button>
       <button id="btnResume" class="bigBtn gold">계속하기</button>
     </div>
+    <button id="btnPerfToggle" type="button" data-on="false" aria-pressed="false">성능 수치: OFF</button>
+    <button id="btnBench" type="button">성능 벤치마크 열기</button>
   </section>
 
   <!-- 런 요약 (v1.5.2: 본문 스크롤 + 하단 버튼 고정) -->
@@ -469,5 +479,6 @@
 <script src="minicards.js"></script>
 <script src="ui.js"></script>
 <script src="main.js"></script>
+<script src="bench.js"></script>
 </body>
 </html>

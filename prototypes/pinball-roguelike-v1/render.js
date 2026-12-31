@@ -39,6 +39,60 @@
     var bgCanvas = (typeof document !== 'undefined' && document.createElement) ? document.createElement('canvas') : null;
     var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
     var bgW = -1, bgH = -1, bgDpr = -1, bgTable = null, bgSig = '';
+    var bgLayoutTbl = null, bgLayoutCount = '', bgLayoutSig = '';
+
+    /* v1.6.x: 글리프 예열 — 팝업·연출 문자가 처음 그려질 때만 튀던 텍스트 래스터라이즈 비용을
+     *  부팅 시 offscreen 캔버스로 한 번 그려 미리 데운다 (D 조건 R max 10~19ms 원인 제거 · 화면 변화 0).
+     *  폰트 크기 문자열은 실제 draw() 가 쓰는 식과 글자 하나까지 같게 맞춘다. */
+    var warmCanvas = null, warmCtx = null, warmKey = '';
+    function warmGlyphs() {
+      if (typeof document === 'undefined' || !document.createElement) return;
+      var s = R.view.scale || 1;
+      var key = s.toFixed(4);
+      if (key === warmKey) return;
+      warmKey = key;
+      if (!warmCanvas) {
+        warmCanvas = document.createElement('canvas');
+        warmCanvas.width = 480; warmCanvas.height = 96;
+        warmCtx = warmCanvas.getContext ? warmCanvas.getContext('2d') : null;
+      }
+      var c = warmCtx;
+      if (!c) return;
+      var JBM = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+      var PRE = 'Pretendard, -apple-system, sans-serif';
+      function w(font, txt) { c.font = font; c.fillText(txt, 4, 60); }
+      // 상시 표시 문자 (범퍼·타깃 번호, 힌트, 잠금 배지)
+      w('700 12px ' + JBM, 'ABC!');
+      w('800 13px ' + JBM, '123');
+      w('800 9px ' + PRE, '약점');
+      w('900 6.5px ' + PRE, '▲');
+      w('800 10px ' + JBM, '▲');
+      w('900 7px ' + PRE, 'S');
+      w('800 ' + (10.5 / s).toFixed(2) + 'px ' + PRE, '길게 눌러 발사');
+      w('900 ' + (10.5 / s).toFixed(2) + 'px ' + JBM, '0123');
+      w('900 9px ' + JBM, 'S L O W');
+      w('800 7px ' + JBM, '−15%');
+      // 팝업·연출 문자 (이펙트 ON 경로에서만 처음 등장)
+      w('900 8.5px ' + JBM, 'C O M B O');
+      w('900 23px ' + JBM, '× 0123456789');
+      w('900 27px ' + JBM, '× 0123456789');
+      w('800 11px ' + PRE, '+0123456789 ✦ ✧');
+      w('800 12px ' + PRE, '+0123456789 ✦ ✧');
+      w('800 12.5px ' + PRE, '+0123456789 ✦ ✧ 장갑 해제! 장갑 파괴! 순차 완성! 순차 단계!');
+      w('900 15px ' + PRE, '-10 HP (가상)');
+      w('900 26px ' + PRE, 'SAVE! 구제!');
+      w('800 12px ' + PRE, '왼쪽 아웃레인 구제');
+      w('900 ' + (11 / s).toFixed(2) + 'px ' + PRE, 'BLOOM UP!');
+      w('900 ' + (12.5 / s).toFixed(2) + 'px ' + PRE, 'RETURN!');
+      // 구제 팝업 부제 = 보유 효과 이름 (17종) — 한 문자열씩 그려 캔버스 밖으로 잘려 미예열되는 글자가 없게
+      var EF = root.PinballEffects;
+      if (EF && EF.EFFECTS) {
+        for (var i = 0; i < EF.EFFECTS.length; i++) {
+          var nm = EF.EFFECTS[i] && EF.EFFECTS[i].name;
+          if (nm) w('800 12px ' + PRE, nm);
+        }
+      }
+    }
 
     /* v1.4: 윤곽선 텍스트 대체 — 어두운 1px 오프셋 fillText 1회 + 본문 fillText (고대비 유지) */
     function fillTextCrisp(txt, x, y, color, off) {
@@ -101,6 +155,11 @@
       var oy = (h - ch * scale) / 2 - crop.y0 * scale;
       R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: ox, oy: oy, crop: crop };
       bgW = -1; bgH = -1; bgDpr = -1;                    // v1.4: 리사이즈 → 정적 레이어 다음 프레임 1회 재구축
+      warmGlyphs();                                      // v1.6.x: 새 scale 의 폰트 크기까지 글리프 예열
+      // v1.6.x: 첫 테이블의 정적 레이어(배경·벽)도 여기서 미리 구축 — 게임 시작 첫 프레임의 draw 스파이크 제거
+      if (root.PinballCollision && root.PinballCollision.createStageWorld) {
+        try { ensureStaticLayer(root.PinballCollision.createStageWorld('normal')); } catch (e) { /* noop */ }
+      }
     };
 
     R.burst = function (x, y, n, colors, spMin, spMax, life) {
@@ -894,11 +953,39 @@
       }
     }
 
+    /* v1.6.x: 정적 레이어 서명은 테이블 '객체'가 아니라 그려지는 기하(세그먼트·포스트 좌표) 기준.
+     *  GAME 1→2→3 · 재시작마다 새 table 객체가 만들어지지만 도형은 같으므로, 서명이 같으면
+     *  offscreen 레이어를 다시 그리지 않는다 (스테이지 전환 첫 프레임의 10ms+ R 스파이크 제거). */
+    function tableLayoutSig(tbl) {
+      if (!tbl) return '0';
+      var segs = tbl.segments || [], posts = tbl.posts || [];
+      var count = segs.length + ':' + posts.length;
+      if (bgLayoutTbl === tbl && bgLayoutCount === count) return bgLayoutSig;
+      var s = count, i;
+      for (i = 0; i < segs.length; i++) {
+        var sg = segs[i];
+        if (sg.kind === 'sling' || sg.kind === 'gate') continue;      // 정적 레이어에 그리지 않는 세그먼트
+        s += '|' + sg.kind + ',' + Math.round(sg.ax * 100) + ',' + Math.round(sg.ay * 100) + ',' + Math.round(sg.bx * 100) + ',' + Math.round(sg.by * 100) + ',' + Math.round(sg.r * 100);
+      }
+      for (i = 0; i < posts.length; i++) s += '|p' + Math.round(posts[i].x * 100) + ',' + Math.round(posts[i].y * 100) + ',' + Math.round(posts[i].r * 100);
+      bgLayoutTbl = tbl; bgLayoutCount = count; bgLayoutSig = s;
+      return s;
+    }
+
     function ensureStaticLayer(world) {
       var v = R.view, tbl = world ? world.table : null;
-      if (bgCtx && bgW === v.w && bgH === v.h && bgDpr === v.dpr && bgTable === tbl && bgSig === (tbl ? tbl.segments.length + ':' + (tbl.posts ? tbl.posts.length : 0) : '0')) return;
-      bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = tbl;
-      bgSig = tbl ? tbl.segments.length + ':' + (tbl.posts ? tbl.posts.length : 0) : '0';
+      var sameSize = bgCtx && bgW === v.w && bgH === v.h && bgDpr === v.dpr;
+      if (!tbl) {
+        // 테이블 없는 화면(시작/요약)은 오버레이가 캔버스 전체를 덮는다 → 지금 레이어를 그대로 둠(게임 시작 재구축 0)
+        if (sameSize) return;
+        bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = null; bgSig = '0';
+        buildStaticLayer(null);
+        R.bgRebuilds++;
+        return;
+      }
+      var sig = tableLayoutSig(tbl);
+      if (sameSize && bgSig === sig) { bgTable = tbl; return; }     // 같은 도형(새 스테이지·재시작 포함) → 레이어 재사용
+      bgW = v.w; bgH = v.h; bgDpr = v.dpr; bgTable = tbl; bgSig = sig;
       buildStaticLayer(world);
       R.bgRebuilds++;
     }
