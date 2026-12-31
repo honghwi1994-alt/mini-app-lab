@@ -216,12 +216,12 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   check('14c. 무관한 보유 효과 → 추천 0 · 이미 보유한 후보 → 추천 0',
     S.recommendFor(ownedRun(['N06']), 'R20').length === 0 && S.recommendFor(ownedRun(['S13', 'R20']), 'R20').length === 0, null);
   sec.ui = {
-    badge: /🔗 시너지 · /.test(uiSrc) && /synergyBadge/.test(uiSrc) && /synergyReason/.test(uiSrc),
+    badge: /✦ 시너지 · /.test(uiSrc) && /cSyn/.test(uiSrc) && /\.cSyn \{[^}]*white-space: nowrap/.test(htmlSrc),
     calls: /recommendFor\(run, d\.id\)/.test(uiSrc),
-    colors: /\.synergyBadge \{[^}]*border: 1px solid #3FE0C5[^}]*color: #A8FFF0/.test(htmlSrc) && /\.synergyReason \{[^}]*color: #A8FFF0/.test(htmlSrc),
+    colors: /\.cSyn \{[^}]*color: #FFE89E/.test(htmlSrc),
     focusGold: /\.card\.kbdFocus \{[^}]*outline: 3px solid #F3C052/.test(htmlSrc)
   };
-  check('14d. 보상 카드 상단 민트 배지 + 이유 1줄 · 기본 포커스 금색(#F3C052) — v1.6.x STARFALL GARDEN 팔레트', sec.ui.badge && sec.ui.calls && sec.ui.colors && sec.ui.focusGold, sec.ui);
+  check('14d. 보상 카드 컴팩트 황금 별 시너지 태그 1줄(.cSyn) · 기본 포커스 금색(#F3C052) — v1.7.0 게임 카드', sec.ui.badge && sec.ui.calls && sec.ui.colors && sec.ui.focusGold, sec.ui);
   out.sections.synergy = sec;
 })();
 
@@ -485,13 +485,13 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
   sec.struct = {
     maxDpr: /var MAX_DPR = 1\.5;/.test(miniSrc) && /Math\.min\(\(root\.devicePixelRatio \|\| 1\), MAX_DPR\)/.test(miniSrc),
     loopMs: /var LOOP_MS = 2100;/.test(miniSrc),
-    size: /var W = 92, H = 72;/.test(miniSrc) && /\.miniCv \{[^}]*width: 92px; height: 72px/.test(htmlSrc),
-    cases, allIds: ids.every(id => new RegExp('\\n    ' + id + ': \\{').test(miniSrc)),
+    size: /var W = 127, H = 81;/.test(miniSrc) && /\.miniCv \{[^}]*width: 127px; height: 81px/.test(htmlSrc),
+    cases: (miniSrc.match(/[A-Z]\d+: \[\d+, \d+, \d+, \d+\]/g) || []).length, allIds: ids.every(id => new RegExp(id + ': \\[\\d+, ').test(miniSrc)),
     noAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc) && !/1박자|2박자/.test(miniSrc),
-    noExternal: !/new Image|https?:\/\//.test(miniSrc),
+    noExternal: !/https?:\/\//.test(miniSrc) && /SHEET_SRC = 'starfall-miniloop17\.png'/.test(miniSrc),
     stopAll: /function stopAll\(\)[\s\S]{0,260}cancelAnimationFrame/.test(miniSrc)
   };
-  check('6a. minicards.js(B안 64×20 2칸 도식): 17종 고유 장면 블록 전부 구현 · 92×72 슬롯 · 2.1초 루프(LOOP_MS 2100) · dpr 1.5 상한 · 공용 점등 도식/박자 문구 0 · 외부 이미지/영상 0',
+  check('6a. minicards.js(v1.7.0 ref8 PNG 시트 17종 crop + 2.1초 점등): CELL 17종 · 127×81 슬롯 · 2.1초 루프(LOOP_MS 2100) · dpr 1.5 상한 · 박자 문구 0 · 로컬 PNG 시트만',
     sec.struct.allIds && sec.struct.cases === 17 && sec.struct.loopMs && sec.struct.maxDpr && sec.struct.size && sec.struct.noAbstraction && sec.struct.noExternal, sec.struct);
   check('7a. v1.6.0 시설 성장: 선택형 시설 비교 캔버스 제거 · 필드 시설 자체 레벨 문양(drawLvPips) + BLOOM UP! 연출',
     /function drawLvPips/.test(renderSrc) && /BLOOM UP!/.test(renderSrc) && /bloomUp/.test(renderSrc) && !/drawFacility/.test(miniSrc) && !/run\.facilities/.test(renderSrc), null);
@@ -545,8 +545,8 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
     rewardStart: /U\.resetRewardFocus\('effect'\);[\s\S]{0,120}PinballMiniCards\.start\(\$\('rewardEffectBody'\)\)/.test(uiSrc) &&
       !/rewardFacilityBody/.test(uiSrc) && !/screenRewardFacility/.test(htmlSrc),
     phaseStop: /if \(key !== U\.lastPhaseKey\) \{[\s\S]{0,260}PinballMiniCards\.stopAll\(\)/.test(uiSrc),
-    canvasInCards: /<canvas class="miniCv" width="92" height="72" data-kind="effect"/.test(uiSrc) && !/data-kind="facility"/.test(uiSrc),
-    vertical3: /rewardChoices/.test(uiSrc) && /\.card \{[^}]*display: block; width: 100%/.test(htmlSrc)
+    canvasInCards: /<canvas class="miniCv" width="183" height="117" data-kind="effect"/.test(uiSrc) && !/data-kind="facility"/.test(uiSrc),
+    vertical3: /rewardChoices/.test(uiSrc) && /\.card \{[^}]*display: flex; align-items: stretch; gap: 8px;/.test(htmlSrc) && /\.card \{[^}]*width: 100%/.test(htmlSrc)
   };
   check('6d. 배선: 보상 효과 카드에 미니 캔버스 · 열릴 때 start · 화면 전환 시 stopAll · 세로 3장 유지 · 시설 보상 화면 제거(v1.6.0)',
     sec.wiring.script && sec.wiring.rewardStart && sec.wiring.phaseStop && sec.wiring.canvasInCards && sec.wiring.vertical3, sec.wiring);
@@ -556,14 +556,14 @@ function flipperHit(run, side, active, ball) { E.onRealHit(run, { type: 'flipper
 /* ==================== 15. 4등급 시각 차이 + 기본 포커스 OFF ==================== */
 (function () {
   const sec = {
-    normal: /\.card\[data-grade="NORMAL"\] \{ border: 1\.5px solid #9FB0C0/.test(htmlSrc),
-    special: /\.card\[data-grade="SPECIAL"\] \{ border: 2px solid #3FE0C5; background: linear-gradient\(180deg, #0C2A2C/.test(htmlSrc) && /\.card\[data-grade="SPECIAL"\] \.gradeBadge \{[^}]*linear-gradient/.test(htmlSrc),
-    rare: /\.card\[data-grade="RARE"\] \{ border: 2\.5px solid #F3C052; background: linear-gradient\(135deg/.test(htmlSrc),
+    normal: /\.card\[data-grade="NORMAL"\] \{ border: 2px solid #7E93A6/.test(htmlSrc),
+    special: /\.card\[data-grade="SPECIAL"\] \{ border: 2px solid #3FE0C5; background: linear-gradient\(180deg, #0B2B2C/.test(htmlSrc) && /\.card\[data-grade="SPECIAL"\] \.gradeTag \{[^}]*background: #3FE0C5/.test(htmlSrc),
+    rare: /\.card\[data-grade="RARE"\] \{ border: 3px solid #F3C052; background: linear-gradient\(135deg/.test(htmlSrc),
     legend: /\.card\[data-grade="LEGEND"\] \{ border: 3px solid #B57CFF; background: linear-gradient\(120deg[\s\S]{0,260}animation: legendShimmer/.test(htmlSrc) && /@keyframes legendShimmer/.test(htmlSrc),
-    badges: /if \(grade === 'RARE'\) return '◆ 레어'/.test(uiSrc) && /if \(grade === 'LEGEND'\) return '★ 레전드'/.test(uiSrc) && /gradeBadgeText\(d\.grade\)/.test(uiSrc),
+    badges: /function gradeBadgeText\(grade\) \{\s*return grade \|\| '';/.test(uiSrc) && /gradeBadgeText\(d\.grade\)/.test(uiSrc) && /class="gradeTag"/.test(uiSrc),
     focusOff: /rewardFocus: -1/.test(uiSrc) && /U\.rewardFocus = -1;/.test(uiSrc) && /U\.rewardFocus >= 0 && i === U\.rewardFocus/.test(uiSrc)
   };
-  check('15a. (v1.6.x 팔레트) 노멀 1.5px 민트/실버 · 스페셜 2px 에메랄드+틴트 뱃지 · 레어 2.5px 골드 그라데이션+◆ 레어+글로우',
+  check('15a. (v1.7.0 각진 게임 카드) 노멀 2px 스틸 · 스페셜 2px 에메랄드+민트 등급 태그 · 레어 3px 골드 그라데이션+각진 등급 태그',
     sec.normal && sec.special && sec.rare && sec.badges, sec);
   check('15b. (v1.6.x 팔레트) 레전드 3px 퍼플 테두리+퍼플/골드 그라데이션+★ 레전드+쉬머 애니메이션(legendShimmer)', sec.legend, sec);
   check('15c. PC 키보드 기본 포커스 OFF(rewardFocus=-1 · 방향키 전 .kbdFocus 0) 유지', sec.focusOff, sec);

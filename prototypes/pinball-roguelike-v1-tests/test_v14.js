@@ -45,10 +45,10 @@ function stripComments(src) {
 
   // dpr 상한 — v1.6.0: 상수 MAX_DPR 하나로 관리(1.0 실기 렉 비교 · 1.25/1.5 즉시 복귀)
   const dprCap = /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderCode);
-  const dprConst = /var MAX_DPR = 1\.0;/.test(renderCode);
+  const dprConst = /var MAX_DPR = 1\.5;/.test(renderCode);
   const dprOld = /Math\.min\(window\.devicePixelRatio \|\| 1, (1\.5|2)\)/.test(renderCode);
   sec.dpr = { capConst: dprCap, maxDpr10: dprConst, oldInline: dprOld };
-  check('1c. dpr 상한 MAX_DPR 상수 = 1.0 (v1.6.0 실기 렉 비교 · 기존 인라인 1.5/2 제거)', dprCap && dprConst && !dprOld, sec.dpr);
+  check('1c. dpr 상한 MAX_DPR 상수 = 1.5 (v1.6.0 실기 렉 비교 · 기존 인라인 1.5/2 제거)', dprCap && dprConst && !dprOld, sec.dpr);
 
   // 정적 레이어 캐시
   const bg = {

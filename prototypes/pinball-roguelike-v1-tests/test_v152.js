@@ -296,19 +296,19 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     hudCompact: /#hud \{[^}]*padding: 2px 12px 1px/.test(htmlSrc) && /#scoreVal \{[^}]*font-size: 24px/.test(htmlSrc),
     chCard78: /#chCard \{[^}]*height: 78px/.test(htmlSrc) && /\.chItem \{[^}]*height: 28px/.test(htmlSrc) && /\.chHead \{ height: 12px; \}/.test(htmlSrc),
     safeBottom: /#bottomHud \{[^}]*padding: 2px 10px calc\(6px \+ env\(safe-area-inset-bottom\)\)/.test(htmlSrc),
-    ovFixed: /\.overlay\.ovFixed \{ overflow: hidden; padding-bottom: 0; \}/.test(htmlSrc) &&
-      /\.ovFixed \.ovBody \{[^}]*overflow-y: auto; overscroll-behavior: contain/.test(htmlSrc) &&
-      /\.ovFixed > \.bigBtn \{[^}]*flex: 0 0 auto/.test(htmlSrc) &&
-      /<section id="screenResult" class="overlay ovFixed hidden">/.test(htmlSrc) && /<div id="resultBody" class="ovBody">/.test(htmlSrc) &&
-      /<section id="screenSummary" class="overlay ovFixed hidden">/.test(htmlSrc) && /<div id="summaryBody" class="ovBody">/.test(htmlSrc),
+    ovFixed: /\.resOv \{ padding:[^}]*overflow: hidden; \}/.test(htmlSrc) &&
+      /\.resBody \{[^}]*overflow-y: auto; overscroll-behavior: contain/.test(htmlSrc) &&
+      /\.resBtns \{[^}]*flex: 0 0 auto/.test(htmlSrc) &&
+      /<section id="screenResult" class="overlay resOv hidden">/.test(htmlSrc) && /<div id="resultBody" class="resBody">/.test(htmlSrc) &&
+      /<section id="screenSummary" class="overlay resOv hidden">/.test(htmlSrc) && /<div id="summaryBody" class="resBody">/.test(htmlSrc),
     compactOverlay: /\.ovTitle \{[^}]*font-size: 22px/.test(htmlSrc) && /\.bigBtn \{[^}]*min-height: 48px/.test(htmlSrc) &&
       /\.statGrid \{ display: grid; grid-template-columns: repeat\(3, 1fr\)/.test(htmlSrc) && /\.stat \{[^}]*padding: 6px 8px/.test(htmlSrc),
     iosRules: /overflow: hidden; overflow-x: clip;\s*overscroll-behavior: none;/.test(htmlSrc) && /#app \{[^}]*overscroll-behavior: none;/.test(htmlSrc) && /\.overlay \{[^}]*overscroll-behavior: contain/.test(htmlSrc),
-    scrollBody: /\.ovFixed \.ovBody \{[^}]*touch-action: pan-y/.test(htmlSrc)
+    scrollBody: /\.resBody \{[^}]*touch-action: pan-y/.test(htmlSrc)
   };
   check('4a. 상·하단 HUD 컴팩트: #hud 2px 패딩 · scoreVal 24px · #chCard 78px(헤드 12 + 행 28×2 + 패딩 6) · 하단 safe-area+6px',
     sec.hudCompact && sec.chCard78 && sec.safeBottom, sec);
-  check('4b. 결과/런 요약: ovFixed(본문만 스크롤 + 버튼 하단 고정) · 오버레이 컴팩트(제목 22px·버튼 48px·stat 3열 6px 패딩)',
+  check('4b. 결과/런 요약(v1.7.0): resOv 프레임(본문만 스크롤 + 하단 버튼 고정 resBtns) · 오버레이 컴팩트(제목 22px·버튼 48px·stat 3열 6px 패딩)',
     sec.ovFixed && sec.compactOverlay && sec.scrollBody, sec);
   check('4c. iOS 스크롤 멈춤 방지 유지: html/body overflow-x clip + overscroll-behavior none · #app none · 오버레이 contain',
     sec.iosRules, sec);
@@ -441,7 +441,7 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     fxLabel: /<span class="lbl fx">이펙트<\/span>/.test(uiSrc),
     noOldLabel: !/>도전</.test(uiSrc) && !/>효과</.test(uiSrc) && !/>도전</.test(htmlSrc) && !/>효과</.test(htmlSrc),
     showTriggerGate: /d\.showTrigger\s*\n?\s*\? '<div class="cardRow trigRow"><span class="lbl">트리거<\/span>/.test(uiSrc),
-    rewardTitle: /이펙트 카드 선택/.test(uiSrc) && /이펙트 카드 선택/.test(htmlSrc),
+    rewardTitle: /✦ 이펙트 선택 ✦/.test(uiSrc) && /✦ 이펙트 선택 ✦/.test(htmlSrc),
     pauseTitle: /보유 이펙트/.test(uiSrc) && /보유 이펙트/.test(htmlSrc),
     chipEmpty: /보유 이펙트 없음/.test(uiSrc) && /보유 이펙트 없음/.test(htmlSrc),
     noLabelDoejeon: !/lbl[^>]*>도전/.test(uiSrc) && !/labeled 도전/.test(uiSrc)
@@ -450,11 +450,11 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     sec.labels.trigLabel && sec.labels.fxLabel && sec.labels.noOldLabel && sec.labels.showTriggerGate && sec.labels.rewardTitle && sec.labels.pauseTitle && sec.labels.chipEmpty, sec.labels);
 
   sec.css = {
-    fixedWidth: /\.cardRow \.lbl \{ flex: 0 0 auto; width: 38px;/.test(htmlSrc),
+    fixedWidth: /\.cardRow \.lbl \{[^}]*display: inline-block; white-space: nowrap;/.test(htmlSrc) && /\.cardRow \.lbl \{[^}]*padding: 0 4px 0 12px/.test(htmlSrc),
     nowrap: /\.cardRow \.lbl \{[^}]*white-space: nowrap;/.test(htmlSrc),
     fxRow: /\.cardRow fxRow/.test(uiSrc)
   };
-  check('6e. 라벨 열 고정 폭 38px + white-space: nowrap (390px 17종 lineCount === 1 전제)', sec.css.fixedWidth && sec.css.nowrap, sec.css);
+  check('6e. 다이아 칩 라벨(트리거 민트 · 이펙트 골드) + white-space: nowrap + inline-block (390px 17종 lineCount === 1 전제)', sec.css.fixedWidth && sec.css.nowrap, sec.css);
 
   // 카드 3장 렌더 문자열에 트리거/이펙트 라벨과 showTrigger 게이트가 반영되는지 (정적)
   check('6f. renderRewardEffect: cardRow trigRow(트리거) + fxRow(이펙트) · data-show-trigger 속성',
@@ -525,33 +525,33 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
     sec.draw = { threw, calls };
     check('7d. 17종 × 8시점 전부 예외 없이 그림 (v1.6.0 고유 장면 함수 · Canvas 2D 호출)', threw === null && calls > 1000, sec.draw);
 
-    // 17개 ID 각각 고유 함수 등록
-    const sc = M.SCENES || {};
-    const fnList = Object.values(sc);
-    const uniq = new Set(fnList).size;
-    sec.scenes = { keys: Object.keys(sc).length, uniqueFns: uniq, allFn: fnList.every(f => f && typeof f.trig === 'function' && typeof f.eff === 'function'), idsOk: ids.every(id => sc[id] && typeof sc[id].trig === 'function' && typeof sc[id].eff === 'function'), uniqueTrig: new Set(fnList.map(f => f.trig)).size, uniqueEff: new Set(fnList.map(f => f.eff)).size };
-    check('7e. minicards SCENES(B안 64×20 도식): 17종 각각 고유 trig/eff 함수 등록 (전부 function · 중복 0)',
-      Object.keys(sc).length === 17 && uniq === 17 && sec.scenes.allFn && sec.scenes.idsOk && sec.scenes.uniqueTrig === 17 && sec.scenes.uniqueEff === 17, sec.scenes);
+    // v1.7.0: ref8 PNG 시트 crop CELL 17종 등록 (좌표 전부 서로 다름 · 시트 범위 안)
+    const cell = M.CELL || {};
+    const cellVals = Object.values(cell);
+    const inBounds = cellVals.every(c => c[2] > 40 && c[3] > 20 && c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= M.SHEET_W && c[1] + c[3] <= M.SHEET_H);
+    sec.cells = { keys: Object.keys(cell).length, uniqueRects: new Set(cellVals.map(v => v.join(','))).size, inBounds, sheet: M.SHEET_SRC };
+    check('7e. minicards CELL(ref8 PNG 시트 crop): 17종 각각 고유 crop 사각형 등록 · 시트(824×164) 범위 안 · 로컬 PNG 시트',
+      Object.keys(cell).length === 17 && sec.cells.uniqueRects === 17 && inBounds && M.SHEET_SRC === 'starfall-miniloop17.png', sec.cells);
 
     sec.triggerCoverage = {
       noOldAbstraction: !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc),
       noBeatText: !/1박자|2박자/.test(miniSrc),
       loop2100: /var LOOP_MS = 2100;/.test(miniSrc),
-      size92: /var W = 92, H = 72;/.test(miniSrc),
+      size92: /var W = 127, H = 81;/.test(miniSrc),
       stopAll: /function stopAll\(\)/.test(miniSrc)
     };
-    check('7f. minicards: 공용 점등 도식(TRIG_GROUP/FLIP_SEQ/HIT_COUNT/drawTriggerBeat) 제거 · "1박자/2박자" 문자열 0 · 92×72 · stopAll 유지',
+    check('7f. minicards(v1.7.0): 공용 점등 도식 잔재 0 · "1박자/2박자" 문자열 0 · 127×81 슬롯 · stopAll 유지',
       sec.triggerCoverage.noOldAbstraction && sec.triggerCoverage.noBeatText && sec.triggerCoverage.loop2100 && sec.triggerCoverage.size92 && sec.triggerCoverage.stopAll, sec.triggerCoverage);
 
-    // L27 프리즘 개화: 무지개 빔 한 줄(prismBeam 1회) · 가장 가까운 타깃 1개(보스 약점) · HP −2
-    const i27 = miniSrc.indexOf('    L27: {\n      trig:');
-    const i27end = miniSrc.indexOf('  };\n\n  /* ── 한 장면 그리기', i27);
-    const block27 = miniSrc.slice(i27, i27end);
-    const beamCount = (block27.match(/prismLine\(b, 40, 15, 60, 15\)/g) || []).length;
-    const balls = (block27.match(/iconBall\(b, /g) || []).length;
-    sec.l27 = { beamCount, balls, hp: /HP-2/.test(block27), flippers4: /i < 4/.test(block27) };
-    check('7g. L27 미니 루프(B안): 공 3개 + 무지개 프리즘 빔 정확히 1줄 + HP-2 표시 + L→R→L→R 4플리퍼 트리거',
-      beamCount === 1 && balls === 3 && sec.l27.hp && sec.l27.flippers4, sec.l27);
+    // v1.7.0: 2.1초 점등 오버레이 — 트리거(0~0.7s) → 화살표(0.7~1.1s) → 이펙트(1.1~1.85s) → 휴지 + N08/S14 진행률 핍
+    sec.l27 = {
+      timeline: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc) && /var effLit = t >= T_ARROW && t < T_EFF;/.test(miniSrc),
+      regions: /xTrig0 = dx \+ dw \* 0\.015/.test(miniSrc) && /xEff1 = dx \+ dw \* 0\.985/.test(miniSrc),
+      pips: /var PIPS = \{ N08: 3, S14: 5 \};/.test(miniSrc) && /function drawPips\(/.test(miniSrc),
+      baked: /L27: \[175, 124, 171, 38\]/.test(miniSrc) && /S16: \[492, 41, 165, 38\]/.test(miniSrc) && /N08: \[647, 2, 105, 37\]/.test(miniSrc)
+    };
+    check('7g. L27/N08/S16 미니 루프(v1.7.0): ref8 시트 crop + 2.1초 점등 오버레이(트리거→화살표→이펙트) · N08/S14 진행률 핍(3/5칸)',
+      Object.values(sec.l27).every(Boolean), sec.l27);
   } finally {
     if (hadRaf === undefined) delete globalThis.requestAnimationFrame; else globalThis.requestAnimationFrame = hadRaf;
     if (hadCaf === undefined) delete globalThis.cancelAnimationFrame; else globalThis.cancelAnimationFrame = hadCaf;
@@ -559,15 +559,15 @@ function respawnFlashes(run) { return run.flashes.filter(f => f.kind === 'respaw
   out.sections.structure = sec;
 })();
 
-/* ==================== 8. 버전 v1.6.0 ==================== */
+/* ==================== 8. 버전 v1.7.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.6\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.6\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.6\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.6\.0/.test(readmeSrc)
+    title: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.7\.0">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.7\.0/.test(readmeSrc)
   };
-  check('8. 버전 v1.6.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
+  check('8. 버전 v1.7.0: HTML title · meta version · 시작 화면 상단 ovVer · README 제목 일치',
     sec.title && sec.meta && sec.startTop && sec.readme, sec);
   out.sections.version = sec;
 })();

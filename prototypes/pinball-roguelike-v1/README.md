@@ -1,4 +1,8 @@
-# 핀볼 로그라이크 — STARFALL GARDEN 별빛 정원 · 3게임 연속 플레이 프로토타입 (v1.6.0)
+# 핀볼 로그라이크 — STARFALL GARDEN 별빛 정원 · 3게임 연속 플레이 프로토타입 (v1.7.0)
+> **v1.7.0 변경 요약 (본판 시안 전면 리워크 + ref8 PNG 미니루프 + 게임 카드/결과 화면)** — ① 판 최대화 2차: 세로 크롭 `34..794` + 가로 동적 크롭 → 390×844 `scale 0.8783` / 390×712 `0.7046`, 좌우 검은 레터박스 0(바깥 여백은 황동 파이프·덩굴·꽃으로 채움) ② 슬링샷 **삼각 황동 리벳 프레임**(ref3 · 내부 청록 패널 + 레벨별 덩굴)으로 치명적 버그(본체 미표시) 수정, 위치 `(26,404)-(72,452)`/`(332,404)-(286,452)` 고정 ③ 타깃 Option B(ref1): 황동 받침대 + 금빛 봉오리 → 잎·꽃잎 → 별빛 열매, 번호는 받침대 아래 ④ 범퍼 별꽃 유지 + `A/B/C` 명판을 링 아래로 분리 ⑤ 황동 파이프 레일(아치 단일 경로) · 플리퍼 피벗 일체형 보스 · `SAVE!` 초승달만 ⑥ `starfall-miniloop17.png`(824×164 · 42,986 B) — ref8 17칸 crop + N08 `+1` · S16 `AUTO` · N04 `L → R Flip` 교정 + 2.1초 점등 오버레이 ⑦ 보상 선택·결과·런 요약·일시정지 목록을 ref5 `TRIGGER SELECTION / GAME OVER & RESULTS` 게임 UI로 재디자인 ⑧ 물리·로직 8개 파일(`physics/collision/effects/synergy/rewards/game/bench/main`) 무수정.
+> **검증**: Node 13파일 신규 실패 0(기준선 `stage1` 7·`v11_logic` 9 그대로) · Playwright `pw_v180.py` 50/50 · bench D 30초 R max 0.6ms · bench C VFX 0.
+> **상세**: `reviews/pinball-roguelike-v1-7-0-report.md`
+
 
 기존 검증 엔진 [`prototypes/pinball-physics-lab/physics.js`](../pinball-physics-lab/physics.js)를 최소 확장해
 **일반전(10,000점) → 정예전(20,000점) → 보스전(HP 100)** 3게임을 연속으로 플레이하는 프로토타입. (v1.3: 테스트용 목표 하향 → v1.5.2: 목표 원복 · v1.4: iOS 렉 최적화·아웃레인 Y-분기 · v1.5: 10종 통합 패치 · v1.5.1: 15종 UI·시각·연출 패치 · v1.5.2: 최종 마감 패치)

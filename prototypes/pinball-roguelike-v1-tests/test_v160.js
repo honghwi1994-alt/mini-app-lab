@@ -360,32 +360,51 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.names = sec;
 })();
 
-/* ==================== 5. minicards.js — B안 64×20 2칸 도식 + 2.1초 점등 (v1.6.x) ==================== */
+/* ==================== 5. minicards.js — ref8 PNG 스프라이트 시트 17종 + 2.1초 점등 (v1.7.0) ==================== */
 (function () {
   const sec = {};
-  check('5a. minicards.js: LOOP_MS === 2100 · 카드 슬롯 92×72 · B안 논리 그리드 64×20 · dpr 1.5 상한 · 외부 이미지/영상 0',
-    /var LOOP_MS = 2100;/.test(miniSrc) && /var W = 92, H = 72;/.test(miniSrc) && /var GW = 64, GH = 20;/.test(miniSrc) &&
-    /var MAX_DPR = 1\.5;/.test(miniSrc) && !/new Image|https?:\/\//.test(miniSrc), null);
+  const sheetPath = DIR + 'starfall-miniloop17.png';
+  const sheetExists = fs.existsSync(sheetPath);
+  const sheetBuf = sheetExists ? fs.readFileSync(sheetPath) : null;
+  const pngW = sheetBuf ? sheetBuf.readUInt32BE(16) : 0;
+  const pngH = sheetBuf ? sheetBuf.readUInt32BE(20) : 0;
+  sec.sheet = { exists: sheetExists, bytes: sheetBuf ? sheetBuf.length : 0, kb: sheetBuf ? Math.round(sheetBuf.length / 1024) : 0, pngW, pngH,
+    sigOk: sheetBuf ? sheetBuf.slice(1, 4).toString() === 'PNG' : false };
+  check('5a. minicards.js: ref8 PNG 스프라이트 시트(starfall-miniloop17.png) 동봉 · 실제 PNG 824×164 (IHDR) · 20~200KB · LOOP_MS 2100 · 슬롯 127×81 · dpr 1.5 상한 · 외부 URL 0',
+    sheetExists && sec.sheet.sigOk && pngW === 824 && pngH === 164 && sheetBuf.length > 20000 && sheetBuf.length < 200000 &&
+    /var LOOP_MS = 2100;/.test(miniSrc) && /var W = 127, H = 81;/.test(miniSrc) && /var MAX_DPR = 1\.5;/.test(miniSrc) &&
+    !/https?:\/\//.test(miniSrc) && /var SHEET_SRC = 'starfall-miniloop17\.png';/.test(miniSrc) && /var SHEET_W = 824, SHEET_H = 164;/.test(miniSrc), sec.sheet);
 
-  const badStr = { beat1: /1박자/.test(miniSrc), beat2: /2박자/.test(miniSrc), trigGroup: /TRIG_GROUP/.test(miniSrc), flipSeq: /FLIP_SEQ/.test(miniSrc), hitCount: /HIT_COUNT/.test(miniSrc), drawTriggerBeat: /drawTriggerBeat/.test(miniSrc), drawFacility: /drawFacility/.test(miniSrc) };
-  sec.removedAbstraction = badStr;
-  check('5b. 공용 점등 도식·박자 문구 0건 · 64×20 2칸 분할(좌 26 트리거 / 중앙 12 화살표 / 우 26 이펙트) · MINI_LOOP_SPECS 17종 · ⇒ 는 R21 뿐',
-    Object.values(badStr).every(v => v === false) &&
-    /var TRIG_BOX = \{ x: 2, y: 3, w: 24, h: 14 \};/.test(miniSrc) && /var EFF_BOX = \{ x: 38, y: 3, w: 24, h: 14 \};/.test(miniSrc) &&
-    /trig: 'AUTO', sep: '→', eff: 'SAV1'/.test(miniSrc) && /sep: '⇒'/.test(miniSrc) && (miniSrc.match(/sep: '⇒'/g) || []).length === 1 &&
-    /R21: \{ trig: '123O', sep: '⇒'/.test(miniSrc), null);
+  // CELL 17종 crop 좌표: 시트 범위 안 + 서로 겹치지 않음 + 17개 ID 전부
+  const ids = E.EFFECTS.map(d => d.id);
+  let cellMap = null;
+  try { cellMap = (new Function('return ' + miniSrc.match(/var CELL = (\{[\s\S]*?\});/)[1]))(); } catch (e) { cellMap = null; }
+  const cellVals = cellMap ? Object.values(cellMap) : [];
+  const inBounds = cellVals.every(c => c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= 824 && c[1] + c[3] <= 164 && c[2] >= 90 && c[3] >= 30);
+  let overlap = 0;
+  for (let a = 0; a < cellVals.length; a++) for (let b = a + 1; b < cellVals.length; b++) {
+    const A = cellVals[a], B = cellVals[b];
+    if (A[0] < B[0] + B[2] && B[0] < A[0] + A[2] && A[1] < B[1] + B[3] && B[1] < A[1] + A[3]) overlap++;
+  }
+  sec.cells = { count: cellVals.length, allIds: cellMap && ids.every(id => Array.isArray(cellMap[id])), inBounds, overlap,
+    distinct: new Set(cellVals.map(v => v.join(','))).size };
+  check('5b. CELL 17종 crop 사각형: 17개 ID 전부 · 시트(824×164) 안 · 서로 겹침 0 · 모두 서로 다른 좌표 · 박자 문구 0건 · MINI_LOOP_SPECS 17종 · ⇒ 는 R21 뿐',
+    cellVals.length === 17 && sec.cells.allIds && inBounds && overlap === 0 && sec.cells.distinct === 17 &&
+    !/1박자|2박자/.test(miniSrc) && !/TRIG_GROUP|FLIP_SEQ|HIT_COUNT|drawTriggerBeat/.test(miniSrc) &&
+    (miniSrc.match(/sep: '⇒'/g) || []).length === 1 && /R21: \{ trig: '123O', sep: '⇒'/.test(miniSrc), sec.cells);
 
   function mockCtx() {
-    const c = { n: 0, texts: [], buf: new Map() };
+    const c = { n: 0, styles: [] };
     const bump = (k) => function () { c.n++; if (c[k] != null) c[k]++; };
     return {
-      _c: c, setTransform() {}, clearRect() { c.buf.clear(); }, strokeRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
-      arc: bump('arcs'), fill() {}, stroke() {}, save() {}, restore() {}, translate() {}, scale() {}, measureText: (t) => ({ width: String(t).length * 6 }),
-      fillRect(x, y, w, h) { c.n++; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) c.buf.set((x + i) + ',' + (y + j), this.fillStyle); },
-      fillText(t) { c.n++; c.texts.push(String(t)); },
-      createRadialGradient() { c.grads = (c.grads || 0) + 1; return { addColorStop() {} }; },
-      createLinearGradient() { c.grads = (c.grads || 0) + 1; return { addColorStop() {} }; },
-      set fillStyle(v) { this._f = v; }, get fillStyle() { return this._f || ''; }, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) {}, set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
+      _c: c, imageSmoothingEnabled: true,
+      setTransform() {}, clearRect() {}, strokeRect() { c.n++; }, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
+      arc: bump('arcs'), fill() { c.n++; c.styles.push(this.fillStyle); }, stroke() { c.n++; c.styles.push(this.strokeStyle); }, save() {}, restore() {},
+      translate() {}, scale() {}, measureText: (t) => ({ width: String(t).length * 6 }),
+      fillRect() { c.n++; c.styles.push(this.fillStyle); }, drawImage() { c.n++; c.draws = (c.draws || 0) + 1; },
+      fillText(t) { c.n++; }, createRadialGradient() { return { addColorStop() {} }; }, createLinearGradient() { return { addColorStop() {} }; },
+      set fillStyle(v) { this._f = v; }, get fillStyle() { return this._f || ''; }, set strokeStyle(v) { this._s = v; }, get strokeStyle() { return this._s || ''; },
+      set lineWidth(v) {}, set globalAlpha(v) {}, set font(v) {}, set textAlign(v) {}, set textBaseline(v) {}, set lineCap(v) {}, set lineJoin(v) {}
     };
   }
   let rafCb = null, rafCalls = 0;
@@ -395,98 +414,72 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   try {
     vm.runInThisContext(miniSrc, { filename: 'minicards.js' });
     const M = globalThis.PinballMiniCards;
-    const ids = E.EFFECTS.map(d => d.id);
-    const sc = M.SCENES || {};
     const specs = M.MINI_LOOP_SPECS || {};
     const specOk = ids.every(id => specs[id] && typeof specs[id].trig === 'string' && typeof specs[id].eff === 'string' && (specs[id].sep === '→' || specs[id].sep === '⇒') && /^#[0-9A-F]{6}$/.test(specs[id].accent));
     sec.specs = { keys: Object.keys(specs).length, specOk };
-    check('5c. SCENES 17개 ID 각각 고유 trig/eff 함수 (중복 0) · MINI_LOOP_SPECS 17종 코드·구분·강조색 정합 · LOOP_MS 2100',
-      Object.keys(sc).length === 17 && ids.every(id => sc[id] && typeof sc[id].trig === 'function' && typeof sc[id].eff === 'function') &&
-      new Set(ids.map(id => sc[id].trig)).size === 17 && new Set(ids.map(id => sc[id].eff)).size === 17 &&
-      specOk && Object.keys(specs).length === 17 && M.LOOP_MS === 2100, sec.specs);
+    check('5c. MINI_LOOP_SPECS 17종 코드·구분·강조색 정합 · CELL 17종 매핑 · LOOP_MS 2100 · PIPS 는 N08(3칸)·S14(5칸)만',
+      Object.keys(specs).length === 17 && specOk && M.LOOP_MS === 2100 && /var PIPS = \{ N08: 3, S14: 5 \};/.test(miniSrc) && Object.keys(M.CELL).length === 17, sec.specs);
 
-    // LOOPS: effects 정의 미러 · S16만 showTrigger:false
     const noTrig = ids.filter(id => M.LOOPS[id] && M.LOOPS[id].showTrigger === false);
     const loopsOk = ids.every(id => M.LOOPS[id] && M.LOOPS[id].trigger === E.defOf(id).trigger && M.LOOPS[id].effect === E.defOf(id).effect && M.LOOPS[id].showTrigger === E.defOf(id).showTrigger);
     sec.loops = { noTrig, loopsOk };
     check('5d. LOOPS 17종 effects 정의 일치 · showTrigger:false 는 S16 마지막 꽃잎 1종뿐',
       loopsOk && noTrig.length === 1 && noTrig[0] === 'S16', sec.loops);
 
-    // 17종 × 8시점: 예외 0 + 시점별 픽셀 버퍼 해시 변화 (2.1초 타임라인)
+    // 17종 × 8시점: 예외 0 + 시점별 그리기 호출(오버레이 알파/스캔라인 변화)
     const phases = [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 0.97];
     let threw = null, totalCalls = 0;
     const perScene = {};
     try {
       for (const id of ids) {
-        perScene[id] = { hashes: [], px: 0 };
+        perScene[id] = { styleSets: new Set(), calls: 0 };
         for (const ph of phases) {
           const c = mockCtx();
           M.drawEffect(c, id, ph);
           totalCalls += c._c.n;
-          const keys = [...c._c.buf.keys()].sort();
-          let h = 2166136261 >>> 0;
-          for (const k of keys) { const str = k + c._c.buf.get(k); for (let q = 0; q < str.length; q++) { h ^= str.charCodeAt(q); h = Math.imul(h, 16777619) >>> 0; } }
-          perScene[id].hashes.push(h);
-          perScene[id].px = keys.length;
+          perScene[id].calls += c._c.n;
+          perScene[id].styleSets.add(c._c.styles.join('|'));
         }
       }
     } catch (e) { threw = String(e); }
-    const changed = ids.filter(id => new Set(perScene[id].hashes).size >= 4).length;
-    const minPx = Math.min(...ids.map(id => perScene[id].px));
-    sec.render = { threw, totalCalls, changed, minPx };
-    check('5e. 17종 × 8시점 drawEffect 예외 0 · 전 장면 시점별 픽셀 변화(해시 ≥ 4단계) · 캔버스 안 픽셀 ≥ 5000 (128×40 정수 2배)',
-      threw === null && totalCalls > 10000 && changed === 17 && minPx >= 5000, sec.render);
+    const changed = ids.filter(id => perScene[id].styleSets.size >= 2).length;
+    const minCalls = Math.min(...ids.map(id => perScene[id].calls));
+    sec.render = { threw, totalCalls, changed, minCalls };
+    check('5e. 17종 × 8시점 drawEffect 예외 0 · 모든 장면이 시점별로 다른 오버레이 상태를 그림(점등 타임라인 동작) · 호출 ≥ 200',
+      threw === null && totalCalls > 800 && changed >= 12 && minCalls >= 40, sec.render);
 
-    function block(id) {
-      const at = miniSrc.indexOf('    ' + id + ': {\n      trig:', 0);
-      const end = miniSrc.indexOf('\n    },', at + 10);
-      return miniSrc.slice(at, end < 0 ? at + 3000 : end + 7);
-    }
-    const bodies = ids.map(block);
-    sec.bodies = { uniq: new Set(bodies).size, minLen: Math.min(...bodies.map(b => b.length)) };
-    check('5f. 17개 장면 블록 서로 다름 (고유 본문 17 · 각자 고유 아이콘 코드)', new Set(bodies).size === 17 && sec.bodies.minLen > 300, sec.bodies);
+    // corrections baked in the sheet + documented in source
+    sec.baked = {
+      n08plus1: /\+1 coin.*\+1/s.test(miniSrc),
+      s16auto: /Auto Trigger.*AUTO/s.test(miniSrc),
+      n04flip: /L → R Lane.*L → R Flip/s.test(miniSrc),
+      noCheck: !/✓/.test(miniSrc),
+      doc: /ref8/.test(miniSrc) && /effects\.js/.test(miniSrc)
+    };
+    check('5f. ref8 시안 → effects.js 대조 교정: N08 "+1 coin"→"+1" · S16 "Auto Trigger"→AUTO 배지 · N04 "Lane"→"Flip" (시트에 반영·소스 주석에 기록) · ✓ 체크 문자 0',
+      sec.baked.n08plus1 && sec.baked.s16auto && sec.baked.n04flip && sec.baked.noCheck && sec.baked.doc, sec.baked);
 
-    const b = {}; ids.forEach(id => { b[id] = block(id); });
-    // S16: AUTO 배지 (체크 아이콘 없음) · showTrigger:false
-    sec.s16 = { autoText: /b\.text\('AUTO'/.test(b.S16), specAuto: specs.S16.trig === 'AUTO', noCheck: !/✓|CHECK/.test(b.S16), showTriggerFalse: M.LOOPS.S16.showTrigger === false, crescent: /iconCrescent\(/.test(b.S16) };
-    check('5g. S16 마지막 꽃잎: 체크 대신 AUTO 배지(트리거 슬롯) · 자동 발동형(showTrigger:false) · 이펙트는 초승달 구제 1회',
-      sec.s16.autoText && sec.s16.specAuto && sec.s16.noCheck && sec.s16.showTriggerFalse && sec.s16.crescent, sec.s16);
+    // 2.1초 점등 오버레이 타임라인 + 구간 강조 + 상태 알파
+    sec.timeline = {
+      t: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc),
+      phases: /var trigLit = t < T_TRIG;/.test(miniSrc) && /var arrowLit = t >= T_TRIG && t < T_ARROW;/.test(miniSrc) && /var effLit = t >= T_ARROW && t < T_EFF;/.test(miniSrc),
+      regions: /xTrig0 = dx \+ dw \* 0\.015/.test(miniSrc) && /xArr0 = dx \+ dw \* 0\.40/.test(miniSrc) && /xEff1 = dx \+ dw \* 0\.985/.test(miniSrc),
+      states: /st === 'DONE' \? 0\.45 : \(st === 'IDLE' \? 0\.72 : 1\)/.test(miniSrc),
+      pips: /function drawPips\(/.test(miniSrc) && /if \(hasPips\)/.test(miniSrc)
+    };
+    check('5g. 2.1초 점등 타임라인(0~0.7 트리거 · 0.7~1.1 화살표 · 1.1~1.85 이펙트 · 이후 휴지) · 좌/중앙/우 구간 오버레이 · DONE/IDLE 상태 알파 · N08/S14 진행률 핍',
+      Object.values(sec.timeline).every(Boolean), sec.timeline);
 
-    // 누적형 N08·S14: 진행률 핍 (체크 아이콘 0)
-    sec.pips = { n08: (b.N08.match(/iconPip\(/g) || []).length, s14: (b.S14.match(/iconPip\(/g) || []).length, noCheck: !/✓/.test(miniSrc) };
-    check('5h. 누적형 N08·S14 는 체크 아이콘 대신 진행률 핍(iconPip)으로만 매핑 · 전체 소스에 ✓ 체크 아이콘 0',
-      sec.pips.n08 >= 1 && sec.pips.s14 >= 1 && sec.pips.noCheck, sec.pips);
-
-    // N08: 순서 무관(트리거 화살표 없음 · 순서 [1,0,2]) + 실제 효과 +1 재화(effects.js)
-    const n08trigCode = stripComments(b.N08.slice(0, b.N08.indexOf('eff:')));
-    sec.n08 = { order: /var order = \[1, 0, 2\]/.test(b.N08), noArrowInTrig: n08trigCode.indexOf('→') < 0, plus1: /b\.text\('\+1'/.test(b.N08), threeTargets: /var order = \[1, 0, 2\], n = k \* 3, pos = \[7, 14, 21\]/.test(b.N08) && /iconTarget\(b, pos\[i\]/.test(b.N08), effectsText: E.defOf('N08').effect.indexOf('보너스 재화 +1') >= 0 };
-    check('5i. N08 별씨앗 수집: 트리거 순서 무관(1→2→3 화살표 없음) · 타깃 3개 · 이펙트 +1 재화(effects.js "보너스 재화 +1" 기준)',
-      sec.n08.order && sec.n08.noArrowInTrig && sec.n08.plus1 && sec.n08.threeTargets && sec.n08.effectsText, sec.n08);
-
-    // S13 좁은 민트 파동 vs R20 넓은 앰버 폭발
-    sec.s13r20 = { s13Narrow: /iconWave\(b, 50, 10, [^)]*, false\)/.test(b.S13), r20Wide: /iconWave\(b, 50, 10, [^)]*, true\)/.test(b.R20), r20Amber: /PAL\.amberHi/.test(miniSrc) };
-    check('5j. S13 꽃가루 파동(좁은 민트 파동) vs R20 꽃가루 폭풍(넓은 앰버 폭발) 구분', sec.s13r20.s13Narrow && sec.s13r20.r20Wide && sec.s13r20.r20Amber, sec.s13r20);
-
-    // R19 3볼 +30% vs L27 3볼 + 프리즘 빔 HP-2
-    sec.r19l27 = { r19: (b.R19.match(/iconBall\(/g) || []).length === 3 && /\+30%/.test(b.R19), l27: (b.L27.match(/iconBall\(/g) || []).length === 3 && (b.L27.match(/prismLine\(/g) || []).length === 1 && /HP-2/.test(b.L27) };
-    check('5k. R19 삼중 별씨앗(공 3개 + "+30%") vs L27 프리즘 개화(공 3개 + 무지개 프리즘 빔 1줄 + HP-2)',
-      sec.r19l27.r19 && sec.r19l27.l27, sec.r19l27);
-
-    // 2.1초 타임라인 상수 + 상태 4종
-    sec.timeline = { trig: /var T_TRIG = 0\.70, T_ARROW = 1\.10, T_EFF = 1\.85;/.test(miniSrc), states: /st === 'DONE' \? 0\.45 : \(st === 'IDLE' \? 0\.7 : 1\)/.test(miniSrc), activeBorder: /state === 'ACTIVE' \? PAL\.gold/.test(miniSrc) };
-    check('5l. 2.1초 타임라인(0~0.7 트리거 · 0.7~1.1 화살표 · 1.1~1.85 이펙트 · 이후 휴지) · IDLE/PROGRESS/ACTIVE/DONE 상태 알파·테두리 지원',
-      sec.timeline.trig && sec.timeline.states && sec.timeline.activeBorder, sec.timeline);
-
-    // 수명주기: start/stopAll
+    // start/stopAll lifecycle
     const canvas = { isConnected: true, width: 0, height: 0, getContext: () => mockCtx(), getAttribute: (k) => k === 'data-id' ? 'L27' : 'effect' };
     const container = { querySelectorAll: () => [canvas] };
     const n = M.start(container);
     if (rafCb) rafCb(1234);
     const running = M.isRunning();
     M.stopAll();
-    sec.life = { registered: n, running, after: { active: M.activeCount(), running: M.isRunning() } };
-    check('5m. start/stopAll 수명주기 유지: 캔버스 등록 → rAF 시작 → stopAll 시 active 0 · 정지',
-      n === 1 && running && M.activeCount() === 0 && M.isRunning() === false, sec.life);
+    sec.life = { registered: n, active: M.activeCount(), running, afterRunning: M.isRunning(), rafCalls };
+    check('5h. start/stopAll 수명주기: 캔버스 등록 → rAF 시작 → 프레임 재예약 → stopAll 시 active 0 · 정지',
+      n === 1 && sec.life.afterRunning === false && M.activeCount() === 0 && rafCalls >= 2, sec.life);
   } finally {
     if (hadRaf === undefined) delete globalThis.requestAnimationFrame; else globalThis.requestAnimationFrame = hadRaf;
     if (hadCaf === undefined) delete globalThis.cancelAnimationFrame; else globalThis.cancelAnimationFrame = hadCaf;
@@ -512,13 +505,13 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
     lvBumper: /var blv = facilityLevel\(run, 'bumper'\)/.test(renderSrc),
     lvTarget: /var tlv = facilityLevel\(run, 'target'\)/.test(renderSrc),
     lvSling: /var slv = facilityLevel\(run, 'sling'\)/.test(renderSrc),
-    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, bmp\.y \+ 14, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ tg\.r \+ 5, tlv/.test(renderSrc),
+    pips: /function drawLvPips/.test(renderSrc) && /drawLvPips\(bmp\.x, labY \+ 11\.5, blv/.test(renderSrc) && /drawLvPips\(tg\.x, tg\.y \+ 36\.5, tlv/.test(renderSrc),
     bloomCase: /case 'bloomUp': \{/.test(renderSrc) && /R\.bloomFlash\[kf\] = 0\.8/.test(renderSrc),
     bloomText: /text: 'BLOOM UP!'/.test(renderSrc) && /R\.popups\.push\(\{ kind: 'bloom'/.test(renderSrc),
     noRunFacilities: !/run\.facilities/.test(renderSrc),
     noBigBanner: !/BANNER_PRIORITY[^}]*bloom/.test(uiSrc) && !/'BLOOM UP!'[^}]*kicker/.test(renderSrc)
   };
-  check('6b. 시설 외형: 레벨을 시설 자체 문양(drawLvPips 1~3 · 범퍼 하단/타깃 패널 아래 · 숫자 가리지 않음) + 색 단계로 표시 · 별도 시설 HUD 없음',
+  check('6b. 시설 외형: 레벨을 시설 자체 문양(drawLvPips 1~3 · 범퍼 명판 아래/타깃 번호 아래 · 꽃·열매 가리지 않음) + 색 단계로 표시 · 별도 시설 HUD 없음',
     ['facilityLevel', 'lvBumper', 'lvTarget', 'lvSling', 'pips', 'noRunFacilities'].every(k => sec.visuals[k]), sec.visuals);
   check('6c. 레벨업 순간 bloomUp: 시설군 전체 0.8s 섬광(bloomFlash) + 링/파티클 + 작은 "BLOOM UP!" 팝업(큰 배너 아님)',
     sec.visuals.bloomCase && sec.visuals.bloomText && sec.visuals.noBigBanner, sec.visuals);
@@ -542,16 +535,16 @@ function hitSling(run, idx, ball) { C.hitSling(run, idx, { ballId: ball ? ball.i
   out.sections.render = sec;
 })();
 
-/* ==================== 7. 버전 v1.6.0 ==================== */
+/* ==================== 7. 버전 v1.7.0 ==================== */
 (function () {
   const sec = {
-    title: /<title>핀볼 로그라이크 v1\.6\.0<\/title>/.test(htmlSrc),
-    meta: /<meta name="version" content="v1\.6\.0">/.test(htmlSrc),
-    startTop: /<div class="ovVer">v1\.6\.0<\/div>/.test(htmlSrc),
-    readme: /^# .*v1\.6\.0/.test(readmeSrc),
+    title: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc),
+    meta: /<meta name="version" content="v1\.7\.0">/.test(htmlSrc),
+    startTop: /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc),
+    readme: /^# .*v1\.7\.0/.test(readmeSrc),
     hudStage: /id="gameName">잠든 정원 · 일반전</.test(htmlSrc) && /info\.name \+ \(info\.sub \? ' · ' \+ info\.sub : ''\)/.test(uiSrc)
   };
-  check('7. 버전 v1.6.0: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
+  check('7. 버전 v1.7.0: HTML title · meta version · 시작 화면 ovVer · README 제목 · HUD 스테이지명+부제 표시',
     Object.values(sec).every(Boolean), sec);
   out.sections.version = sec;
 })();

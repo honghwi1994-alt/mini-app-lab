@@ -23,14 +23,64 @@
 
   var P = root.PinballPhysics;
   var W = P.WORLD_W, H = P.WORLD_H;
-  /* v1.5 판 최대화: 월드 400×800 의 빈 여백을 잘라 실제 테이블 외벽(14~386)과 상단 아치 위 여백(34)만 보여준다.
-   *  → 같은 화면에서 scale 이 0.7056 → ~0.87 대로 커진다 (좌우 x=0..14 / 386..400 빈 띠 컷팅). */
-  var VIEW_CROP = { x0: 14, y0: 34, x1: 386, y1: 800 };
+  /* v1.7.0 판 최대화(2차): 세로 크롭을 아치 꼭대기(40)~드레인(790)에 딱 맞춰 scale 을 최대로 올리고,
+   *  가로는 stage 비율에 맞춰 동적으로 넓힌다 → 390×844 / 390×712 모두 좌우 검은 레터박스 0.
+   *  테이블 바깥 여백은 황동 외곽 레일·덩굴·꽃(botanical)으로 채운다. */
+  var VIEW_TOP = 34, VIEW_BOTTOM = 794;
   /* v1.6.0: Canvas 렌더 dpr 상한 — 실기 렉 비교 실험용 1.0 에서 1.5 로 원복. 상수 하나로 관리 */
   var MAX_DPR = 1.5;
 
   function facilityLevel(run, kind) {
     return (run && run.facilityGrowth && run.facilityGrowth[kind] && run.facilityGrowth[kind].lv) || 1;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+   * v1.7.0 황동 파이프 레일 도우미 (ref3) — 정적 레이어(bgCanvas) 안에서만 1회 사용
+   * ══════════════════════════════════════════════════════════════════ */
+  var PIPE_PAL = {
+    arch:  { body: '#C9A96E', hi: '#FFE9B8', dk: '#6E5228', out: '#091018', glow: 'rgba(201,169,110,0.20)' },
+    wall:  { body: '#B9975C', hi: '#F6DFA8', dk: '#5E4620', out: '#091018', glow: 'rgba(201,169,110,0.16)' },
+    divider: { body: '#A8895A', hi: '#E8CF9C', dk: '#56421F', out: '#091018', glow: 'rgba(160,130,80,0.16)' },
+    laneFloor: { body: '#A8895A', hi: '#E8CF9C', dk: '#56421F', out: '#091018', glow: 'rgba(160,130,80,0.16)' },
+    inlane: { body: '#B9975C', hi: '#8CF0CE', dk: '#5E4620', out: '#091018', glow: 'rgba(63,224,197,0.12)' },
+    branch: { body: '#B9975C', hi: '#8CF0CE', dk: '#5E4620', out: '#091018', glow: 'rgba(63,224,197,0.12)' },
+    outlane: { body: '#A8895A', hi: '#E8CF9C', dk: '#5A4224', out: '#091018', glow: 'rgba(201,169,110,0.14)' },
+    frame: { body: '#C9A96E', hi: '#FFE9B8', dk: '#6E5228', out: '#091018', glow: 'rgba(201,169,110,0.18)' }
+  };
+  function pipeHalf(kind) {
+    if (kind === 'arch') return 4.6;
+    if (kind === 'wall') return 4.2;
+    if (kind === 'divider' || kind === 'laneFloor') return 3.8;
+    if (kind === 'inlane') return 3.6;
+    if (kind === 'branch') return 3.0;
+    if (kind === 'outlane') return 3.4;
+    return 3.4;
+  }
+  function pipePal(kind) { return PIPE_PAL[kind] || PIPE_PAL.outlane; }
+  function drawBrassPipe(bg, ax, ay, bx, by, hw, pal) {
+    bg.lineCap = 'round';
+    // 1) 어두운 외곽선
+    bg.strokeStyle = pal.out; bg.lineWidth = hw * 2 + 2.4;
+    bg.beginPath(); bg.moveTo(ax, ay); bg.lineTo(bx, by); bg.stroke();
+    // 2) 황동 몸통
+    bg.strokeStyle = pal.body; bg.lineWidth = hw * 2;
+    bg.beginPath(); bg.moveTo(ax, ay); bg.lineTo(bx, by); bg.stroke();
+    // 3) 아래·오른쪽 그림자 밴드
+    bg.strokeStyle = pal.dk; bg.lineWidth = hw * 1.05;
+    bg.beginPath(); bg.moveTo(ax + hw * 0.52, ay + hw * 0.52); bg.lineTo(bx + hw * 0.52, by + hw * 0.52); bg.stroke();
+    // 4) 위·왼쪽 하이라이트 밴드
+    bg.strokeStyle = pal.hi; bg.lineWidth = hw * 0.72;
+    bg.beginPath(); bg.moveTo(ax - hw * 0.48, ay - hw * 0.48); bg.lineTo(bx - hw * 0.48, by - hw * 0.48); bg.stroke();
+  }
+  function drawBrassBoss(bg, x, y, r) {
+    bg.beginPath(); bg.arc(x, y, r + 1.6, 0, Math.PI * 2);
+    bg.fillStyle = '#091018'; bg.fill();
+    bg.beginPath(); bg.arc(x, y, r, 0, Math.PI * 2);
+    bg.fillStyle = '#B9975C'; bg.fill();
+    bg.beginPath(); bg.arc(x, y, r * 0.72, 0, Math.PI * 2);
+    bg.fillStyle = '#E8CF9C'; bg.fill();
+    bg.beginPath(); bg.arc(x, y, r * 0.36, 0, Math.PI * 2);
+    bg.fillStyle = '#FFFDF5'; bg.fill();
   }
 
   function create(canvas, stageEl) {
@@ -161,11 +211,13 @@
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       lastFont = '';                       // 캔버스 크기 변경은 ctx 상태를 초기화한다
-      var crop = VIEW_CROP;
-      var cw = crop.x1 - crop.x0, ch = crop.y1 - crop.y0;
-      var scale = Math.min(w / cw, h / ch);
-      var ox = (w - cw * scale) / 2 - crop.x0 * scale;
-      var oy = (h - ch * scale) / 2 - crop.y0 * scale;
+      var ch = VIEW_BOTTOM - VIEW_TOP;
+      // 세로 꽉 채움 우선(scale 최대) · 단 가로가 404 world 보다 좁아져 테이블 벽이 잘리지 않게 상한
+      var scale = Math.min(h / ch, w / 404);
+      var cw = w / scale;
+      var crop = { x0: 200 - cw / 2, y0: VIEW_TOP, x1: 200 + cw / 2, y1: VIEW_BOTTOM };
+      var ox = -crop.x0 * scale;
+      var oy = -crop.y0 * scale;
       R.view = { w: w, h: h, dpr: dpr, scale: scale, ox: ox, oy: oy, crop: crop };
       bgW = -1; bgH = -1; bgDpr = -1;                    // v1.4: 리사이즈 → 정적 레이어 다음 프레임 1회 재구축
       ctx.imageSmoothingEnabled = false;                 // v1.6.x: 픽셀 아트 — 안티앨리어싱 끔 (캔버스 크기 변경이 상태를 초기화하므로 매 resize 마다)
@@ -797,50 +849,32 @@
       }
     }
 
-    /* ---- v1.6.x 왼쪽 아웃레인 1회성 구제 장치 — 달빛 초승달 아이콘 (활성 민트/화이트 · 사용 후 소등) ---- */
+    /* ---- v1.7.0 왼쪽 아웃레인 1회성 구제 장치 — 빛나는 민트 초승달만 (ref3 · 소등 시 어두운 회색/황동) ---- */
     function drawKickbackDevice(run) {
       var w = run.world, kb = w && w.table.kickback;
       if (!kb) return;
       var on = !!kb.charged;
-      var cx = kb.cx, cy = 751;
+      var cx = kb.cx + 1, cy = 737;
       var pul = 0.5 + 0.5 * Math.sin(run.time * 4.2);
-      // 초승달 아이콘 (하우징 위 아웃레인 채널 · 활성 = 민트/화이트, 소등 = 어두운 회색)
+      if (on) {
+        // 불빛 켜짐: 민트 단색 글로우 (블러 없음 — 원 2겹)
+        ctx.beginPath(); ctx.arc(cx, cy, 16 + 2.4 * pul, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(63,224,197,' + (0.12 + 0.09 * pul).toFixed(3) + ')';
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, 10.5 + 1.3 * pul, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(140,240,206,' + (0.18 + 0.12 * pul).toFixed(3) + ')';
+        ctx.fill();
+      }
       var cr = SF ? SF.getCrescent(on) : null;
       if (cr) {
-        ctx.globalAlpha = on ? (0.72 + 0.26 * pul) : 0.5;
-        ctx.drawImage(cr, cx - SF.CRESCENT_C - 2, 718, SF.CRESCENT_SIZE + 4, SF.CRESCENT_SIZE + 4);
+        ctx.globalAlpha = on ? (0.88 + 0.12 * pul) : 0.66;
+        ctx.drawImage(cr, cx - 11, cy - 11, 22, 22);
         ctx.globalAlpha = 1;
       }
-      if (on) {
-        // 불빛 켜짐: 민트 단색 글로우 (블러 없음)
-        ctx.beginPath(); ctx.arc(cx, cy - 3, 15 + 2.4 * pul, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(63,224,197,' + (0.14 + 0.10 * pul).toFixed(3) + ')';
-        ctx.fill();
-        ctx.beginPath(); ctx.arc(cx, cy - 3, 9 + 1.2 * pul, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(140,240,206,' + (0.20 + 0.12 * pul).toFixed(3) + ')';
-        ctx.fill();
-      }
-      // 하우징 판 (아웃레인 채널 바닥 · 황동 테두리)
-      ctx.fillStyle = on ? '#0C2A28' : '#0B131C';
-      ctx.fillRect(17, 744, 23, 16);
-      ctx.lineWidth = 1.6; ctx.strokeStyle = on ? '#3FE0C5' : '#5A4224';
-      ctx.strokeRect(17, 744, 23, 16);
-      // 스프링 코일 3겹
-      ctx.strokeStyle = on ? '#A8FFF0' : '#334155'; ctx.lineWidth = 1.3;
-      for (var i = 0; i < 3; i++) {
-        ctx.beginPath(); ctx.moveTo(19.5, 748.5 + i * 3.4); ctx.lineTo(37.5, 748.5 + i * 3.4); ctx.stroke();
-      }
-      // 코어
-      ctx.beginPath(); ctx.arc(cx, 751, 5.6, 0, Math.PI * 2);
-      ctx.fillStyle = on ? (pul > 0.5 ? '#8CF0CE' : '#3FE0C5') : '#1e293b';
-      ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = on ? '#FFFDF5' : '#475569'; ctx.stroke();
-      if (on) {
-        ctx.fillStyle = '#04111f';
-        setFont('900 6.5px Pretendard, -apple-system, sans-serif');
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('▲', cx, 751.4);
-      }
+      // SAVE! 라벨 (활성 민트 · 소등 어두운 회색)
+      setFont('900 7.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      fillTextCrisp('SAVE!', cx, cy + 18, on ? '#A8FFF0' : '#4A5B68', 0.7);
     }
 
     /* ---- v1.5 발사 레인 직접 발사: 공 위 '길게 눌러 발사' 힌트 + 스프링 게이지 ---- */
@@ -990,13 +1024,24 @@
           }
         }
       }
-      // 별가루 (필드 안 정적 도트 — 결정적 난수)
+      // 별가루 (필드 안 + 좌우 여백 정적 도트 — 결정적 난수)
+      var vx0 = R.view.crop ? R.view.crop.x0 : 0, vx1 = R.view.crop ? R.view.crop.x1 : 400;
       for (var d = 0; d < st.dust; d++) {
-        var dx = 20 + rnd() * 360, dy = 50 + rnd() * 730;
-        if (dy < archYAt(dx) + 8) continue;
+        var dx = vx0 + 2 + rnd() * (vx1 - vx0 - 4), dy = 40 + rnd() * 748;
+        if (dx > 16 && dx < 384 && dy < archYAt(dx) + 8) continue;
+        if (dx > 14 && dx < 386 && dy > 190) continue;      // 테이블 내부엔 별가루 금지(레일 위 노이즈 방지)
         bgC2.fillStyle = d % 7 === 0 ? (stage === 3 ? 'rgba(255,232,158,0.55)' : 'rgba(168,255,240,0.45)') : 'rgba(90,120,150,0.30)';
         var s2 = d % 7 === 0 ? 2 : 1.2;
         bgC2.fillRect(Math.round(dx), Math.round(dy), s2, s2);
+      }
+      // 좌우 여백 별가루 (같은 결정적 난수 흐름 — 여백에도 별빛이 깔린다)
+      for (var d2 = 0; d2 < 26; d2++) {
+        var side = d2 % 2 === 0 ? -1 : 1;
+        var sxp = 200 + side * (186 + rnd() * 80), syp = 46 + rnd() * 740;
+        if (sxp < vx0 + 2 || sxp > vx1 - 2) continue;
+        bgC2.fillStyle = d2 % 5 === 0 ? (stage === 3 ? 'rgba(255,232,158,0.5)' : 'rgba(168,255,240,0.4)') : 'rgba(90,120,150,0.26)';
+        var s3 = d2 % 5 === 0 ? 2 : 1.2;
+        bgC2.fillRect(Math.round(sxp), Math.round(syp), s3, s3);
       }
     }
 
@@ -1042,12 +1087,15 @@
       var st = STAGE_BG[st1] || STAGE_BG[1];
 
       // 1) 바탕: 짙은 남색 (#0A121D) + 스테이지 방사 그라디언트 (캐시 생성 때 딱 1회)
+      //    v1.7.0: 가로 크롭이 동적(±80 world)이므로 보이는 world 범위 전체를 채운다
+      var vx0 = v.crop ? v.crop.x0 : 0, vx1 = v.crop ? v.crop.x1 : W;
+      var vy0 = v.crop ? v.crop.y0 : 0, vy1 = v.crop ? v.crop.y1 : H;
       var g = bgCtx.createRadialGradient(180, 320, 30, 180, 390, 600);
       g.addColorStop(0, st.hi);
       g.addColorStop(0.62, st.mid);
       g.addColorStop(1, st.lo);
       bgCtx.fillStyle = g;
-      bgCtx.fillRect(0, 0, W, H);
+      bgCtx.fillRect(vx0 - 10, vy0 - 10, (vx1 - vx0) + 20, (vy1 - vy0) + 20);
 
       // 2) 별자리 동심원 + 별가루
       drawConstellation(bgCtx, st1, st);
@@ -1057,28 +1105,49 @@
       if (!world) return;
       var segs = world.table.segments, i, k;
       bgCtx.lineCap = 'round';
-      // 4) 황동 레일: 넓은 은은한 후광 → 본체 → 1px 밝은 심
-      for (k = 0; k < 3; k++) {
-        for (i = 0; i < segs.length; i++) {
-          var s = segs[i];
-          if (s.kind === 'sling' || s.kind === 'gate') continue;
-          var sty = staticSegStyle(s.kind);
-          bgCtx.strokeStyle = sty[k];
-          bgCtx.lineWidth = k === 0 ? (s.r * 2 + 7) : (k === 1 ? s.r * 2 : 1.1);
-          bgCtx.beginPath(); bgCtx.moveTo(s.ax, s.ay); bgCtx.lineTo(s.bx, s.by); bgCtx.stroke();
-        }
+      // 4) v1.7.0 두툼한 입체 황동 파이프 레일 (ref3): 외곽선 → 몸통 → 밝은 하이라이트 → 아래쪽 그림자
+      //    후광(은은한 글로우)은 한 번 더 넓게 깔아 별빛에 젖은 황동 느낌
+      for (i = 0; i < segs.length; i++) {
+        var s0 = segs[i];
+        if (s0.kind === 'sling' || s0.kind === 'gate' || s0.kind === 'arch') continue;
+        var hw0 = pipeHalf(s0.kind);
+        bgCtx.strokeStyle = pipePal(s0.kind).glow;
+        bgCtx.lineWidth = hw0 * 2 + 9;
+        bgCtx.beginPath(); bgCtx.moveTo(s0.ax, s0.ay); bgCtx.lineTo(s0.bx, s0.by); bgCtx.stroke();
       }
-      // 5) Y-분기 포스트 (황동)
+      for (i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (s.kind === 'sling' || s.kind === 'gate' || s.kind === 'arch') continue;
+        drawBrassPipe(bgCtx, s.ax, s.ay, s.bx, s.by, pipeHalf(s.kind), pipePal(s.kind));
+      }
+      // 4-a) 상단 아치 레일: 24개 선분을 하나의 매끈한 파이프 경로로 (이음매 구슬 0)
+      var archPts = world.table.archPts;
+      if (archPts && archPts.length > 1) {
+        var aw = pipeHalf('arch'), ap = PIPE_PAL.arch;
+        bgCtx.lineCap = 'round'; bgCtx.lineJoin = 'round';
+        function archStroke(col, width, dy) {
+          bgCtx.strokeStyle = col; bgCtx.lineWidth = width;
+          bgCtx.beginPath();
+          bgCtx.moveTo(archPts[0].x, archPts[0].y + dy);
+          for (var ai = 1; ai < archPts.length; ai++) bgCtx.lineTo(archPts[ai].x, archPts[ai].y + dy);
+          bgCtx.stroke();
+        }
+        archStroke(ap.glow, aw * 2 + 9, 0);
+        archStroke(ap.out, aw * 2 + 2.4, 0);
+        archStroke(ap.body, aw * 2, 0);
+        archStroke(ap.dk, aw * 1.05, aw * 0.52);
+        archStroke(ap.hi, aw * 0.72, -aw * 0.46);
+      }
+      // 4-b) 플리퍼 피벗 이음 보스 (인레인 레일 끝 → 플리퍼 피벗까지 매끈한 일체형 연결)
+      drawBrassBoss(bgCtx, 96, 694.5, 5.4);
+      drawBrassBoss(bgCtx, 262, 694.5, 5.4);
+      // 4-c) 하단 드레인 바 + 외곽 모서리 장식 (ref3 캐비닛 프레임)
+      drawBrassPipe(bgCtx, 8, 791.5, 392, 791.5, 3.6, PIPE_PAL.frame);
+      // 5) Y-분기 포스트 (둥근 황동 리벳)
       var posts = world.table.posts || [];
       for (i = 0; i < posts.length; i++) {
         var po = posts[i];
-        bgCtx.beginPath(); bgCtx.arc(po.x, po.y, po.r + 5, 0, Math.PI * 2);
-        bgCtx.fillStyle = 'rgba(201,169,110,0.18)'; bgCtx.fill();
-        bgCtx.beginPath(); bgCtx.arc(po.x, po.y, po.r, 0, Math.PI * 2);
-        bgCtx.fillStyle = '#3A2C12'; bgCtx.fill();
-        bgCtx.lineWidth = 2; bgCtx.strokeStyle = '#C9A96E'; bgCtx.stroke();
-        bgCtx.beginPath(); bgCtx.arc(po.x, po.y, po.r * 0.42, 0, Math.PI * 2);
-        bgCtx.fillStyle = '#FFE89E'; bgCtx.fill();
+        drawBrassBoss(bgCtx, po.x, po.y, po.r + 2.6);
       }
       // 6) 정원 덩굴·꽃 (아치 바깥 여백 전용 · 1px도 플레이 영역 침범 없음 · 여기서 1회만 호출)
       if (SB && SB.renderStageBotanicals) {
@@ -1243,19 +1312,7 @@
           ctx.lineWidth = P.WALL_R * 2 + 4 + slf * 5;
           ctx.beginPath(); ctx.moveTo(sl.ax, sl.ay); ctx.lineTo(sl.bx, sl.by); ctx.stroke();
         }
-        // 성장 잎 점: 선분 바깥쪽(테이블 중심 반대편)에 1~3개
-        var smx = (sl.ax + sl.bx) / 2, smy = (sl.ay + sl.by) / 2;
-        var sdx = sl.bx - sl.ax, sdy = sl.by - sl.ay, slen2 = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
-        var snx = sdy / slen2, sny = -sdx / slen2;
-        if ((smx - 179) * snx < 0) { snx = -snx; sny = -sny; }
-        var fr = slv === 1 ? [0.5] : (slv === 2 ? [0.38, 0.62] : [0.28, 0.5, 0.72]);
-        for (var pj = 0; pj < fr.length; pj++) {
-          var lpx = sl.ax + sdx * fr[pj] + snx * 9, lpy = sl.ay + sdy * fr[pj] + sny * 9;
-          ctx.fillStyle = 'rgba(4,6,13,0.85)';
-          ctx.fillRect(lpx - 2.7, lpy - 2.7, 5.4, 5.4);
-          ctx.fillStyle = lngColor(slv, 'sling');
-          ctx.fillRect(lpx - 2, lpy - 2, 4, 4);
-        }
+        // (v1.7.0: 성장 레벨 핍은 슬링샷 스프라이트 내부 하단에 포함 — 별도 점 표시 제거)
       }
 
       // ── 범퍼 (별꽃 STAR BLOOM — v1.6.x 오프스크린 사전 캐시 스탬프 Lv.1~3 · 반경/좌표 불변) ──
@@ -1338,14 +1395,18 @@
           ctx.stroke();
         }
 
-        // 번호 A/B/C — 어두운 1px 그림자 + 밝은 크림 글자 (꽃무늬 위에서도 읽힘)
-        ctx.fillStyle = 'rgba(9,16,24,0.88)';
-        setFont('700 12px "JetBrains Mono", ui-monospace, Menlo, monospace');
-        ctx.fillText(cracked ? '!' : bmp.id, bmp.x + 1, bmp.y + 1.5);
+        // v1.7.0 번호 A/B/C — 별꽃을 가리지 않도록 범퍼 아래(하단 링 바깥) 황동 명판에 분리
+        var labY = bmp.y + 38;
+        rrPath(bmp.x - 10, labY - 7, 20, 14, 3);
+        ctx.fillStyle = 'rgba(6,12,22,0.92)'; ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = cracked ? '#F3C052' : (armored ? '#3FE0C5' : 'rgba(201,169,110,0.9)');
+        ctx.stroke();
+        setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
         ctx.fillStyle = cracked ? '#FFE89E' : (armored ? '#8CF0CE' : '#FFFDF5');
-        ctx.fillText(cracked ? '!' : bmp.id, bmp.x, bmp.y + 0.5);
-        // v1.6.0 시설 레벨 문양 1~3개 (시설 자체 표시 · 별도 HUD 없음 · 글자/링 가리지 않는 하단)
-        drawLvPips(bmp.x, bmp.y + 14, blv, lngColor(blv, 'bumper'), 5.6, 2.4);
+        ctx.fillText(cracked ? '!' : bmp.id, bmp.x, labY + 0.5);
+        // v1.6.0 시설 레벨 문양 1~3개 — 명판 아래
+        drawLvPips(bmp.x, labY + 11.5, blv, lngColor(blv, 'bumper'), 5.2, 2.2);
       }
 
       // ── 타깃 (일반 번호 타깃 + 보스 약점) ──
@@ -1419,8 +1480,7 @@
           ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
           ctx.fillStyle = tf > 0 ? '#FFE89E' : '#3b2a08'; ctx.fill();
         }
-        // v1.6.0 시설 레벨 문양 1~3개 — 숫자(중앙)를 가리지 않는 패널 아래쪽
-        drawLvPips(tg.x, tg.y + tg.r + 5, tlv, lngColor(tlv, 'target'), 5.0, 2.2);
+        // (v1.7.0: 시설 레벨 문양은 숫자 아래로 이동 — 받침대를 가리지 않는다)
         // v1.2 N02 타깃 워밍업 대기: 모든 타깃에 금빛 링 (다음 타깃 +300)
         if (n02Ready) {
           var npulse = 0.55 + 0.45 * Math.sin(run.time * 8);
@@ -1430,12 +1490,11 @@
           ctx.lineWidth = 1.8;
           ctx.stroke();
         }
-        // 번호 1/2/3 — 어두운 1px 그림자 + 밝은 크림 글자
-        ctx.fillStyle = 'rgba(9,16,24,0.88)';
-        setFont('800 13px "JetBrains Mono", ui-monospace, Menlo, monospace');
-        ctx.fillText(String(tg.num), tg.x + 1, tg.y + 1.5);
-        ctx.fillStyle = tf > 0 ? '#F3C052' : '#FFFDF5';
-        ctx.fillText(String(tg.num), tg.x, tg.y + 0.5);
+        // v1.7.0 번호 1/2/3 — 받침대 아래로 깔끔하게 분리 (열매를 절대 가리지 않는다)
+        setFont('800 12px "JetBrains Mono", ui-monospace, Menlo, monospace');
+        fillTextCrisp(String(tg.num), tg.x, tg.y + 27.5, tf > 0 ? '#FFE89E' : '#FFFDF5', 1.0);
+        // 시설 레벨 문양 1~3개 — 번호 아래
+        drawLvPips(tg.x, tg.y + 36.5, tlv, lngColor(tlv, 'target'), 5.0, 2.2);
 
         // S17 현상금 표시
         if (run.effects && run.effects.buf.bountyTargetId === tg.id) {
@@ -1476,7 +1535,7 @@
         // 별의 꽃잎 STAR PETALS — v1.6.x 사전 캐시 스탬프(황동·꽃잎 각인). 회전·길이·히트박스는 f 그대로
         var fSpr = SF ? SF.getFlipper() : null;
         if (fSpr) {
-          var fk = (f.len + 16) / (SF.FLIP_LEN + 16);
+          var fk = (f.len + 20) / (SF.FLIP_LEN + 20);
           ctx.save();
           ctx.translate(f.px, f.py);
           ctx.rotate(f.angle);

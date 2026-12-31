@@ -127,7 +127,7 @@ function makeBgCtx() {
     for (const p of ctx._points) samples.push(p);
     for (const [px, py] of samples) {
       if (px > 16 && px < 384 && py > archY(px) && py < 790) inside++;          // 플레이 내부(벽 안쪽 · 아치 아래)
-      if (px < 14 || px > 386 || py < 34) crop++;                                 // 가시 크롭(14..386 × 34..800) 밖
+      if (px < -80 || px > 480 || py < 34 || py > 794) crop++;                     // v1.7.0 가시 크롭(월드 -80..480 × 34..794 · 최대 좌우 여백 포함) 밖
       for (const s of segs) { const c = distPointSeg(px, py, s) - s.r; if (c < minClear) minClear = c; }
     }
     stageStats['s' + stage] = { rects: ctx._rects.length, pts: ctx._points.length, inside, crop, minClear: +minClear.toFixed(2) };
@@ -137,7 +137,7 @@ function makeBgCtx() {
   sec.intrusion = stageStats;
   check('1e. 3스테이지 장식 픽셀(바인+스프라이트 불투명 픽셀+별가루)이 플레이 영역(아치 레일·벽·발사 레인) 안으로 0px 침범 · 모든 픽셀이 벽 표면에서 ≥2px 바깥',
     intrusion0, sec.intrusion);
-  check('1f. 3스테이지 장식 픽셀이 가시 영역(월드 14..386 × 34..800) 밖으로 나가지 않음 (크롭 밖 0) · 스테이지별 장식량 증가(1 < 2 < 3)',
+  check('1f. 3스테이지 장식 픽셀이 가시 영역(월드 -80..480 × 34..794 · 좌우 외곽 여백 포함) 밖으로 나가지 않음 (크롭 밖 0) · 스테이지별 장식량 증가(1 < 2 < 3)',
     crop0 && stageStats.s1.rects > 0 && stageStats.s1.pts < stageStats.s3.pts && stageStats.s2.pts < stageStats.s3.pts, { s1: stageStats.s1.pts, s2: stageStats.s2.pts, s3: stageStats.s3.pts });
 
   // 스테이지별 배치가 실제로 다름 (깨어나는 정원 · 별빛 정원)
@@ -210,12 +210,12 @@ function makeBgCtx() {
     sec.facilities.lvDistinct && sec.facilities.litDiff && sec.facilities.sides && sec.facilities.mirror, sec.facilities);
 
   sec.geometry = {
-    bumper: SP.BUMPER_R === 22 && SP.BUMPER_SIZE === 56 && SP.BUMPER_C === 28,
-    target: SP.TARGET_AX === 17 && SP.TARGET_AY === 18 && SP.TARGET_W === 34 && SP.TARGET_H === 40,
-    flipper: SP.FLIP_LEN === 70 && SP.FLIP_R === 8 && SP.FLIP_PIVOT_X === 9 && SP.FLIP_PIVOT_Y === 9,
-    ball: SP.BALL_C === 13 && SP.BALL_SIZE === 26
+    bumper: SP.BUMPER_R === 22 && SP.BUMPER_SIZE === 60 && SP.BUMPER_C === 30,
+    target: SP.TARGET_AX === 23 && SP.TARGET_AY === 24 && SP.TARGET_W === 46 && SP.TARGET_H === 58,
+    flipper: SP.FLIP_LEN === 70 && SP.FLIP_R === 8 && SP.FLIP_PIVOT_X === 12 && SP.FLIP_PIVOT_Y === 12 && SP.FLIP_W === 96 && SP.FLIP_H === 24,
+    ball: SP.BALL_C === 15 && SP.BALL_SIZE === 30
   };
-  check('2c. 외곽 크기·기준점 고정: 범퍼 반경 22(56×56 중심 28) · 타깃 기준점(17,18) · 플리퍼 길이 70·반지름 8(피벗 9,9) · 공 중심 13',
+  check('2c. v1.7.0 통통 확대(충돌 반경 불변): 범퍼 반경 22(60×60 중심 30) · 타깃 기준점(23,24) 46×58 · 플리퍼 길이 70·반지름 8(96×24 피벗 12,12) · 공 중심 15(30×30)',
     Object.values(sec.geometry).every(Boolean), sec.geometry);
 
   // 물리 충돌 좌표·반경 불변 (collision.js 상수 그대로)
@@ -305,12 +305,12 @@ function makeBgCtx() {
     Object.values(sec.palette).every(Boolean), sec.palette);
 
   sec.grades = {
-    normal: /\.card\[data-grade="NORMAL"\] \{ border: 1\.5px solid #9FB0C0/.test(htmlSrc),
+    normal: /\.card\[data-grade="NORMAL"\] \{ border: 2px solid #7E93A6/.test(htmlSrc),
     special: /\.card\[data-grade="SPECIAL"\] \{ border: 2px solid #3FE0C5/.test(htmlSrc),
-    rare: /\.card\[data-grade="RARE"\] \{ border: 2\.5px solid #F3C052/.test(htmlSrc),
-    legend: /\.card\[data-grade="LEGEND"\] \{ border: 3px solid #B57CFF/.test(htmlSrc) && /\.card\[data-grade="LEGEND"\]::before/.test(htmlSrc) && /@keyframes legendCorner/.test(htmlSrc)
+    rare: /\.card\[data-grade="RARE"\] \{ border: 3px solid #F3C052/.test(htmlSrc),
+    legend: /\.card\[data-grade="LEGEND"\] \{ border: 3px solid #B57CFF/.test(htmlSrc) && /@keyframes legendShimmer/.test(htmlSrc) && /\.card \.cnr \{[^}]*position: absolute/.test(htmlSrc) && /\.card\[data-grade="LEGEND"\] \.cnr \{ color: #FFE89E/.test(htmlSrc)
   };
-  check('3b. 4등급 카드 프레임: Normal 민트/실버 · Special 에메랄드 · Rare 골드 · Legend 퍼플 테두리 + 골드 코너 반짝임(legendCorner)',
+  check('3b. v1.7.0 각진 게임 카드 4등급 프레임: Normal 스틸 · Special 에메랄드 · Rare 골드 · Legend 퍼플+골드 코너 브래킷(.cnr)+쉬머(legendShimmer)',
     Object.values(sec.grades).every(Boolean), sec.grades);
 
   sec.gauge = {
@@ -335,17 +335,17 @@ function makeBgCtx() {
   sec.pixel = {
     css: /canvas \{ image-rendering: crisp-edges; image-rendering: pixelated; \}/.test(htmlSrc) && /\.miniCv \{[^}]*image-rendering: pixelated/.test(htmlSrc),
     miniSmooth: /ctx\.imageSmoothingEnabled = false;/.test(miniSrc) && /ctx\.imageSmoothingEnabled = false;/.test(read('starfallBotanical.js')) && /imageSmoothingEnabled = false/.test(sprSrc),
-    miniDpr15: /var MAX_DPR = 1\.5;/.test(miniSrc) && /\.miniCv \{[^}]*width: 92px; height: 72px/.test(htmlSrc)
+    miniDpr15: /var MAX_DPR = 1\.5;/.test(miniSrc) && /\.miniCv \{[^}]*width: 127px; height: 81px/.test(htmlSrc)
   };
-  check('3e. 모든 캔버스 픽셀 모드: CSS image-rendering: pixelated(전체 canvas + .miniCv) · render/bg/minicards/botanical/sprites imageSmoothingEnabled=false · 미니 캔버스 슬롯 92×72 유지',
+  check('3e. 모든 캔버스 픽셀 모드: CSS image-rendering: pixelated(전체 canvas + .miniCv) · render/bg/minicards/botanical/sprites imageSmoothingEnabled=false · 미니 캔버스 슬롯 127×81 유지',
     Object.values(sec.pixel).every(Boolean), sec.pixel);
 
   sec.scripts = {
     order: /<script src="starfallBotanical\.js"><\/script>\s*<script src="starfallSprites\.js"><\/script>\s*<script src="render\.js"><\/script>/.test(htmlSrc),
     miniUi: /<script src="minicards\.js"><\/script>\s*<script src="ui\.js"><\/script>/.test(htmlSrc),
-    version: /<title>핀볼 로그라이크 v1\.6\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.6\.0">/.test(htmlSrc) && /<div class="ovVer">v1\.6\.0<\/div>/.test(htmlSrc)
+    version: /<title>핀볼 로그라이크 v1\.7\.0<\/title>/.test(htmlSrc) && /<meta name="version" content="v1\.7\.0">/.test(htmlSrc) && /<div class="ovVer">v1\.7\.0<\/div>/.test(htmlSrc)
   };
-  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.6.0 유지',
+  check('3f. 스크립트 순서: starfallBotanical → starfallSprites → render → minicards → ui (전역 IIFE · ES module 아님) · 버전 v1.7.0 유지',
     Object.values(sec.scripts).every(Boolean), sec.scripts);
 
   // 금지: 시트 노이즈 텍스트/워터마크를 게임이 그리지 않는다
@@ -354,9 +354,9 @@ function makeBgCtx() {
     noLvText: !/LV\.1|LV\.2|LV\.3/.test(allCode) && !/LV\.1|LV\.3/.test(miniSrc),
     noF1: !/F1~F5|F1-F5/.test(allCode),
     noPlusWatermark: !/fillText\('\+'/.test(allCode) && !/watermark/i.test(allCode),
-    autoOnly: (miniSrc.match(/b\.text\('AUTO'/g) || []).length === 1
+    autoOnly: (miniSrc.match(/b\.text\('AUTO'/g) || []).length === 0 && /Auto Trigger.*AUTO/s.test(miniSrc) && /ref8/.test(miniSrc)
   };
-  check('3g. 시트 노이즈 0: LV.1~3 · F1~F5 · 중앙 십자(+) 워터마크 텍스트를 그리지 않음 · AUTO 배지는 S16 전용 1곳',
+  check('3g. 시트 노이즈 0: LV.1~3 · F1~F5 · 중앙 십자(+) 워터마크 텍스트를 그리지 않음 · AUTO 배지는 S16 전용(ref8 시트에 구움)',
     sec.noise.noLvText && sec.noise.noF1 && sec.noise.noPlusWatermark && sec.noise.autoOnly, sec.noise);
 
   // ui.js: 점수 구성 도넛 팔레트 동기화

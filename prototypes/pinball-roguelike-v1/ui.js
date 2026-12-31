@@ -79,6 +79,22 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  /* ── v1.7.0 최고 콤보 추적 (UI 전용 관찰 — game.js 무수정: run.combo 값을 읽어 런별 최댓값만 기억) ── */
+  var comboMaxMap = (typeof WeakMap === 'function') ? new WeakMap() : null;
+  function trackCombo(run) {
+    if (!run || !run.combo) return;
+    var m = 0;
+    for (var k in run.combo) { var v = run.combo[k] | 0; if (v > m) m = v; }
+    if (comboMaxMap) {
+      var prev = comboMaxMap.get(run) || 0;
+      if (m > prev) comboMaxMap.set(run, m);
+    }
+  }
+  U.getMaxCombo = function (run) {
+    if (!run) return 0;
+    return comboMaxMap ? (comboMaxMap.get(run) || 0) : 0;
+  };
+
   /* ── v1.5.2 점수 구성 원그래프(도넛) — 순수 Canvas 2D, 외부 라이브러리 없음 ── */
   var PIE_SIZE = 96;
   var PIE_DEF = [
@@ -203,6 +219,11 @@
     $('btnStart').addEventListener('click', function () { handlers.onStart(); });
     $('btnResultNext').addEventListener('click', function () { handlers.onAdvance(); });
     $('btnNewGame').addEventListener('click', function () { handlers.onNewGame(); });
+    // v1.7.0 결과/요약 화면: 민트 [다시 도전] + 골드 [계속 / 로비로]
+    var brr = $('btnResultRetry');
+    if (brr) brr.addEventListener('click', function () { if (handlers.onNewGame) handlers.onNewGame(); });
+    var bsl = $('btnSummaryLobby');
+    if (bsl) bsl.addEventListener('click', function () { try { root.location.reload(); } catch (e) { /* noop */ } });
     // 카드 선택은 이벤트 위임
     $('rewardEffectBody').addEventListener('click', function (ev) {
       var el = ev.target;
@@ -215,22 +236,24 @@
   function renderResult(run) {
     var res = run.lastResult;
     if (!res) return;
+    var maxCombo = U.getMaxCombo(run);
+    $('resultKicker').textContent = res.cleared ? 'STAGE CLEAR' : 'GAME OVER';
     var t = $('resultTitle');
-    t.textContent = res.label + (res.cleared ? ' — 클리어!' : ' — 실패');
-    t.className = 'ovTitle ' + (res.cleared ? 'win' : 'fail');
+    t.textContent = res.label;
+    t.className = 'resTitle ' + (res.cleared ? 'win' : 'fail');
     $('resultSub').textContent = res.cleared
-      ? (res.game === 3 ? '보스를 쓰러뜨렸다!' : '목표를 달성했다.')
-      : '공을 모두 잃었다.';
+      ? (res.game === 3 ? '보스를 쓰러뜨렸다!' : '목표 점수를 달성했다.')
+      : '공을 모두 잃었다 — 다시 도전하자.';
+    $('resultScore').textContent = fmt(res.score);
+    $('resultStats').innerHTML = '최고 콤보 <b>×' + maxCombo + '</b> · 도달 스테이지 <b>' + res.game + ' / 3</b> · 남은 공 <b>' + res.ballsLeft + '</b>';
 
     var html = '<div class="statGrid">';
-    html += '<div class="stat"><div class="k">획득 점수</div><div class="v">' + fmt(res.score) + '</div></div>';
     html += '<div class="stat"><div class="k">남은 공</div><div class="v">' + res.ballsLeft + '</div></div>';
-    html += '<div class="stat"><div class="k">클리어 여부</div><div class="v small ' + (res.cleared ? 'clearYes' : 'clearNo') + '">' + (res.cleared ? '클리어' : '실패') + '</div></div>';
     html += '<div class="stat"><div class="k">플레이 시간</div><div class="v small">' + fmtTime(res.time) + '</div></div>';
+    html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + res.currency + '</div></div>';
     if (res.kind === 'boss') {
       html += '<div class="stat"><div class="k">보스 HP</div><div class="v small">' + res.bossHp + ' / ' + res.bossMaxHp + '</div></div>';
     }
-    html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + res.currency + '</div></div>';
     html += '</div>';
 
     // v1.5.2 점수 구성: 실제 비율 기반 도넛 원그래프 + 항목별 수치 · 합계 병기
@@ -238,85 +261,87 @@
       html += pieHtml('점수 구성', res.scoreSrc);
     }
 
-    html += '<div class="ovSection">발동한 이펙트</div><div class="listBox">';
-    var act = res.activations || {};
-    var any = false;
+    var act = res.activations || {}, any = false, li = '';
     for (var id in act) {
       if (!act[id]) continue;
       any = true;
       var def = E.defOf(id);
-      html += '<div class="row"><span>' + esc(def ? def.name : '이펙트') + '</span><b>×' + act[id] + '</b></div>';
+      li += '<li><span>✦ ' + esc(def ? def.name : '이펙트') + '</span><span class="rb">×' + act[id] + '</span></li>';
     }
-    if (!any) html += '<div class="none">' + (res.effects.length ? '이번 게임에는 발동하지 않음' : '보유 이펙트 없음') + '</div>';
-    html += '</div>';
+    html += '<div class="ovSection">✦ 발동한 이펙트</div>' + (any ? '<ul class="resList">' + li + '</ul>'
+      : '<div class="listBox"><div class="none">' + (res.effects.length ? '이번 게임에는 발동하지 않음' : '보유 이펙트 없음') + '</div></div>');
 
-    html += '<div class="ovSection">시너지 발동 횟수</div><div class="listBox">';
-    var sp = res.synergyProcs || {}, total = 0;
+    var sp = res.synergyProcs || {}, total = 0, sli = '';
     for (var sid in sp) total += sp[sid];
-    if (total === 0) html += '<div class="none">' + (res.effects.length < 2 ? '이펙트 2개 이상 보유 시 시너지가 열린다' : '시너지 발동 0회') + '</div>';
+    html += '<div class="ovSection">✦ 시너지 발동 횟수</div>';
+    if (total === 0) html += '<div class="listBox"><div class="none">' + (res.effects.length < 2 ? '이펙트 2개 이상 보유 시 시너지가 열린다' : '시너지 발동 0회') + '</div></div>';
     else {
-      html += '<div class="row"><span>합계</span><b>' + total + '회</b></div>';
       for (var k in sp) {
         if (!sp[k]) continue;
         var sdef = root.PinballSynergy.byId[k];
-        html += '<div class="row"><span>' + esc(sdef ? sdef.name : '시너지') + '</span><b>×' + sp[k] + '</b></div>';
+        sli += '<li><span>✦ ' + esc(sdef ? sdef.name : '시너지') + '</span><span class="rb">×' + sp[k] + '</span></li>';
       }
+      html += '<ul class="resList">' + sli + '</ul>';
     }
-    html += '</div>';
 
-    html += '<div class="ovSection">보유 이펙트</div><div class="listBox">';
-    if (!res.effects.length) html += '<div class="none">없음</div>';
-    else html += res.effects.map(function (id) {
-      var d = E.defOf(id);
-      return '<div class="row"><span>' + esc(d.name) + ' <span style="color:#64748b">' + esc(E.GRADES[d.grade]) + '</span></span></div>';
-    }).join('');
-    html += '</div>';
+    html += '<div class="ovSection">✦ 보유 이펙트</div>';
+    if (!res.effects.length) html += '<div class="listBox"><div class="none">없음</div></div>';
+    else {
+      var eli = '';
+      for (var ei = 0; ei < res.effects.length; ei++) {
+        var ed = E.defOf(res.effects[ei]);
+        if (!ed) continue;
+        eli += '<li><span>✦ ' + esc(ed.name) + ' <span class="rg">' + esc(gradeBadgeText(ed.grade)) + '</span></span></li>';
+      }
+      html += '<ul class="resList">' + eli + '</ul>';
+    }
 
     $('resultBody').innerHTML = html;
     U.drawScorePies($('resultBody'));
     $('btnResultNext').textContent = res.cleared
-      ? (res.game === 3 ? '런 요약 보기' : '다음: 이펙트 카드 선택')
+      ? (res.game === 3 ? '런 요약 보기' : '다음: 이펙트 선택')
       : '런 요약 보기';
   }
 
-  /* v1.5.1 4등급 뱃지 문구 (레어 ◆ · 레전드 ★) */
+  /* v1.7.0 각진 등급 태그 문구 — NORMAL / SPECIAL / RARE / LEGEND */
   function gradeBadgeText(grade) {
-    if (grade === 'RARE') return '◆ 레어';
-    if (grade === 'LEGEND') return '★ 레전드';
-    return E.GRADES[grade] || grade;
+    return grade || '';
   }
 
   function renderRewardEffect(run) {
     var elite = run.rewardMode === 'elite';
-    $('rewardEffectTitle').textContent = elite ? '이펙트 카드 선택 · 정예 보상' : '이펙트 카드 선택 · 일반 보상';
-    $('rewardEffectSub').textContent = elite
-      ? '정예 보상 확률 — 레어 80% · 레전드 20% (칸마다, 레어 이상 보장). 3장 중 1장을 고른다.'
-      : '일반 보상 확률 — 노멀 55% · 스페셜 30% · 레어 13% · 레전드 2% (칸마다). 3장 중 1장을 고른다.';
+    $('rewardEffectTitle').textContent = elite ? '✦ 정예 보상 ✦' : '✦ 이펙트 선택 ✦';
+    $('rewardEffectSub').textContent = '3장 중 1장 선택';
+    if ($('rewardOdds')) $('rewardOdds').textContent = elite
+      ? '정예 보상 확률 · 레어 80% / 레전드 20%'
+      : '보상 확률 · 55% / 30% / 13% / 2%';
     var html = '';
     var list = run.rewardChoices || [];
     for (var i = 0; i < list.length; i++) {
       var d = E.defOf(list[i]);
       if (!d) continue;
-      // v1.5.1 실제 시너지 추천 배지 + 쉬운 이유 1줄 (보유 효과와 짝이 맞는 카드만)
+      // 실제 시너지 추천 — 컴팩트한 황금 별 태그 1줄
       var recs = (root.PinballSynergy && root.PinballSynergy.recommendFor) ? root.PinballSynergy.recommendFor(run, d.id) : [];
       var synHtml = '';
       if (recs.length) {
-        synHtml = '<div class="synergyRow"><span class="synergyBadge">🔗 시너지 · ' + esc(recs[0].name) + '</span>' +
-          '<span class="synergyReason">' + esc(recs[0].reason) + '</span></div>';
+        synHtml = '<div class="cSyn">✦ 시너지 · ' + esc(recs[0].name) + ' — ' + esc(recs[0].reason) + '</div>';
       }
-      // v1.5.2: showTrigger:false(자동/단순 발동형)는 트리거 행을 숨기고 이펙트만 노출
+      // showTrigger:false(자동/단순 발동형)는 트리거 행을 숨기고 이펙트만 노출
       var trigRow = d.showTrigger
-        ? '<div class="cardRow trigRow"><span class="lbl">트리거</span><span>' + esc(d.trigger) + '</span></div>'
+        ? '<div class="cardRow trigRow"><span class="lbl">트리거</span>' + esc(d.trigger) + '</div>'
         : '';
       html += '<button class="card" data-id="' + d.id + '" data-grade="' + d.grade + '" data-show-trigger="' + (d.showTrigger ? '1' : '0') + '">' +
-        '<div class="cardTop"><span class="gradeBadge">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
-        synHtml +
-        '<div class="cardBody"><div class="cardText">' +
-        '<div class="cardName">' + esc(d.name) + '</div>' +
-        trigRow +
-        '<div class="cardRow fxRow"><span class="lbl fx">이펙트</span><span>' + esc(d.effect) + '</span></div>' +
+        '<span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>' +
+        '<div class="cArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
+        '<div class="cMain">' +
+        '<div class="cTop"><span class="cardName">' + esc(d.name) + '</span><span class="gradeTag">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
         '<div class="cardFoot">' + esc(d.tag) + ' · 재발동 대기 ' + d.cooldown + '초</div>' +
-        '</div><canvas class="miniCv" width="92" height="72" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
+        synHtml +
+        '<div class="cRows">' + trigRow +
+        '<div class="cardRow fxRow"><span class="lbl fx">이펙트</span>' + esc(d.effect) + '</div>' +
+        '</div>' +
+        '<div class="cSelect">✦ 선택 ✦</div>' +
+        '</div>' +
         '</button>';
     }
     if (!list.length) html = '<div class="listBox none">받을 수 있는 이펙트가 없다.</div>';
@@ -327,50 +352,51 @@
 
   function renderSummary(run) {
     var v = run.victory === true;
+    var maxCombo = U.getMaxCombo(run);
+    $('summaryKicker').textContent = v ? 'RUN CLEAR' : 'GAME OVER';
     var t = $('summaryTitle');
-    t.textContent = v ? '🏆 런 클리어!' : '런 실패';
-    t.className = 'ovTitle ' + (v ? 'win' : 'fail');
+    t.textContent = v ? '정원의 밤 — 통과' : 'GAME OVER · 정원의 밤';
+    t.className = 'resTitle ' + (v ? 'win' : 'fail');
     $('summarySub').textContent = v
-      ? '일반전 → 정예전 → 보스전을 모두 통과했다.'
-      : '보스를 쓰러뜨리지 못했다. 새 게임으로 다시 도전.';
+      ? '일반전 · 정예전 · 보스전을 모두 통과했다.'
+      : '도전을 마쳤다 — 다시 도전하자.';
+    $('summaryScore').textContent = fmt(run.totalScore);
+    var reached = run.gameLog ? run.gameLog.length : 0;
+    $('summaryStats').innerHTML = '최고 콤보 <b>×' + maxCombo + '</b> · 도달 스테이지 <b>' + Math.min(3, reached) + ' / 3</b> · 보너스 재화 <b>' + run.currency + '</b>';
 
-    var html = '<div class="statGrid two">';
-    html += '<div class="stat"><div class="k">총점</div><div class="v">' + fmt(run.totalScore) + '</div></div>';
-    html += '<div class="stat"><div class="k">보너스 재화</div><div class="v">' + run.currency + '</div></div>';
-    html += '</div>';
-
+    var html = '';
     if (run.runScoreSrc) {
       html += pieHtml('점수 구성 (런 전체)', run.runScoreSrc);
     }
 
-    html += '<div class="ovSection">게임별 기록</div><div class="listBox">';
+    html += '<div class="ovSection">✦ 게임별 기록</div><ul class="resList">';
     for (var i = 0; i < run.gameLog.length; i++) {
       var g = run.gameLog[i];
-      html += '<div class="gRow"><div class="gl"><span>' + esc(g.label) + '</span><span class="' + (g.cleared ? 'clearYes' : 'clearNo') + '">' +
-        (g.cleared ? '클리어' : '실패') + '</span></div>' +
-        '<div class="gs">점수 ' + fmt(g.score) + ' · 남은 공 ' + g.ballsLeft + ' · ' + fmtTime(g.time) +
-        (g.kind === 'boss' ? ' · 보스 HP ' + g.bossHp : '') + '</div></div>';
+      html += '<li><span>✦ ' + esc(g.label) + ' <span class="rg ' + (g.cleared ? 'clearYes' : 'clearNo') + '">' +
+        (g.cleared ? '클리어' : '실패') + ' · ' + fmtTime(g.time) + (g.kind === 'boss' ? ' · HP ' + g.bossHp : '') + '</span></span>' +
+        '<span class="rb">' + fmt(g.score) + '</span></li>';
     }
-    html += '</div>';
+    html += '</ul>';
 
-    html += '<div class="ovSection">획득한 이펙트</div><div class="listBox">';
-    if (!run.effects.owned.length) html += '<div class="none">없음</div>';
-    else html += run.effects.owned.map(function (id, idx) {
-      var d = E.defOf(id);
-      return '<div class="row"><span>' + (idx + 1) + '. ' + esc(d.name) + ' <span style="color:#64748b">' + esc(E.GRADES[d.grade]) + '</span></span><b>' + (run.effectTotals[id] || 0) + '회</b></div>';
-    }).join('');
-    html += '</div>';
+    html += '<div class="ovSection">✦ 획득한 이펙트</div>';
+    if (!run.effects.owned.length) html += '<div class="listBox"><div class="none">없음</div></div>';
+    else {
+      html += '<ul class="resList">' + run.effects.owned.map(function (id) {
+        var d = E.defOf(id);
+        if (!d) return '';
+        return '<li><span>✦ ' + esc(d.name) + ' <span class="rg">' + esc(gradeBadgeText(d.grade)) + '</span></span><span class="rb">' + (run.effectTotals[id] || 0) + '회</span></li>';
+      }).join('') + '</ul>';
+    }
 
-    html += '<div class="ovSection">시너지 총 발동</div><div class="listBox">';
+    html += '<div class="ovSection">✦ 시너지 총 발동</div>';
     var total = 0, rows = '';
     for (var sid in run.synergyTotals) {
       total += run.synergyTotals[sid];
-      var s = root.PinballSynergy.byId[sid];
-      rows += '<div class="row"><span>' + esc(s ? s.name : '시너지') + '</span><b>×' + run.synergyTotals[sid] + '</b></div>';
+      var sy = root.PinballSynergy.byId[sid];
+      rows += '<li><span>✦ ' + esc(sy ? sy.name : '시너지') + '</span><span class="rb">×' + run.synergyTotals[sid] + '</span></li>';
     }
-    if (!total) html += '<div class="none">없음</div>';
-    else html += '<div class="row"><span>합계</span><b>' + total + '회</b></div>' + rows;
-    html += '</div>';
+    if (!total) html += '<div class="listBox"><div class="none">없음</div></div>';
+    else html += '<ul class="resList">' + rows + '</ul>';
 
     $('summaryBody').innerHTML = html;
     U.drawScorePies($('summaryBody'));
@@ -722,7 +748,8 @@
       for (var i = 0; i < own.length; i++) {
         var d = E.defOf(own[i]);
         if (!d) continue;
-        html += '<div class="pauseItem"><canvas class="miniCv" width="92" height="72" data-kind="effect" data-id="' + d.id + '"></canvas>' +
+        html += '<div class="pauseItem" data-grade="' + d.grade + '">' +
+          '<div class="pArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
           '<div class="pText"><div class="pName">' + esc(d.name) + '<span class="pGrade">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
           '<div class="pDesc">' + esc(d.effect) + '</div></div></div>';
       }
@@ -762,6 +789,7 @@
   };
 
   U.update = function (run) {
+    trackCombo(run);
     var phase = run.phase;
     var key = phase + ':' + run.gameIndex + ':' + (run.lastResult ? run.lastResult.game + ':' + run.lastResult.cleared : '');
     if (key !== U.lastPhaseKey) {

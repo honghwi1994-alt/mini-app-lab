@@ -561,9 +561,9 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
   };
   check('7a. 계측기 기본 OFF(SHOW_PERF_HUD=false·perfOn=false) · 일시정지 토글 #btnPerfToggle · P/R/U/M+FPS+dpr 형식 · 250ms 간격 갱신 · M>20 노랑 >33 빨강 · pointer-events none',
     sec.perf.constOff && sec.perf.toggle && sec.perf.defaultHidden && sec.perf.interval && sec.perf.warnBad && sec.perf.fmt && sec.perf.css && sec.perf.el, sec.perf);
-  check('7b. v1.4 최적화 유지: strokeText 0 · setLineDash 0 · bgCanvas 캐시 · dpr MAX_DPR 상수(1.0) · 바 transition 0',
+  check('7b. v1.4 최적화 유지: strokeText 0 · setLineDash 0 · bgCanvas 캐시 · dpr MAX_DPR 상수(1.5) · 바 transition 0',
     (renderSrc.match(/strokeText/g) || []).length === 0 && (renderSrc.match(/setLineDash/g) || []).length === 0 &&
-    /ctx\.drawImage\(bgCanvas, 0, 0\)/.test(renderCode) && /var MAX_DPR = 1\.0;/.test(renderCode) && /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderCode) &&
+    /ctx\.drawImage\(bgCanvas, 0, 0\)/.test(renderCode) && /var MAX_DPR = 1\.5;/.test(renderCode) && /Math\.min\(window\.devicePixelRatio \|\| 1, MAX_DPR\)/.test(renderCode) &&
     !/transition\s*:\s*transform/.test(html), null);
 
   // 8. 위치 유지: 슬링샷 y404~452 · 타깃3 y462 · 중앙 드레인 갭 32.39 / N03 25.32
@@ -578,11 +578,11 @@ function countKeys(o) { return Object.keys(o || {}).filter(k => o[k]).length; }
 
   // 9. 판 최대화 정적: 뷰 크롭 상수 · v1.5.2 ACTIVE CHALLENGE 컴팩트(78px) · NEXT OBJECTIVE 줄 삭제
   sec.max = {
-    crop: /var VIEW_CROP = \{ x0: 14, y0: 34, x1: 386, y1: 800 \}/.test(renderSrc) && /Math\.min\(w \/ cw, h \/ ch\)/.test(renderCode),
+    crop: /var VIEW_TOP = 34, VIEW_BOTTOM = 794;/.test(renderSrc) && /Math\.min\(h \/ ch, w \/ 404\)/.test(renderCode) && /var cw = w \/ scale;/.test(renderCode),
     bigCard: /#chCard \{[\s\S]*?height: 78px/.test(html),
     noNextObj: !/id="nextObj"/.test(html) && !/#nextObj \{/.test(html)
   };
-  check('9. 판 최대화 기반: VIEW_CROP(14..386, 34..800) 크롭 스케일 · ACTIVE CHALLENGE 78px 컴팩트(v1.5.2) · NEXT OBJECTIVE 삭제',
+  check('9. 판 최대화 기반(v1.7.0): 세로 크롭 34..794 + 가로 동적 크롭(scale=h/ch · w/404 상한) 스케일 · ACTIVE CHALLENGE 78px 컴팩트(v1.5.2) · NEXT OBJECTIVE 삭제',
     sec.max.crop && sec.max.bigCard && sec.max.noNextObj, sec.max);
 
   // 10. 텔레메트리 모듈 (플리퍼 반응 계측) 존재·터치→충돌 지연 기록

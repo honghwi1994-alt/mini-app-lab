@@ -244,17 +244,31 @@
       vines: [
         { pts: [[9, 66], [10, 58], [9, 49], [12, 41], [18, 35], [26, 30], [35, 26]], thick: false },
         { pts: [[11, 52], [16, 47], [21, 43]], thick: false },
-        { pts: [[26, 30], [30, 34]], thick: false }
+        { pts: [[26, 30], [30, 34]], thick: false },
+        /* v1.7.0 좌우 외곽 여백(황동 외곽 레일 바깥) — 마른 덩굴 몇 줄기 (잠든 정원) */
+        { pts: [[-4, 388], [-6, 344], [-3, 300], [-6, 256], [-3, 212], [-5, 170], [-3, 128], [-5, 88], [-3, 50], [-4, 24]], thick: false },
+        { pts: [[-5, 150], [-9, 132], [-12, 118]], thick: false },
+        { pts: [[-4, 340], [-9, 322], [-12, 308]], thick: false }
       ],
       sprites: [
         { map: 'LEAF_L_DORMANT', x: 13, y: 51, flip: true },
         { map: 'LEAF_L_DORMANT', x: 20, y: 40, flip: false },
         { map: 'BUD_S1_CLOSED', x: 11, y: 58, flip: false },
         { map: 'BUD_S1_CLOSED', x: 14, y: 46, flip: false },
-        { map: 'BUD_S1_CLOSED', x: 30, y: 25, flip: true }
+        { map: 'BUD_S1_CLOSED', x: 30, y: 25, flip: true },
+        { map: 'LEAF_L_DORMANT', x: -7, y: 330, flip: true },
+        { map: 'LEAF_L_DORMANT', x: -7, y: 240, flip: false },
+        { map: 'LEAF_L_DORMANT', x: -7, y: 150, flip: true },
+        { map: 'LEAF_L_DORMANT', x: -7, y: 80, flip: false },
+        { map: 'BUD_S1_CLOSED', x: -6, y: 300, flip: false },
+        { map: 'BUD_S1_CLOSED', x: -6, y: 200, flip: true },
+        { map: 'BUD_S1_CLOSED', x: -6, y: 110, flip: false },
+        { map: 'BUD_S1_CLOSED', x: -6, y: 44, flip: true }
       ],
       sparks: [
-        [18, 30, 'M', false]
+        [18, 30, 'M', false],
+        [-3, 260, 'M', false],
+        [-2, 96, 'M', false]
       ]
     },
     /* Stage 2 · 깨어나는 정원 — 살아있는 에메랄드 덩굴 + 잎 + 반개화 흰 달꽃 + 민트 이슬 */
@@ -262,7 +276,13 @@
       vines: [
         { pts: [[9, 65], [10, 59], [9, 50], [12, 42], [18, 35], [27, 30], [38, 25], [48, 22]], thick: false },
         { pts: [[10, 56], [16, 50], [22, 45]], thick: false },
-        { pts: [[12, 42], [9, 32]], thick: false }
+        { pts: [[12, 42], [9, 32]], thick: false },
+        /* v1.7.0 좌우 외곽 여백 — 살아있는 에메랄드 덩굴 + 잎 + 반개화 달꽃 */
+        { pts: [[-5, 390], [-8, 352], [-4, 312], [-8, 272], [-4, 232], [-7, 192], [-4, 152], [-7, 112], [-4, 74], [-6, 40], [-4, 22]], thick: false },
+        { pts: [[-6, 300], [-11, 282], [-14, 266]], thick: false },
+        { pts: [[-5, 210], [-10, 194], [-13, 178]], thick: false },
+        { pts: [[-6, 120], [-11, 104], [-14, 90]], thick: false },
+        { pts: [[-5, 60], [-10, 46], [-13, 34]], thick: false }
       ],
       sprites: [
         { map: 'LEAF_L', x: 13, y: 55, flip: true },
@@ -270,14 +290,28 @@
         { map: 'LEAF_L', x: 27, y: 29, flip: true },
         { map: 'LEAF_L', x: 40, y: 21, flip: false },
         { map: 'FLOWER_S2_HALF', x: 14, y: 47, flip: false },
-        { map: 'FLOWER_S2_HALF', x: 33, y: 27, flip: true }
+        { map: 'FLOWER_S2_HALF', x: 33, y: 27, flip: true },
+        { map: 'LEAF_L', x: -7, y: 356, flip: true },
+        { map: 'LEAF_L', x: -7, y: 294, flip: false },
+        { map: 'LEAF_L', x: -7, y: 230, flip: true },
+        { map: 'LEAF_L', x: -7, y: 168, flip: false },
+        { map: 'LEAF_L', x: -7, y: 104, flip: true },
+        { map: 'LEAF_L', x: -7, y: 44, flip: false },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 272, flip: false },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 186, flip: true },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 98, flip: false },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 34, flip: true }
       ],
       sparks: [
         [15, 55, 'M', false],
         [22, 38, 'M', false],
         [36, 22, 'M', false],
         [46, 19, 'M', false],
-        [11, 38, 'M', false]
+        [11, 38, 'M', false],
+        [-3, 330, 'M', false],
+        [-2, 250, 'M', false],
+        [-4, 150, 'M', false],
+        [-2, 70, 'M', false]
       ]
     },
     /* Stage 3 · 별빛 정원 — 굵은 덩굴이 외곽을 타고 오르고 금빛 별꽃 만개 + 풍성한 별가루 */
@@ -286,7 +320,13 @@
         { pts: [[10, 61], [10, 54], [10, 48], [12, 42], [20, 36], [30, 30], [42, 24], [54, 20]], thick: true },
         { pts: [[9, 54], [15, 49], [21, 44]], thick: false },
         { pts: [[12, 42], [9, 34]], thick: false },
-        { pts: [[30, 30], [36, 33]], thick: false }
+        { pts: [[30, 30], [36, 33]], thick: false },
+        /* v1.7.0 좌우 외곽 여백 — 굵은 덩굴 + 금빛 별꽃 만개 + 풍성한 별가루 */
+        { pts: [[-6, 392], [-9, 350], [-4, 306], [-9, 262], [-4, 218], [-8, 174], [-4, 132], [-8, 90], [-4, 50], [-6, 22]], thick: true },
+        { pts: [[-7, 318], [-12, 300], [-15, 284]], thick: false },
+        { pts: [[-6, 232], [-11, 216], [-14, 200]], thick: false },
+        { pts: [[-7, 146], [-12, 130], [-15, 116]], thick: false },
+        { pts: [[-6, 66], [-11, 52], [-14, 40]], thick: false }
       ],
       sprites: [
         { map: 'FLOWER_S3_FULL', x: 17, y: 38, flip: false },
@@ -295,7 +335,19 @@
         { map: 'FLOWER_S2_HALF', x: 48, y: 23, flip: true },
         { map: 'LEAF_L', x: 13, y: 54, flip: true },
         { map: 'LEAF_L', x: 25, y: 30, flip: false },
-        { map: 'LEAF_L', x: 44, y: 20, flip: false }
+        { map: 'LEAF_L', x: 44, y: 20, flip: false },
+        { map: 'LEAF_L', x: -7, y: 360, flip: true },
+        { map: 'LEAF_L', x: -7, y: 296, flip: false },
+        { map: 'LEAF_L', x: -7, y: 252, flip: true },
+        { map: 'LEAF_L', x: -7, y: 170, flip: false },
+        { map: 'LEAF_L', x: -7, y: 108, flip: true },
+        { map: 'LEAF_L', x: -7, y: 46, flip: false },
+        { map: 'FLOWER_S3_FULL', x: -13, y: 260, flip: false },
+        { map: 'FLOWER_S3_FULL', x: -13, y: 160, flip: true },
+        { map: 'FLOWER_S3_FULL', x: -13, y: 62, flip: false },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 330, flip: true },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 208, flip: false },
+        { map: 'FLOWER_S2_HALF', x: -11, y: 114, flip: true }
       ],
       sparks: [
         [14, 22, 'L', true],
@@ -303,7 +355,13 @@
         [52, 17, 'L', false],
         [10, 30, 'L', false],
         [40, 18, 'W', false],
-        [59, 18, 'M', false]
+        [59, 18, 'M', false],
+        [-3, 330, 'L', true],
+        [-2, 240, 'W', true],
+        [-4, 140, 'L', false],
+        [-2, 70, 'W', true],
+        [-3, 28, 'M', false],
+        [-8, 380, 'L', false]
       ]
     }
   };
