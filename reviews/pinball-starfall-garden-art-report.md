@@ -23,8 +23,8 @@
 | minicards B안 | 17종 p=0.62 **전부 고유 픽셀 버퍼(17/17)** · 시점별 해시 **≥5단계** · 1프레임 픽셀 **최소 5,104px**(128×40 정수 2배) · S16 `AUTO` · N08/S14 진행률 핍 |
 | 카드 라벨 | 17종 카드 **33/33 `lineCount === 1`** (트리거 16 + 이펙트 17 · 폭 38px) · 카드 미니 캔버스 슬롯 **92×72 CSS / 138×108 백킹** |
 | `#perfHud` / dpr | 기본 **OFF**(`display:none`) · `MAX_DPR 1.5` · `renderer.view.dpr 1.5` · 캔버스 픽셀 = CSS×1.5 (390×844 `585×1001`, 390×712 `585×803`) |
-| 배포 | `mini-app update` 완료 · `mini-app pull` md5 일치 |
-| GitHub | `origin/main` push (커밋 SHA는 아래 "커밋" 절) |
+| 배포 | `mini-app update` → `updated`(페이지 + 13 .js) · `mini-app pull` `index.html` md5 `2e8289d558eee0de3ad1f1b1ea900840` 일치 |
+| GitHub | `origin/main` push · **`5668bfe1e9cd78d0b8ebb8bbff1085e3bf79aa27`** (`861a932..5668bfe`) |
 
 ---
 
@@ -134,9 +134,9 @@
 
 ## 4. 배포 · GitHub
 
-- `mini-app update 0c654c5f-6796-46e3-89fc-91e4f32a9400 --file mini-apps/pinball-roguelike/index.html --seen <최신>` → 폴더 내 `starfallBotanical.js`·`starfallSprites.js` 포함 15개 파일 업로드.
-- `mini-app pull` 로 내려받아 `index.html` 및 `.js` md5 바이트 일치 확인(아래 최종 보고 참조).
-- GitHub: `prototypes/pinball-roguelike-v1/` 동기화 + `prototypes/pinball-roguelike-v1-tests/`(test_v151/v152/v160 갱신, test_v170·pw_v170 신규) + 이 리포트 → `origin/main` push. `phase1/` diff 0줄.
+- `mini-app update 0c654c5f-6796-46e3-89fc-91e4f32a9400 --file mini-apps/pinball-roguelike/index.html --seen pDGVMX2eWRuOJ_JHk8yqUAHlYCnGzSUMhhkjteBF8h90` → `code: updated` · 페이지 + **13개 .js**(`bench, collision, effects, game, main, minicards, physics, render, rewards, starfallBotanical, starfallSprites, synergy, ui`) 업로드 · 저장 바이트 = 업로드 바이트(서버 검증). 폴더의 md 2개(`README.md`, `BACKLOG.md`)는 형식 제한으로 제외(정상) · 기존 경고 `clipboard_blocked`(bench.js 복사 버튼)는 이전부터 있던 것.
+- `mini-app pull … --out tmp/starfall/pulled/index.html` → `index.html` md5 **`2e8289d558eee0de3ad1f1b1ea900840`** = 로컬과 바이트 일치. (pull 은 페이지 1개만 내려받는다 — .js 는 update 결과의 서버 바이트 검증으로 확인.)
+- GitHub: `origin/main` **`5668bfe1e9cd78d0b8ebb8bbff1085e3bf79aa27`** (`861a932..5668bfe`, `pinball: STARFALL GARDEN art pass …`). `prototypes/pinball-roguelike-v1/` 동기화 + `prototypes/pinball-roguelike-v1-tests/`(test_v151/v152/v160 갱신, test_v170·pw_v170 신규) + 이 리포트. `phase1/` diff **0줄**, `store-draft` 무수정. (추적 전부터 있던 미추적 결과 JSON 2개 `results_stage1.json`·`results_v11_logic.json` 은 커밋하지 않음.)
 
 ## 5. 미검증 · 남은 확인
 
