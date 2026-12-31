@@ -112,60 +112,44 @@
     slowFieldFactor: 0.85             // 공 속도 15% 감소
   };
 
-  /* ---- 단계별 테이블 구성 (v1.8.0 ref2 곡선 구조) ------------------------- */
-  /*  · 범퍼 A·B·C: 축소 r=18 (시각 링 48 world) — 상단 A·B + 중앙 C 삼각 배치
-   *  · 타깃 1·2·3: 범퍼 아래 가로 1줄 (x 119·179·239, y 445, r=12)
-   *  · 보스 약점(GAME 3): 범퍼 A·B 위쪽 상단 중앙 (179,130), r=22
-   *  · 슬링샷: 플리퍼 바로 위 옆쪽(인레인 안쪽) — 빗변 좌표는 physics.SLING_GEO 와 1:1 */
-  function makeBumpers() {
-    return [
-      { id: 'A', x: 120, y: 250, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK },
-      { id: 'B', x: 238, y: 250, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK },
-      { id: 'C', x: 179, y: 340, r: 18, e: P.E_BUMPER, kick: P.BUMPER_KICK }
-    ];
+  /* ---- 단계별 테이블 구성 (v1.9.0: physics.STAGE_TABLES 실측 좌표) ------ */
+  function stageIdxOf(kindOrStage) {
+    if (kindOrStage === 2 || kindOrStage === 3) return kindOrStage;
+    if (kindOrStage === 'elite') return 2;
+    if (kindOrStage === 'boss') return 3;
+    return 1;
   }
-
-  function makeTargets(withBoss) {
-    var t = [
-      { id: 'T1', num: 1, x: 119, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
-      { id: 'T2', num: 2, x: 179, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK },
-      { id: 'T3', num: 3, x: 239, y: 445, r: 12, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK }
-    ];
-    if (withBoss) {
-      t.push({ id: 'BOSS', num: 0, x: 179, y: 130, r: 22, kind: 'boss', e: P.E_TARGET, kick: P.TARGET_KICK });
+  function makeBumpers(stage) {
+    var G = P.STAGE_TABLES[stageIdxOf(stage)];
+    return G.bumpers.map(function (b) {
+      return { id: b.id, x: b.x, y: b.y, r: b.r, e: P.E_BUMPER, kick: P.BUMPER_KICK };
+    });
+  }
+  function makeTargets(withBoss, stage) {
+    var G = P.STAGE_TABLES[stageIdxOf(stage)];
+    var t = G.targets.map(function (tg) {
+      return { id: tg.id, num: tg.num, x: tg.x, y: tg.y, r: tg.r, kind: 'target', e: P.E_TARGET, kick: P.TARGET_KICK };
+    });
+    if (withBoss && G.boss) {
+      t.push({ id: 'BOSS', num: 0, x: G.boss.x, y: G.boss.y, r: G.boss.r, kind: 'boss', e: P.E_TARGET, kick: P.TARGET_KICK });
     }
     return t;
   }
-
-  function makeSlings() {
-    var g = P.SLING_GEO;
-    return [
-      { id: 'SL', ax: g.SL.ax, ay: g.SL.ay, bx: g.SL.bx, by: g.SL.by },
-      { id: 'SR', ax: g.SR.ax, ay: g.SR.ay, bx: g.SR.bx, by: g.SR.by }
-    ];
-  }
-
-  function makeSensors() {
-    // 드레인(DRAIN_Y=790) 바로 위 위험 구역 — 물리 반응 없는 센서 (v1.3: 645→745)
-    return [
-      { id: 'danger', kind: 'drainDanger', x: 14, y: 745, w: 330, h: 45 },
-      // v1.5: 왼쪽 아웃레인 진입 지표 센서 · 좌우 인레인 진입 센서(RETURN! 생존 피드백)
-      // v1.8.0: 인레인 채널 = 아웃레인 레일(44) ~ 슬링 왼쪽 세로변(90.25) (좌) / 267.75~314 (우)
-      { id: 'outlaneL', kind: 'outlane', side: 'L', x: 18, y: 598, w: 24, h: 138 },
-      { id: 'inlaneL', kind: 'inlane', side: 'L', x: 47, y: 598, w: 41, h: 54 },
-      { id: 'inlaneR', kind: 'inlane', side: 'R', x: 270, y: 598, w: 41, h: 54 }
-    ];
-  }
-
-  /* kind: 'normal' | 'elite' | 'boss' */
-  function createStageWorld(kind) {
-    return P.createWorld({
-      bumpers: makeBumpers(),
-      targets: makeTargets(kind === 'boss'),
-      slings: makeSlings(),
-      sensors: makeSensors(),
-      kickback: true              // v1.5: 스테이지 시작 시 왼쪽 아웃레인 구제 장치 자동 충전 (오른쪽은 없음)
+  function makeSlings(stage) {
+    var G = P.STAGE_TABLES[stageIdxOf(stage)];
+    return ['SL', 'SR'].map(function (k) {
+      var g = G.slings[k];
+      return { id: k, ax: g.hy[0][0], ay: g.hy[0][1], bx: g.hy[1][0], by: g.hy[1][1] };
     });
+  }
+  function makeSensors(stage) {
+    return P.STAGE_TABLES[stageIdxOf(stage)].sensors;
+  }
+
+  /* kind: 'normal' | 'elite' | 'boss'  또는 스테이지 인덱스 1|2|3 */
+  function createStageWorld(kindOrStage) {
+    var st = stageIdxOf(kindOrStage);
+    return P.createWorld({ stage: st, kickback: true });   // v1.5: 스테이지 시작 시 왼쪽 아웃레인 구제 장치 자동 충전
   }
 
   /* ---- 공용 헬퍼 ---------------------------------------------------------- */
@@ -724,17 +708,33 @@
   }
 
   /* ---- 멀티볼 (최대 동시 공 3개, 기존 공과 안 겹치게, 종료 시 삭제 없음) -- */
-  var SPAWN_CANDIDATES = [
-    { x: 179, y: 250, vx: -130, vy: 90 },
-    { x: 179, y: 395, vx: 130, vy: 90 },
-    { x: 90, y: 500, vx: 120, vy: 100 },
-    { x: 268, y: 500, vx: -120, vy: 100 },
-    { x: 179, y: 230, vx: 60, vy: 130 }
-  ];
+  /* v1.9.0: 스테이지 실측 테이블 기준 멀티볼 스폰 후보 (범퍼·타깃 사이 빈 공간) */
+  function spawnCandidates(table) {
+    var bs = table.bumpers, ts = table.targets;
+    var a = bs[0], b = bs[1], c = bs[2] || bs[0];
+    var t1 = ts[0], t3 = ts[ts.length > 3 ? 2 : ts.length - 1];
+    var cx = (t1.x + t3.x) / 2;
+    return [
+      { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 34, vx: -130, vy: 90 },
+      { x: cx, y: t1.y - 78, vx: 130, vy: 90 },
+      { x: t1.x - 22, y: t1.y + 62, vx: 120, vy: 100 },
+      { x: t3.x + 22, y: t3.y + 62, vx: -120, vy: 100 },
+      { x: (a.x + b.x) / 2 + 20, y: c.y - 60, vx: 60, vy: 130 }
+    ];
+  }
 
   function freeSpot(run, x, y) {
-    var w = run.world, r = P.BALL_R, i;
-    if (x < 24 || x > 336 || y < 70 || y > 700) return false;
+    var w = run.world, r = P.BALL_R, i, segs = w.table.segments;
+    var ln = w.table.lane;
+    if (x < 26 || x > ln.dividerX - 10 || y < 60 || y > ln.restY - 60) return false;
+    var need = P.WALL_R + r + 6;
+    for (i = 0; i < segs.length; i++) {
+      var sg = segs[i];
+      if (sg.kind === 'sling') continue;
+      var cp = P.closestOnSegment(x, y, sg.ax, sg.ay, sg.bx, sg.by);
+      var sx = x - cp.x, sy = y - cp.y;
+      if (sx * sx + sy * sy < need * need) return false;
+    }
     for (i = 0; i < w.table.bumpers.length; i++) {
       var b = w.table.bumpers[i];
       var bx = x - b.x, by = y - b.y;
@@ -747,12 +747,10 @@
     }
     for (i = 0; i < w.table.slings.length; i++) {
       var s = w.table.slings[i];
-      var cp = P.closestOnSegment(x, y, s.ax, s.ay, s.bx, s.by);
-      var sx = x - cp.x, sy = y - cp.y;
-      if (sx * sx + sy * sy < (P.WALL_R + r + 6) * (P.WALL_R + r + 6)) return false;
+      var cp2 = P.closestOnSegment(x, y, s.ax, s.ay, s.bx, s.by);
+      var sx2 = x - cp2.x, sy2 = y - cp2.y;
+      if (sx2 * sx2 + sy2 * sy2 < (P.WALL_R + r + 6) * (P.WALL_R + r + 6)) return false;
     }
-    if (x - 14 < P.WALL_R + r + 6) return false;
-    if (x > 344 - P.WALL_R - r - 6 && y > 290) return false;
     for (i = 0; i < w.balls.length; i++) {
       var bb = w.balls[i];
       var dx = x - bb.x, dy = y - bb.y;
@@ -764,8 +762,9 @@
   function spawnExtraBall(run) {
     var w = run.world;
     if (w.balls.length >= 3) return false;
-    for (var i = 0; i < SPAWN_CANDIDATES.length; i++) {
-      var c = SPAWN_CANDIDATES[i];
+    var cands = spawnCandidates(w.table);
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
       if (!freeSpot(run, c.x, c.y)) continue;
       var b = P.spawnBall(w, c.x, c.y, c.vx, c.vy);
       b.extra = true;
@@ -800,7 +799,7 @@
     var P2 = root.PinballPhysics;
     var st = run.effects, t = run.time, buf = st.buf;
     var wide = !!(st.ownedSet.N03 && buf && t < buf.wideFlipUntil);
-    P2.setFlipperLength(run.world, P2.FLIP_LEN + (wide ? TUNE.wideFlipBonus : 0));
+    P2.setFlipperLength(run.world, (run.world.flipLenBase || P2.FLIP_LEN) + (wide ? TUNE.wideFlipBonus : 0));
     var slow = !!(st.ownedSet.N06 && buf && t < buf.slowUntil);
     P2.setBallTimeScale(run.world, slow ? TUNE.slowFieldFactor : 1);
     // v1.3 S14 세이프티 범퍼 한시 유지: 30초 지속 뒤 자동 소멸 → 다시 5회 달성하면 재생성
@@ -817,7 +816,8 @@
   function spawnSafetyBumper(run) {
     if (!run || !run.world) return null;
     if (run.world.table.safety) return null;     // 이미 있으면 다시 만들지 않는다 (중복·중첩 방지)
-    var s = P.addSafetyBumper(run.world, TUNE.safetyPos.x, TUNE.safetyPos.y, TUNE.safetyPos.r);
+    var sp = run.world.table.safetyDefault || TUNE.safetyPos;
+    var s = P.addSafetyBumper(run.world, sp.x, sp.y, sp.r);
     var buf = run.effects.buf;
     buf.safetyBumperSpawned = true;
     buf.safetyUntil = run.time + TUNE.safetyDuration;

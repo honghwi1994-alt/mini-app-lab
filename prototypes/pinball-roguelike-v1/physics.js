@@ -49,7 +49,7 @@
   var MAX_SPEED = 2200;            // 공 최대 속도 상한
   var STALL_SPEED = 16;            // 이 속도 미만이
   var STALL_TIME = 1.5;            // 1.5초 지속되면 저속 끼임 탈출 넛지
-  var DRAIN_Y = 790;               // 이 y 아래로 가면 드레인 (v1.3: 690→790)
+  var DRAIN_Y = 786;               // 이 y 아래로 가면 드레인 (v1.3: 690→790)
   var DRAIN_OUT = 860;             // 완전 이탈 안전 컷
 
   var FLIP_LEN = 70;               // 플리퍼 피벗→끝 기본 길이
@@ -138,13 +138,68 @@
   var SLING_KICK = 320;            // 슬링샷 최소 반발 속도
   var CONTACT_COOLDOWN = 0.12;     // 접촉 종료 후 같은 페어 재집계까지의 재무장 시간 (s)
 
+  /* ══════════════════════════════════════════════════════════════════════
+   * v1.9.0 스테이지별 실측 테이블 — bg_stage1~3.png(600×1200 → 400×800) 픽셀 측정.
+   *   boundary: 플레이필드 공기 경계 폐곡선(외벽·아치·레인·드레인·윙패널 포함)
+   *   extraWalls: 섬 구조물(스우시 아일랜드·윙 포켓) / railPolys: 인레인 레일
+   *   slings: {hy: 빗변(라이브 슬링), sup: 정적 지지변} · lane: 플런저 레인 실측
+   * ══════════════════════════════════════════════════════════════════════ */
+  var STAGE_TABLES = {
+  1: {
+      boundary: [[177.3,10.7],[156.7,14.7],[126.0,26.7],[100.7,42.0],[81.3,58.0],[60.0,82.0],[42.0,111.3],[24.0,158.7],[19.3,179.3],[16.7,211.3],[18.0,358.7],[28.0,401.3],[63.3,488.7],[62.3,494.4],[60.7,500.7],[32.0,525.3],[19.3,550.0],[16.7,563.3],[16.0,713.3],[130.7,799.3],[238.0,799.3],[352.0,713.3],[352.0,563.3],[348.0,546.7],[339.3,529.3],[328.0,516.7],[311.3,504.7],[307.6,496.6],[305.3,488.7],[339.3,404.0],[345.3,384.0],[350.0,349.3],[352.0,346.7],[352.0,206.7],[344.7,166.0],[332.0,134.0],[316.7,110.0],[314.0,110.0],[322.7,140.7],[322.7,175.3],[312.7,206.0],[296.0,230.0],[292.7,226.0],[308.7,202.0],[314.7,186.0],[318.0,168.7],[316.0,134.0],[310.7,115.3],[304.0,101.3],[288.7,81.3],[269.3,68.0],[251.3,59.3],[214.0,50.0],[186.0,50.0],[159.3,55.3],[124.7,71.3],[106.0,86.7],[90.7,111.3],[82.7,141.3],[82.7,176.0],[90.0,200.0],[107.3,226.0],[104.0,230.0],[90.0,212.0],[78.0,181.3],[76.0,150.0],[80.0,124.7],[84.7,111.3],[81.3,112.0],[68.0,133.3],[55.3,165.3],[48.7,197.3],[46.7,286.0],[44.5,283.0],[43.1,279.4],[42.0,276.0],[42.0,207.3],[45.3,182.0],[54.0,152.0],[62.7,132.0],[86.7,96.7],[104.7,78.7],[124.7,64.0],[144.7,54.0],[164.0,47.3],[185.3,44.0],[214.0,44.0],[236.7,47.3],[252.0,52.7],[272.7,62.7],[290.7,75.3],[307.3,90.7],[324.7,111.3],[341.3,140.7],[348.0,158.7],[354.0,182.0],[357.3,206.7],[359.3,606.7],[362.0,604.7],[382.7,606.0],[382.7,198.7],[374.7,154.0],[361.3,118.0],[340.0,82.7],[316.0,56.0],[284.0,32.0],[242.7,14.7],[222.7,10.7]],
+      extraWalls: [],
+      railPolys: [[[46.3,577.6],[50.0,579.3],[50.0,648.7],[56.7,665.3],[62.7,672.0],[114.7,711.3],[109.3,716.7],[104.0,727.3],[56.0,692.0],[45.3,676.7],[43.3,669.3],[43.3,579.3]],[[322.3,577.5],[325.3,579.3],[325.3,668.7],[323.3,677.3],[312.7,692.0],[264.7,727.3],[262.0,720.0],[254.0,711.3],[306.0,672.0],[314.7,660.0],[318.7,649.3],[318.7,578.7]]],
+      bumpers: [{"id":"A","x":125.6,"y":310.3,"r":30},{"id":"B","x":250.1,"y":310.5,"r":30},{"id":"C","x":187.6,"y":406.5,"r":30}],
+      targets: [{"id":"T1","num":1,"x":146.7,"y":505.8,"r":13.5},{"id":"T2","num":2,"x":187.7,"y":505.8,"r":13.5},{"id":"T3","num":3,"x":229.0,"y":505.8,"r":13.5}],
+      boss: null,
+      slings: {"SL":{"hy":[[83,561],[122,661]],"sup":[[[75.3,569],[75.3,637]],[[75.3,637],[115,666]]]},"SR":{"hy":[[283,561],[247,659]],"sup":[[[293.3,568],[293.3,637]],[[293.3,637],[254,666]]]}},
+      posts: [],
+      flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":47}],
+      lane: {"dividerX":354.7,"wallX":385.65,"dividerTopY":214,"floorY":604.7,"x":370.3,"restY":594.7,"gate":[[356.0,207.0],[385.0,199.0]],"gateClearY":191.0,"laneArmY":209.0},
+      kickback: {"cx":34.0,"cy":711.0,"moonX":34.0,"moonY":711.0,"triggerY":690.0,"xMax":42.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
+      sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":726,"w":322,"h":70},{"id":"outlaneL","kind":"outlane","side":"L","x":18,"y":598,"w":22,"h":90},{"id":"inlaneL","kind":"inlane","side":"L","x":52,"y":598,"w":22,"h":44},{"id":"inlaneR","kind":"inlane","side":"R","x":296,"y":598,"w":22,"h":44}],
+      safety: {"x":184.0,"y":763.0,"r":12.0}
+    },
+  2: {
+      boundary: [[182.7,14.0],[160.7,17.3],[127.3,29.3],[104.7,42.7],[79.3,64.0],[62.7,83.3],[46.0,109.3],[37.3,126.7],[30.0,149.3],[27.3,151.3],[25.3,165.3],[23.7,168.4],[22.4,171.1],[20.7,173.3],[17.3,193.3],[18.0,213.3],[16.0,216.7],[16.0,264.7],[19.3,294.7],[23.3,308.0],[20.6,308.8],[18.1,308.1],[15.3,306.7],[15.3,492.7],[17.6,495.1],[17.6,497.0],[15.3,498.0],[15.3,533.3],[18.0,533.3],[24.0,521.3],[25.9,527.7],[24.8,533.5],[22.0,538.1],[19.2,541.7],[17.6,545.5],[17.3,550.0],[15.3,684.7],[36.0,701.3],[39.3,701.3],[39.3,575.3],[46.7,551.3],[58.0,538.0],[59.1,540.9],[59.6,544.4],[60.0,548.7],[49.3,562.0],[48.7,564.0],[47.5,566.9],[46.2,570.3],[44.7,573.3],[44.7,707.3],[162.7,799.3],[237.3,799.3],[355.3,706.7],[355.3,550.0],[350.0,543.3],[344.0,528.7],[348.2,526.2],[352.0,526.7],[355.3,528.7],[354.0,312.0],[346.0,341.3],[343.7,341.3],[341.3,340.0],[346.7,325.3],[347.4,320.6],[348.7,317.3],[350.0,302.7],[352.0,301.3],[355.3,268.7],[353.3,200.0],[349.3,180.0],[346.0,178.7],[342.7,165.3],[332.0,141.3],[311.3,110.7],[284.7,86.0],[285.3,80.8],[286.7,76.7],[300.0,86.0],[311.3,97.3],[332.7,126.0],[350.7,166.0],[359.3,204.7],[361.3,693.3],[383.3,692.7],[383.3,202.7],[381.3,201.3],[381.3,185.3],[377.3,166.0],[375.4,163.7],[374.2,160.7],[373.4,157.5],[372.4,154.8],[370.7,152.7],[357.3,116.7],[340.0,88.0],[314.0,58.0],[286.7,37.3],[258.0,23.3],[218.7,14.0]],
+      extraWalls: [[[307.8,410.0],[311.6,410.0],[316.0,414.0],[316.0,477.3],[312.0,481.4],[308.0,481.3],[304.0,477.3],[304.0,414.0]],[[43.3,366.7],[62.0,406.7],[62.7,436.0],[66.4,433.1],[69.2,428.8],[71.3,428.0],[70.7,446.0],[67.3,447.5],[65.2,446.7],[64.3,445.2],[62.7,444.7],[62.7,456.0],[67.9,456.7],[71.3,458.7],[71.3,474.0],[68.1,475.2],[64.3,477.5],[62.0,483.5],[61.0,489.7],[61.3,494.0],[35.3,518.0],[32.5,512.7],[32.0,508.7],[58.0,484.0],[58.0,410.0],[40.0,370.7]],[[339.3,351.4],[342.0,352.7],[324.7,401.3],[324.7,487.3],[346.0,514.7],[340.7,522.0],[321.3,498.7],[321.7,492.8],[320.0,487.3],[320.0,400.7],[335.3,355.3]],[[263.3,102.0],[277.3,110.7],[296.7,130.0],[312.0,154.0],[319.3,171.3],[326.0,194.7],[328.7,218.7],[328.7,246.7],[326.7,261.3],[324.7,262.7],[322.0,274.7],[319.8,271.4],[319.4,267.7],[320.7,265.3],[323.3,218.7],[320.7,206.7],[320.8,197.8],[319.3,191.6],[317.5,187.5],[316.5,184.0],[314.0,180.7],[306.0,160.0],[293.3,140.0],[277.3,123.3],[260.7,111.3],[261.3,105.7]],[[136.0,102.0],[138.0,105.7],[138.7,111.3],[110.7,134.7],[94.7,158.0],[84.7,182.7],[82.2,186.0],[80.5,191.2],[79.0,197.7],[77.8,204.7],[76.0,209.3],[76.0,239.3],[80.7,271.3],[77.5,272.9],[75.7,270.8],[74.8,266.6],[72.7,261.3],[70.7,246.7],[70.7,218.7],[74.0,191.3],[80.0,171.3],[89.3,150.7],[104.7,128.0],[124.7,108.7]],[[111.4,78.5],[114.7,80.3],[115.3,86.0],[96.0,102.0],[76.7,126.0],[60.7,156.0],[54.7,174.0],[50.7,176.0],[45.3,202.7],[44.0,249.3],[52.0,292.7],[57.3,303.3],[58.5,308.5],[60.7,315.0],[60.8,321.0],[58.7,324.0],[50.0,306.7],[51.3,304.3],[50.5,301.5],[48.8,298.2],[49.3,294.0],[43.3,283.3],[44.7,278.0],[40.0,263.3],[39.3,214.7],[43.3,186.0],[53.3,153.3],[71.3,118.0],[87.3,98.0],[104.7,81.3]]],
+      railPolys: [[[69.0,590.3],[72.0,590.7],[72.0,652.7],[76.0,666.0],[131.3,711.3],[131.2,720.5],[129.5,727.5],[128.0,732.4],[124.8,734.8],[119.3,734.7],[76.7,701.3],[68.7,692.0],[69.0,688.0],[67.3,684.0],[66.7,592.0]],[[330.0,589.4],[332.7,590.7],[332.7,682.7],[330.5,688.2],[330.7,692.7],[278.7,735.3],[274.2,734.7],[271.5,731.6],[270.2,727.2],[268.4,720.5],[268.0,711.3],[316.7,673.3],[324.7,664.7],[327.3,656.7],[327.3,590.7]]],
+      bumpers: [{"id":"A","x":136.2,"y":282.7,"r":31},{"id":"B","x":263.3,"y":282.8,"r":31},{"id":"C","x":199.9,"y":379.7,"r":31}],
+      targets: [{"id":"T1","num":1,"x":148.0,"y":508.0,"r":17.5},{"id":"T2","num":2,"x":199.7,"y":508.0,"r":17.5},{"id":"T3","num":3,"x":251.3,"y":508.0,"r":17.5}],
+      boss: null,
+      slings: {"SL":{"hy":[[103,566],[137,662]],"sup":[[[94.5,573],[96,652]],[[96,652],[132,678]]]},"SR":{"hy":[[296,566],[263,660]],"sup":[[[304,571],[303.5,653]],[[303.5,653],[268,678]]]}},
+      posts: [[69.5,575.5,4.5],[330.0,575.5,4.5]],
+      flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":42}],
+      lane: {"dividerX":357.65,"wallX":385.65,"dividerTopY":206,"floorY":693.3,"x":371.5,"restY":683.3,"gate":[[357.7,205.0],[385.0,202.0]],"gateClearY":193.0,"laneArmY":208.0},
+      kickback: {"cx":27.0,"cy":659.0,"moonX":26.3,"moonY":658.8,"triggerY":640.0,"xMax":39.0,"startX":82.5,"startY":610.0,"vx":170.0,"speed":1150.0},
+      sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":720,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":17,"y":576,"w":22,"h":110},{"id":"inlaneL","kind":"inlane","side":"L","x":72,"y":590,"w":20,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":308,"y":590,"w":20,"h":55}],
+      safety: {"x":200.0,"y":762.0,"r":12.0}
+    },
+  3: {
+      boundary: [[179.3,26.7],[159.3,30.0],[127.3,40.0],[84.0,69.3],[68.7,84.7],[51.3,106.7],[35.3,138.0],[32.5,140.0],[30.6,142.7],[28.6,146.6],[27.0,151.6],[25.5,156.2],[23.3,159.3],[16.0,198.7],[16.0,245.3],[20.6,244.8],[23.8,241.9],[26.5,236.9],[30.0,231.9],[34.0,228.0],[38.0,224.7],[38.0,203.3],[46.7,164.0],[58.7,136.0],[71.3,116.0],[94.7,90.7],[100.6,88.2],[104.0,88.5],[105.0,91.1],[105.0,94.7],[104.7,98.7],[81.3,121.3],[69.3,138.7],[58.0,164.0],[54.7,166.2],[53.2,169.3],[53.0,173.6],[52.1,178.4],[50.5,182.7],[48.5,186.4],[45.3,190.0],[45.3,222.7],[55.3,212.7],[60.5,211.6],[66.0,211.3],[67.3,192.0],[74.0,167.3],[92.0,132.7],[112.0,110.0],[122.0,102.7],[126.0,102.0],[126.0,115.3],[116.0,123.3],[98.7,142.7],[86.7,162.7],[80.7,180.7],[77.5,184.7],[76.2,189.4],[76.3,193.5],[75.2,196.8],[72.0,200.0],[72.0,225.3],[60.7,230.0],[57.8,231.6],[54.5,232.4],[52.0,233.6],[50.7,236.0],[40.7,244.7],[36.8,249.6],[31.4,253.8],[26.4,257.2],[22.9,259.9],[20.6,260.8],[18.4,259.9],[16.0,258.7],[16.0,360.0],[20.1,360.2],[24.0,360.7],[27.4,361.4],[30.0,363.2],[32.0,366.9],[33.1,371.9],[32.4,376.4],[29.3,378.6],[24.9,377.1],[20.6,373.2],[16.0,369.3],[16.0,418.7],[17.8,421.1],[19.0,423.8],[19.5,426.9],[18.6,430.0],[16.0,432.7],[16.0,461.3],[18.2,459.8],[20.4,456.9],[22.5,452.2],[23.4,446.9],[23.5,442.0],[24.2,437.0],[25.7,432.4],[27.8,430.2],[30.5,430.6],[33.6,431.9],[36.8,433.5],[39.6,436.0],[41.6,439.1],[43.3,442.0],[40.7,454.0],[44.0,461.3],[35.3,470.7],[34.0,475.3],[46.0,475.3],[50.0,479.2],[52.0,484.0],[51.5,488.9],[50.0,492.7],[42.0,483.3],[37.8,488.0],[37.1,492.1],[40.0,496.0],[51.3,495.3],[51.8,498.5],[52.5,501.6],[53.3,504.7],[30.7,524.7],[21.3,541.3],[19.0,542.3],[17.6,544.2],[16.0,546.7],[16.0,688.0],[160.7,799.3],[213.3,799.3],[228.7,787.3],[234.0,779.3],[258.7,763.3],[353.3,689.3],[353.3,542.0],[348.7,542.0],[340.7,526.7],[318.0,506.7],[317.8,502.6],[318.0,499.3],[317.6,496.3],[316.0,493.3],[316.7,476.0],[322.5,474.0],[328.0,473.3],[331.4,471.0],[331.7,465.2],[331.0,458.5],[331.9,453.0],[334.6,449.4],[338.0,447.3],[335.3,464.7],[339.3,464.1],[343.3,460.7],[353.3,456.0],[350.0,452.4],[346.1,451.2],[342.0,451.3],[349.3,437.3],[353.3,436.0],[353.3,424.0],[349.8,427.3],[347.3,430.8],[344.6,433.5],[340.9,435.4],[336.7,436.3],[332.5,435.6],[328.8,434.0],[326.2,431.1],[324.6,426.6],[324.0,421.6],[325.0,416.5],[327.3,412.1],[330.4,409.2],[333.9,407.5],[337.8,407.2],[342.1,408.5],[346.0,411.3],[349.4,415.0],[353.3,418.7],[353.3,200.0],[349.3,179.3],[346.8,175.7],[345.7,171.8],[344.3,167.5],[341.9,163.0],[339.3,158.0],[324.0,130.0],[308.0,110.7],[292.7,96.7],[293.6,92.2],[294.6,88.3],[296.0,85.3],[314.7,100.7],[336.7,130.0],[348.7,157.3],[355.3,184.0],[358.7,186.0],[360.0,614.0],[382.0,612.7],[382.0,199.3],[378.7,171.3],[376.3,168.0],[376.0,164.7],[373.3,151.3],[368.0,149.3],[364.7,138.0],[343.3,101.3],[314.7,69.3],[272.7,40.7],[251.3,33.3],[219.3,26.7]],
+      extraWalls: [[[273.3,101.3],[286.7,110.0],[300.7,124.7],[320.0,155.3],[330.0,185.3],[332.7,211.3],[338.7,211.9],[344.7,214.7],[342.7,232.7],[340.2,232.3],[338.0,230.0],[326.7,225.3],[326.7,200.0],[322.6,196.7],[322.0,193.8],[323.0,189.8],[321.9,184.2],[318.0,180.7],[312.0,162.7],[300.0,142.7],[289.3,130.0],[272.7,115.3]]],
+      railPolys: [[[45.2,564.0],[48.7,564.7],[50.0,646.0],[54.0,654.7],[64.0,665.3],[76.7,672.0],[86.0,680.7],[113.3,698.7],[103.3,714.0],[105.2,719.0],[103.3,722.0],[98.7,722.0],[54.0,689.3],[44.7,677.3],[47.3,674.7],[42.7,664.0],[42.7,564.7]],[[324.8,564.0],[327.3,564.7],[327.3,664.0],[325.3,670.6],[324.5,676.8],[322.0,684.0],[272.7,720.7],[267.2,722.3],[264.5,721.0],[264.7,717.4],[266.7,714.0],[257.3,699.3],[312.7,659.3],[316.2,651.9],[320.0,646.7],[321.3,564.7]]],
+      bumpers: [{"id":"A","x":120.6,"y":299.5,"r":36},{"id":"B","x":276.9,"y":299.5,"r":36},{"id":"C","x":199.5,"y":381.0,"r":36}],
+      targets: [{"id":"T1","num":1,"x":131.6,"y":493.5,"r":21.0},{"id":"T2","num":2,"x":191.5,"y":493.5,"r":21.0},{"id":"T3","num":3,"x":252.0,"y":493.5,"r":21.0}],
+      boss: {"x":200.5,"y":203.0,"r":24.0},
+      slings: {"SL":{"hy":[[81,559],[122,652]],"sup":[[[73.3,565],[74.7,641]],[[74.7,641],[118,669]]]},"SR":{"hy":[[285,559],[247,652]],"sup":[[[293.5,560],[296,638.7]],[[296,638.7],[251.3,670.7]]]}},
+      posts: [],
+      flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":46}],
+      lane: {"dividerX":356.3,"wallX":386.0,"dividerTopY":188,"floorY":615.5,"x":370.2,"restY":605.5,"gate":[[358.7,186.0],[385.0,199.3]],"gateClearY":176.0,"laneArmY":189.0},
+      kickback: {"cx":29.0,"cy":673.5,"moonX":28.4,"moonY":673.6,"triggerY":650.0,"xMax":42.0,"startX":61.0,"startY":600.0,"vx":170.0,"speed":1150.0},
+      sensors: [{"id":"danger","kind":"drainDanger","x":22,"y":724,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":16,"y":576,"w":26,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":49,"y":576,"w":22,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":298,"y":576,"w":22,"h":55}],
+      safety: {"x":188.0,"y":762.0,"r":12.0}
+    }
+  };
+  function stageGeom(stage) { return STAGE_TABLES[(stage === 2 || stage === 3) ? stage : 1]; }
+
   function deg(d) { return d * Math.PI / 180; }
 
-  /* ---- 테이블 형상 ------------------------------------------------------- */
-  function buildTable() {
+  /* ---- 테이블 형상 (v1.9.0: 스테이지 실측 테이블) --------------------------- */
+  function buildTable(stage) {
+    var stg = (stage === 2 || stage === 3) ? stage : 1;
+    var G = STAGE_TABLES[stg];
     var segments = [];
-    var archPts = [];
-
     function seg(ax, ay, bx, by, kind, e, r) {
       segments.push({
         ax: ax, ay: ay, bx: bx, by: by,
@@ -153,153 +208,150 @@
         r: (r == null ? WALL_R : r)
       });
     }
-
-    // 좌·우 외벽 (v1.3: 하단 660→760)
-    seg(14, 190, 14, 760, 'wall', E_WALL);
-    seg(386, 190, 386, 760, 'wall', E_WALL);
-
-    // 상단 곡선 아치 레일 (타원: 중심 200,190 / rx 186 / ry 150) — 24개 선분
-    var ARCH_N = 24;
-    var prev = null;
-    for (var i = 0; i <= ARCH_N; i++) {
-      var t = Math.PI * i / ARCH_N;
-      var x = 200 - 186 * Math.cos(t);
-      var y = 190 - 150 * Math.sin(t);
-      archPts.push({ x: x, y: y });
-      if (prev) seg(prev.x, prev.y, x, y, 'arch', E_ARCH);
-      prev = { x: x, y: y };
+    var i, j;
+    // 1) 플레이필드 경계 폐곡선 — 외벽·아치·스우시·레인/디바이더·드레인 V·윙패널 전부
+    var bd = G.boundary;
+    for (i = 0; i < bd.length; i++) {
+      var p0 = bd[i], p1 = bd[(i + 1) % bd.length];
+      var mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+      var isArch = my < 236 && mx < G.lane.dividerX + 2;
+      // 폴리곤 = 공기 경계(표면) 자체 → seg.r = 0 (공 반지름만큼만 띄운다 = PNG 벽면과 정확히 일치)
+      seg(p0[0], p0[1], p1[0], p1[1], isArch ? 'arch' : 'wall', isArch ? E_ARCH : E_WALL, 0);
     }
-
-    // 우측 발사 레인: 분리벽 + 레인 바닥
-    seg(344, 300, 344, 750, 'divider', E_WALL);
-    seg(344, 760, 386, 760, 'laneFloor', E_WALL);
-
-    // v1.8.0 ref2 곡선 레인 구조 (x=179 중심 대칭) — v1.4 Y-분기 골격 유지 + 곡선 파이프
-    //     · 분리 레일 x=44(우측 314), 상단 분기 포스트(44,590)·분기 암(38,558)-(44,590) 유지.
-    //     · 아웃레인: 외벽(14) ~ 레일(44) 사이 채널 → 아래로 드레인.
-    //     · 인레인: 레일(44) ~ 슬링샷 왼쪽 세로변(90.25) 사이 → 인레인 바닥 곡선 → 플리퍼 피벗 앞(98,690) 복귀.
-    //       (v1.7 의 직선 가이드 (78,590)-(90,636) 은 슬링 프레임 왼쪽 세로변으로 대체 — ref2 '인레인→플리퍼 피벗' 연결)
-    var curves = [];
-    function addCurve(ctrl, kind, e, r, perSeg) {
-      var pts = smoothPts(ctrl, perSeg || 3);
-      for (var ci = 1; ci < pts.length; ci++) {
-        seg(pts[ci - 1][0], pts[ci - 1][1], pts[ci][0], pts[ci][1], kind, e, r);
+    // 2) 섬 구조물 벽 (스우시 아일랜드·윙 포켓 등)
+    for (i = 0; i < G.extraWalls.length; i++) {
+      var ew = G.extraWalls[i];
+      for (j = 0; j < ew.length; j++) {
+        var q0 = ew[j], q1 = ew[(j + 1) % ew.length];
+        seg(q0[0], q0[1], q1[0], q1[1], 'outlane', E_GUIDE, 0);
       }
-      curves.push({ kind: kind, pts: pts });
-      return pts;
     }
-    seg(OUTLANE_RAIL_X, BRANCH_POST_Y, OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
-    seg(BRANCH_ARM_TX, BRANCH_ARM_TY, OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
-    seg(358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 358 - OUTLANE_RAIL_X, 750, 'outlane', E_GUIDE);
-    seg(358 - BRANCH_ARM_TX, BRANCH_ARM_TY, 358 - OUTLANE_RAIL_X, BRANCH_POST_Y, 'branch', E_GUIDE, BRANCH_ARM_R);
-    // 슬링 지지벽: 왼쪽 세로변(+ 인레인 내벽 연장) / 아랫변 (빗변은 collision.js slings 의 live 슬링샷)
-    var slLx = SLING_ANCHOR_X + SLING_HX0, slRx = 358 - slLx;
-    seg(slLx, SLING_ANCHOR_Y, slLx, SLING_ANCHOR_Y + SLING_HY, 'inlane', E_GUIDE);
-    seg(slRx, SLING_ANCHOR_Y, slRx, SLING_ANCHOR_Y + SLING_HY, 'inlane', E_GUIDE);
-    seg(slLx, SLING_ANCHOR_Y + SLING_HY, SLING_ANCHOR_X + SLING_HX1, SLING_ANCHOR_Y + SLING_HY, 'slingwall', E_GUIDE);
-    seg(slRx, SLING_ANCHOR_Y + SLING_HY, 358 - (SLING_ANCHOR_X + SLING_HX1), SLING_ANCHOR_Y + SLING_HY, 'slingwall', E_GUIDE);
-    // 인레인 바닥 곡선 → 플리퍼 피벗 앞
-    addCurve(INFLOOR_L_CTRL, 'infloorL', E_GUIDE, WALL_R, 3);
-    addCurve(INFLOOR_R_CTRL, 'infloorR', E_GUIDE, WALL_R, 3);
-    // 상단 이중 황동 가이드 레일(아치 안쪽 스우시) — 곡선 가이드 (공 반사 있음)
-    addCurve(SWOOSH_L_CTRL, 'swooshL', E_GUIDE, WALL_R, 4);
-    addCurve(SWOOSH_R_CTRL, 'swooshR', E_GUIDE, WALL_R, 4);
-
-    // v1.4 분기 포스트 (좌우 대칭 원형 충돌체 — 아웃레인/인레인 경계 레일 상단)
-    var posts = [
-      { id: 'PL', x: OUTLANE_RAIL_X, y: BRANCH_POST_Y, r: BRANCH_POST_R, e: BRANCH_POST_E },
-      { id: 'PR', x: 358 - OUTLANE_RAIL_X, y: BRANCH_POST_Y, r: BRANCH_POST_R, e: BRANCH_POST_E }
-    ];
-
-    // v1.1 발사 레인 원웨이 게이트 (분리벽 상단 → 오른쪽 벽, 살짝 경사)
-    //   open=true 이면 없는 충돌체(발사 통과), 폐쇄되면 메인 필드에서 레인으로 내려오는 공을 막는다.
-    //   segments 배열에는 넣지 않고 table.gate 로 따로 둔다(열릴 때 세그먼트 순회에 끼지 않도록).
+    // 3) 인레인 레일 폴리곤
+    for (i = 0; i < G.railPolys.length; i++) {
+      var rp = G.railPolys[i];
+      for (j = 0; j < rp.length; j++) {
+        var r0 = rp[j], r1 = rp[(j + 1) % rp.length];
+        seg(r0[0], r0[1], r1[0], r1[1], 'inlane', E_GUIDE, 0.5);
+      }
+    }
+    // 4) 슬링 정적 지지변 (빗변은 createWorld 에서 라이브 슬링 세그먼트로)
+    var slings = [];
+    var sids = ['SL', 'SR'];
+    for (i = 0; i < sids.length; i++) {
+      var sg = G.slings[sids[i]];
+      if (!sg) continue;
+      for (j = 0; j < sg.sup.length; j++) {
+        var sp = sg.sup[j];
+        seg(sp[0][0], sp[0][1], sp[1][0], sp[1][1], 'slingwall', E_GUIDE, 1);
+      }
+      slings.push({ id: sids[i], ax: sg.hy[0][0], ay: sg.hy[0][1], bx: sg.hy[1][0], by: sg.hy[1][1] });
+    }
+    // 5) 포스트 (작은 원형 충돌체)
+    var posts = [];
+    for (i = 0; i < G.posts.length; i++) {
+      posts.push({ id: 'P' + i, x: G.posts[i][0], y: G.posts[i][1], r: G.posts[i][2], e: 0.5 });
+    }
+    // 6) 범퍼 · 타깃(+보스 약점)
+    var bumpers = [];
+    for (i = 0; i < G.bumpers.length; i++) {
+      var bb = G.bumpers[i];
+      bumpers.push({ id: bb.id, x: bb.x, y: bb.y, r: bb.r, e: E_BUMPER, kick: BUMPER_KICK });
+    }
+    var targets = [];
+    for (i = 0; i < G.targets.length; i++) {
+      var tg = G.targets[i];
+      targets.push({ id: tg.id, num: tg.num, x: tg.x, y: tg.y, r: tg.r, kind: 'target', e: E_TARGET, kick: TARGET_KICK });
+    }
+    if (G.boss) targets.push({ id: 'BOSS', num: 0, x: G.boss.x, y: G.boss.y, r: G.boss.r, kind: 'boss', e: E_TARGET, kick: TARGET_KICK });
     var gateSeg = {
-      ax: DIVIDER_X, ay: GATE_Y0, bx: 386, by: GATE_Y1,
+      ax: G.lane.gate[0][0], ay: G.lane.gate[0][1], bx: G.lane.gate[1][0], by: G.lane.gate[1][1],
       kind: 'gate', e: E_WALL, r: WALL_R, open: true
     };
-
-    // v1.8.0 ref2 삼각 범퍼 3개 (상단 A·B / 중앙 C) — 축소 r=18 (시각 링 48 world)
-    var bumpers = [
-      { id: 'A', x: 120, y: 250, r: 18, e: E_BUMPER, kick: BUMPER_KICK },
-      { id: 'B', x: 238, y: 250, r: 18, e: E_BUMPER, kick: BUMPER_KICK },
-      { id: 'C', x: 179, y: 340, r: 18, e: E_BUMPER, kick: BUMPER_KICK }
-    ];
-
+    var kb = G.kickback;
     return {
+      stage: stg,
       segments: segments,
-      archPts: archPts,
-      curves: curves,           // v1.8.0: 렌더용 매끈 곡선 폴리라인 (swooshL/R · infloorL/R)
-      swooshPts: { L: curves[curves.length - 2].pts, R: curves[curves.length - 1].pts },
+      archPts: [],
+      curves: [],
+      swooshPts: { L: [], R: [] },
       bumpers: bumpers,
-      posts: posts,             // v1.4 Y-분기 포스트 (정지 원형 충돌체 · 점수 없음)
-      targets: [],
-      slings: [],
-      sensors: [],
-      safety: null,             // v1.2 세이프티 범퍼 (addSafetyBumper 시 생성)
-      // v1.5 왼쪽 아웃레인 1회성 구제 장치 — createWorld({kickback:true}) 로 만든 스테이지 월드에서만 충전된다
-      kickback: { side: 'L', cx: KICKBACK_CX, cy: 752, triggerY: KICKBACK_TRIGGER_Y, xMax: KICKBACK_X_MAX, charged: false, saves: 0 },
-      laneX: 365,
-      laneRestY: 760 - WALL_R - BALL_R,  // 748 (v1.3: 648→748)
+      posts: posts,
+      targets: targets,
+      slings: slings,
+      sensors: G.sensors,
+      safety: null,
+      safetyDefault: G.safety,
+      kickback: {
+        side: 'L', cx: kb.cx, cy: kb.cy, triggerY: kb.triggerY, xMax: kb.xMax,
+        startX: kb.startX, startY: kb.startY, vx: kb.vx, speed: kb.speed,
+        moonX: kb.moonX, moonY: kb.moonY, charged: false, saves: 0
+      },
+      lane: G.lane,
+      laneX: G.lane.x,
+      laneRestY: G.lane.restY,
+      dividerX: G.lane.dividerX,
       drainY: DRAIN_Y,
-      gate: gateSeg
+      gate: gateSeg,
+      flipperDefs: G.flippers
     };
   }
 
-  // v1.1: 피벗 93 / 265 → rest 끝단 중심 x = 154.8 / 203.2 (중심 179 대칭)
-  //       캡슐 표면 간 간격 = (203.2 - 154.8) - 2*FLIP_R = 32.4px (목표 26~38px)
+  /* v1.9.0 레거시 상수 (테스트/호환 export 전용 — 실제 물리는 STAGE_TABLES) */
   var FLIP_DEFS = [
-    { side: 'L', px: 93,  py: 700, rest: deg(28),  active: deg(-30) },
-    { side: 'R', px: 265, py: 700, rest: deg(152), active: deg(210) }
+    { side: 'L', px: 120.2, py: 729.8, rest: deg(31.2), active: deg(-26.8) },
+    { side: 'R', px: 249.0, py: 729.6, rest: deg(148.8), active: deg(206.8) }
   ];
 
   /* ---- 월드 생성 --------------------------------------------------------- */
-  /* opts (선택): { bumpers, targets, slings, sensors } — 단계별 테이블 구성 */
+  /* opts (선택): { stage, bumpers, targets, slings, sensors, kickback } */
   function createWorld(opts) {
-    var table = buildTable();
-    if (opts) {
-      if (opts.bumpers) table.bumpers = opts.bumpers;
-      if (opts.targets) table.targets = opts.targets;
-      if (opts.sensors) table.sensors = opts.sensors;
-      if (opts.kickback) table.kickback.charged = true;      // v1.5: 스테이지 월드 → 왼쪽 구제 장치 충전 상태로 시작
-      if (opts.slings) {
-        table.slings = opts.slings;
-        for (var si = 0; si < opts.slings.length; si++) {
-          var sl = opts.slings[si];
-          // 슬링샷은 기존 선분 충돌체의 확장 (kind:'sling').
-          table.segments.push({
-            ax: sl.ax, ay: sl.ay, bx: sl.bx, by: sl.by,
-            kind: 'sling', id: sl.id, slidx: si,
-            e: (sl.e == null ? E_SLING : sl.e),
-            r: (sl.r == null ? WALL_R : sl.r),
-            kick: (sl.kick == null ? SLING_KICK : sl.kick)
-          });
-        }
-      }
+    opts = opts || {};
+    var stage = (opts.stage === 2 || opts.stage === 3) ? opts.stage : 1;
+    var table = buildTable(stage);
+    if (opts.bumpers) table.bumpers = opts.bumpers;
+    if (opts.targets) table.targets = opts.targets;
+    if (opts.sensors) table.sensors = opts.sensors;
+    if (opts.kickback) table.kickback.charged = true;      // v1.5: 스테이지 월드 → 왼쪽 구제 장치 충전 상태로 시작
+    if (opts.slings) table.slings = opts.slings;
+    // 라이브 슬링 세그먼트 (table.slings 로부터 항상 생성)
+    for (var si = 0; si < table.slings.length; si++) {
+      var sl = table.slings[si];
+      table.segments.push({
+        ax: sl.ax, ay: sl.ay, bx: sl.bx, by: sl.by,
+        kind: 'sling', id: sl.id, slidx: si,
+        e: (sl.e == null ? E_SLING : sl.e),
+        r: (sl.r == null ? 1 : sl.r),
+        kick: (sl.kick == null ? SLING_KICK : sl.kick)
+      });
     }
     var flippers = [];
-    for (var i = 0; i < FLIP_DEFS.length; i++) {
-      var d = FLIP_DEFS[i];
+    var defs = table.flipperDefs;
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i];
       flippers.push({
         side: d.side, px: d.px, py: d.py,
-        len: FLIP_LEN, r: FLIP_R,
-        rest: d.rest, active: d.active,
-        angle: d.rest, angVel: 0, up: false, rising: false,
+        len: d.len, r: FLIP_R,
+        rest: deg(d.rest), active: deg(d.active),
+        angle: deg(d.rest), angVel: 0, up: false, rising: false,
         power: 1,
         seq: 0,                  // v1.5: 이 플리퍼가 실제로 올라간 횟수 (좌우 매칭 계측용)
         hitCount: 0
       });
     }
+    var lenBase = defs[0].len;
     return {
       table: table,
+      stage: stage,
       flippers: flippers,
+      flipLenBase: lenBase,
+      flipLenMax: lenBase + 4,
       flipperSeq: { L: 0, R: 0 },   // v1.5: 좌/우 플리퍼 입력 시퀀스(세로 증가) — 터치 side ↔ 충돌 flipper side 매칭 확인
       balls: [],
       events: [],
       time: 0,
       nextBallId: 0,
       flipperPower: 1,          // 전역 런타임 플리퍼 파워 배율
-      flipperLenTarget: FLIP_LEN, // v1.2 와이드 플리퍼: 목표 길이 (FLIP_LEN~FLIP_LEN_MAX, f.len 이 서서히 따라간다)
+      flipperLenTarget: lenBase, // v1.2 와이드 플리퍼: 목표 길이 (base~base+4, f.len 이 서서히 따라간다)
       ballTimeScale: 1,         // v1.2 슬로우 필드: 공 물리 시간 배율 (1=정상, 0.85=15% 감속)
       ballTimeScaleTarget: 1,
       ballTimeScaleRamp: 1.0,   // 배율 변화 속도 (/s — 0.15 변화 ≈ 0.15s)
@@ -383,15 +435,16 @@
   function updateLaneGate(world) {
     var g = world.table.gate;
     if (!g) return;
+    var ln = world.table.lane;
+    var dx = ln.dividerX;
     var bs = world.balls;
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       if (g.open) {
-        if (b.x > DIVIDER_X && b.y > LANE_ARM_Y) {
+        if (b.x > dx && b.y > ln.laneArmY) {
           b.laneArmed = true;                       // 레인 안에서 발사 대기/상승 중
-        } else if (b.laneArmed && ((b.x > DIVIDER_X && b.y < GATE_CLEAR_Y) ||
-                                   (b.x < DIVIDER_X - BALL_R && b.y < GATE_Y0 + 12))) {
-          g.open = false;                           // 메인 필드로 진입 → 역진입 차단
+        } else if (b.laneArmed && (b.x < dx - BALL_R)) {
+          g.open = false;                           // v1.9.0: 메인 필드(디바이더 왼쪽)로 진입 → 역진입 차단 (오비트 통과 중엔 열림 유지)
           b.laneArmed = false;
           world.events.push({ type: 'gate', open: false, phase: 'close', ballId: b.id });
         }
@@ -406,17 +459,20 @@
    * 충돌(collideFlippers · measureMaxOverlap)과 렌더(render.js)가 모두 f.len 을 읽는다. */
   function setFlipperLength(world, len) {
     var v = Number(len);
-    if (!isFinite(v)) v = FLIP_LEN;
-    if (v < FLIP_LEN) v = FLIP_LEN;
-    if (v > FLIP_LEN_MAX) v = FLIP_LEN_MAX;
+    var lo = (world && world.flipLenBase) || FLIP_LEN;
+    var hi = (world && world.flipLenMax) || FLIP_LEN_MAX;
+    if (!isFinite(v)) v = lo;
+    if (v < lo) v = lo;
+    if (v > hi) v = hi;
     world.flipperLenTarget = v;
   }
 
   /* rest 자세에서 좌우 플리퍼 캡슐 표면 사이 중앙 드레인 갭(px) */
-  function drainGapForLen(len) {
-    var l = FLIP_DEFS[0], r = FLIP_DEFS[1];
-    var lx = l.px + Math.cos(l.rest) * len;
-    var rx = r.px + Math.cos(r.rest) * len;
+  function drainGapForLen(len, stage) {
+    var defs = stageGeom(stage).flippers;
+    var l = defs[0], r = defs[1];
+    var lx = l.px + Math.cos(l.rest * Math.PI / 180) * len;
+    var rx = r.px + Math.cos(r.rest * Math.PI / 180) * len;
     return (rx - lx) - 2 * FLIP_R;
   }
 
@@ -909,12 +965,12 @@
     if (b.vy < -120) return;                       // 이미 위로 빠르게 올라가는 중이면 제외
     kb.charged = false;
     kb.saves++;
-    b.x = KICKBACK_START_X; b.y = KICKBACK_START_Y;
-    b.vx = KICKBACK_VX;
-    b.vy = -KICKBACK_SPEED;
+    b.x = kb.startX; b.y = kb.startY;
+    b.vx = kb.vx;
+    b.vy = -(kb.speed || KICKBACK_SPEED);
     b.still = 0;
     world.stats.kickbackSaves++;
-    world.events.push({ type: 'kickback', x: kb.cx, y: kb.cy, fromX: kb.cx, fromY: kb.cy, toX: b.x, toY: b.y, ballId: b.id, power: KICKBACK_SPEED });
+    world.events.push({ type: 'kickback', x: kb.cx, y: kb.cy, fromX: kb.cx, fromY: kb.cy, toX: b.x, toY: b.y, ballId: b.id, power: (kb.speed || KICKBACK_SPEED) });
   }
 
   /* ---- 서브스텝 ---------------------------------------------------------- */
@@ -934,7 +990,7 @@
       f.rising = !!f.up && (f.angle !== f.active) &&
                  ((f.active - f.rest) * f.angVel > 0);
       // v1.2 동적 길이: 목표 길이로 서서히 확장/복원 (f.len 을 충돌·렌더가 함께 읽는다)
-      var lenT = (world.flipperLenTarget == null) ? FLIP_LEN : world.flipperLenTarget;
+      var lenT = (world.flipperLenTarget == null) ? ((world.flipLenBase == null) ? FLIP_LEN : world.flipLenBase) : world.flipperLenTarget;
       if (f.len !== lenT) {
         var dl = FLIP_LEN_RATE * h;
         if (Math.abs(lenT - f.len) <= dl) f.len = lenT;
@@ -995,7 +1051,8 @@
       }
 
       // 저속 정체(끼임) 탈출: 레인 안 정지 상태는 제외
-      var inLane = b.x > 350 && b.y > 700;
+      var laneL = world.table.lane;
+      var inLane = b.x > laneL.dividerX && b.y > laneL.restY - 48;
       if (!inLane && sp < STALL_SPEED) {
         b.still += h;
         if (b.still >= STALL_TIME) {
@@ -1071,8 +1128,9 @@
   /* ---- 레인/플런저 ------------------------------------------------------- */
   function getLaneBall(world) {
     var bs = world.balls;
+    var ln = world.table.lane;
     for (var i = 0; i < bs.length; i++) {
-      if (bs[i].x > 350 && bs[i].y > 715) return bs[i];
+      if (bs[i].x > ln.dividerX && bs[i].y > ln.restY - 40) return bs[i];
     }
     return null;
   }
@@ -1198,6 +1256,8 @@
     drainGapForLen: drainGapForLen,
     measureDrainGap: measureDrainGap,
     setBallTimeScale: setBallTimeScale,
+    STAGE_TABLES: STAGE_TABLES,
+    stageGeom: stageGeom,
     addSafetyBumper: addSafetyBumper,
     removeSafetyBumper: removeSafetyBumper,
     OUTLANE_RAIL_X: OUTLANE_RAIL_X,
@@ -1226,7 +1286,8 @@
     GATE_CLEAR_Y: GATE_CLEAR_Y,
     closestOnSegment: closestOnSegment,
     computeSubsteps: computeSubsteps,
-    measureMaxOverlap: measureMaxOverlap
+    measureMaxOverlap: measureMaxOverlap,
+    FLIP_DEFS: FLIP_DEFS
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -108,7 +108,7 @@
     run.scoreSrc = { base: 0, effect: 0, synergy: 0 };
     run.bannerSeen = {};
     run.gameStats = { effectActivations: {}, synergyProcs: {}, effectFires: [] };
-    run.world = root.PinballCollision.createStageWorld(info.kind);
+    run.world = root.PinballCollision.createStageWorld(index);   // v1.9.0: 스테이지별 실측 테이블(1/2/3)
     root.PinballEffects.resetForGame(run);
     run.kickbackStats = { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
     run.lastReturnAt = null;
@@ -359,7 +359,7 @@
       for (i = 0; i < balls.length; i++) {
         var b = balls[i];
         alive[b.id] = true;
-        var side = b.x < 179 ? 'L' : 'R';
+        var side = b.x < ((w.flippers[0].px + w.flippers[1].px) / 2) ? 'L' : 'R';
         var f = side === 'L' ? w.flippers[0] : w.flippers[1];
         // (1) 위에서 급격히 떨어질 때 플리퍼 반응 여부
         var rf = m.rapidFall[b.id];
