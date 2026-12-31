@@ -13,8 +13,8 @@
   'use strict';
 
   var FILES = {
-    ball: 'art_ball.png',
-    flipper: 'art_flipper.png'
+    ball: 'art_ball.webp',
+    flipper: 'art_flipper.webp'
   };
   var LEVELS = [1, 2, 3];
   var VFX_N = 4;
@@ -27,12 +27,12 @@
     var out = [];
     for (var k in FILES) out.push([k, FILES[k]]);
     for (var i = 0; i < LEVELS.length; i++) {
-      out.push(['bumper' + LEVELS[i], 'art_bumper_lv' + LEVELS[i] + '.png']);
-      out.push(['target' + LEVELS[i], 'art_target_lv' + LEVELS[i] + '.png']);
-      out.push(['sling' + LEVELS[i], 'art_sling_lv' + LEVELS[i] + '.png']);
+      out.push(['bumper' + LEVELS[i], 'art_bumper_lv' + LEVELS[i] + '.webp']);
+      out.push(['target' + LEVELS[i], 'art_target_lv' + LEVELS[i] + '.webp']);
+      out.push(['sling' + LEVELS[i], 'art_sling_lv' + LEVELS[i] + '.webp']);
     }
     for (var v = 0; v < VFX_KINDS.length; v++) {
-      for (var f = 0; f < VFX_N; f++) out.push(['vfx_' + VFX_KINDS[v] + '_' + f, 'art_vfx_' + VFX_KINDS[v] + '_' + f + '.png']);
+      for (var f = 0; f < VFX_N; f++) out.push(['vfx_' + VFX_KINDS[v] + '_' + f, 'art_vfx_' + VFX_KINDS[v] + '_' + f + '.webp']);
     }
     return out;
   }

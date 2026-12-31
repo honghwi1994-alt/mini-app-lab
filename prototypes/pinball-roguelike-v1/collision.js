@@ -284,11 +284,14 @@
   }
 
   function damageBoss(run, dmg, virtual, x, y) {
+    /* v2.1: 보스 HP 피해는 보스전(6구간)에서만 처리한다.
+     *  일반전(stage1~3)에 보스형 타깃이 있어도 HP·토스트·비네트가 뜨지 않는다. */
+    if (run.stageKind !== 'boss') return;
     run.bossHp = Math.max(0, run.bossHp - dmg);
     run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, t: run.time });
-    // 보스 HP 피해 팝업: 약점 아래쪽(아래로 이동) — 총점 팝업(위)과 방향 분리
+    // v2.1: HP 피해 팝업은 약점 오른쪽 옆으로 분리 — 약점 마커·약점 문구·콤보(위)와 겹치지 않는다
     run.popups.push({
-      kind: 'bossDamage', x: x == null ? 179 : x, y: y == null ? 190 : y,
+      kind: 'bossDamage', x: x == null ? 200 : x, y: y == null ? 300 : y,
       dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : ''),
       color: '#f87171', t: run.time, virtual: !!virtual
     });
@@ -339,6 +342,8 @@
             if (ev.phase === 'enter') {
               if (!run.kickbackStats) run.kickbackStats = blankKickbackStats();
               run.kickbackStats.outlaneEntries++;
+              /* v2.1 [7] 왼쪽 아웃레인 별가루 +1 래치: 공(ballId)당 최대 1회. 오른쪽 아웃레인은 이 센서가 없고 호출도 막혀 있다. */
+              grantLeftOutlaneDust(run, ev);
             }
           } else if (ev.kind === 'inlane') {
             if (ev.phase === 'enter' && ev.vy > 0) onInlaneReturn(run, ev);
@@ -358,6 +363,27 @@
 
   function blankKickbackStats() {
     return { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
+  }
+
+  /* v2.1 [7] 왼쪽 아웃레인 별가루 +1 래치
+   *  · 공 단위(ballId + run.dustLatch) 로 잠금 — 같은 공이 왼쪽 아웃레인 센서를 여러 번 지나도 최대 1회.
+   *  · 지급 순서는 이 한 곳에 고정: (1) 왼쪽 아웃레인 enter 센서 → (2) 물리 구제(kickback) 판정 → (3) 드레인 처리(onDrain).
+   *    grantLeftOutlaneDust 는 enter 센서 시점에만 호출되고, right(outlaneR) 는 센서 자체가 없어 지급 경로가 없다.
+   *  · 재화(별씨앗) +1 과 별가루 카운터(run.starDust)를 함께 올린다. */
+  function grantLeftOutlaneDust(run, ev) {
+    if (!ev || ev.side !== 'L') return 0;                       // 오른쪽 지급 없음
+    if (ev.ballId == null) return 0;
+    if (!run.dustLatch) run.dustLatch = {};
+    if (run.dustLatch[ev.ballId]) return 0;                     // 이 공은 이미 지급됨
+    run.dustLatch[ev.ballId] = true;
+    if (!run.starDustBalls) run.starDustBalls = {};
+    run.starDustBalls[ev.ballId] = (run.starDustBalls[ev.ballId] || 0) + 1;
+    run.starDust = (run.starDust || 0) + 1;
+    run.starDustTotal = (run.starDustTotal || 0) + 1;
+    var G = root.PinballGame;
+    if (G && G.addCurrency) G.addCurrency(run, 1);
+    run.flashes.push({ kind: 'starDust', ballId: ev.ballId, x: 34, y: 610, t: run.time });
+    return 1;
   }
 
   /* v1.5 왼쪽 아웃레인 1회성 구제 발동 */
@@ -388,6 +414,12 @@
     root.PinballEffects.onRealHit(run, { type: 'flipper', side: ev.side, active: !!ev.active, rising: !!ev.rising, ballId: ev.ballId });
   }
 
+  /* 드레인 처리 — 순서를 여기 한 곳에 고정한다 (v2.1):
+   *   0) 물리 단계에서 이미 왼쪽 아웃레인 구제(kickback, charged=true)가 드레인 판정보다 먼저 발동해 공을 살려낸다.
+   *   1) 드레인된 공의 메타·위험 표시 정리 →  2) 재드레인 통계 →  3) 공별 콤보 종료
+   *   4) 기본 공이면 생존 구제(S16 → N04) 소비 판정: 살아나면 공 수 유지·재스폰
+   *   5) 아니면 드레인 확정(남은 공 −1)
+   *   별가루 +1 래치(grantLeftOutlaneDust)는 센서 enter 시점에 이미 공 단위로 잠겼으므로 여기서 다시 지급하지 않는다. */
   function onDrain(run, ev) {
     var meta = run.ballMeta[ev.ballId];
     delete run.ballMeta[ev.ballId];
@@ -499,6 +531,7 @@
     var mods = E.getModifiers(run);
     var virtual = !!opts.virtual;
     var isBoss = t.kind === 'boss';
+    var bossFight = isBoss && run.stageKind === 'boss';    // v2.1: 보스 HP·약점 토스트는 보스전에서만
 
     var mult = mods.globalMult * mods.chaosMult * (mods.targetMult || 1);
     // v1.6.0: 타깃 1·2·3(달빛 열매)은 시설군 성장 배율 적용 — 보스 약점은 별개(×1.0, 성장 누적 없음)
@@ -530,7 +563,7 @@
     });
     addScore(run, 'base', basePts + stageBonus);
     addScore(run, 'effect', pts - basePts);
-    run.flashes.push({ kind: isBoss ? 'bossHit' : 'target', idx: idx, virtual: virtual, t: run.time });
+    run.flashes.push({ kind: bossFight ? 'bossHit' : 'target', idx: idx, virtual: virtual, t: run.time });
     if (seqNote) {
       run.popups.push({ kind: 'info', x: t.x, y: t.y - 44, text: seqNote, color: '#fbbf24', t: run.time });
     }
@@ -560,9 +593,9 @@
       S.proc(run, 'R19+L27', TUNE.synR19L27, t.x, t.y - 100, '프리즘 추가 타격 +' + TUNE.synR19L27);
     }
 
-    if (isBoss) {
-      // 보스 약점: 실제 -10 HP / 가상 -2 HP — HP 팝업은 약점 아래쪽으로
-      damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x, t.y + t.r + 18);
+    if (bossFight) {
+      // 보스 약점(보스전 전용): 실제 -10 HP / 가상 -2 HP — HP 팝업은 약점 오른쪽 옆으로
+      damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x + t.r + 46, t.y + 2);
     }
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄·시설 경험치 없음

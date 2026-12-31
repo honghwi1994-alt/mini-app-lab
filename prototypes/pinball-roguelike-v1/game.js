@@ -100,6 +100,8 @@
       event: null,
       kickbackStats: { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 },
       lastReturnAt: null,
+      /* v2.1 [7] 왼쪽 아웃레인 별가루 +1 래치 — 공(ballId)당 1회 · 오른쪽은 0 */
+      starDust: 0, starDustTotal: 0, starDustBalls: {}, dustLatch: {}, rightDustGiven: 0,
       debugLog: [],
       flipMon: null,
       _touch: {}
@@ -116,6 +118,7 @@
     run.seg = 0;
     run.visited = [];
     run.currency = 0;
+    run.starDust = 0; run.starDustTotal = 0; run.starDustBalls = {}; run.dustLatch = {}; run.rightDustGiven = 0;
     run.ballsBonus = 0;
     run.roundNo = 0;
     run.totalScore = 0;
@@ -197,6 +200,7 @@
     root.PinballEffects.resetForGame(run);
     run.kickbackStats = { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
     run.lastReturnAt = null;
+    run.starDustBalls = {}; run.dustLatch = {};       // v2.1: 노드(월드)마다 ballId 가 새로 시작하므로 래치 초기화
     run.debugLog = [];
     run._touch = {};
     run.flipMon = (root.PinballTelemetry && root.PinballTelemetry.newMonitor) ? root.PinballTelemetry.newMonitor() : null;
@@ -550,7 +554,7 @@
     if (ch.gambleText) {
       text = ctx.gambleWin ? ch.gambleText.win : ch.gambleText.lose;
       /* 도박 뒤 추가 카드가 걸린 경우 안내 유지 */
-      if (ctx.cardMode) text += ' 이펙트 카드를 고른다.';
+      if (ctx.cardMode) text += ' 조합 카드를 고른다.';
     }
     text = text.replace('{facility}', ctx.facility || '시설')
                .replace('{lv}', String(ctx.facilityLv || 1))

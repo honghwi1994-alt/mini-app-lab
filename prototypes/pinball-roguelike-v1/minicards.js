@@ -34,7 +34,7 @@
   /* ── ref8 HD 스프라이트 시트 (1648×328 · 풀컬러 PNG, 2×) ─────────────────
    *  v1.8.0: 17칸 우상단 체크 배지 제거 · N08 과녁 3개+"+1" · N04 "L → R Flip" · S16 AUTO 배지 로 직접 픽셀 교정.
    *  CELL[id] = [sx, sy, sw, sh] — 시트 픽셀 crop (meta_miniloop_hd.json cell2x 그대로). */
-  var SHEET_SRC = 'starfall-miniloop17.png';
+  var SHEET_SRC = 'starfall-miniloop17.webp';
   var SHEET_W = 1648, SHEET_H = 328;
   var CELL = {
     N01: [4, 4, 210, 74], N02: [218, 4, 210, 74], N03: [432, 4, 212, 74], N04: [648, 4, 212, 74],

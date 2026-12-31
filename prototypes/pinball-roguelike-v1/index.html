@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v2.0.0">
-<title>STARFALL GARDEN v2.0</title>
+<meta name="version" content="v2.1.0">
+<title>STARFALL GARDEN v2.1.0</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -40,6 +40,9 @@
     display: flex; flex-direction: column; gap: 2px;
     position: relative; z-index: 5;
   }
+  /* v2.1: 보스전은 HP 바 줄과 점수 줄을 분리 (JS가 #scoreRow 를 #hud 직속으로 옮긴다) */
+  #hud > #scoreRow { height: 22px; padding-right: 2px; }
+  #hud[data-boss="1"] #objWrap { flex: 1 1 100%; }
   .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 24px; }
   #gameTag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
   #gameNo { font-weight: 900; font-size: 15px; letter-spacing: .4px; color: #3FE0C5; }
@@ -77,8 +80,8 @@
   #objWrap[data-boss="1"] .barOuter { height: 8px; border-radius: 6px; background: rgba(127,29,29,.45); box-shadow: inset 0 0 0 1px rgba(248,113,113,.7), 0 0 6px rgba(248,113,113,.4); }
   #objWrap[data-boss="1"] #objBar { background: linear-gradient(90deg, #ef4444, #f97316); }
   #objWrap[data-boss="1"] #objText { color: #FECACA; font-size: 11px; font-weight: 900; letter-spacing: .2px; }
-  #effectChips { display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; max-width: 100%; height: 18px; padding: 0 1px; touch-action: pan-x; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  #effectChips::-webkit-scrollbar { display: none; }
+  #effectChips { display: flex; align-items: center; gap: 4px; overflow: hidden; min-width: 0; max-width: 100%; height: 18px; padding: 0 1px; }
+  .chipMore { flex: 0 0 auto; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 7px; border: 1px solid #C9A96E; background: #0C1522; color: #FFE89E; font-size: 10px; line-height: 1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px; border-radius: 7px; font-size: 10px; line-height: 1; font-weight: 700; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.45); color: #F5EBD6; white-space: nowrap; overflow: visible; }
   .chip .cdot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; flex: 0 0 auto; }
   .chip .cname { font-size: 10.5px; font-weight: 800; }
@@ -111,14 +114,15 @@
   #banner[data-kind="save"] .bnrKick { color: #3FE0C5; }
 
   /* ── 하단 HUD: ACTIVE CHALLENGE ── */
-  #bottomHud { flex: 0 0 auto; padding: 2px 10px calc(6px + env(safe-area-inset-bottom)); position: relative; z-index: 5; pointer-events: none; }
+  #bottomHud { flex: 0 0 auto; padding: 2px 10px calc(10px + env(safe-area-inset-bottom)); position: relative; z-index: 5; pointer-events: none; }
   #chCard { height: 78px; overflow: hidden; border-radius: 12px; padding: 2px 10px 2px; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.32); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   #chCard[data-state="idle"] { border-color: rgba(201,169,110,.30); opacity: .9; }
   #chCard[data-state="progress"] { border-color: rgba(63,224,197,.6); background: linear-gradient(180deg, rgba(10,34,36,.92), rgba(10,18,29,.92)); box-shadow: 0 0 10px rgba(63,224,197,.16); }
   #chCard[data-state="active"] { border-color: rgba(243,192,82,.8); background: linear-gradient(180deg, rgba(30,24,10,.94), rgba(10,18,29,.94)); box-shadow: 0 0 12px rgba(243,192,82,.24); }
   #chCard[data-state="cd"] { opacity: .6; border-color: rgba(201,169,110,.18); }
   #chCard[data-state="spent"] { opacity: .5; border-color: rgba(201,169,110,.15); }
-  #chCard[data-state="none"] .chBarOuter { visibility: hidden; }
+  #chCard[data-state="none"] .chBarOuter { display: none; }
+  #chCard[data-state="none"] .chNote { flex: 1 1 auto; text-align: left; }
   .chHead { height: 12px; }
   #chMore { margin-left: auto; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
   .chItem { height: 28px; display: flex; flex-direction: column; gap: 1px; min-width: 0; border-radius: 6px; }
@@ -163,14 +167,16 @@
   .ovTitle.fail { color: #FCA5A5; }
   .ovSub { font-size: 12px; color: #A9B6C2; font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
   .ovSection { margin: 8px 0 4px; font-size: 12px; font-weight: 800; color: #C9A96E; letter-spacing: .3px; }
-  .bigBtn { width: 100%; min-height: 48px; border-radius: 15px; margin-top: 8px; font-size: 16px; font-weight: 900; letter-spacing: .2px; border: 2px solid #F3C052; color: #1B1405; background: linear-gradient(180deg, #FFE89E, #F3C052 55%, #C9A96E); box-shadow: 0 0 22px rgba(243,192,82,.42); touch-action: manipulation; }
-  .bigBtn.gold { border-color: #FFE89E; background: linear-gradient(180deg, #FFF3C4, #F3C052 60%, #C9A96E); color: #2B1A04; box-shadow: 0 0 22px rgba(243,192,82,.5); }
-  .bigBtn:active { transform: scale(.98); filter: brightness(1.1); }
-  .bigBtn.ghost { background: rgba(10,18,29,.88); color: #F5EBD6; border-color: rgba(201,169,110,.55); box-shadow: none; }
-  .bigBtn.mint { border-color: #A8FFF0; color: #04211C; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); box-shadow: 0 0 20px rgba(63,224,197,.42); }
+  /* v2.1: 숫자 정렬 — 점수·콤보·가격·시간 전부 tabular-nums (글자 흔들림 0) */
+  #app, #app button, #app .chip, #app .val { font-variant-numeric: tabular-nums; }
+  .bigBtn { width: 100%; min-height: 48px; border-radius: 5px; margin-top: 8px; font-size: 16px; font-weight: 900; letter-spacing: .2px; border: 1px solid #FFE89E; color: #1B1405; background: #C9A96E; box-shadow: inset 0 -3px 0 rgba(40,24,4,.35); touch-action: manipulation; }
+  .bigBtn.gold { border-color: #FFE89E; background: #E8BE62; color: #2B1A04; }
+  .bigBtn:active { transform: scale(.985); filter: brightness(1.08); }
+  .bigBtn.ghost { background: #132234; color: #F5EBD6; border-color: #C9A96E; box-shadow: none; }
+  .bigBtn.mint { border-color: #A8FFF0; color: #04211C; background: #3FE0C5; box-shadow: inset 0 -3px 0 rgba(4,40,34,.35); }
 
   /* ── 카드 선택 (v1.8.0 ref5 TRIGGER SELECTION · 미니루프 HD) ── */
-  .card { position: relative; flex: 0 0 auto; display: flex; align-items: stretch; gap: 8px; width: 100%; text-align: left; cursor: pointer; padding: 7px; margin: 0 0 8px; border-radius: 3px; background: linear-gradient(180deg, #12213A, #0A121D); border: 2px solid #7E93A6; color: #A9C0D2; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 10px rgba(126,147,166,.16); touch-action: manipulation; overflow: hidden; }
+  .card { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer; padding: 7px; margin: 0 0 6px; border-radius: 4px; background: #132234; border: 1px solid #C9A96E; color: #A9C0D2; touch-action: manipulation; overflow: hidden; }
   .card:active { transform: scale(.988); filter: brightness(1.18); }
   .card .cnr { position: absolute; width: 9px; height: 9px; border: 2px solid currentColor; pointer-events: none; opacity: .9; }
   .card .cnr.tl { left: 2px; top: 2px; border-right: 0; border-bottom: 0; }
@@ -179,23 +185,18 @@
   .card .cnr.br { right: 2px; bottom: 2px; border-left: 0; border-top: 0; }
   .card.kbdFocus { outline: 3px solid #F3C052; outline-offset: 2px; border-color: #F3C052 !important; box-shadow: 0 0 0 4px rgba(243,192,82,.25), 0 0 26px rgba(243,192,82,.55), inset 0 0 0 1px rgba(4,8,16,.9) !important; transform: scale(1.012); }
   .card.kbdFocus .cardName::before { content: '▶ '; color: #F3C052; }
-  .card[data-grade="NORMAL"] { border: 2px solid #7E93A6; background: linear-gradient(180deg, #12213A, #0A121D); color: #A9C0D2; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 10px rgba(126,147,166,.16); }
-  .card[data-grade="SPECIAL"] { border: 2px solid #3FE0C5; background: linear-gradient(180deg, #0B2B2C, #071A1C); color: #8CF0CE; box-shadow: inset 0 0 0 1px rgba(4,8,16,.9), 0 0 14px rgba(63,224,197,.28); }
-  .card[data-grade="RARE"] { border: 3px solid #F3C052; background: linear-gradient(135deg, #2E2510 0%, #1B160A 55%, #251D0C 100%); color: #FFE89E; box-shadow: inset 0 0 0 1px #5A3E14, 0 0 16px rgba(243,192,82,.38); }
-  .card[data-grade="LEGEND"] { border: 3px solid #B57CFF; background: linear-gradient(120deg, #2A1B3E 0%, #1A1228 28%, #3A2A50 50%, #1A1228 72%, #2A1B3E 100%); background-size: 220% 100%; animation: legendShimmer 2.4s linear infinite; color: #D9B8FF; box-shadow: inset 0 0 0 1px rgba(243,192,82,.55), 0 0 22px rgba(181,124,255,.5); }
-  @keyframes legendShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-  .card[data-grade="LEGEND"] .cnr { color: #FFE89E; box-shadow: 0 0 6px #F3C052; }
-  .card .cArt { position: relative; flex: 0 0 auto; align-self: center; width: 130px; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: radial-gradient(120% 100% at 50% 35%, #1A2F4A, #0A1322 72%); border: 1.5px solid rgba(201,169,110,.62); box-shadow: inset 0 0 0 1px #05080F, inset 0 0 14px rgba(0,0,0,.55); overflow: hidden; }
-  .card .cArt::before, .card .cArt::after { content: ''; position: absolute; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; transform: rotate(45deg); background: #F3C052; box-shadow: 0 0 4px rgba(243,192,82,.8); }
-  .card .cArt::before { top: 4px; }
-  .card .cArt::after { bottom: 4px; }
-  .card[data-grade="SPECIAL"] .cArt { border-color: rgba(63,224,197,.6); background: radial-gradient(120% 100% at 50% 35%, #123A38, #081A1C 72%); }
-  .card[data-grade="SPECIAL"] .cArt::before, .card[data-grade="SPECIAL"] .cArt::after { background: #3FE0C5; box-shadow: 0 0 4px rgba(63,224,197,.85); }
-  .card[data-grade="RARE"] .cArt { border-color: rgba(243,192,82,.8); background: radial-gradient(120% 100% at 50% 35%, #3A2E12, #17120A 72%); }
-  .card[data-grade="LEGEND"] .cArt { border-color: rgba(181,124,255,.75); background: radial-gradient(120% 100% at 50% 35%, #33214A, #130E20 72%); }
-  .card[data-grade="LEGEND"] .cArt::before, .card[data-grade="LEGEND"] .cArt::after { background: #D9B8FF; box-shadow: 0 0 5px rgba(181,124,255,.9); }
+  .card[data-grade="NORMAL"] { border: 1px solid #8FA3B6; background: #132234; color: #A9C0D2; }
+  .card[data-grade="SPECIAL"] { border: 1px solid #3FE0C5; background: #0F2A2C; color: #8CF0CE; }
+  .card[data-grade="RARE"] { border: 1px solid #C9A96E; background: #221C10; color: #FFE89E; }
+  .card[data-grade="LEGEND"] { border: 1px solid #B57CFF; background: #1D1630; color: #D9B8FF; }
+  .card[data-grade="LEGEND"] .cnr { color: #D9B8FF; }
+  .card .cArt { position: relative; flex: 0 0 auto; align-self: center; width: 130px; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #0C1522; border: 1px solid #C9A96E; overflow: hidden; }
+  .card[data-grade="SPECIAL"] .cArt { border-color: #3FE0C5; }
+  .card[data-grade="RARE"] .cArt { border-color: #C9A96E; }
+  .card[data-grade="LEGEND"] .cArt { border-color: #B57CFF; }
   .miniCv { flex: 0 0 auto; width: 127px; height: 81px; display: block; image-rendering: pixelated; background: transparent; border: 0; border-radius: 0; }
-  .card .cMain { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .card .cMain { flex: 1 1 auto; min-width: 0; align-self: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; overflow: hidden; }
+  .card .cMain .cSelect { margin-top: 4px; }
   .cTop { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .cardName { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 900; color: #FFF6E0; letter-spacing: -.2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gradeTag { flex: 0 0 auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: .6px; padding: 1px 5px 0; border-radius: 1px; border: 1px solid currentColor; background: rgba(4,8,16,.6); color: #A9C0D2; white-space: nowrap; }
@@ -210,11 +211,13 @@
   .cardRow .lbl.fx { color: #2B1A04; background: #F3C052; }
   .cardRow .lbl.fx::before { background: #2B1A04; }
   .cSyn { margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #FFE89E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cSelect { margin-top: auto; height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 2px; border: 1px solid #FFE89E; background: linear-gradient(180deg, #FFF3C4, #F3C052 55%, #C9A96E); color: #2B1A04; font-size: 12.5px; font-weight: 900; letter-spacing: .5px; box-shadow: 0 0 10px rgba(243,192,82,.3), inset 0 1px 0 rgba(255,255,255,.6); }
-  .card[data-grade="SPECIAL"] .cSelect { border-color: #A8FFF0; background: linear-gradient(180deg, #D6FFF7, #3FE0C5 55%, #1E9E8E); color: #04211C; }
-  .card[data-grade="LEGEND"] .cSelect { border-color: #FFF3C4; background: linear-gradient(180deg, #FFF3C4, #F3C052 55%, #B57CFF); color: #1B0E2E; }
-  #screenReward { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px); z-index: 45; }
+  .cSelect { height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 3px; border: 1px solid #FFE89E; background: #C9A96E; color: #1B1405; font-size: 12.5px; font-weight: 900; letter-spacing: .5px; }
+  .card[data-grade="SPECIAL"] .cSelect { border-color: #A8FFF0; background: #3FE0C5; color: #04211C; }
+  .card[data-grade="LEGEND"] .cSelect { border-color: #E6D2FF; background: #B57CFF; color: #180B2C; }
+  #screenReward { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 26px); z-index: 45; }
   #screenReward { background: radial-gradient(circle at 50% 18%, #13253D 0%, #0A1322 46%, #050a14 78%); }
+  #screenEnd { padding-bottom: calc(env(safe-area-inset-bottom) + 26px); }
+  #screenReward .rvTitle { text-shadow: 0 2px 0 #5C4318; }
   #screenReward > * { position: relative; z-index: 1; }
   .rvHead { flex: 0 0 auto; text-align: center; }
   .rvRule { display: flex; align-items: center; justify-content: center; gap: 8px; color: #C9A96E; font-size: 9px; line-height: 1; }
@@ -274,34 +277,35 @@
   .resList li .rg { color: #8FA3B6; font-size: 10px; }
 
   /* ── v2.0 장면(Scene): 400×800 world 좌표 박스 + 덮개 맞춤(cover) ── */
-  .scene { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #070d18; overscroll-behavior: contain; touch-action: manipulation; }
+  .scene { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #05080F; overscroll-behavior: contain; touch-action: manipulation; }
   .scene.hidden { display: none; }
+  /* v2.1: contain 스케일 — 400×800 월드 전체가 가용 화면(피클 크롬 제외) 안에 들어오게 fitScenes() 가 translate+scale */
   .sceneBox { position: absolute; left: 50%; top: 0; width: 400px; height: 800px; transform: translate(-50%, 0); transform-origin: 50% 0; }
-  .sceneBg { position: absolute; left: 0; top: 0; width: 400px; height: 800px; display: block; pointer-events: none; }
+  .sceneBg { position: absolute; left: 0; top: 0; width: 400px; height: 800px; display: block; pointer-events: none; image-rendering: auto; }
   .w { position: absolute; }                       /* world 좌표 절대 배치 */
   .wnowrap { white-space: nowrap; }
 
   /* 16-bit 골드 베벨 버튼 */
   .btn16 {
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 0; margin: 0; cursor: pointer; border: 0; touch-action: manipulation;
+    padding: 0; margin: 0; cursor: pointer; touch-action: manipulation;
     font-weight: 900; letter-spacing: .3px; line-height: 1.05;
-    color: #2B1A04; background: linear-gradient(180deg, #FFF3C4 0%, #F3C052 48%, #D8A545 100%);
-    border: 2px solid #FFE89E; border-radius: 5px;
-    box-shadow: inset 0 -5px 0 #8C561B, inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 #4B3D24, 0 0 14px rgba(243,192,82,.35);
-    text-shadow: 0 1px 0 rgba(255,242,205,.65);
+    color: #1B1405; background: #C9A96E;
+    border: 1px solid #FFE89E; border-radius: 4px;
+    box-shadow: inset 0 -3px 0 rgba(40,24,4,.32);
+    font-variant-numeric: tabular-nums;
   }
-  .btn16:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 #8C561B, inset 0 2px 0 rgba(255,255,255,.55), 0 1px 0 #4B3D24; }
-  .btn16.mint { border-color: #A8FFF0; background: linear-gradient(180deg, #D6FFF7 0%, #3FE0C5 50%, #1E9E8E 100%); color: #04211C; box-shadow: inset 0 -5px 0 #0F6157, inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #0C3E39, 0 0 14px rgba(63,224,197,.35); text-shadow: 0 1px 0 rgba(220,255,248,.6); }
-  .btn16.violet { border-color: #E6D2FF; background: linear-gradient(180deg, #F1E4FF 0%, #B57CFF 52%, #7B4BD1 100%); color: #180B2C; box-shadow: inset 0 -5px 0 #4E2C8A, inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #2C1852, 0 0 14px rgba(181,124,255,.4); }
-  .btn16.dark { border-color: rgba(201,169,110,.65); background: linear-gradient(180deg, #1B2A40 0%, #101B2C 100%); color: #F5EBD6; box-shadow: inset 0 -4px 0 #070d18, inset 0 2px 0 rgba(255,255,255,.08), 0 3px 0 #04080f; text-shadow: none; }
+  .btn16:active { transform: translateY(1px); filter: brightness(1.08); }
+  .btn16.mint { border-color: #A8FFF0; background: #3FE0C5; color: #04211C; box-shadow: inset 0 -3px 0 rgba(4,40,34,.32); }
+  .btn16.violet { border-color: #E6D2FF; background: #B57CFF; color: #180B2C; box-shadow: inset 0 -3px 0 rgba(20,8,44,.32); }
+  .btn16.dark { border-color: #C9A96E; background: #132234; color: #F5EBD6; box-shadow: none; }
   .btn16.dim { filter: grayscale(.35) brightness(.72); }
   .btn16 .sub { display: block; font-size: 10px; font-weight: 800; opacity: .82; letter-spacing: 0; }
   .btn16.col { flex-direction: column; gap: 0; }
 
   /* 패널 (장면 위 불투명 네이비 패널) */
-  .panel { position: absolute; background: linear-gradient(180deg, #0D1828, #08101B); border: 2px solid #C9A96E; border-radius: 6px; box-shadow: inset 0 0 0 1px #05080F, 0 0 16px rgba(0,0,0,.5); }
-  .panel.thin { border-color: rgba(201,169,110,.55); }
+  .panel { position: absolute; background: #0C1522; border: 1px solid #C9A96E; border-radius: 4px; }
+  .panel.thin { border-color: #8A7A58; }
 
   /* ── 타이틀 ── */
   #scTitle .topBar { left: 16px; top: 2px; width: 368px; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
@@ -367,23 +371,25 @@
   .curTxt .k { font-size: 10px; color: #C9A96E; font-family: Pretendard, sans-serif; margin-right: 4px; }
   .subTxt { font-size: 11px; font-weight: 800; color: #8FA3B6; }
   #shopReroll { left: 206px; top: 143px; width: 178px; height: 34px; font-size: 12.5px; }
-  #shopNote { left: 26px; top: 143px; width: 175px; height: 34px; display: flex; align-items: center; font-size: 10.5px; font-weight: 700; color: #9FB0C0; }
-  .shopSlot { position: absolute; width: 170px; height: 242px; padding: 5px 6px 5px; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; border: 2px solid #4B5E74; background: linear-gradient(180deg, #101C2E, #070D18); }
-  .shopSlot[data-state="sold"] { opacity: .55; }
+  #shopNote { left: 22px; top: 141px; width: 180px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #C7D5E2; background: #0C1522; border: 1px solid #C9A96E; border-radius: 4px; }
+  /* v2.1: 상점 2×2 카드 압축 — 카드 4장 + 하단 이동 버튼이 한 화면에 겹침 없이 */
+  .shopSlot { position: absolute; width: 170px; height: 176px; padding: 5px 6px 5px; display: flex; flex-direction: column; gap: 2px; border-radius: 4px; border: 1px solid #C9A96E; background: #132234; }
+  .shopSlot[data-state="sold"] { background: #0C1522; border-color: #5B6B80; }
+  .shopSlot[data-state="sold"] > * { opacity: .55; }
   .shopSlot .sTop { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-  .shopSlot .sName { font-size: 13.5px; font-weight: 900; color: #FFF6E0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shopSlot .sTag { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 8px; font-weight: 900; padding: 1px 4px; border: 1px solid currentColor; color: #A9C0D2; white-space: nowrap; }
-  .shopSlot .sTag.NORMAL { color: #A9C0D2; } .shopSlot .sTag.SPECIAL { color: #3FE0C5; } .shopSlot .sTag.RARE { color: #F3C052; } .shopSlot .sTag.LEGEND { color: #B57CFF; }
-  .shopSlot .sArt { width: 154px; height: 70px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201,169,110,.5); background: #0A1322; border-radius: 3px; overflow: hidden; }
-  .shopSlot .sArt canvas { width: 140px; height: 68px; }
-  .shopSlot .sIcon { font-size: 34px; line-height: 1; color: #3FE0C5; }
-  .shopSlot .sDesc { font-size: 10px; line-height: 1.3; color: #C7D5E2; font-weight: 600; word-break: keep-all; }
+  .shopSlot .sName { font-size: 13px; font-weight: 900; color: #FFF6E0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shopSlot .sTag { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 8px; font-weight: 900; padding: 1px 4px; border: 1px solid currentColor; color: #A9C0D2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .shopSlot .sTag.NORMAL { color: #A9C0D2; } .shopSlot .sTag.SPECIAL { color: #3FE0C5; } .shopSlot .sTag.RARE { color: #C9A96E; } .shopSlot .sTag.LEGEND { color: #B57CFF; }
+  .shopSlot .sArt { width: 156px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #C9A96E; background: #0C1522; border-radius: 3px; overflow: hidden; flex: 0 0 auto; }
+  .shopSlot .sArt canvas { width: 128px; height: 46px; }
+  .shopSlot .sIcon { font-size: 26px; line-height: 1; color: #3FE0C5; }
+  .shopSlot .sDesc { font-size: 9.5px; line-height: 1.28; color: #C7D5E2; font-weight: 600; word-break: keep-all; max-height: 38px; overflow: hidden; }
   .shopSlot .sPrice { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .shopSlot .sCost { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 900; color: #FFE89E; white-space: nowrap; }
-  .shopSlot .sCost.poor { color: #E05252; }
-  .shopSlot .sBuy { height: 36px; padding: 0 14px; font-size: 13px; }
-  #shopLeave { left: 96px; top: 672px; width: 208px; height: 52px; font-size: 16px; z-index: 3; }
-  #shopMask { left: 0; top: 667px; width: 400px; height: 133px; background: #070d18; pointer-events: none; }
+  .shopSlot .sCost { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 900; color: #FFE89E; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .shopSlot .sCost.poor { color: #F87171; }
+  .shopSlot .sBuy { height: 32px; padding: 0 12px; font-size: 13px; }
+  #shopLeave { left: 96px; top: 648px; width: 208px; height: 50px; font-size: 16px; z-index: 3; }
+  #shopMask { left: 0; top: 542px; width: 400px; height: 258px; background: #05080F; pointer-events: none; }
 
   /* ── 이벤트 ── */
   #scEvent .topBar { left: 16px; top: 2px; width: 368px; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
@@ -468,7 +474,7 @@
         <span id="scoreGoal">/ 6,000</span>
       </div>
     </div>
-    <div id="effectChips"><span class="chipEmpty">보유 이펙트 없음 — 클리어 후 카드 선택</span></div>
+    <div id="effectChips"><span class="chipEmpty">보유 조합 없음 — 클리어 후 조합 카드 선택</span></div>
   </header>
 
   <main id="stage">
@@ -486,7 +492,7 @@
       </div>
       <div class="chItem" id="chItem0" data-state="idle">
         <div class="chRow">
-          <span id="chName" class="chName">보유 이펙트 없음</span>
+          <span id="chName" class="chName">보유 조합 없음</span>
           <span id="chId" class="chId"></span>
           <span id="chCount" class="chCount"></span>
           <span id="chSeq"></span>
@@ -516,7 +522,7 @@
   <!-- ═══ 타이틀 (title-bg.png) ═══ -->
   <section id="scTitle" class="scene hidden" data-scene="title">
     <div class="sceneBox">
-      <img class="sceneBg" src="s_title.jpg" alt="">
+      <img class="sceneBg" src="s_title.webp" alt="">
       <div class="panel w topBar">
         <span class="bestTxt"><span class="k">★ 최고 기록</span><span id="titleBest">0</span></span>
         <button id="btnTitleSound" class="btn16 dark" type="button">♪ 소리 ON</button>
@@ -535,7 +541,7 @@
   <!-- ═══ Phase 경로 지도 (phase-map-bg.png) ═══ -->
   <section id="scMap" class="scene hidden" data-scene="map">
     <div class="sceneBox">
-      <img class="sceneBg" src="s_map.jpg" alt="">
+      <img class="sceneBg" src="s_map.webp" alt="">
       <div class="panel w topBar">
         <span class="mapCur">◉ <span id="mapCurrency">0</span></span>
         <div class="mapMid"><div class="t1" id="mapPhase">PHASE 1 · 잠든 정원</div><div class="t2" id="mapSub">경로 선택 · 0 / 6</div></div>
@@ -554,7 +560,7 @@
   <!-- ═══ 상점 (shop-bg.png) ═══ -->
   <section id="scShop" class="scene hidden" data-scene="shop">
     <div class="sceneBox">
-      <img class="sceneBg" src="s_shop.jpg" alt="">
+      <img class="sceneBg" src="s_shop.webp" alt="">
       <div class="panel w topBar">
         <span class="curTxt"><span class="k">별씨앗</span>◉ <span id="shopCurrency">0</span></span>
         <span class="subTxt" id="shopSub">PHASE 1 · 상점</span>
@@ -570,7 +576,7 @@
   <!-- ═══ 이벤트 (event-bg.png) ═══ -->
   <section id="scEvent" class="scene hidden" data-scene="event">
     <div class="sceneBox">
-      <img class="sceneBg" src="s_event.jpg" alt="">
+      <img class="sceneBg" src="s_event.webp" alt="">
       <div class="panel w topBar">
         <span class="curTxt"><span class="k">별씨앗</span>◉ <span id="evCurrency">0</span></span>
         <span class="subTxt" id="evSub">EVENT</span>
@@ -586,22 +592,22 @@
   <!-- ═══ 클리어 / 보상 (stage-clear.png) ═══ -->
   <section id="scClear" class="scene hidden" data-scene="clear">
     <div class="sceneBox">
-      <img class="sceneBg" src="s_clear.jpg" alt="">
+      <img class="sceneBg" src="s_clear.webp" alt="">
       <div class="panel w clrHead">
         <div class="clrKicker" id="clrKicker">STAGE CLEAR</div>
         <div class="clrSub" id="clrSub">PHASE 1 · 잠든 정원 — 일반 게임</div>
       </div>
       <div id="clrBody" class="panel w"></div>
-      <button id="btnClearNext" class="btn16 w" type="button">다음 → 이펙트 선택</button>
+      <button id="btnClearNext" class="btn16 w" type="button">다음 → 조합 카드 선택</button>
       <div id="clearMask" class="w bleed"></div>
     </div>
   </section>
 
-  <!-- ═══ 이펙트 카드 선택 (3장 중 1장) ═══ -->
+  <!-- ═══ 조합 카드 선택 (3장 중 1장) ═══ -->
   <section id="screenReward" class="overlay hidden">
     <div class="rvHead">
       <div class="rvRule"><i></i><span>◆</span><i></i></div>
-      <h2 id="rewardEffectTitle" class="rvTitle">✦ 이펙트 선택 ✦</h2>
+      <h2 id="rewardEffectTitle" class="rvTitle">✦ 조합 카드 선택 ✦</h2>
       <p id="rewardEffectSub" class="rvSub">3장 중 1장 선택</p>
     </div>
     <div id="rewardEffectBody"></div>
@@ -626,7 +632,7 @@
   <!-- ═══ 일시정지 ═══ -->
   <section id="screenPause" class="overlay hidden">
     <h2 class="ovTitle">일시정지</h2>
-    <p class="ovSub">잠깐 쉬는 중 — 보유 이펙트와 시설 성장을 확인한다.</p>
+    <p class="ovSub">잠깐 쉬는 중 — 보유 조합과 시설 성장을 확인한다.</p>
     <div id="pauseBody"></div>
     <div class="pauseBtns">
       <button id="btnSound" class="bigBtn ghost" data-on="true">소리 ON</button>

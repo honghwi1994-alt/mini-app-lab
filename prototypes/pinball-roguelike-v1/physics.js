@@ -127,16 +127,16 @@
   var E_GUIDE = 0.50;
   var E_FLIPPER = 0.35;
   var E_BUMPER = 0.98;
-  var BUMPER_KICK = 440;           // 범퍼 최소 반발 속도 (접선 법선 방향)
+  var BUMPER_KICK = 420;           // v2.1: 440→420 — 연속 튕김 자살골 완화 (기본 반발 감각 유지)
   var E_BALL = 0.95;
   var IMPACT_MIN = 25;             // 접촉 법선 상대속도가 이보다 클 때만 '충돌'로 집계 (정지 접촉 제외)
 
   /* ---- v1 확장 상수 ------------------------------------------------------ */
-  var E_TARGET = 0.55;             // 타깃 반발계수
-  var TARGET_KICK = 170;           // 타깃 최소 반발 속도 (법선 방향)
-  var E_SLING = 0.60;              // 슬링샷 반발계수 (벽 0.55보다 강함)
-  var SLING_KICK = 320;            // 슬링샷 최소 반발 속도
-  var CONTACT_COOLDOWN = 0.12;     // 접촉 종료 후 같은 페어 재집계까지의 재무장 시간 (s)
+  var E_TARGET = 0.52;             // v2.1: 0.55→0.52 타깃 반발계수 (연속 튕김 완화)
+  var TARGET_KICK = 150;           // v2.1: 170→150 타깃 최소 반발 속도
+  var E_SLING = 0.58;              // v2.1: 0.60→0.58 슬링샷 반발계수
+  var SLING_KICK = 300;            // v2.1: 320→300 슬링샷 최소 반발 속도
+  var CONTACT_COOLDOWN = 0.16;     // v2.1: 0.12→0.16 — 같은 페어 연속 재타격 완화
 
   /* ══════════════════════════════════════════════════════════════════════
    * v1.9.0 스테이지별 실측 테이블 — bg_stage1~3.png(600×1200 → 400×800) 픽셀 측정.
@@ -153,10 +153,10 @@
       targets: [{"id":"T1","num":1,"x":146.7,"y":505.8,"r":13.5},{"id":"T2","num":2,"x":187.7,"y":505.8,"r":13.5},{"id":"T3","num":3,"x":229.0,"y":505.8,"r":13.5}],
       boss: null,
       slings: {"SL":{"hy":[[83,561],[122,661]],"sup":[[[75.3,569],[75.3,637]],[[75.3,637],[115,666]]]},"SR":{"hy":[[283,561],[247,659]],"sup":[[[293.3,568],[293.3,637]],[[293.3,637],[254,666]]]}},
-      posts: [],
-      flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":47}],
+      posts: [[327.0,576.0,3.5]],
+      flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":49}],
       lane: {"dividerX":354.7,"wallX":385.65,"dividerTopY":214,"floorY":604.7,"x":370.3,"restY":594.7,"gate":[[356.0,207.0],[385.0,199.0]],"gateClearY":191.0,"laneArmY":209.0},
-      kickback: {"cx":34.0,"cy":711.0,"moonX":34.0,"moonY":711.0,"triggerY":690.0,"xMax":42.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
+      kickback: {"cx":29.5,"cy":699.0,"moonX":29.4,"moonY":698.9,"triggerY":690.0,"xMax":42.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":726,"w":322,"h":70},{"id":"outlaneL","kind":"outlane","side":"L","x":18,"y":598,"w":22,"h":90},{"id":"inlaneL","kind":"inlane","side":"L","x":52,"y":598,"w":22,"h":44},{"id":"inlaneR","kind":"inlane","side":"R","x":296,"y":598,"w":22,"h":44}],
       safety: {"x":184.0,"y":763.0,"r":12.0}
     },
@@ -169,7 +169,7 @@
       boss: null,
       slings: {"SL":{"hy":[[103,566],[137,662]],"sup":[[[94.5,573],[96,652]],[[96,652],[132,678]]]},"SR":{"hy":[[296,566],[263,660]],"sup":[[[304,571],[303.5,653]],[[303.5,653],[268,678]]]}},
       posts: [[69.5,575.5,4.5],[330.0,575.5,4.5]],
-      flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":42}],
+      flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":44}],
       lane: {"dividerX":357.65,"wallX":385.65,"dividerTopY":206,"floorY":693.3,"x":371.5,"restY":683.3,"gate":[[357.7,205.0],[385.0,202.0]],"gateClearY":193.0,"laneArmY":208.0},
       kickback: {"cx":27.0,"cy":659.0,"moonX":26.3,"moonY":658.8,"triggerY":640.0,"xMax":39.0,"startX":82.5,"startY":610.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":720,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":17,"y":576,"w":22,"h":110},{"id":"inlaneL","kind":"inlane","side":"L","x":72,"y":590,"w":20,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":308,"y":590,"w":20,"h":55}],
@@ -183,8 +183,8 @@
       targets: [{"id":"T1","num":1,"x":131.6,"y":493.5,"r":21.0},{"id":"T2","num":2,"x":191.5,"y":493.5,"r":21.0},{"id":"T3","num":3,"x":252.0,"y":493.5,"r":21.0}],
       boss: {"x":200.5,"y":203.0,"r":24.0},
       slings: {"SL":{"hy":[[81,559],[122,652]],"sup":[[[73.3,565],[74.7,641]],[[74.7,641],[118,669]]]},"SR":{"hy":[[285,559],[247,652]],"sup":[[[293.5,560],[296,638.7]],[[296,638.7],[251.3,670.7]]]}},
-      posts: [],
-      flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":46}],
+      posts: [[328.5,563.0,3.5]],
+      flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":48}],
       lane: {"dividerX":356.3,"wallX":386.0,"dividerTopY":188,"floorY":615.5,"x":370.2,"restY":605.5,"gate":[[358.7,186.0],[385.0,199.3]],"gateClearY":176.0,"laneArmY":189.0},
       kickback: {"cx":29.0,"cy":673.5,"moonX":28.4,"moonY":673.6,"triggerY":650.0,"xMax":42.0,"startX":61.0,"startY":600.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":22,"y":724,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":16,"y":576,"w":26,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":49,"y":576,"w":22,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":298,"y":576,"w":22,"h":55}],
@@ -200,7 +200,7 @@
       boss: {"x":199.7,"y":300.3,"r":20},
       slings: {"SL":{"hy":[[97,530],[129,617]],"sup":[[[86.5,540],[86.5,598]],[[86.5,598],[126,617]]]},"SR":{"hy":[[290,530],[258,617]],"sup":[[[299.0,540],[299.0,598]],[[299.0,598],[261,617]]]}},
       posts: [],
-      flippers: [{"side":"L","px":135.0,"py":669.3,"rest":30.9,"active":-27.1,"len":47},{"side":"R","px":256.7,"py":669.7,"rest":148.8,"active":206.8,"len":47}],
+      flippers: [{"side":"L","px":135.0,"py":669.3,"rest":30.9,"active":-27.1,"len":47},{"side":"R","px":256.7,"py":669.7,"rest":148.8,"active":206.8,"len":49}],
       lane: {"dividerX":351.0,"wallX":377.0,"dividerTopY":290,"floorY":594.0,"x":364.0,"restY":584.0,"gate":[[351.5,289.0],[377.0,281.0]],"gateClearY":270.0,"laneArmY":287.0},
       kickback: {"cx":42.0,"cy":612.0,"moonX":42.0,"moonY":612.0,"triggerY":590.0,"xMax":54.0,"startX":74.0,"startY":556.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":26,"y":655,"w":318,"h":66},{"id":"outlaneL","kind":"outlane","side":"L","x":25,"y":530,"w":24,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":54,"y":540,"w":26,"h":60},{"id":"inlaneR","kind":"inlane","side":"R","x":300,"y":540,"w":26,"h":60}],
@@ -447,26 +447,57 @@
     return !!(world.table.gate && world.table.gate.open);
   }
 
-  /* 레인을 빠져나온 공이 있으면 게이트 폐쇄 (매 서브스텝 후처리에서 호출) */
+  /* 레인을 빠져나온 공이 있으면 게이트 폐쇄 (매 서브스텝 후처리에서 호출)
+   *  v2.1 발사 게이트 조기 폐쇄 멈춤 버그 수정:
+   *   · 톡 눌러 임계점을 못 넘긴 공이 b.x < dx - BALL_R 만 살짝 지나도 닫혀 게이트 끝/분리벽 위에 갇히던 문제 →
+   *     메인 필드로 완전히 진입(b.x < dx - GATE_CLOSE_DEPTH = 28)했을 때만 폐쇄.
+   *   · 게이트가 닫힌 채 공이 게이트 주머니(분리벽 왼쪽·게이트 높이)에서 느린 속도로 맴돌면 강제 개방해 레인/필드로 흘려보낸다. */
+  var GATE_CLOSE_DEPTH = 28;
+  var GATE_POCKET_STUCK_T = 0.35;
   function updateLaneGate(world) {
     var g = world.table.gate;
     if (!g) return;
     var ln = world.table.lane;
     var dx = ln.dividerX;
     var bs = world.balls;
-    for (var i = 0; i < bs.length; i++) {
+    var i;
+    for (i = 0; i < bs.length; i++) {
       var b = bs[i];
       if (g.open) {
         if (b.x > dx && b.y > ln.laneArmY) {
           b.laneArmed = true;                       // 레인 안에서 발사 대기/상승 중
-        } else if (b.laneArmed && (b.x < dx - BALL_R)) {
-          g.open = false;                           // v1.9.0: 메인 필드(디바이더 왼쪽)로 진입 → 역진입 차단 (오비트 통과 중엔 열림 유지)
+        } else if (b.laneArmed && (b.x < dx - GATE_CLOSE_DEPTH)) {
+          g.open = false;                           // v2.1: 메인 필드로 완전 진입 후에만 닫는다
           b.laneArmed = false;
           world.events.push({ type: 'gate', open: false, phase: 'close', ballId: b.id });
         }
       } else if (b.laneArmed) {
         b.laneArmed = false;
       }
+    }
+    if (!g.open) {
+      var pocketBall = null;
+      var gTop = Math.min(g.ay, g.by);
+      for (i = 0; i < bs.length; i++) {
+        var b2 = bs[i];
+        /* 닫힌 게이트 윗면(분리벽 왼쪽 ~ 레인 벽 사이)에 걸쳐 느리게 멈춘 공 = 게이트 위 정체 */
+        var inPocket = b2.x > dx - GATE_CLOSE_DEPTH && b2.x < ln.wallX + 4 && b2.y > gTop - 26 && b2.y < gTop - 1;
+        var sp2 = Math.abs(b2.vx) + Math.abs(b2.vy);
+        if (inPocket && sp2 < 140) { pocketBall = b2; break; }
+      }
+      if (pocketBall) {
+        if (!(g.pocketSince >= 0)) g.pocketSince = world.time;
+        if (world.time - g.pocketSince >= GATE_POCKET_STUCK_T) {
+          g.open = true;                            // v2.1: 정체 시 강제 개방 — 공이 레인/필드로 빠진다
+          g.pocketSince = -1;
+          pocketBall.laneArmed = false;
+          world.events.push({ type: 'gate', open: true, phase: 'open', ballId: pocketBall.id, forced: true });
+        }
+      } else {
+        g.pocketSince = -1;
+      }
+    } else {
+      g.pocketSince = -1;
     }
   }
 
@@ -1159,6 +1190,7 @@
     b.vx = (Math.random() * 2 - 1) * 6;   // 매 발사마다 미세한 좌우 편차
     b.vy = -v;
     b.still = 0;
+    world.everLaunched = true;            // v2.1: 발사 힌트는 첫 발사 전부터만 표시
     world.events.push({ type: 'launch', x: b.x, y: b.y, power: v, ballId: b.id });
     return b;
   }
@@ -1301,6 +1333,7 @@
     PLAY_CENTER_X: PLAY_CENTER_X,
     DIVIDER_X: DIVIDER_X,
     GATE_CLEAR_Y: GATE_CLEAR_Y,
+    GATE_CLOSE_DEPTH: GATE_CLOSE_DEPTH,
     closestOnSegment: closestOnSegment,
     computeSubsteps: computeSubsteps,
     measureMaxOverlap: measureMaxOverlap,

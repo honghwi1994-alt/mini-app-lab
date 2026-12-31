@@ -39,7 +39,7 @@
     },
 
     NODE_META: {
-      normal: { type: 'normal', name: '일반 게임', short: '일반', icon: '⚔', color: '#8FA3B6', desc: '목표 점수를 달성하면 이펙트 카드를 고른다' },
+      normal: { type: 'normal', name: '일반 게임', short: '일반', icon: '⚔', color: '#8FA3B6', desc: '목표 점수를 달성하면 조합 카드를 고른다' },
       elite: { type: 'elite', name: '정예 게임', short: '정예', icon: '♛', color: '#F3C052', desc: '목표가 높은 대신 레어 이상 카드 확정' },
       shop: { type: 'shop', name: '상점', short: '상점', icon: '◈', color: '#3FE0C5', desc: '별씨앗으로 카드·공·시설 강화를 산다' },
       event: { type: 'event', name: '이벤트', short: '이벤트', icon: '✦', color: '#B57CFF', desc: '선택에 따라 보상과 위험이 갈린다' },
@@ -84,7 +84,7 @@
         desc: '낡은 가위를 든 유령 정원사가 천천히 고개를 돌린다.',
         choices: [
           { label: '씨앗 주머니를 받는다', tip: '재화 +3 · 다음 전투 볼 −1', actions: [{ type: 'currency', amount: 3 }, { type: 'ball', delta: -1 }], result: '주머니에서 별씨앗 3개가 쏟아졌다. 대신 무언가가 어깨를 짓눌렀다. (다음 전투 볼 −1)' },
-          { label: '가위질을 부탁한다', tip: '희귀 카드 1장', actions: [{ type: 'card', mode: 'rare' }], result: '정원사가 가위를 들고 이펙트 카드 3장 중 1장을 고르게 한다.' },
+          { label: '가위질을 부탁한다', tip: '희귀 카드 1장', actions: [{ type: 'card', mode: 'rare' }], result: '정원사가 가위를 들고 조합 카드 3장 중 1장을 고르게 한다.' },
           { label: '고개를 숙이고 지나간다', tip: '아무 일도 없다', actions: [], result: '정원사는 다시 화단으로 시선을 돌렸다.' }
         ]
       },
@@ -93,7 +93,7 @@
         desc: '은빛 상인이 반짝이는 주사위를 내민다. "운을 사시겠습니까?"',
         choices: [
           { label: '주사위를 굴린다', tip: '절반 확률로 재화 +4 / −2', actions: [{ type: 'gamble', chance: 0.5, win: [{ type: 'currency', amount: 4 }], lose: [{ type: 'currency', amount: -2 }] }], result: '{gamble}', gambleText: { win: '주사위가 눈부시게 빛났다! 별씨앗 4개를 얻었다.', lose: '주사위가 어둡게 꺼졌다… 별씨앗 2개를 잃었다.' } },
-          { label: '값을 치르고 카드를 산다', tip: '재화 −3 → 이펙트 카드 1장', needCurrency: 3, actions: [{ type: 'currency', amount: -3 }, { type: 'card', mode: 'normal' }], result: '은빛 상인이 카드 한 장을 내밀었다.' },
+          { label: '값을 치르고 카드를 산다', tip: '재화 −3 → 조합 카드 1장', needCurrency: 3, actions: [{ type: 'currency', amount: -3 }, { type: 'card', mode: 'normal' }], result: '은빛 상인이 카드 한 장을 내밀었다.' },
           { label: '거절한다', tip: '아무 일도 없다', actions: [], result: '상인은 어깨를 으쓱하고 사라졌다.' }
         ]
       },
@@ -102,7 +102,7 @@
         desc: '황금 잎이 달린 가지가 손에 닿을 듯 낮게 드리웠다.',
         choices: [
           { label: '잎을 딴다', tip: '재화 +2 · 다음 전투 볼 −1', actions: [{ type: 'currency', amount: 2 }, { type: 'ball', delta: -1 }], result: '금빛 잎이 손에서 별씨앗 2개로 바스러졌다. (다음 전투 볼 −1)' },
-          { label: '가지를 흔든다', tip: '절반 확률로 이펙트 카드 1장', actions: [{ type: 'gamble', chance: 0.5, win: [{ type: 'card', mode: 'normal' }], lose: [] }], result: '{gamble}', gambleText: { win: '가지가 흔들리며 카드 한 장을 떨어뜨렸다!', lose: '잎 몇 장만 흩날리고 끝이었다.' } },
+          { label: '가지를 흔든다', tip: '절반 확률로 조합 카드 1장', actions: [{ type: 'gamble', chance: 0.5, win: [{ type: 'card', mode: 'normal' }], lose: [] }], result: '{gamble}', gambleText: { win: '가지가 흔들리며 카드 한 장을 떨어뜨렸다!', lose: '잎 몇 장만 흩날리고 끝이었다.' } },
           { label: '지나간다', tip: '아무 일도 없다', actions: [], result: '가지가 바람에 살랑였다.' }
         ]
       },
