@@ -691,19 +691,12 @@
     }
     var objWrap = $('objWrap');
     setAttr(objWrap, 'data-boss', isBoss ? '1' : '0');
-    /* v2.1: 보스전은 HP 바 줄과 점수 줄을 분리한다 — #scoreRow 를 #hud 의 HP 줄 아래로 옮기고, 일반전이면 objRow 안으로 되돌린다 */
+    /* v2.1.7: 보스전도 HP 바 + HP 수치 + 점수를 objRow 한 줄에 압축한다 — #scoreRow 는 항상 objRow 안(재배치 없음).
+     *  HUD 줄 수가 일반전과 같아져 보드가 아래로 밀리지 않는다. data-boss 는 색·강조용. */
     if (U._bossLayout !== isBoss) {
       U._bossLayout = isBoss;
-      var hudEl = $('hud'), srEl = $('scoreRow');
+      var hudEl = $('hud');
       if (hudEl) hudEl.setAttribute('data-boss', isBoss ? '1' : '0');
-      if (srEl) {
-        if (isBoss) {
-          var chipsEl = $('effectChips');
-          if (hudEl && srEl.parentNode !== hudEl) hudEl.insertBefore(srEl, chipsEl || null);
-        } else if (objWrap && objWrap.parentNode && srEl.parentNode !== objWrap.parentNode) {
-          objWrap.parentNode.insertBefore(srEl, objWrap.nextSibling);
-        }
-      }
     }
     var objBar = $('objBar');
     if (!isBoss) {
@@ -911,11 +904,26 @@
       var hr = hud.getBoundingClientRect(), ar = app.getBoundingClientRect();
       pop.style.top = Math.max(0, Math.round(hr.bottom - ar.top + 5)) + 'px';
     }
+    var wasOpen = U.isChipDetailOpen();
+    if (!wasOpen) {
+      var cpNow = $('chipPopNow');
+      if (cpNow) cpNow.innerHTML = '<span class="cpPauseIc">⏸</span> 일시정지 중 — 닫으면 계속';
+    }
     pop.classList.remove('hidden');
     U._chipPopIdx = idx;
+    /* v2.1.7: 팝업이 열려 있는 동안 게임 자동 일시정지 (닫을 때 onChipPop(false) 로 복원) */
+    if (!wasOpen && U.handlers && U.handlers.onChipPop) U.handlers.onChipPop(true);
     return true;
   };
-  U.hideChipDetail = function () { var pop = $('chipPop'); if (pop) pop.classList.add('hidden'); U._chipPopIdx = -1; return true; };
+  U.hideChipDetail = function () {
+    var pop = $('chipPop');
+    var wasOpen = U.isChipDetailOpen();
+    if (pop) pop.classList.add('hidden');
+    U._chipPopIdx = -1;
+    /* v2.1.7: 실제로 열려 있던 팝업을 닫을 때만 일시정지 해제 콜백 (도감 전환 시에도 순서 보장) */
+    if (wasOpen && U.handlers && U.handlers.onChipPop) U.handlers.onChipPop(false);
+    return true;
+  };
   U.isChipDetailOpen = function () { var pop = $('chipPop'); return !!(pop && !pop.classList.contains('hidden')); };
 
   /* ==== v2.1.5 조합 도감 (17종 조건·효과·범위·규칙 + 미니루프) ==== */

@@ -351,10 +351,20 @@
       }
     };
 
-    /* v1.6.x: VFX 스폰 — sync(이펙트 ON 경로)에서만 호출된다. bench C(이펙트 OFF)는 sync 를 부르지 않으므로 0 */
-    function spawnVfx(type, x, y, count, life, layerBoss) {
+    /* v1.6.x: VFX 스폰 — sync(이펙트 ON 경로)에서만 호출된다. bench C(이펙트 OFF)는 sync 를 부르지 않으므로 0
+     *  v2.1.7: kind별 동시 재생 상한(VFX_CAP) — 같은 종류가 과밀하면 가장 오래된 것부터 교체 */
+    var VFX_CAP = { normal: 5, strong: 4, bumper: 4, combo: 3, trail: 6, multiball: 2 };
+    function spawnVfx(type, x, y, count, life, layerBoss, opts) {
+      var cap = VFX_CAP[type] || 12;
+      var same = 0, oldest = -1;
+      for (var vi = 0; vi < R.vfx.length; vi++) {
+        if (R.vfx[vi].type === type) { same++; if (oldest < 0) oldest = vi; }
+      }
+      if (same >= cap && oldest >= 0) R.vfx.splice(oldest, 1);
       if (R.vfx.length >= 24) R.vfx.shift();
-      R.vfx.push({ type: type, x: x, y: y, count: count || 0, age: 0, life: life || 0.3, layerBoss: !!layerBoss });
+      var o = { type: type, x: x, y: y, count: count || 0, age: 0, life: life || 0.3, layerBoss: !!layerBoss };
+      if (opts) { for (var ok in opts) o[ok] = opts[ok]; }
+      R.vfx.push(o);
     }
 
     R.burst = function (x, y, n, colors, spMin, spMax, life) {
@@ -390,16 +400,29 @@
     }
     R.addShake = addShake;
 
-    /* v2.1.4: 4프레임 도트 폭발 스탬프 — vfx-explosion-ring.png 참고(투명 픽셀 4프레임: 코어 섬광 → 스파크 링 → 비산 → 잔여 도트).
-     *  · 보스 약점 / 강한 충돌 / 연쇄 폭발에만 제한 사용 · imageSmoothingEnabled=false · life 0.36s(프레임 0.09s) */
-    var DOTBURST_N = 4, DOTBURST_LIFE = 0.24;   // v2.1.6: 0.36→0.24s (프레임당 ~0.06s) — 타격감 있게 가속 + 연속 크로스페이드
+    /* v2.1.7: VFX 6종 × 5프레임 스프라이트 시트 스펙 — kind별 기본 월드 크기(캔버스 × 0.5 world)
+     *  normal 일반 충돌(144px→72) · strong 강한 충돌(192→96) · bumper 범퍼 활성화(160→80)
+     *  combo 콤보 발동(176→88) · trail 별빛 공 궤적(320→160) · multiball 멀티볼 발동(240→120) */
+    var VFX_SHEET = {
+      normal:    { n: 5, size: 72,  growFrom: 1.00, growTo: 1.14, alpha: 0.95, fadeAt: 0.60 },
+      strong:    { n: 5, size: 96,  growFrom: 0.92, growTo: 1.08, alpha: 0.98, fadeAt: 0.55 },
+      bumper:    { n: 5, size: 80,  growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.58 },
+      combo:     { n: 5, size: 88,  growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.62 },
+      trail:     { n: 5, size: 160, growFrom: 1.00, growTo: 1.20, alpha: 0.95, fadeAt: 0.55 },
+      multiball: { n: 5, size: 120, growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.60 }
+    };
+    var STRONG_BURST_LIFE = 0.34;     // v2.1.7: 강한 충돌(5프레임) 재생 시간 — 프레임당 ~0.068s
     function spawnDotBurst(x, y, size, layerBoss) {
-      var cnt = 0;
-      for (var i = 0; i < R.vfx.length; i++) if (R.vfx[i].type === 'dotburst') cnt++;
-      if (cnt >= 6) { for (var j = 0; j < R.vfx.length; j++) if (R.vfx[j].type === 'dotburst') { R.vfx.splice(j, 1); break; } }
-      R.vfx.push({ type: 'dotburst', x: x, y: y, count: size || 80, age: 0, life: DOTBURST_LIFE, layerBoss: !!layerBoss, frame: 0, acc: 0, seed: Math.random() * 6.283185 });
+      spawnVfx('strong', x, y, size || 96, STRONG_BURST_LIFE, layerBoss, { seed: Math.random() * 6.283185 });
     }
     R.spawnDotBurst = spawnDotBurst;
+    R.VFX_SHEET = VFX_SHEET;
+    /* v2.1.7: 별빛 궤적(trail) — 공이 빠를 때만(느린 굴림·플리퍼 정지 접촉 0) 짧은 궤적 시트를 남긴다 */
+    var TRAIL_VFX_MIN_SPEED = 560;    // world/s
+    var TRAIL_VFX_INTERVAL = 0.085;   // s
+    var TRAIL_VFX_LIFE = 0.20;        // s
+    var TRAIL_DOT_MIN_SPEED = 240;    // 별빛 점 꼬리(R.trails) 최소 속도 — 저속 접촉 잔상 0
+    R.TRAIL_GATES = { vfxMinSpeed: TRAIL_VFX_MIN_SPEED, vfxInterval: TRAIL_VFX_INTERVAL, vfxLife: TRAIL_VFX_LIFE, dotMinSpeed: TRAIL_DOT_MIN_SPEED };
     /* v2.1.3 §21: 16-bit 충돌 VFX — 사각 도트 스파크·꽃잎 6개 + 1프레임 중심 코어 점등.
      *  · 최대 3버스트(FIFO, 보스는 유지 우선) · 방출은 위쪽 팬(−152°..−32°)만 → 아래의 범퍼 A/B/C 라벨·타깃 번호와 겹침 0
      *  · 스파크 타일은 1회만 오프스크린 캔버스에 픽셀 단위로 캐시(drawImage · imageSmoothingEnabled=false) — 캔버스 그림자 효과 0 */
@@ -530,6 +553,7 @@
               if (!f.virtual) {
                 R.pump['b' + f.idx] = 0.24;
                 addShake(1, 0.18);
+                spawnVfx('bumper', b.x, b.y, 80, 0.38, false);
               }
             }
             break;
@@ -541,6 +565,7 @@
               if (!f.virtual) {
                 R.pump['t' + f.idx] = 0.24;
                 addShake(1, 0.16);
+                spawnVfx('normal', t.x, t.y, 72, 0.30, false);
               }
             }
             break;
@@ -551,7 +576,7 @@
             R.bossShake = Math.max(R.bossShake, f.virtual ? 0.12 : 0.32);
             if (t) {
               // v2.1.4: 빨간 원 점멸 링 제거 → 4프레임 도트 폭발 스탬프(보스 약점) + 도트 스파크
-              spawnDotBurst(t.x, t.y, 86, true);
+              spawnDotBurst(t.x, t.y, 96, true);
               pushPulse('boss', t.x, t.y, t.r, 1.4);
               if (!f.virtual) addShake(2, 0.22);
             }
@@ -568,10 +593,12 @@
             var s = run.world.table.slings[f.idx];
             if (s) {
               R.burst((s.ax + s.bx) / 2, (s.ay + s.by) / 2, 7, ['#FFE89E', '#C9A96E', '#3FE0C5'], 90, 260, 0.38);
+              spawnVfx('strong', (s.ax + s.bx) / 2, (s.ay + s.by) / 2, 96, 0.32, false);
             }
             break;
           case 'flipper':
-            R.flipperFlash[f.side] = 0.13;
+            /* v2.1.7: 실제 스윙 상승 중 강타(fxHit)에만 발광 — 정지/비활성 플리퍼 단순 접촉 잔상 0 */
+            if (f.fxHit) R.flipperFlash[f.side] = 0.13;
             break;
           case 'armorBreak':
             b = run.world.table.bumpers[f.idx];
@@ -606,7 +633,7 @@
               if (tabS && tabS.bumpers) for (var bt = 0; bt < tabS.bumpers.length; bt++) bumpTop = Math.min(bumpTop, tabS.bumpers[bt].y - tabS.bumpers[bt].r);
               var safeY = Math.max(150, bumpTop - 44);
               var bossArena = !!(tabS && tabS.stage === 4);
-              if (f.id === 'L26') { R.effectColor = '#B57CFF'; spawnVfx('chaos', CXs, Math.min(316, safeY), 0, 0.5, bossArena); }
+              if (f.id === 'L26') { R.effectColor = '#B57CFF'; spawnVfx('combo', CXs, Math.min(316, safeY), 96, 0.5, bossArena); }
               else if (f.id === 'L27') { R.effectColor = '#B57CFF'; spawnDotBurst(CXs, Math.min(300, safeY), 104, bossArena); }
               else if (f.id === 'R20' || f.id === 'S13') { R.effectColor = '#FF8A3D'; spawnDotBurst(CXs, Math.min(372, safeY), 96, bossArena); }
             })();
@@ -621,6 +648,8 @@
             break;
           case 'multiball':
             R.ring(CXs, 330, 150, '#3FE0C5', 0.5);
+            /* v2.1.7: 멀티볼 발동 시트 — 일반/정예는 필드 중앙 하단(640), 보스전은 상단 띠(300 · 전용 레이어) */
+            spawnVfx('multiball', CXs, (tabS && tabS.stage === 4) ? 300 : 640, 120, 0.55, !!(tabS && tabS.stage === 4));
             break;
           case 'launch':
             R.laneFlash = 0.2;
@@ -640,7 +669,8 @@
             R.burst(f.x, f.y, f.count >= 10 ? 24 : 15, ['#F3C052', '#FF8A3D', '#FFFDF5', '#3FE0C5'], 140, 440, 0.65);
             R.ring(f.x, f.y, f.count >= 10 ? 96 : 66, f.count >= 10 ? '#F3C052' : '#FFE89E', 0.45);
             R.comboMilestone = f.count >= 10 ? 2 : 1;
-            spawnDotBurst(f.x, f.y, f.count >= 10 ? 96 : 78);
+            spawnVfx('combo', f.x, f.y, f.count >= 10 ? 104 : 88, 0.44, false);
+            if (f.count >= 10) spawnVfx('strong', f.x, f.y, 96, 0.34, false);
             break;
           case 'safetyExpire':
             R.ring(f.x != null ? f.x : CXs, f.y != null ? f.y : 768, 60, '#6ee7b7', 0.4);
@@ -805,8 +835,8 @@
           np.x = Math.max(58, Math.min(W - 58, pick.x));
           np.y = Math.max(84, Math.min(H - 96, pick.y));
           np.staggerIdx = pick.idx;
-          // v1.6.x VFX: 콤보 발동 ×N — ×5/×10 마일스톤은 comboMilestone 플래시에서 이미 스폰(중복 방지)
-          if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) { /* v2.1.4: 약한 연쇄에는 도트 폭발 스탬프 없음 (스파크만) */ }
+          // v2.1.7 콤보 발동 VFX(combo 시트) — ×3 이상 연쇄 타격 팝업 자리. ×5/×10 마일스톤은 comboMilestone 플래시에서 스폰(중복 방지)
+          if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) spawnVfx('combo', np.x, np.y, 88, 0.34, !!np.bossTarget);
         } else if (kind === 'bossDamage') {
           /* v2.1.6: HP 피해 팝업은 '보스 위' 고정열 — 기본 y(260)는 collision 이 보스 림 위 20으로 주며,
            *  아래 재배열 패스가 최대 3개 · 20px 간격 · 타이틀 안전선(214)을 강제한다 (점수 팝업은 좌/우 바깥). */
@@ -910,9 +940,14 @@
       // v2.1.2 궤적 — dt 기반(시간 타임스탬프) 별빛 꼬리: 프레임레이트와 무관하게 수명 대비 나이로 알파 페이드
       if (run.world) {
         var seen = {}, bs = run.world.balls, nowT = run.time;
+        var emitT = R._trailEmit || (R._trailEmit = {});
+        var stageIsBoss = !!(run.world.table && run.world.table.stage === 4);
         for (var bi = 0; bi < bs.length; bi++) {
           var ball = bs[bi];
           seen[ball.id] = true;
+          var bSpd = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+          /* v2.1.7: 정지·저속(플리퍼 위 굴림 포함)에서는 점 꼬리 잔상 0 — 임계 속도 이상일 때만 기록 */
+          if (bSpd < TRAIL_DOT_MIN_SPEED) { delete R.trails[ball.id]; delete emitT[ball.id]; continue; }
           var arr = R.trails[ball.id] || (R.trails[ball.id] = []);
           var lp = arr[arr.length - 1];
           if (!lp || ((lp.x - ball.x) * (lp.x - ball.x) + (lp.y - ball.y) * (lp.y - ball.y)) > 0.36 || (nowT - lp.t) > 0.012) {
@@ -920,8 +955,17 @@
           }
           while (arr.length && (nowT - arr[0].t) > R.trailAge) arr.shift();
           if (arr.length > 48) arr.shift();
+          /* v2.1.7: 별빛 공 궤적(trail) VFX — 빠른 공(>=560)에만 짧은 5프레임 시트를 진행 방향으로 남긴다 */
+          if (bSpd >= TRAIL_VFX_MIN_SPEED) {
+            var lastE = (emitT[ball.id] != null) ? emitT[ball.id] : -1;
+            if (nowT - lastE >= TRAIL_VFX_INTERVAL) {
+              emitT[ball.id] = nowT;
+              spawnVfx('trail', ball.x, ball.y, 160, TRAIL_VFX_LIFE, stageIsBoss, { angle: Math.atan2(ball.vy, ball.vx) });
+            }
+          }
         }
         for (var tid in R.trails) if (!seen[tid]) delete R.trails[tid];
+        for (var tid2 in emitT) if (!seen[tid2]) delete emitT[tid2];
       } else {
         R.trails = {};
       }
@@ -939,6 +983,8 @@
       R.bloomFlash = { bumper: 0, target: 0, sling: 0 };
       R.objChecks.length = 0; R.clearFlash = 0; R.kickStreak = null;
       R.lastLaneHint = null; R._bdSeq = 0;
+      R._trailEmit = {}; R._gradBottom = null; R._gradBottomY = null;
+      R.vfxDrawStats = { calls: 0, blended: 0, kinds: {}, last: null };
     };
 
     /* ---- v1.5 공통 헬퍼 (둥근 사각형 · 체크 표시) ------------------------- */
@@ -1716,36 +1762,55 @@
         ctx.fillRect(qx - sz2 / 2, qy - sz2 / 2, sz2, sz2);
       }
     }
-    /* v2.1.6 공용 VFX 프레임시트 크로스페이드 헬퍼 — ART.VFX_N 다중 프레임 시트 전부에 적용
-     *  (explosion: art_vfx_explosion_0~3 · chaos: art_vfx_chaos_0~3 — render.js 가 프레임 시트로 그리는 모든 VFX)
-     *  · f = vk*(frameCount-1) → f0=floor(f), f1=min(f0+1, N-1), t=smoothstep(f-f0)
-     *  · 현재 프레임 alpha*(1-t) + 다음 프레임 alpha*t 겹침 (계단 전환 제거)
-     *  · ease-out 미세 팽창 growFrom→growTo · 후반(vk>0.55) alpha 1.0→0.0 감쇠
+    /* v2.1.7 공용 VFX 프레임시트 크로스페이드 헬퍼 — 6종 × 5프레임 시트 전부에 적용
+     *  (normal·strong·bumper·combo·trail·multiball — render.js 가 프레임 시트로 그리는 모든 VFX)
+     *  · f = vk*(N-1) → f0=floor(f), f1=min(f0+1, N-1), t=f-f0, s=smoothstep(t)
+     *  · 현재 프레임 alpha*(1-s) + 다음 프레임 alpha*s 겹침 (계단 전환 제거)
+     *  · ease-out 미세 팽창 growFrom→growTo · 후반(fadeAt 이후) alpha 1→0 감쇠
+     *  · trail: opts.angle 이 있으면 진행 방향으로 회전하고, 프레임별 공 머리(코어)를 앵커에 맞춘다
      *  · drawImage 만 · imageSmoothingEnabled=false · shadowBlur 0 (iOS WebView 최적화 불변) */
+    var TRAIL_HEAD_PX = [-107.3, -59.2, -3.0, 51.8, 77.6];   // trail_f1~f5 공 코어 x중심 − 캔버스 중심(160), source px
     function drawVfxSheet(kind, x, y, size, vk, opts) {
       opts = opts || {};
-      var N = (ART && ART.VFX_N) ? ART.VFX_N : 4;
+      var spec = VFX_SHEET[kind] || VFX_SHEET.normal;
+      var N = (ART && ART.VFX_N) ? ART.VFX_N : 5;
       var kk = Math.max(0, Math.min(0.9999, vk));
       var pos = Math.max(0, Math.min(N - 1, kk * (N - 1)));
       var f0 = Math.floor(pos), f1 = Math.min(N - 1, f0 + 1), ft = pos - f0;
       var fs = ft * ft * (3 - 2 * ft);
-      var g0 = (opts.growFrom != null) ? opts.growFrom : 1;
-      var g1 = (opts.growTo != null) ? opts.growTo : 1;
+      var g0 = (opts.growFrom != null) ? opts.growFrom : spec.growFrom;
+      var g1 = (opts.growTo != null) ? opts.growTo : spec.growTo;
       var sz = size * (g0 + (g1 - g0) * (1 - Math.pow(1 - kk, 2.2)));
-      var fade = kk <= 0.55 ? 1 : Math.max(0, 1 - (kk - 0.55) / 0.45);
-      var baseA = (opts.alpha != null ? opts.alpha : 1) * fade;
+      var fadeAt = (opts.fadeAt != null) ? opts.fadeAt : spec.fadeAt;
+      var fade = kk <= fadeAt ? 1 : Math.max(0, 1 - (kk - fadeAt) / (1 - fadeAt));
+      var baseA = (opts.alpha != null ? opts.alpha : spec.alpha) * fade;
       var a0 = (1 - fs) * baseA, a1 = fs * baseA;
       var im0 = ART.vfx(kind, f0), im1 = ART.vfx(kind, f1);
-      var dx = Math.round(x - sz / 2), dy = Math.round(y - sz / 2);
       ctx.imageSmoothingEnabled = false;
-      if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, dx, dy, sz, sz); }
-      if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, dx, dy, sz, sz); }
+      if (opts.angle != null) {
+        // trail: 진행 방향(+x)으로 회전 — 프레임별 공 머리(코어)를 앵커(x,y)에 맞춘다
+        var sc = sz / 160;
+        var h0 = (TRAIL_HEAD_PX[Math.min(4, f0)] || 0) * 0.5 * sc;
+        var h1 = (TRAIL_HEAD_PX[Math.min(4, f1)] || 0) * 0.5 * sc;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(opts.angle);
+        if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, -sz / 2 - h0, -sz / 2, sz, sz); }
+        if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, -sz / 2 - h1, -sz / 2, sz, sz); }
+        ctx.restore();
+        ctx.imageSmoothingEnabled = false;
+      } else {
+        var dx = Math.round(x - sz / 2), dy = Math.round(y - sz / 2);
+        if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, dx, dy, sz, sz); }
+        if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, dx, dy, sz, sz); }
+      }
       ctx.globalAlpha = 1;
       // 검증용 카운터 (렌더 결과에는 영향 없음 · 정수 증가만)
-      var st2 = R.vfxDrawStats || (R.vfxDrawStats = { calls: 0, blended: 0, kinds: {} });
+      var st2 = R.vfxDrawStats || (R.vfxDrawStats = { calls: 0, blended: 0, kinds: {}, last: null });
       st2.calls++; st2.kinds[kind] = (st2.kinds[kind] || 0) + 1;
       if (im0 && im1 && a0 > 0.004 && a1 > 0.004 && f1 > f0) st2.blended++;
-      return { size: sz, fade: fade, frame: pos, f0: f0, f1: f1, a0: a0, a1: a1 };
+      st2.last = { kind: kind, size: sz, fade: fade, frame: pos, f0: f0, f1: f1, a0: a0, a1: a1 };
+      return st2.last;
     }
 
     function drawFxLayer(onlyBossLayer, skipBossLayer) {
@@ -1760,20 +1825,22 @@
         drawDotRing(rg, rgA);
       }
       ctx.globalAlpha = 1;
-      // VFX 시트 — ART.VFX_N 다중 프레임(explosion=도트 폭발, chaos=카오스 리액터) 공용 크로스페이드
+      // VFX 시트 — 6종 × 5프레임(normal·strong·bumper·combo·trail·multiball) 공용 크로스페이드
       if (ART && R.vfx.length) {
         for (i = 0; i < R.vfx.length; i++) {
           var vf2 = R.vfx[i];
           if (onlyBossLayer && !vf2.layerBoss) continue;
           if (skipBossLayer && vf2.layerBoss) continue;
-          var vKind = vf2.type === 'dotburst' ? 'explosion' : (vf2.type === 'chaos' ? 'chaos' : null);
-          if (!vKind) continue;
+          var vKind = (vf2.type === 'dotburst') ? 'strong' : vf2.type;
+          if (!VFX_SHEET[vKind]) continue;
+          var vSpec = VFX_SHEET[vKind];
           var vk = Math.max(0, Math.min(0.9999, vf2.age / vf2.life));
-          if (vKind === 'explosion') {
-            /* v2.1.6: 4프레임 도트 폭발 — 공용 헬퍼로 인접 프레임 크로스페이드 + ease-out 팽창(0.85→1.22) + 후반 페이드
-             *  + 잔여 골드/오렌지 도트 스파크 5개 동기화 (마지막 프레임이 허무하게 꺼지지 않게) */
-            var vRes = drawVfxSheet('explosion', vf2.x, vf2.y, vf2.count || 84, vk, { growFrom: 0.85, growTo: 1.22, alpha: 0.98 });
-            var sizeN = (vf2.count || 84);
+          var vOpt = null;
+          if (vKind === 'trail' && vf2.angle != null) vOpt = { angle: vf2.angle };
+          var vRes = drawVfxSheet(vKind, vf2.x, vf2.y, vf2.count || vSpec.size, vk, vOpt);
+          if (vKind === 'strong') {
+            /* 강한 충돌(strong) — 잔여 골드/오렌지 도트 스파크 5개 동기화 (마지막 프레임이 허무하게 꺼지지 않게) */
+            var sizeN = (vf2.count || 96);
             var vFade = vRes.fade;
             var nSp = 5, seedSp = vf2.seed || 0;
             for (var sp2 = 0; sp2 < nSp; sp2++) {
@@ -1789,10 +1856,7 @@
               ctx.fillRect(spxS - ssS / 2, spyS - ssS / 2, ssS, ssS);
             }
             ctx.globalAlpha = 1;
-            continue;
           }
-          // chaos(카오스 리액터) — 같은 공용 헬퍼 (ease-out 팽창 0.90→1.15 · 후반 페이드아웃)
-          drawVfxSheet('chaos', vf2.x, vf2.y, 78, vk, { growFrom: 0.90, growTo: 1.15, alpha: 0.94 });
         }
         ctx.globalAlpha = 1;
       }
@@ -2282,16 +2346,8 @@
       drawTargetLocks(run, obj);
       drawLaneLaunch(run, opts);
 
-      // 플런저 로드 (v1.9.0: 스테이지 레인 실측 — 스프링 상판 바로 위 충전 바)
+      // v2.1.7: 가로 충전 바(v1.9.0 잔재) 제거 — 세로 충전 게이지(drawLaneLaunch) 1개 단일 유지
       var lnP = world.table.lane;
-      var laneW = lnP.wallX - lnP.dividerX - 6;
-      var charge = opts.plungerCharge || 0;
-      ctx.fillStyle = 'rgba(56,189,248,0.20)';
-      ctx.fillRect(lnP.dividerX + 4, lnP.floorY - 8, laneW, 4.5);
-      if (charge > 0) {
-        ctx.fillStyle = charge > 0.75 ? '#f97316' : (charge > 0.4 ? '#fde047' : '#38bdf8');
-        ctx.fillRect(lnP.dividerX + 4, lnP.floorY - 8, laneW * charge, 4.5);
-      }
       if (R.laneFlash > 0) {
         ctx.fillStyle = 'rgba(125,211,252,' + ((R.laneFlash / 0.2) * 0.3).toFixed(3) + ')';
         ctx.fillRect(lnP.dividerX + 1, lnP.floorY - 48, lnP.wallX - lnP.dividerX + 1, 46);
@@ -2523,6 +2579,29 @@
         ctx.strokeRect(3, 3, wwD - 6, H - 6);
         ctx.globalAlpha = 1;
       }
+      /* v2.1.7: 하단 경계 마감 — 보드/배경이 화면 아래에서 뚝 끊기지 않게 밤하늘 톤(#05080F)으로 자연 페이드.
+       *  보스 뷰(하단 world 775 · 드레인 735)에서는 745~775 구간만 덮어 살아 있는 공을 가리지 않는다. */
+      (function () {
+        var vv = R.view || {};
+        var cr = vv.crop || { x0: 0, x1: wwD, y0: 0, y1: H };
+        var vb = cr.y1 || H;                                   // 배경 아트가 끝나는 월드 y (일반 800 · 보스 775)
+        var vsb = (vv.scale ? (cr.y0 || 0) + (vv.h || 0) / vv.scale : vb);   // 캔버스 화면 최하단의 월드 y (긴 화면은 vb 보다 아래)
+        var fh = 30;   // world
+        if (!R._gradBottom || R._gradBottomY !== vb) {
+          R._gradBottom = ctx.createLinearGradient(0, vb - fh, 0, vb);
+          R._gradBottom.addColorStop(0, 'rgba(5,8,15,0)');
+          R._gradBottom.addColorStop(0.55, 'rgba(5,8,15,0.62)');
+          R._gradBottom.addColorStop(1, '#05080F');
+          R._gradBottomY = vb;
+        }
+        ctx.fillStyle = R._gradBottom;
+        ctx.fillRect(cr.x0 - 2, vb - fh, (cr.x1 - cr.x0) + 4, fh + 2);
+        // v2.1.7: 712·844 처럼 스테이지가 아트 보다 긴 화면 — 아트 아래 빈 여백(#0A1220)도 같은 밤하늘 톤으로 이어 마감
+        if (vsb > vb + 0.5) {
+          ctx.fillStyle = '#05080F';
+          ctx.fillRect(cr.x0 - 2, vb, (cr.x1 - cr.x0) + 4, (vsb - vb) + 4);
+        }
+      })();
     };
 
     R.bgCanvas = bgCanvas;      // v1.9.0: 검증용 참조(베이킹 픽셀 확인)

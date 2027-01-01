@@ -426,13 +426,32 @@
       codexPause = !!open;
       releaseAll();
       if (!open) { last = 0; acc = 0; }
+    },
+    /* v2.1.7 칩 상세 팝업: 열면 자동 일시정지 · 닫으면 (내가 멈춘 경우에만) 재개.
+     *  · 이미 수동 일시정지(⏸) 상태였다면 pausedByChip = false → 닫아도 강제 재개하지 않는다.
+     *  · 팝업에서 도감으로 넘어가는 경우: hideChipDetail → onChipPop(false) 로 복원된 뒤
+     *    바로 onCodex(true) 가 codexPause 를 세우므로 상태가 꼬이지 않는다. */
+    onChipPop: function (open) {
+      if (open) {
+        chipPause = true;
+        pausedByChip = !manualPause && !paused;
+        releaseAll();
+      } else {
+        chipPause = false;
+        if (pausedByChip) {
+          pausedByChip = false;
+          if (!manualPause && !paused && !codexPause) { last = 0; acc = 0; releaseAll(); }
+        }
+      }
     }
   });
 
-  /* ── 배경 전환 일시정지 + v1.5.1 수동 일시정지(⏸ · P · Esc) ──────── */
+  /* ── 배경 전환 일시정지 + v1.5.1 수동 일시정지(⏸ · P · Esc) + v2.1.7 칩 팝업 일시정지 ──────── */
   var paused = false;
   var manualPause = false;
   var codexPause = false;
+  var chipPause = false;
+  var pausedByChip = false;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       paused = true;
@@ -476,7 +495,7 @@
       if (f.kind === 'bumper' && !f.virtual) name = 'bumper';
       else if (f.kind === 'target' && !f.virtual) name = 'target';
       else if (f.kind === 'sling') name = 'sling';
-      else if (f.kind === 'flipper') name = 'flipper';
+      else if (f.kind === 'flipper') { if (f.fxHit) name = 'flipper'; }   // v2.1.7: 실제 스윙 타격만 소리
       else if (f.kind === 'launch') name = 'launch';
       else if (f.kind === 'drain') name = 'drain';
       else if (f.kind === 'armorBreak') name = 'armorBreak';
@@ -580,7 +599,7 @@
 
     var pOn = perfOn;
     var tP0 = pOn ? perfNow() : 0;
-    if (!paused && !manualPause && !codexPause) {
+    if (!paused && !manualPause && !codexPause && !chipPause) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
       if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
       acc += dt;
@@ -616,9 +635,11 @@
     keys: { down: keyDown },
     pause: pauseGame,
     resume: resumeGame,
-    isPaused: function () { return manualPause || paused || codexPause; },
+    isPaused: function () { return manualPause || paused || codexPause || chipPause; },
     isCodexPaused: function () { return !!codexPause; },
     isManualPaused: function () { return manualPause; },
+    isChipPaused: function () { return !!chipPause; },
+    isPausedByChip: function () { return !!pausedByChip; },
     toggleSound: toggleSound,
     setSound: function (on) { var v = AudioFx.setEnabled(!!on); if (UI.setSoundState) UI.setSoundState(v); return v; },
     modules: { P: P, C: C, E: E, S: S, R: R, G: G },

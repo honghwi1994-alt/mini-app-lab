@@ -471,8 +471,16 @@
     run.flashes.push({ kind: 'inlaneReturn', side: ev.side, x: ev.x, y: ev.y, ballId: ev.ballId, t: run.time });
   }
 
+  /* v2.1.7: 플리퍼 잔상(발광 아웃라인)·사운드 피드백은 '실제 스윙 상승 중 타격'에서만 발동한다.
+   *  · 최소 상대 법선 속도(ev.power) 임계값 + rising 조건 — 정지/비활성 플리퍼에 공이 닿기만 하거나
+   *    저속으로 굴러가는 접촉에서는 잔상·히트 이펙트 0.
+   *  · 물리 반발·콤보 초기화·도전 카운터(active) 로직은 기존 그대로. */
+  var FLIPPER_FX_MIN_POWER = 170;
+  function isFlipperFxHit(ev) {
+    return !!(ev && ev.rising && ev.power >= FLIPPER_FX_MIN_POWER);
+  }
   function onFlipper(run, ev) {
-    run.flashes.push({ kind: 'flipper', side: ev.side, t: run.time });
+    run.flashes.push({ kind: 'flipper', side: ev.side, rising: !!ev.rising, active: !!ev.active, power: ev.power, fxHit: isFlipperFxHit(ev), t: run.time });
     // v1.1 콤보: 해당 공이 플리퍼에 접촉하면 그 공의 콤보만 초기화 (다른 공 콤보는 유지)
     if (ev.ballId != null) resetComboForBall(run, ev.ballId);
     // v1.5 플리퍼 반응 계측 (터치 side ↔ 충돌 flipper side · active · seqBefore→seqAfter · 지연 ms)
@@ -1023,7 +1031,9 @@
     getComboForBall: getComboForBall,
     comboMilestone: comboMilestone,
     comboMilestoneBonus: comboMilestoneBonus,
-    pushBanner: pushBanner
+    pushBanner: pushBanner,
+    FLIPPER_FX_MIN_POWER: FLIPPER_FX_MIN_POWER,
+    isFlipperFxHit: isFlipperFxHit
   };
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);

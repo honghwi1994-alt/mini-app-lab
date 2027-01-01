@@ -1,0 +1,1054 @@
+{
+ "summary": "33/33 PASS",
+ "fails": [],
+ "checks": [
+  {
+   "name": "P0-1 에셋 전부 200 OK · 신규 VFX 30장 모두 요청/200 · 구 explosion/chaos 요청 0",
+   "pass": true,
+   "detail": {
+    "n": 64,
+    "vfx": 30,
+    "bad": []
+   }
+  },
+  {
+   "name": "P0-2 아트 41/41 로드(공·플리퍼·시설 9 + VFX 30)",
+   "pass": true,
+   "detail": {
+    "total": 41,
+    "loaded": 41,
+    "failed": 0
+   }
+  },
+  {
+   "name": "P1-1 일반전 HUD 3줄 · 70px · scoreRow 는 objRow 안",
+   "pass": true,
+   "detail": {
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 650,
+     "h": 580
+    },
+    "rows": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ],
+    "bossAttr": "0",
+    "srParent": "objRow",
+    "srInObjRow": true,
+    "objRow": {
+     "t": 21,
+     "b": 41,
+     "h": 20
+    },
+    "sr": {
+     "t": 20.5,
+     "b": 41.5
+    },
+    "scoreTxt": "0",
+    "objTxt": "목표 5,000점 · 0%",
+    "scoreValC": 31,
+    "objTextC": 31,
+    "stripH": 28,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "P1-2 일반전 하단 캔버스 경계가 #05080F 페이드로 마감(최하단 행 ≈ 5,8,15)",
+   "pass": true,
+   "detail": {
+    "bottom": [
+     6,
+     9,
+     17
+    ],
+    "up6": [
+     13,
+     15,
+     23
+    ],
+    "up18": [
+     26,
+     27,
+     39
+    ],
+    "up40": [
+     97,
+     95,
+     93
+    ],
+    "up80": [
+     18,
+     29,
+     46
+    ],
+    "board": [
+     19,
+     31,
+     47
+    ],
+    "h": 870,
+    "crop": [
+     4,
+     800
+    ]
+   }
+  },
+  {
+   "name": "P5-1 차징 중(charge>=0.2) 가로 충전 바(v1.9.0 잔재) fillRect 호출 0 — 트랙/충전 채움 모두",
+   "pass": true,
+   "detail": {
+    "charge": 0.51,
+    "track": [],
+    "fill": [],
+    "draws": 931
+   }
+  },
+  {
+   "name": "P5-2 세로 충전 게이지(drawLaneLaunch) fillRect 호출 >= 1 — 단일 게이지 유지",
+   "pass": true,
+   "detail": {
+    "vGaugeDraws": 19,
+    "draws": 931
+   }
+  },
+  {
+   "name": "P5-3 Space 떼면 발사(차지샷)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P2-1 칩 팝업 열면 자동 일시정지(chipPause·pausedByChip·게임 시간 정지)",
+   "pass": true,
+   "detail": {
+    "open": {
+     "open": true,
+     "paused": true,
+     "chip": true,
+     "byChip": true,
+     "manual": false,
+     "t": 2.2166666666666637,
+     "txt": "⏸ 일시정지 중 — 닫으면 계속",
+     "popVisible": true
+    },
+    "after500ms": {
+     "t": 2.2166666666666637,
+     "paused": true
+    }
+   }
+  },
+  {
+   "name": "P2-2 칩 팝업 닫으면 재개(시간 진행)",
+   "pass": true,
+   "detail": {
+    "open": false,
+    "paused": false,
+    "chip": false,
+    "byChip": false,
+    "t": 2.5666666666666624
+   }
+  },
+  {
+   "name": "P2-3 수동 일시정지 중 팝업: byChip=false · 닫아도 수동 일시정지 유지(강제 재개 0)",
+   "pass": true,
+   "detail": {
+    "open": {
+     "manual": true,
+     "paused": true,
+     "chip": true,
+     "byChip": false
+    },
+    "closed": {
+     "manual": true,
+     "paused": true,
+     "chip": false,
+     "byChip": false
+    }
+   }
+  },
+  {
+   "name": "P2-4 팝업→도감 전환: codexPause 만 유지(칩 상태 잔류 0) · 도감 닫으면 재개",
+   "pass": true,
+   "detail": {
+    "codexOpen": {
+     "codex": true,
+     "chip": false,
+     "byChip": false,
+     "paused": true,
+     "pop": false,
+     "t": 2.716666666666662
+    },
+    "codexClosed": {
+     "codex": false,
+     "chip": false,
+     "byChip": false,
+     "paused": false,
+     "t": 3.0833333333333273
+    }
+   }
+  },
+  {
+   "name": "P7-1 정지 플리퍼 저속/단순 접촉: flipperFlash 0 · trail 점 0 · trail VFX 0 · fxHit 0",
+   "pass": true,
+   "detail": {
+    "flMax": 0,
+    "trailMax": 0,
+    "trailKeysMax": 0,
+    "vfx": {},
+    "flashFx": 0
+   }
+  },
+  {
+   "name": "P7-2 비활성(올려 둔·비상승) 플리퍼 단순 접촉: 잔상/히트 이펙트 0",
+   "pass": true,
+   "detail": {
+    "flMax": 0,
+    "trailMax": 0,
+    "vfx": {},
+    "flashFx": 0
+   }
+  },
+  {
+   "name": "P7-3 실제 스윙 상승 강타: flipperFlash > 0 + 빠른 공 trail VFX/점 꼬리 유지",
+   "pass": true,
+   "detail": {
+    "flMax": 0.11340000000000146,
+    "trailMax": 11,
+    "vfx": {
+     "trail": 48,
+     "normal": 21
+    },
+    "frames": 31
+   }
+  },
+  {
+   "name": "P1-5 인게임 6종 VFX 모두 실제 그려짐(bumper/normal/strong/combo/trail/multiball)",
+   "pass": true,
+   "detail": {
+    "bumper": 102,
+    "normal": 72,
+    "strong": 40,
+    "multiball": 66,
+    "trail": 72,
+    "combo": 10
+   }
+  },
+  {
+   "name": "P1-6 5프레임 smoothstep 크로스페이드: blended > 0 · VFX_SHEET 6종",
+   "pass": true,
+   "detail": {
+    "blended": 306,
+    "last": {
+     "kind": "combo",
+     "size": 92.69983667026112,
+     "fade": 1,
+     "frame": 0.7847058823529284,
+     "f0": 0,
+     "f1": 1,
+     "a0": 0.11671431138613117,
+     "a1": 0.8632856886138688
+    }
+   }
+  },
+  {
+   "name": "P1-7 6종 합성 프레임(05) 렌더: drawStats 6종 모두 + blended > 0",
+   "pass": true,
+   "detail": {
+    "normal": 22,
+    "strong": 22,
+    "bumper": 22,
+    "combo": 22,
+    "trail": 22,
+    "multiball": 22
+   }
+  },
+  {
+   "name": "P4-1 보스전 HUD 도 일반전과 같은 3줄·높이(70px) — HP+점수 1줄 압축(scoreRow 가 objRow 안)",
+   "pass": true,
+   "detail": {
+    "normalH": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "boss": {
+     "hud": {
+      "t": 0,
+      "b": 70,
+      "h": 70
+     },
+     "stage": {
+      "t": 70,
+      "b": 650,
+      "h": 580
+     },
+     "rows": [
+      {
+       "id": "hrow",
+       "t": 1,
+       "b": 20,
+       "h": 19
+      },
+      {
+       "id": "objRow",
+       "t": 21,
+       "b": 41,
+       "h": 20
+      },
+      {
+       "id": "effectChips",
+       "t": 42,
+       "b": 70,
+       "h": 28
+      }
+     ],
+     "bossAttr": "1",
+     "srParent": "objRow",
+     "srInObjRow": true,
+     "objRow": {
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     "sr": {
+      "t": 21,
+      "b": 41
+     },
+     "scoreTxt": "615",
+     "objTxt": "HP 50 / 60",
+     "scoreValC": 31,
+     "objTextC": 31,
+     "stripH": 28,
+     "overflowX": false
+    }
+   }
+  },
+  {
+   "name": "P4-2 보스전 HP 수치·점수가 같은 줄(세로 중심 차 <= 3px) · 텍스트 HP 50 / 60 · 615 · 바 83%",
+   "pass": true,
+   "detail": {
+    "scoreValC": 31,
+    "objTextC": 31,
+    "objTxt": "HP 50 / 60",
+    "scoreTxt": "615"
+   }
+  },
+  {
+   "name": "P4-3 보스전 하단 경계 페이드: 캔버스 최하단 ≈ #05080F · 위쪽은 보드 톤으로 밝아짐",
+   "pass": true,
+   "detail": {
+    "bottom": [
+     6,
+     10,
+     17
+    ],
+    "up6": [
+     11,
+     16,
+     24
+    ],
+    "up18": [
+     23,
+     31,
+     42
+    ],
+    "up40": [
+     39,
+     51,
+     65
+    ],
+    "up80": [
+     92,
+     94,
+     93
+    ],
+    "board": [
+     26,
+     39,
+     56
+    ],
+    "h": 870,
+    "crop": [
+     65,
+     775
+    ]
+   }
+  },
+  {
+   "name": "P3-1 보스전 railPolys 물리 세그먼트(>=60) · 게이트 좌하 경사 · kickback 스케일 좌표",
+   "pass": true,
+   "detail": {
+    "inlaneSegs": 74,
+    "railPolys": 2,
+    "gate": [
+     395.4,
+     289,
+     424.1,
+     281
+    ],
+    "slope": true,
+    "kb": {
+     "side": "L",
+     "cx": 47.25,
+     "cy": 612,
+     "triggerY": 590,
+     "xMax": 60.75,
+     "startX": 83.25,
+     "startY": 556,
+     "vx": 191.25,
+     "speed": 1150,
+     "moonX": 47.25,
+     "moonY": 612,
+     "charged": true,
+     "saves": 0
+    }
+   }
+  },
+  {
+   "name": "P3-2 보스전 왼쪽 아웃레인 투입 → SAVE! 발동(saves=1 · SAVE! 팝업/배너) · 공이 메인 필드(y<=430)로 깨끗하게 상승",
+   "pass": true,
+   "detail": {
+    "atSave": {
+     "saves": 1,
+     "popups": [
+      {
+       "kind": "info",
+       "text": "별가루 +1",
+       "sub": null
+      },
+      {
+       "kind": "save",
+       "text": "SAVE!",
+       "sub": "왼쪽 아웃레인 구제"
+      }
+     ],
+     "flashes": 0,
+     "banners": [],
+     "ball": {
+      "x": 95.2,
+      "y": 485.9,
+      "vy": -1094
+     }
+    },
+    "after": {
+     "x": 46.5,
+     "y": 379.9
+    }
+   }
+  },
+  {
+   "name": "P10-1 390×650 콘솔/페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "V712-1 일반/보스 HUD 모두 3줄·동일 높이 · scoreRow objRow 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "normal": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "boss": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "rowsB": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ]
+   }
+  },
+  {
+   "name": "V712-2 일반/보스 하단 캔버스 경계 #05080F 페이드",
+   "pass": true,
+   "detail": {
+    "N": [
+     5,
+     9,
+     16
+    ],
+    "B": [
+     5,
+     8,
+     15
+    ]
+   }
+  },
+  {
+   "name": "V712-3 아트 41/41 · 레인 힌트 · 콘솔 에러 0",
+   "pass": true,
+   "detail": {
+    "art": {
+     "total": 41,
+     "loaded": 41,
+     "failed": 0
+    },
+    "hint": true,
+    "errs": []
+   }
+  },
+  {
+   "name": "V844-1 일반/보스 HUD 모두 3줄·동일 높이 · scoreRow objRow 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "normal": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "boss": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "rowsB": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ]
+   }
+  },
+  {
+   "name": "V844-2 일반/보스 하단 캔버스 경계 #05080F 페이드",
+   "pass": true,
+   "detail": {
+    "N": [
+     5,
+     8,
+     15
+    ],
+    "B": [
+     5,
+     8,
+     15
+    ]
+   }
+  },
+  {
+   "name": "V844-3 아트 41/41 · 레인 힌트 · 콘솔 에러 0",
+   "pass": true,
+   "detail": {
+    "art": {
+     "total": 41,
+     "loaded": 41,
+     "failed": 0
+    },
+    "hint": true,
+    "errs": []
+   }
+  },
+  {
+   "name": "B1-1 bench D 30초 완료·샘플>0",
+   "pass": true,
+   "detail": 1801
+  },
+  {
+   "name": "B1-2 over20ms 0건",
+   "pass": true,
+   "detail": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  },
+  {
+   "name": "B1-3 렌더 R p95/max 기록",
+   "pass": true,
+   "detail": {
+    "P": {
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "R": {
+     "p95": 0.4,
+     "max": 0.8
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   }
+  },
+  {
+   "name": "B1-4 bench 중 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "viewports": {
+  "712": {
+   "normal": {
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 712,
+     "h": 642
+    },
+    "rows": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ],
+    "bossAttr": "0",
+    "srParent": "objRow",
+    "srInObjRow": true,
+    "objRow": {
+     "t": 21,
+     "b": 41,
+     "h": 20
+    },
+    "sr": {
+     "t": 20.5,
+     "b": 41.5
+    },
+    "scoreTxt": "0",
+    "objTxt": "목표 5,000점 · 0%",
+    "scoreValC": 31,
+    "objTextC": 31,
+    "stripH": 28,
+    "overflowX": false
+   },
+   "boss": {
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 712,
+     "h": 642
+    },
+    "rows": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ],
+    "bossAttr": "1",
+    "srParent": "objRow",
+    "srInObjRow": true,
+    "objRow": {
+     "t": 21,
+     "b": 41,
+     "h": 20
+    },
+    "sr": {
+     "t": 21,
+     "b": 41
+    },
+    "scoreTxt": "0",
+    "objTxt": "HP 60 / 60",
+    "scoreValC": 31,
+    "objTextC": 31,
+    "stripH": 28,
+    "overflowX": false
+   },
+   "fadeN": {
+    "bottom": [
+     5,
+     9,
+     16
+    ],
+    "up6": [
+     12,
+     14,
+     22
+    ],
+    "up18": [
+     24,
+     25,
+     36
+    ],
+    "up40": [
+     129,
+     125,
+     117
+    ],
+    "up80": [
+     18,
+     30,
+     46
+    ],
+    "board": [
+     18,
+     31,
+     47
+    ],
+    "h": 963,
+    "crop": [
+     4,
+     800
+    ]
+   },
+   "fadeB": {
+    "bottom": [
+     5,
+     8,
+     15
+    ],
+    "up6": [
+     5,
+     8,
+     15
+    ],
+    "up18": [
+     5,
+     8,
+     15
+    ],
+    "up40": [
+     11,
+     15,
+     23
+    ],
+    "up80": [
+     39,
+     51,
+     65
+    ],
+    "board": [
+     25,
+     38,
+     55
+    ],
+    "h": 963,
+    "crop": [
+     65,
+     775
+    ]
+   }
+  },
+  "844": {
+   "normal": {
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 844,
+     "h": 774
+    },
+    "rows": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ],
+    "bossAttr": "0",
+    "srParent": "objRow",
+    "srInObjRow": true,
+    "objRow": {
+     "t": 21,
+     "b": 41,
+     "h": 20
+    },
+    "sr": {
+     "t": 20.5,
+     "b": 41.5
+    },
+    "scoreTxt": "0",
+    "objTxt": "목표 5,000점 · 0%",
+    "scoreValC": 31,
+    "objTextC": 31,
+    "stripH": 28,
+    "overflowX": false
+   },
+   "boss": {
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 844,
+     "h": 774
+    },
+    "rows": [
+     {
+      "id": "hrow",
+      "t": 1,
+      "b": 20,
+      "h": 19
+     },
+     {
+      "id": "objRow",
+      "t": 21,
+      "b": 41,
+      "h": 20
+     },
+     {
+      "id": "effectChips",
+      "t": 42,
+      "b": 70,
+      "h": 28
+     }
+    ],
+    "bossAttr": "1",
+    "srParent": "objRow",
+    "srInObjRow": true,
+    "objRow": {
+     "t": 21,
+     "b": 41,
+     "h": 20
+    },
+    "sr": {
+     "t": 21,
+     "b": 41
+    },
+    "scoreTxt": "0",
+    "objTxt": "HP 60 / 60",
+    "scoreValC": 31,
+    "objTextC": 31,
+    "stripH": 28,
+    "overflowX": false
+   },
+   "fadeN": {
+    "bottom": [
+     5,
+     8,
+     15
+    ],
+    "up6": [
+     5,
+     8,
+     15
+    ],
+    "up18": [
+     5,
+     8,
+     15
+    ],
+    "up40": [
+     5,
+     8,
+     15
+    ],
+    "up80": [
+     5,
+     8,
+     15
+    ],
+    "board": [
+     18,
+     31,
+     47
+    ],
+    "h": 1161,
+    "crop": [
+     4,
+     800
+    ]
+   },
+   "fadeB": {
+    "bottom": [
+     5,
+     8,
+     15
+    ],
+    "up6": [
+     5,
+     8,
+     15
+    ],
+    "up18": [
+     5,
+     8,
+     15
+    ],
+    "up40": [
+     5,
+     8,
+     15
+    ],
+    "up80": [
+     5,
+     8,
+     15
+    ],
+    "board": [
+     25,
+     38,
+     55
+    ],
+    "h": 1161,
+    "crop": [
+     65,
+     775
+    ]
+   }
+  }
+ },
+ "bench": {
+  "cond": "D",
+  "condName": "전체 게임 ON",
+  "samples": 1801,
+  "avgRafHz": 60,
+  "durationSec": 30,
+  "warmupSec": 3,
+  "intervalMs": {
+   "min": 16.5,
+   "p50": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "max": 16.8
+  },
+  "over": {
+   "gt20": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt33": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt50": {
+    "n": 0,
+    "pct": 0
+   }
+  },
+  "pruMs": {
+   "P": {
+    "p95": 0.1,
+    "max": 0.2
+   },
+   "R": {
+    "p95": 0.4,
+    "max": 0.8
+   },
+   "U": {
+    "p95": 0.1,
+    "max": 0.2
+   }
+  },
+  "sim": {
+   "steps": 1980,
+   "launches": 0,
+   "flips": 30,
+   "restarts": 0,
+   "score": 0
+  }
+ },
+ "shots": [
+  "/workspace/tmp/starfall-v217/01-stage1-normal-650.png",
+  "/workspace/tmp/starfall-v217/02-chip-paused-650.png",
+  "/workspace/tmp/starfall-v217/06-flipper-contact-no-trail.png",
+  "/workspace/tmp/starfall-v217/05-vfx-6types-sheet.png",
+  "/workspace/tmp/starfall-v217/03-boss-battle-650.png",
+  "/workspace/tmp/starfall-v217/04-boss-kickback-save.png"
+ ]
+}

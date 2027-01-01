@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v2.1.6">
-<title>STARFALL GARDEN v2.1.6</title>
+<meta name="version" content="v2.1.7">
+<title>STARFALL GARDEN v2.1.7</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -41,9 +41,13 @@
     display: flex; flex-direction: column; gap: 1px;
     position: relative; z-index: 5;
   }
-  /* v2.1: 보스전은 HP 바 줄과 점수 줄을 분리 (JS가 #scoreRow 를 #hud 직속으로 옮긴다) */
-  #hud > #scoreRow { height: 20px; padding-right: 2px; }
-  #hud[data-boss="1"] #objWrap { flex: 1 1 100%; }
+  /* v2.1.7: 보스전도 HP 바 + HP 수치 + 점수를 objRow 한 줄에 압축 — 일반전과 같은 HUD 높이(3줄) 유지 */
+  #hud[data-boss="1"] #objRow { gap: 6px; }
+  #hud[data-boss="1"] #objWrap { flex: 1 1 auto; }
+  #hud[data-boss="1"] #objText { font-size: 10px; letter-spacing: 0; }
+  #hud[data-boss="1"] #scoreRow { margin-left: 0; gap: 2px; }
+  #hud[data-boss="1"] #scoreVal { font-size: 20px; }
+  #hud[data-boss="1"] #scoreGoal { display: none; }
   .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 19px; }
   #gameTag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
   #gameNo { font-weight: 900; font-size: 14px; letter-spacing: .4px; color: #3FE0C5; }
@@ -157,6 +161,9 @@
   #chipPop .cpRow .cpLbl.scope { color: #E6D9FF; background: #4B3D7A; }
   #chipPop .cpRule { font-size: 10px; line-height: 1.4; color: #A9B6C2; font-weight: 700; margin-top: 4px; }
   #chipPop .cpNow { font-size: 10px; line-height: 1.4; color: #8CF0CE; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  /* v2.1.7: 칩 팝업 자동 일시정지 표시 */
+  #chipPopNow { font-size: 10px; line-height: 1.4; color: #FDE68A; font-weight: 800; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(201,169,110,.32); letter-spacing: .1px; }
+  #chipPopNow .cpPauseIc { color: #FDE68A; font-size: 10px; }
   /* 조합 도감 */
   #screenCodex { z-index: 46; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px); }
   .cxHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex: 0 0 auto; }
@@ -565,6 +572,7 @@
   <div id="chipPop" class="hidden" role="dialog" aria-label="조합 상세">
     <button id="chipPopClose" class="cpClose" type="button" aria-label="닫기">✕</button>
     <div id="chipPopBody"></div>
+    <div id="chipPopNow"></div>
   </div>
 
   <!-- ═══ 조합 도감 (v2.1.5) ═══ -->
