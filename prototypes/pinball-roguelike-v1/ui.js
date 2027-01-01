@@ -718,32 +718,46 @@
   }
 
   /* ==========================================================================
-   * v2.1.6 상단 1줄 통합 스트립 — 보유 칩 최대 2개 상세(등급 색 점 + 2자 약칭 + 진행/상태)
-   *   + 나머지 +N + 우측 도감 버튼. 보유 0개면 빈 칩 없이 문구만.
-   *   · 래퍼(#effectChips)는 pointer-events:none — 탭 가능한 .chip · #btnCodex 만 auto
-   *   · 3상태 피드백: 카운트 전진 민트 1px 펄스(240ms·쿨다운) / 달성 직전 코너 핍(CSS) / CLEAR 골드 플래시
+   * v0.9 상단 1줄 액티브 스트립(~34px) — 보유 칩 최대 2개 상세:
+   *   [● 이름(2자 약칭) 진행도·남은 시간] + 하단 실시간 채움 진행 바(.cfill · 등급색) + 나머지 +N + 도감
+   *   · 보유 0개면 빈 칩 없이 문구만. 래퍼(#effectChips)는 pointer-events:none — .chip · #btnCodex 만 auto
+   *   · 3상태 피드백 유지: 카운트 전진 민트 1px 펄스(240ms·쿨다운) / 달성 직전 코너 핍(CSS) / CLEAR 골드 플래시
    * ======================================================================== */
   U._chPrev = [null, null]; U._chPulseCd = [0, 0]; U._chPulseLog = []; U._chTimers = [null, null]; U._chStageKey = '';
   U._chipEls = []; U._chipMode = ''; U._chipKey = '';
   function nowMsUi() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
 
-  /* 칩 우측 진행/상태 텍스트: CLEAR / 남은 시간(활성) / 시퀀스 진행 / 카운트 진행 / 상태 */
+  /* 칩 우측 진행/상태 텍스트 (v0.9): 이름 옆에 진행도·남은 시간을 한눈에
+   *   진행  `2/3 · 4.2s` · 발동 `발동 중 · 5.1s` · 완료 `CLEAR` · 대기 `0/3` · 소모 `완료` · 쿨다운 `대기 · 3.2s` */
   function chipProgText(it) {
     if (!it) return '';
     if (it.clear) return 'CLEAR';
-    if (it.state === 'active' && it.timeLeft != null) return Math.max(0, it.timeLeft).toFixed(1) + 's';
+    var tl = (it.timeLeft != null) ? (Math.max(0, it.timeLeft).toFixed(1) + 's') : '';
+    var ptxt = '';
     if (it.seq) {
       var len = it.seq.kind === 'flipper' ? it.seq.pattern.length : it.seq.nums.length;
-      return (it.seq.lit || 0) + '/' + len;
-    }
-    if (it.count != null && it.target) return it.count + '/' + it.target;
-    if (it.state === 'active') return '발동';
+      ptxt = (it.seq.lit || 0) + '/' + len;
+    } else if (it.count != null && it.target) ptxt = it.count + '/' + it.target;
+    if (it.state === 'active') return tl ? ('발동 중 · ' + tl) : (ptxt ? ('발동 중 · ' + ptxt) : '발동 중');
     if (it.state === 'spent') return '완료';
-    if (it.state === 'cd') return '대기';
-    if (it.timeLeft != null) return Math.max(0, it.timeLeft).toFixed(1) + 's';
-    return it.state === 'progress' ? '진행' : '0/1';
+    if (it.state === 'cd') return tl ? ('대기 · ' + tl) : '대기';
+    if (it.state === 'progress') {
+      if (!ptxt) ptxt = '진행';
+      return tl ? (ptxt + ' · ' + tl) : ptxt;
+    }
+    /* idle 등 대기: 진행도 (예 0/3) */
+    return ptxt || (it.state === 'progress' ? '진행' : '0/1');
   }
   U.chipProgText = chipProgText;
+  /* v0.9 진행 바 채움 비율(0..1) — 현재/목표 비율 또는 효과 남은 시간 비율(it.barFrac) */
+  function chipFillFrac(it) {
+    if (!it) return 0;
+    if (it.clear) return 1;
+    if (it.state === 'spent') return 0;
+    var f = (it.barFrac != null && isFinite(it.barFrac)) ? it.barFrac : 0;
+    return Math.max(0, Math.min(1, f));
+  }
+  U.chipFillFrac = chipFillFrac;
 
   U.pulseChItem = function (idx, kind) {
     var el = U._chipEls && U._chipEls[idx]; if (!el) return false;
@@ -777,7 +791,8 @@
     var dot = document.createElement('i'); dot.className = 'mdot';
     var sh = document.createElement('span'); sh.className = 'cshort';
     var pr = document.createElement('span'); pr.className = 'cprog';
-    btn.appendChild(dot); btn.appendChild(sh); btn.appendChild(pr);
+    var fl = document.createElement('i'); fl.className = 'cfill'; fl.setAttribute('aria-hidden', 'true');
+    btn.appendChild(dot); btn.appendChild(sh); btn.appendChild(pr); btn.appendChild(fl);
     btn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
     btn.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -853,6 +868,20 @@
           setTxt(moreEl, '+' + more);
         } else if (moreEl && moreEl.parentNode) {
           moreEl.parentNode.removeChild(moreEl); U.dbg.domWrites++;
+        }
+      }
+    }
+    // v0.9 실시간 채움 진행 바 — text 키 변경과 무관하게 매 프레임 barFrac 비율을 .cfill scaleX 로 반영
+    if (items.length) {
+      for (var fi2 = 0; fi2 < items.length; fi2++) {
+        var cel2 = U._chipEls[fi2];
+        if (!cel2) continue;
+        var fEl = cel2.querySelector ? cel2.querySelector('.cfill') : null;
+        if (!fEl) continue;
+        var frac2 = chipFillFrac(items[fi2]);
+        if (cel2._chFrac == null || Math.abs(cel2._chFrac - frac2) > 0.004) {
+          cel2._chFrac = frac2;
+          if (fEl.style.transform !== 'scaleX(' + frac2.toFixed(3) + ')') fEl.style.transform = 'scaleX(' + frac2.toFixed(3) + ')';
         }
       }
     }

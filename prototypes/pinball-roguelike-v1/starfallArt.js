@@ -1,15 +1,16 @@
 /* ============================================================================
- * starfallArt.js — STARFALL GARDEN v2.1.7 풀아트 로더 (공 · 플리퍼 · 시설 9프레임 · VFX 6종 × 5프레임)
+ * starfallArt.js — STARFALL GARDEN v0.9 풀아트 로더 (공 · 플리퍼 · 시설 9프레임 · VFX 5종 × 5프레임)
  * ----------------------------------------------------------------------------
  *  · 드라이브 원본(starfall-kit)에서 프레임별 투명 PNG 로 추출한 파일을 그대로 로드한다:
  *      art_ball.webp / art_flipper.webp
  *      art_bumper_lv1~3.webp · art_target_lv1~3.webp · art_sling_lv1~3.webp
- *      art_vfx_<kind>_0~4.webp — kind = normal / strong / bumper / combo / trail / multiball (각 5프레임)
+ *      art_vfx_<kind>_0~4.webp — kind = normal / strong / bumper / combo / multiball (각 5프레임 · v0.9 trail 제거)
  *  · 그림은 render.js 가 물리 좌표(중심 고정)에 그대로 stamp — 충돌체 중심·반지름은 물리가 기준.
  *  · flipper 메타: art_flipper.webp 는 256px 폭으로 정규화된 좌향(→) 플리퍼.
  *      피벗(pivotX,pivotY) → 팁(tipX,tipY) 거리를 world (f.len + FLIP_R) 로 매핑한다.
- *  · v2.1.7: VFX 4프레임(explosion/bumper/chaos) → 6종 × 5프레임 스프라이트 시트로 교체.
- *      VFX_SIZES[kind] = 캔버스 × 0.5 world (144→72 · 192→96 · 160→80 · 176→88 · 320→160 · 240→120)
+ *  · v2.1.7: VFX 4프레임(explosion/bumper/chaos) → 스프라이트 시트로 교체.
+ *  · v0.9: trail 시트(art_vfx_trail_0~4.webp) 제거 — 볼 잔상은 render.js 좌표 히스토리 테이퍼드 리본.
+ *      VFX_SIZES[kind] = 캔버스 × 0.5 world (144→72 · 192→96 · 160→80 · 176→88 · 240→120)
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -20,8 +21,8 @@
   };
   var LEVELS = [1, 2, 3];
   var VFX_N = 5;
-  var VFX_KINDS = ['normal', 'strong', 'bumper', 'combo', 'trail', 'multiball'];
-  var VFX_SIZES = { normal: 72, strong: 96, bumper: 80, combo: 88, trail: 160, multiball: 120 };
+  var VFX_KINDS = ['normal', 'strong', 'bumper', 'combo', 'multiball'];
+  var VFX_SIZES = { normal: 72, strong: 96, bumper: 80, combo: 88, multiball: 120 };
 
   var IMG = {};           // key → Image
   var loaded = 0, failed = 0, total = 0, started = false, cbs = [];

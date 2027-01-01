@@ -278,7 +278,7 @@
       rings: [],
       pulses: [],          // v2.1.3 §21: 16-bit 피격 버스트(오프스크린 도트 스파크·꽃잎 6 + 1프레임 코어) · 최대 3층
       pulseDrops: 0,       // v2.1.2: 연쇄 과다 겹침으로 컷된 펄스 수(검증용)
-      trailAge: 0.18,      // v2.1.2: 별빛 꼬리 잔상 수명(s)
+      trailAge: 0.20,      // v0.9: 혜성 꼬리 리본 수명(s)
       pump: {},            // v2.1.3 §21: 범퍼/타깃 펌프(1.0→1.07→1.0) 남은 시간 키→초
       shakeT: 0, shakeDur: 0.2, shakeAmp: 0, shakeCd: 0,   // v2.1.3 §21: 정수 픽셀 스냅 셰이크(1~2px · 150~250ms · 상한/쿨다운)
       gradBg: null, gradDrain: null,
@@ -353,7 +353,7 @@
 
     /* v1.6.x: VFX 스폰 — sync(이펙트 ON 경로)에서만 호출된다. bench C(이펙트 OFF)는 sync 를 부르지 않으므로 0
      *  v2.1.7: kind별 동시 재생 상한(VFX_CAP) — 같은 종류가 과밀하면 가장 오래된 것부터 교체 */
-    var VFX_CAP = { normal: 5, strong: 4, bumper: 4, combo: 3, trail: 6, multiball: 2 };
+    var VFX_CAP = { normal: 5, strong: 4, bumper: 4, combo: 3, multiball: 2 };
     function spawnVfx(type, x, y, count, life, layerBoss, opts) {
       var cap = VFX_CAP[type] || 12;
       var same = 0, oldest = -1;
@@ -400,15 +400,15 @@
     }
     R.addShake = addShake;
 
-    /* v2.1.7: VFX 6종 × 5프레임 스프라이트 시트 스펙 — kind별 기본 월드 크기(캔버스 × 0.5 world)
+    /* v2.1.7: VFX 5프레임 스프라이트 시트 스펙 — kind별 기본 월드 크기(캔버스 × 0.5 world)
      *  normal 일반 충돌(144px→72) · strong 강한 충돌(192→96) · bumper 범퍼 활성화(160→80)
-     *  combo 콤보 발동(176→88) · trail 별빛 공 궤적(320→160) · multiball 멀티볼 발동(240→120) */
+     *  combo 콤보 발동(176→88) · multiball 멀티볼 발동(240→120)
+     *  (v0.9: trail 시트 제거 — 볼 잔상은 좌표 히스토리 추종 테이퍼드 리본으로 대체) */
     var VFX_SHEET = {
       normal:    { n: 5, size: 72,  growFrom: 1.00, growTo: 1.14, alpha: 0.95, fadeAt: 0.60 },
       strong:    { n: 5, size: 96,  growFrom: 0.92, growTo: 1.08, alpha: 0.98, fadeAt: 0.55 },
       bumper:    { n: 5, size: 80,  growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.58 },
       combo:     { n: 5, size: 88,  growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.62 },
-      trail:     { n: 5, size: 160, growFrom: 1.00, growTo: 1.20, alpha: 0.95, fadeAt: 0.55 },
       multiball: { n: 5, size: 120, growFrom: 1.00, growTo: 1.14, alpha: 0.98, fadeAt: 0.60 }
     };
     var STRONG_BURST_LIFE = 0.34;     // v2.1.7: 강한 충돌(5프레임) 재생 시간 — 프레임당 ~0.068s
@@ -417,12 +417,13 @@
     }
     R.spawnDotBurst = spawnDotBurst;
     R.VFX_SHEET = VFX_SHEET;
-    /* v2.1.7: 별빛 궤적(trail) — 공이 빠를 때만(느린 굴림·플리퍼 정지 접촉 0) 짧은 궤적 시트를 남긴다 */
-    var TRAIL_VFX_MIN_SPEED = 560;    // world/s
-    var TRAIL_VFX_INTERVAL = 0.085;   // s
-    var TRAIL_VFX_LIFE = 0.20;        // s
-    var TRAIL_DOT_MIN_SPEED = 240;    // 별빛 점 꼬리(R.trails) 최소 속도 — 저속 접촉 잔상 0
-    R.TRAIL_GATES = { vfxMinSpeed: TRAIL_VFX_MIN_SPEED, vfxInterval: TRAIL_VFX_INTERVAL, vfxLife: TRAIL_VFX_LIFE, dotMinSpeed: TRAIL_DOT_MIN_SPEED };
+    /* v0.9 혜성 꼬리 리본 — 각 공의 최근 실제 (x,y) 좌표 히스토리(링 버퍼)를 따라가는 테이퍼드 리본.
+     *  · 머리(공 쪽) 굵고 밝은 아이보리 → 중간 민트 → 꼬리 끝 골드·투명으로 가늘어짐
+     *  · 일정 속도(TRAIL_RIBBON_MIN_SPEED) 이상일 때만 기록·표시 → 저속·플리퍼 정지 접촉 잔상 0
+     *  · 쿼드 fill 만 사용 · shadowBlur 0 */
+    var TRAIL_RIBBON_MIN_SPEED = 240;   // world/s — 이 미만이면 히스토리 삭제(리본 0)
+    var TRAIL_RIBBON_LIFE = 0.20;       // s — 리본 꼬리 수명
+    R.TRAIL_GATES = { ribbonMinSpeed: TRAIL_RIBBON_MIN_SPEED, ribbonLife: TRAIL_RIBBON_LIFE };
     /* v2.1.3 §21: 16-bit 충돌 VFX — 사각 도트 스파크·꽃잎 6개 + 1프레임 중심 코어 점등.
      *  · 최대 3버스트(FIFO, 보스는 유지 우선) · 방출은 위쪽 팬(−152°..−32°)만 → 아래의 범퍼 A/B/C 라벨·타깃 번호와 겹침 0
      *  · 스파크 타일은 1회만 오프스크린 캔버스에 픽셀 단위로 캐시(drawImage · imageSmoothingEnabled=false) — 캔버스 그림자 효과 0 */
@@ -937,35 +938,24 @@
         R.pulses[pu].age += dt;
         if (R.pulses[pu].age >= PULSE_MLIFE) R.pulses.splice(pu, 1);
       }
-      // v2.1.2 궤적 — dt 기반(시간 타임스탬프) 별빛 꼬리: 프레임레이트와 무관하게 수명 대비 나이로 알파 페이드
+      // v0.9 혜성 꼬리 리본 — 각 공의 최근 실제 (x, y) 좌표 히스토리(링 버퍼). 매 프레임 샘플을 쌓고 수명 지난 것부터 버린다.
+      //   일정 속도 미만(저속 굴림·플리퍼 정지 접촉)이면 히스토리를 지워 리본 잔상 0. (구 trail 시트 스폰 제거)
       if (run.world) {
         var seen = {}, bs = run.world.balls, nowT = run.time;
-        var emitT = R._trailEmit || (R._trailEmit = {});
-        var stageIsBoss = !!(run.world.table && run.world.table.stage === 4);
         for (var bi = 0; bi < bs.length; bi++) {
           var ball = bs[bi];
           seen[ball.id] = true;
           var bSpd = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
-          /* v2.1.7: 정지·저속(플리퍼 위 굴림 포함)에서는 점 꼬리 잔상 0 — 임계 속도 이상일 때만 기록 */
-          if (bSpd < TRAIL_DOT_MIN_SPEED) { delete R.trails[ball.id]; delete emitT[ball.id]; continue; }
+          if (bSpd < TRAIL_RIBBON_MIN_SPEED) { delete R.trails[ball.id]; continue; }
           var arr = R.trails[ball.id] || (R.trails[ball.id] = []);
           var lp = arr[arr.length - 1];
-          if (!lp || ((lp.x - ball.x) * (lp.x - ball.x) + (lp.y - ball.y) * (lp.y - ball.y)) > 0.36 || (nowT - lp.t) > 0.012) {
+          if (!lp || ((lp.x - ball.x) * (lp.x - ball.x) + (lp.y - ball.y) * (lp.y - ball.y)) > 0.09 || (nowT - lp.t) > 0.0085) {
             arr.push({ x: ball.x, y: ball.y, t: nowT });
           }
           while (arr.length && (nowT - arr[0].t) > R.trailAge) arr.shift();
-          if (arr.length > 48) arr.shift();
-          /* v2.1.7: 별빛 공 궤적(trail) VFX — 빠른 공(>=560)에만 짧은 5프레임 시트를 진행 방향으로 남긴다 */
-          if (bSpd >= TRAIL_VFX_MIN_SPEED) {
-            var lastE = (emitT[ball.id] != null) ? emitT[ball.id] : -1;
-            if (nowT - lastE >= TRAIL_VFX_INTERVAL) {
-              emitT[ball.id] = nowT;
-              spawnVfx('trail', ball.x, ball.y, 160, TRAIL_VFX_LIFE, stageIsBoss, { angle: Math.atan2(ball.vy, ball.vx) });
-            }
-          }
+          if (arr.length > 40) arr.shift();
         }
         for (var tid in R.trails) if (!seen[tid]) delete R.trails[tid];
-        for (var tid2 in emitT) if (!seen[tid2]) delete emitT[tid2];
       } else {
         R.trails = {};
       }
@@ -983,7 +973,7 @@
       R.bloomFlash = { bumper: 0, target: 0, sling: 0 };
       R.objChecks.length = 0; R.clearFlash = 0; R.kickStreak = null;
       R.lastLaneHint = null; R._bdSeq = 0;
-      R._trailEmit = {}; R._gradBottom = null; R._gradBottomY = null;
+      R._gradBottom = null; R._gradBottomY = null;
       R.vfxDrawStats = { calls: 0, blended: 0, kinds: {}, last: null };
     };
 
@@ -1762,14 +1752,13 @@
         ctx.fillRect(qx - sz2 / 2, qy - sz2 / 2, sz2, sz2);
       }
     }
-    /* v2.1.7 공용 VFX 프레임시트 크로스페이드 헬퍼 — 6종 × 5프레임 시트 전부에 적용
-     *  (normal·strong·bumper·combo·trail·multiball — render.js 가 프레임 시트로 그리는 모든 VFX)
+    /* v2.1.7 공용 VFX 프레임시트 크로스페이드 헬퍼 — 5종 × 5프레임 시트 전부에 적용
+     *  (normal·strong·bumper·combo·multiball — render.js 가 프레임 시트로 그리는 모든 VFX)
      *  · f = vk*(N-1) → f0=floor(f), f1=min(f0+1, N-1), t=f-f0, s=smoothstep(t)
      *  · 현재 프레임 alpha*(1-s) + 다음 프레임 alpha*s 겹침 (계단 전환 제거)
      *  · ease-out 미세 팽창 growFrom→growTo · 후반(fadeAt 이후) alpha 1→0 감쇠
-     *  · trail: opts.angle 이 있으면 진행 방향으로 회전하고, 프레임별 공 머리(코어)를 앵커에 맞춘다
+     *  · v0.9: trail(회전 스탬프) 제거 — 시트는 5종 모두 중심 고정 stamp
      *  · drawImage 만 · imageSmoothingEnabled=false · shadowBlur 0 (iOS WebView 최적화 불변) */
-    var TRAIL_HEAD_PX = [-107.3, -59.2, -3.0, 51.8, 77.6];   // trail_f1~f5 공 코어 x중심 − 캔버스 중심(160), source px
     function drawVfxSheet(kind, x, y, size, vk, opts) {
       opts = opts || {};
       var spec = VFX_SHEET[kind] || VFX_SHEET.normal;
@@ -1787,23 +1776,9 @@
       var a0 = (1 - fs) * baseA, a1 = fs * baseA;
       var im0 = ART.vfx(kind, f0), im1 = ART.vfx(kind, f1);
       ctx.imageSmoothingEnabled = false;
-      if (opts.angle != null) {
-        // trail: 진행 방향(+x)으로 회전 — 프레임별 공 머리(코어)를 앵커(x,y)에 맞춘다
-        var sc = sz / 160;
-        var h0 = (TRAIL_HEAD_PX[Math.min(4, f0)] || 0) * 0.5 * sc;
-        var h1 = (TRAIL_HEAD_PX[Math.min(4, f1)] || 0) * 0.5 * sc;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(opts.angle);
-        if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, -sz / 2 - h0, -sz / 2, sz, sz); }
-        if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, -sz / 2 - h1, -sz / 2, sz, sz); }
-        ctx.restore();
-        ctx.imageSmoothingEnabled = false;
-      } else {
-        var dx = Math.round(x - sz / 2), dy = Math.round(y - sz / 2);
-        if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, dx, dy, sz, sz); }
-        if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, dx, dy, sz, sz); }
-      }
+      var dx = Math.round(x - sz / 2), dy = Math.round(y - sz / 2);
+      if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, dx, dy, sz, sz); }
+      if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, dx, dy, sz, sz); }
       ctx.globalAlpha = 1;
       // 검증용 카운터 (렌더 결과에는 영향 없음 · 정수 증가만)
       var st2 = R.vfxDrawStats || (R.vfxDrawStats = { calls: 0, blended: 0, kinds: {}, last: null });
@@ -1825,7 +1800,7 @@
         drawDotRing(rg, rgA);
       }
       ctx.globalAlpha = 1;
-      // VFX 시트 — 6종 × 5프레임(normal·strong·bumper·combo·trail·multiball) 공용 크로스페이드
+      // VFX 시트 — 5종 × 5프레임(normal·strong·bumper·combo·multiball) 공용 크로스페이드
       if (ART && R.vfx.length) {
         for (i = 0; i < R.vfx.length; i++) {
           var vf2 = R.vfx[i];
@@ -1835,9 +1810,7 @@
           if (!VFX_SHEET[vKind]) continue;
           var vSpec = VFX_SHEET[vKind];
           var vk = Math.max(0, Math.min(0.9999, vf2.age / vf2.life));
-          var vOpt = null;
-          if (vKind === 'trail' && vf2.angle != null) vOpt = { angle: vf2.angle };
-          var vRes = drawVfxSheet(vKind, vf2.x, vf2.y, vf2.count || vSpec.size, vk, vOpt);
+          var vRes = drawVfxSheet(vKind, vf2.x, vf2.y, vf2.count || vSpec.size, vk, null);
           if (vKind === 'strong') {
             /* 강한 충돌(strong) — 잔여 골드/오렌지 도트 스파크 5개 동기화 (마지막 프레임이 허무하게 꺼지지 않게) */
             var sizeN = (vf2.count || 96);
@@ -2353,49 +2326,66 @@
         ctx.fillRect(lnP.dividerX + 1, lnP.floorY - 48, lnP.wallX - lnP.dividerX + 1, 46);
       }
 
-      // 별빛 공 궤적 (v2.1.2 dt 기반 알파 잔상 2~3단계) — 공 뒤로 골드→민트 점묘 꼬리 + 위치별 반투명 원 잔상.
-      //   각 샘플의 나이(nowT − t)로 알파를 정하므로 프레임레이트와 무관하게 같은 시간·같은 페이드.
-      //   R.trails 는 sync 에서만 기록 → bench C(이펙트 OFF)에서는 그릴 것이 없다(0).
+      // v0.9 볼 잔상 — 공의 실제 좌표 히스토리(링 버퍼)를 따라가는 테이퍼드 리본(혜성 꼬리).
+      //   머리(공 쪽)는 굵고 밝은 아이보리 → 중간 민트 → 꼬리 끝은 골드로 옅어지며 투명하게 가늘어진다.
+      //   쿼드 세그먼트 fill 만 사용(곡선 추종) · shadowBlur 0 · 저속(R.trails 없음)에서는 그리는 것 0.
       if (run) {
-        var nowT2 = run.time, TL = R.trailAge || 0.18;
+        var nowT2 = run.time, TL = R.trailAge || 0.20;
         for (var tid in R.trails) {
           var arr = R.trails[tid];
-          if (!arr || !arr.length) continue;
+          if (!arr || arr.length < 2) continue;
           var bAll = world.balls || [], bRef = null, bi2;
           for (bi2 = 0; bi2 < bAll.length; bi2++) if (String(bAll[bi2].id) === String(tid)) { bRef = bAll[bi2]; break; }
-          // v2.1.3 §21: '방울 3개' 원 잔상 제거 → 3~5개 사각 도트/다이아 꼬리 (뒤로 갈수록 크기·알파 감소 · 아이보리 → 민트 → 소멸)
-          for (var k = 0; k < arr.length; k++) {
-            var sp2 = arr[k];
+          if (!bRef) continue;
+          /* 최신(머리=공 중심) → 과거 순서. 공 중심과 겹치는 샘플은 생략 */
+          var rpts = [{ x: bRef.x, y: bRef.y, age: 0 }];
+          for (var k2 = arr.length - 1; k2 >= 0; k2--) {
+            var sp2 = arr[k2];
             var sAge = nowT2 - sp2.t;
             if (sAge < 0) sAge = 0;
-            var ak = 1 - sAge / TL;
-            if (ak <= 0) continue;
-            if (bRef) {
-              var ddx = sp2.x - bRef.x, ddy = sp2.y - bRef.y;
-              if (ddx * ddx + ddy * ddy < (bRef.r + 4) * (bRef.r + 4)) continue;
-            }
-            ctx.fillStyle = ak > 0.55 ? 'rgba(255,253,245,' + (ak * 0.85).toFixed(3) + ')' : 'rgba(63,224,197,' + (ak * 0.62).toFixed(3) + ')';
-            var tw2 = 1.2 + ak * 1.8;
-            ctx.fillRect(sp2.x - tw2 / 2, sp2.y - tw2 / 2, tw2, tw2);
+            if (sAge >= TL) continue;
+            var ddx = sp2.x - bRef.x, ddy = sp2.y - bRef.y;
+            if (ddx * ddx + ddy * ddy < 1.44) continue;
+            rpts.push({ x: sp2.x, y: sp2.y, age: sAge });
           }
-          if (bRef && arr.length) {
-            var gStage = -1, nTail = 0;
-            for (var g = arr.length - 1; g >= 0 && nTail < 5; g--) {
-              var gAge = nowT2 - arr[g].t;
-              if (gAge < 0 || gAge >= TL) continue;
-              var stg2 = Math.floor(gAge / (TL / 5));
-              if (stg2 === gStage || stg2 > 4) continue;
-              gStage = stg2;
-              var ts = 6.4 - stg2 * 0.95;
-              var ta = [0.92, 0.72, 0.54, 0.38, 0.24][stg2];
-              ctx.save();
-              ctx.translate(arr[g].x, arr[g].y);
-              ctx.rotate(Math.PI / 4);
-              ctx.fillStyle = stg2 === 0 ? 'rgba(255,253,245,' + ta.toFixed(3) + ')' : 'rgba(63,224,197,' + ta.toFixed(3) + ')';
-              ctx.fillRect(-ts / 2, -ts / 2, ts, ts);
-              if (stg2 === 0) { ctx.fillStyle = 'rgba(255,255,255,' + (ta * 0.9).toFixed(3) + ')'; ctx.fillRect(-ts / 4, -ts / 4, ts / 2, ts / 2); }
-              ctx.restore();
-              nTail++;
+          if (rpts.length < 2) continue;
+          var headW = (bRef.r || 10) * 1.9;                 // 머리 폭(월드) — 공 지름의 1.9배에서 꼬리 끝 0으로
+          for (var q2 = 0; q2 < rpts.length - 1; q2++) {
+            var pA = rpts[q2], pB = rpts[q2 + 1];
+            var sdx = pB.x - pA.x, sdy = pB.y - pA.y;
+            var segLen = Math.sqrt(sdx * sdx + sdy * sdy);
+            if (segLen < 0.01) continue;
+            var ux = sdx / segLen, uy = sdy / segLen;
+            var nx = -uy, ny = ux;
+            var sA = Math.min(1, pA.age / TL), sB = Math.min(1, pB.age / TL);
+            var wA = headW * Math.pow(1 - sA, 0.85), wB = headW * Math.pow(1 - sB, 0.85);
+            var tm = (sA + sB) * 0.5;
+            var alpha = Math.pow(1 - tm, 1.45) * 0.95;        // 꼬리 끝으로 갈수록 투명
+            if (alpha < 0.012) continue;
+            var cR, cG, cB;
+            if (tm < 0.4) { var u1 = tm / 0.4; cR = 255 + (63 - 255) * u1; cG = 253 + (224 - 253) * u1; cB = 245 + (197 - 245) * u1; }
+            else { var u2 = Math.min(1, (tm - 0.4) / 0.45); cR = 63 + (243 - 63) * u2; cG = 224 + (192 - 224) * u2; cB = 197 + (82 - 197) * u2; }
+            /* 인접 쿼드가 살짝 겹치도록 진행 방향으로 0.35 world 씩 연장 (이음매 0) */
+            var ax2 = pA.x - ux * 0.35, ay2 = pA.y - uy * 0.35, bx2 = pB.x + ux * 0.35, by2 = pB.y + uy * 0.35;
+            ctx.beginPath();
+            ctx.moveTo(ax2 + nx * wA * 0.5, ay2 + ny * wA * 0.5);
+            ctx.lineTo(bx2 + nx * wB * 0.5, by2 + ny * wB * 0.5);
+            ctx.lineTo(bx2 - nx * wB * 0.5, by2 - ny * wB * 0.5);
+            ctx.lineTo(ax2 - nx * wA * 0.5, ay2 - ny * wA * 0.5);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(' + Math.round(cR) + ',' + Math.round(cG) + ',' + Math.round(cB) + ',' + alpha.toFixed(3) + ')';
+            ctx.fill();
+            /* 머리 하이라이트 — 앞쪽 40% 구간에 밝은 아이보리 코어(폭 42%)를 한 겹 더 */
+            if (tm < 0.4) {
+              var cwA = wA * 0.42, cwB = wB * 0.42;
+              ctx.beginPath();
+              ctx.moveTo(ax2 + nx * cwA * 0.5, ay2 + ny * cwA * 0.5);
+              ctx.lineTo(bx2 + nx * cwB * 0.5, by2 + ny * cwB * 0.5);
+              ctx.lineTo(bx2 - nx * cwB * 0.5, by2 - ny * cwB * 0.5);
+              ctx.lineTo(ax2 - nx * cwA * 0.5, ay2 - ny * cwA * 0.5);
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(255,253,245,' + (alpha * 0.9).toFixed(3) + ')';
+              ctx.fill();
             }
           }
         }

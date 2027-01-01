@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v2.1.8">
-<title>STARFALL GARDEN v2.1.8</title>
+<meta name="version" content="v0.9">
+<title>STARFALL GARDEN v0.9</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -85,17 +85,25 @@
   #objWrap[data-boss="1"] .barOuter { height: 7px; border-radius: 6px; background: rgba(127,29,29,.45); box-shadow: inset 0 0 0 1px rgba(248,113,113,.7), 0 0 6px rgba(248,113,113,.4); }
   #objWrap[data-boss="1"] #objBar { background: linear-gradient(90deg, #ef4444, #f97316); }
   #objWrap[data-boss="1"] #objText { color: #FECACA; font-size: 10.5px; font-weight: 900; letter-spacing: .2px; }
-  /* ── v2.1.6 상단 1줄 통합 스트립(~28px): [● 별꽃 2/3] [● 파동 1/3] +1 [도감] ──
-   *  · 래퍼(#effectChips)는 pointer-events:none — 탭 가능한 칩(.chip)·도감 버튼(#btnCodex)만 auto
+  /* ── v0.9 상단 1줄 액티브 스트립(~34px): [● 별꽃 2/3 · 4.2s▂▂▂] [● 파동 발동 중 · 5.1s▂▂] +1 [도감] ──
+   *  · v2.1.6 28px → v0.9 34px (+6px) — 상단 1줄(pointer-events:none) 그대로, 칩/도감만 auto
+   *  · 칩 내부: 실시간 채움 진행 바(.cfill · barFrac 비율 · 등급색 슬레이트/민트/골드/레전드) + 이름 + 진행도/남은 시간
    *  · 보유 0개일 때 빈 칩(● -) 없이 빈 상태 문구만 + 도감 버튼 유지 */
-  #effectChips { display: flex; align-items: center; gap: 4px; height: 28px; min-width: 0; max-width: 100%; padding: 0 0 2px; pointer-events: none; }
-  #chipsRow { flex: 1 1 auto; display: flex; align-items: center; gap: 4px; min-width: 0; height: 24px; overflow: hidden; pointer-events: none; }
-  .chipMore { flex: 0 0 auto; display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid #C9A96E; background: #0C1522; color: #FFE89E; font-size: 10.5px; line-height: 1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .chip { pointer-events: auto; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px 0 6px; border-radius: 5px; font-size: 11px; line-height: 1; font-weight: 800; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.45); color: #F5EBD6; white-space: nowrap; overflow: visible; touch-action: manipulation; cursor: pointer; }
+  #effectChips { display: flex; align-items: center; gap: 4px; height: 34px; min-width: 0; max-width: 100%; padding: 0 0 1px; pointer-events: none; }
+  #chipsRow { flex: 1 1 auto; display: flex; align-items: center; gap: 4px; min-width: 0; height: 30px; overflow: hidden; pointer-events: none; }
+  .chipMore { flex: 0 0 auto; display: inline-flex; align-items: center; height: 26px; padding: 0 6px; border-radius: 6px; border: 1px solid #C9A96E; background: #0C1522; color: #FFE89E; font-size: 10.5px; line-height: 1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip { pointer-events: auto; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 3px 7px; border-radius: 6px; font-size: 11px; line-height: 1; font-weight: 800; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.45); color: #F5EBD6; white-space: nowrap; overflow: visible; touch-action: manipulation; cursor: pointer; }
   .chip:active { filter: brightness(1.22); }
   .chip .mdot { width: 7px; height: 7px; border-radius: 50%; background: #9FB0C0; flex: 0 0 auto; }
-  .chip .cshort { font-size: 11px; font-weight: 900; color: #F5EBD6; }
+  .chip .cshort { font-size: 11.5px; font-weight: 900; color: #F5EBD6; }
   .chip .cprog { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #CFE6F5; font-variant-numeric: tabular-nums; }
+  /* 실시간 채움 진행 바 — 칩 하단 3px, barFrac(현재/목표 또는 남은 시간 비율)으로 scaleX · 등급색 */
+  .chip .cfill { position: absolute; left: 2px; bottom: 1px; width: calc(100% - 4px); height: 3px; border-radius: 2px; background: #8FA3B6; transform-origin: left center; transform: scaleX(0); pointer-events: none; }
+  .chip[data-grade="NORMAL"] .cfill { background: #8FA3B6; }
+  .chip[data-grade="SPECIAL"] .cfill { background: #3FE0C5; }
+  .chip[data-grade="RARE"] .cfill { background: #F3C052; }
+  .chip[data-grade="LEGEND"] .cfill { background: #B57CFF; }
+  .chip[data-state="clear"] .cfill { background: #F3C052; }
   .chip[data-state="active"] { border-color: #F3C052; }
   .chip[data-state="active"] .cshort { color: #FFE89E; }
   .chip[data-state="active"] .cprog { color: #F3C052; }
@@ -127,7 +135,7 @@
   .chipEmpty { font-size: 11px; color: #8FA3B6; padding: 0 2px; white-space: nowrap; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
   .chipEmpty.eliteHint { color: #EAD9A8; font-weight: 800; letter-spacing: 0; }
   /* 도감 버튼: 통합 스트립 우측 고정 · 탭 가능 */
-  .mcodex { pointer-events: auto; flex: 0 0 auto; height: 24px; padding: 0 11px; border-radius: 5px; border: 1px solid rgba(201,169,110,.7); background: rgba(10,18,29,.9); color: #FFE89E; font-size: 11px; font-weight: 900; letter-spacing: .3px; touch-action: manipulation; cursor: pointer; }
+  .mcodex { pointer-events: auto; flex: 0 0 auto; height: 26px; padding: 0 11px; border-radius: 5px; border: 1px solid rgba(201,169,110,.7); background: rgba(10,18,29,.9); color: #FFE89E; font-size: 11px; font-weight: 900; letter-spacing: .3px; touch-action: manipulation; cursor: pointer; }
   .mcodex:active { filter: brightness(1.2); }
 
   /* ── 무대 ────────────────────────────────── */

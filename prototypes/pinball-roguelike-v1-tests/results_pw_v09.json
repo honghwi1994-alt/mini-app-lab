@@ -1,0 +1,693 @@
+{
+ "summary": "24/24 PASS",
+ "fails": [],
+ "checks": [
+  {
+   "name": "P0-1 에셋 전부 200 OK · 페이지 타이틀 v0.9 · trail 에셋 요청 0",
+   "pass": true,
+   "detail": {
+    "n": 59,
+    "bad": [],
+    "title": "STARFALL GARDEN v0.9"
+   }
+  },
+  {
+   "name": "P0-2 아트 36/36 로드 (공·플리퍼·시설 9프레임 + VFX 5종×5) · trail 종류 없음",
+   "pass": true,
+   "detail": {
+    "art": {
+     "total": 36,
+     "loaded": 36,
+     "failed": 0
+    },
+    "kinds": [
+     "normal",
+     "strong",
+     "bumper",
+     "combo",
+     "multiball"
+    ]
+   }
+  },
+  {
+   "name": "P1-1 스트립 높이 34px (v2.1.8 28 → +6) · 래퍼 pointer-events none · 칩 0개: 빈 칩 없이 문구 + 도감(auto)",
+   "pass": true,
+   "detail": {
+    "stripH": 34,
+    "rowH": 30,
+    "stripPE": "none",
+    "chips": [],
+    "text": "보유 조합 없음",
+    "empty": true,
+    "codexW": 43.6,
+    "codexPE": "auto",
+    "overflowX": false
+   }
+  },
+  {
+   "name": "P1-2 캔버스: Stage1 아치 꼭대기 구멍 중심(237.06, 45~56)은 배경 남색 · 좌우(211·263, 47)는 금색 밴드",
+   "pass": true,
+   "detail": {
+    "hole": [
+     [
+      16,
+      28,
+      42
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      18,
+      29,
+      46
+     ],
+     [
+      17,
+      30,
+      46
+     ]
+    ],
+    "L": [
+     197,
+     167,
+     116
+    ],
+    "R": [
+     198,
+     170,
+     122
+    ]
+   }
+  },
+  {
+   "name": "P2-1 칩 2개 · 최대 2개 상세 + 나머지 없음(보유 2) · 칩 pointer-events auto · 높이 30px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "N01",
+     "state": "progress",
+     "grade": "NORMAL",
+     "short": "별꽃",
+     "prog": "2/3 · 4.9s",
+     "pe": "auto",
+     "h": 30,
+     "w": 111.9,
+     "fill": 0.667,
+     "fillBg": "rgb(143, 163, 182)"
+    },
+    {
+     "id": "N03",
+     "state": "active",
+     "grade": "NORMAL",
+     "short": "날개",
+     "prog": "발동 중 · 4.9s",
+     "pe": "auto",
+     "h": 30,
+     "w": 129.9,
+     "fill": 0.828,
+     "fillBg": "rgb(143, 163, 182)"
+    }
+   ]
+  },
+  {
+   "name": "P2-2 칩1 = 별꽃 2/3 · x.xs (이름 + 진행도 · 남은 시간)",
+   "pass": true,
+   "detail": {
+    "id": "N01",
+    "state": "progress",
+    "grade": "NORMAL",
+    "short": "별꽃",
+    "prog": "2/3 · 4.9s",
+    "pe": "auto",
+    "h": 30,
+    "w": 111.9,
+    "fill": 0.667,
+    "fillBg": "rgb(143, 163, 182)"
+   }
+  },
+  {
+   "name": "P2-3 칩2 = 날개 발동 중 · 5.1s (발동 중 + 남은 시간)",
+   "pass": true,
+   "detail": {
+    "id": "N03",
+    "state": "active",
+    "grade": "NORMAL",
+    "short": "날개",
+    "prog": "발동 중 · 4.9s",
+    "pe": "auto",
+    "h": 30,
+    "w": 129.9,
+    "fill": 0.828,
+    "fillBg": "rgb(143, 163, 182)"
+   }
+  },
+  {
+   "name": "P2-4 실시간 채움 진행 바(.cfill): 칩1 barFrac 2/3 ≈ 0.67 · 칩2 남은 시간 비율 ≈ 0.85 · 등급색(NORMAL 슬레이트 rgb(143,163,182))",
+   "pass": true,
+   "detail": {
+    "c0fill": 0.667,
+    "c1fill": 0.828,
+    "bg": "rgb(143, 163, 182)"
+   }
+  },
+  {
+   "name": "P2-5 상태 문구: 완료 CLEAR · 소모 완료 · 대기 0/3 · 쿨다운 대기 · 3.2s",
+   "pass": true,
+   "detail": {
+    "clear": "CLEAR",
+    "spent": "완료",
+    "idle": "0/3",
+    "cd": "대기 · 3.2s"
+   }
+  },
+  {
+   "name": "P3-1 고속 공: 좌표 히스토리 링 버퍼에 샘플 ≥ 4 · 곡선 이동(span ≥ 40 world) · VFX 시트 종류에 trail 없음 · trail 스폰 0",
+   "pass": true,
+   "detail": {
+    "keys": 1,
+    "samples": 9,
+    "span": 79,
+    "ball": {
+     "x": 123,
+     "y": 256,
+     "sp": 546
+    },
+    "vfxKinds": [],
+    "gates": {
+     "ribbonMinSpeed": 240,
+     "ribbonLife": 0.2
+    },
+    "sheetKinds": [
+     "normal",
+     "strong",
+     "bumper",
+     "combo",
+     "multiball"
+    ]
+   }
+  },
+  {
+   "name": "P3-2 저속·정지(플리퍼 접촉 포함): R.trails 비고 잔상 0 · trail VFX 0",
+   "pass": true,
+   "detail": {
+    "keys": 0,
+    "vfxTrail": 0
+   }
+  },
+  {
+   "name": "P4-1 Stage2: 스트립 34px · 칩 2개(등급색 SPECIAL 민트 rgb(63,224,197) 진행 바) · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "stripH": 34,
+    "rowH": 30,
+    "stripPE": "none",
+    "chips": [
+     {
+      "id": "S13",
+      "state": "idle",
+      "grade": "SPECIAL",
+      "short": "파동",
+      "prog": "0/3",
+      "pe": "auto",
+      "h": 30,
+      "w": 69.9,
+      "fill": 0,
+      "fillBg": "rgb(63, 224, 197)"
+     },
+     {
+      "id": "R20",
+      "state": "idle",
+      "grade": "RARE",
+      "short": "폭풍",
+      "prog": "0/3",
+      "pe": "auto",
+      "h": 30,
+      "w": 69.9,
+      "fill": 0,
+      "fillBg": "rgb(243, 192, 82)"
+     }
+    ],
+    "text": "파동\n0/3\n폭풍\n0/3",
+    "empty": false,
+    "codexW": 43.6,
+    "codexPE": "auto",
+    "overflowX": false
+   }
+  },
+  {
+   "name": "P5-1 보스 하단 복원 유지: 드레인 터널 어두운 톤 · 좌우 브라스 밴드 골드 · 플리퍼 스프라이트 표시",
+   "pass": true,
+   "detail": {
+    "tunnel": [
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      15,
+      22,
+      34
+     ]
+    ],
+    "L": [
+     196,
+     160,
+     112
+    ],
+    "R": [
+     183,
+     146,
+     97
+    ],
+    "flL": [
+     195,
+     167,
+     120
+    ],
+    "flR": [
+     237,
+     226,
+     198
+    ]
+   }
+  },
+  {
+   "name": "P5-2 보스 범퍼 A/B/C 중심 위 아트 정렬(밝은 픽셀 ≥ 120) · 칩 2개(LEGEND 진행 바 보라 rgb(181,124,255))",
+   "pass": true,
+   "detail": {
+    "px": [
+     [
+      228,
+      211,
+      140
+     ],
+     [
+      185,
+      144,
+      72
+     ],
+     [
+      189,
+      151,
+      92
+     ]
+    ],
+    "chips": [
+     {
+      "id": "N01",
+      "state": "idle",
+      "grade": "NORMAL",
+      "short": "별꽃",
+      "prog": "0/3",
+      "pe": "auto",
+      "h": 30,
+      "w": 69.9,
+      "fill": 0,
+      "fillBg": "rgb(143, 163, 182)"
+     },
+     {
+      "id": "L26",
+      "state": "idle",
+      "grade": "LEGEND",
+      "short": "순환",
+      "prog": "0/4",
+      "pe": "auto",
+      "h": 30,
+      "w": 69.9,
+      "fill": 0,
+      "fillBg": "rgb(181, 124, 255)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "P6-1 390×650 콘솔/페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "P7-1 칩 탭 → 상세 팝업 + 자동 일시정지 · 닫으면 재개",
+   "pass": true,
+   "detail": {
+    "pop": {
+     "paused": true,
+     "byChip": true,
+     "open": true
+    },
+    "after": {
+     "paused": false,
+     "open": false
+    }
+   }
+  },
+  {
+   "name": "V712-1 콘솔/페이지 에러 0 · 에셋 200 OK(59) · 아트 36/36 · 타이틀 v0.9",
+   "pass": true,
+   "detail": {
+    "errs": [],
+    "bad": [],
+    "n": 59,
+    "art": {
+     "total": 36,
+     "loaded": 36,
+     "failed": 0
+    }
+   }
+  },
+  {
+   "name": "V712-2 스트립 34px · Stage1 구멍 배경 남색 · 보스 하단 터널/브라스 밴드 유지",
+   "pass": true,
+   "detail": {
+    "strip": 34,
+    "hole": [
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      18,
+      29,
+      46
+     ],
+     [
+      17,
+      30,
+      46
+     ]
+    ],
+    "tun": [
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      16,
+      23,
+      36
+     ]
+    ],
+    "band": [
+     186,
+     148,
+     99
+    ]
+   }
+  },
+  {
+   "name": "V844-1 콘솔/페이지 에러 0 · 에셋 200 OK(59) · 아트 36/36 · 타이틀 v0.9",
+   "pass": true,
+   "detail": {
+    "errs": [],
+    "bad": [],
+    "n": 59,
+    "art": {
+     "total": 36,
+     "loaded": 36,
+     "failed": 0
+    }
+   }
+  },
+  {
+   "name": "V844-2 스트립 34px · Stage1 구멍 배경 남색 · 보스 하단 터널/브라스 밴드 유지",
+   "pass": true,
+   "detail": {
+    "strip": 34,
+    "hole": [
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      18,
+      29,
+      46
+     ],
+     [
+      17,
+      30,
+      46
+     ]
+    ],
+    "tun": [
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      16,
+      23,
+      36
+     ],
+     [
+      16,
+      23,
+      36
+     ]
+    ],
+    "band": [
+     186,
+     148,
+     99
+    ]
+   }
+  },
+  {
+   "name": "B1-1 bench D 30초 완료·샘플>0",
+   "pass": true,
+   "detail": 1801
+  },
+  {
+   "name": "B1-2 over20ms 0건",
+   "pass": true,
+   "detail": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  },
+  {
+   "name": "B1-3 렌더 R p95/max 기록",
+   "pass": true,
+   "detail": {
+    "P": {
+     "p95": 0.1,
+     "max": 0.4
+    },
+    "R": {
+     "p95": 0.4,
+     "max": 0.5
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   }
+  },
+  {
+   "name": "B1-4 bench 중 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "viewports": {
+  "712": {
+   "art": {
+    "total": 36,
+    "loaded": 36,
+    "failed": 0
+   },
+   "strip": {
+    "stripH": 34,
+    "rowH": 30,
+    "stripPE": "none",
+    "chips": [],
+    "text": "보유 조합 없음",
+    "empty": true,
+    "codexW": 43.6,
+    "codexPE": "auto",
+    "overflowX": false
+   },
+   "hole": [
+    [
+     17,
+     29,
+     43
+    ],
+    [
+     18,
+     29,
+     46
+    ],
+    [
+     17,
+     30,
+     46
+    ]
+   ],
+   "tunnel": [
+    [
+     16,
+     23,
+     36
+    ],
+    [
+     16,
+     23,
+     36
+    ],
+    [
+     16,
+     23,
+     36
+    ]
+   ],
+   "band": [
+    186,
+    148,
+    99
+   ]
+  },
+  "844": {
+   "art": {
+    "total": 36,
+    "loaded": 36,
+    "failed": 0
+   },
+   "strip": {
+    "stripH": 34,
+    "rowH": 30,
+    "stripPE": "none",
+    "chips": [],
+    "text": "보유 조합 없음",
+    "empty": true,
+    "codexW": 43.6,
+    "codexPE": "auto",
+    "overflowX": false
+   },
+   "hole": [
+    [
+     17,
+     29,
+     43
+    ],
+    [
+     18,
+     29,
+     46
+    ],
+    [
+     17,
+     30,
+     46
+    ]
+   ],
+   "tunnel": [
+    [
+     16,
+     23,
+     36
+    ],
+    [
+     16,
+     23,
+     36
+    ],
+    [
+     16,
+     23,
+     36
+    ]
+   ],
+   "band": [
+    186,
+    148,
+    99
+   ]
+  }
+ },
+ "bench": {
+  "cond": "D",
+  "condName": "전체 게임 ON",
+  "samples": 1801,
+  "avgRafHz": 60,
+  "durationSec": 30,
+  "warmupSec": 3,
+  "intervalMs": {
+   "min": 16.5,
+   "p50": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "max": 16.8
+  },
+  "over": {
+   "gt20": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt33": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt50": {
+    "n": 0,
+    "pct": 0
+   }
+  },
+  "pruMs": {
+   "P": {
+    "p95": 0.1,
+    "max": 0.4
+   },
+   "R": {
+    "p95": 0.4,
+    "max": 0.5
+   },
+   "U": {
+    "p95": 0.1,
+    "max": 0.2
+   }
+  },
+  "sim": {
+   "steps": 1980,
+   "launches": 0,
+   "flips": 30,
+   "restarts": 0,
+   "score": 0
+  }
+ },
+ "shots": [
+  "/workspace/tmp/starfall-v09/01-stage1-skillshot-hole-650.png",
+  "/workspace/tmp/starfall-v09/02-active-strip-rich-650.png",
+  "/workspace/tmp/starfall-v09/03-curved-ball-trail-650.png",
+  "/workspace/tmp/starfall-v09/04-stage2-hole-layout-650.png",
+  "/workspace/tmp/starfall-v09/05-boss-battle-650.png",
+  "/workspace/tmp/starfall-v09/07-stage1-hole-844.png"
+ ]
+}

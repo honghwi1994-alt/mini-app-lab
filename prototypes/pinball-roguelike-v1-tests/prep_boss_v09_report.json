@@ -1,0 +1,100 @@
+{
+ "stages": {
+  "4": {
+   "src_size": [
+    756,
+    1344
+   ],
+   "out_size": [
+    675,
+    1200
+   ],
+   "webp_kb": 119.7
+  }
+ },
+ "moves": [
+  {
+   "boss_targets": [
+    {
+     "i": 0,
+     "cur_cx_src": 292.0,
+     "new_cx_src": 246.5,
+     "dx_src": -46,
+     "cur_world_x": 173.81,
+     "new_world_x": 146.7,
+     "shift_world": -27.11
+    },
+    {
+     "i": 1,
+     "cur_cx_src": 377.5,
+     "new_cx_src": 377.5,
+     "dx_src": 0,
+     "cur_world_x": 224.7,
+     "new_world_x": 224.7,
+     "shift_world": -0.0
+    },
+    {
+     "i": 2,
+     "cur_cx_src": 463.5,
+     "new_cx_src": 508.5,
+     "dx_src": 45,
+     "cur_world_x": 275.89,
+     "new_world_x": 302.7,
+     "shift_world": 26.81
+    }
+   ]
+  },
+  {
+   "boss_bumpers": [
+    {
+     "i": 0,
+     "center_world": [
+      144.3375,
+      377.3
+     ],
+     "center_px": [
+      242.5,
+      633.9
+     ],
+     "scale": 0.9,
+     "r_world": [
+      30.0,
+      27.0
+     ]
+    },
+    {
+     "i": 1,
+     "center_world": [
+      304.5375,
+      377.7
+     ],
+     "center_px": [
+      511.6,
+      634.5
+     ],
+     "scale": 0.9,
+     "r_world": [
+      30.0,
+      27.0
+     ]
+    },
+    {
+     "i": 2,
+     "center_world": [
+      224.6625,
+      427.3
+     ],
+     "center_px": [
+      377.4,
+      717.9
+     ],
+     "scale": 0.9,
+     "r_world": [
+      30.0,
+      27.0
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1966 @@
+{
+ "summary": "63/63 PASS",
+ "fails": [],
+ "checks": [
+  {
+   "name": "S0-1 버전 v0.9 (meta/title)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-2 MAX_DPR = 1.5 불변",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-3 imageSmoothingEnabled = false 유지(>=8)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-4 shadowBlur 코드 0 (render 에셋 코드)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-5 불변 파일(effects/synergy/rewards/v2data/minicards/collision/main/bench) md5 동일",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "S0-6 변경 파일 = index.html/physics/render/starfallArt/ui + bg 4장 · 삭제 = art_vfx_trail_0~4 5장 · 그 외 추가/삭제 0",
+   "pass": true,
+   "detail": {
+    "changed": [
+     "bg_boss.webp",
+     "bg_stage1.webp",
+     "bg_stage2.webp",
+     "bg_stage3.webp",
+     "index.html",
+     "physics.js",
+     "render.js",
+     "starfallArt.js",
+     "ui.js"
+    ],
+    "deleted": [
+     "art_vfx_trail_0.webp",
+     "art_vfx_trail_1.webp",
+     "art_vfx_trail_2.webp",
+     "art_vfx_trail_3.webp",
+     "art_vfx_trail_4.webp"
+    ]
+   }
+  },
+  {
+   "name": "S0-7 phase1/ diff 0줄 (git status -- phase1 비어 있음)",
+   "pass": true,
+   "detail": true
+  },
+  {
+   "name": "S1-1 VFX 5종×5프레임 25파일 · trail 5파일 제거",
+   "pass": true,
+   "detail": {
+    "n": 25
+   }
+  },
+  {
+   "name": "S1-2 starfallArt: VFX_KINDS 5종(trail 없음) · VFX_SIZES 72/96/80/88/120",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-3 render: VFX_SHEET 5종 n:5 · trail 항목/VFX_CAP.trail 제거",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-4 trail 시트 도장 제거: spawnVfx(trail)/TRAIL_HEAD_PX/opts.angle/rotate 제거",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-5 리본 게이트 상수: TRAIL_RIBBON_MIN_SPEED 240 · TRAIL_RIBBON_LIFE 0.20 · trailAge 0.20",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-6 리본 렌더: 좌표 히스토리(R.trails) 따라 테이퍼드 쿼드 + 아이보리(255,253,245)→민트(63,224,197)→골드(243,192,82) + 투명 페이드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-7 저속 잔상 0: sync 에서 bSpd < TRAIL_RIBBON_MIN_SPEED → R.trails 삭제(기록·표시 0)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-8 리본 경로 shadowBlur 0 · 쿼드 fill 만(외곽선 stroke 없음)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-1 physics: ARCH_HOLE_W = 36 (공 지름 20의 1.8배) · ARCH_HOLE_Y0 30 / Y1 125",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-2 physics: cutArchSkillshotHole — 경계 2 loop(boundaryLoops)로 절단 · buildTable 이 boundaryLoops 순회",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-3 GATE_CLOSE_DEPTH 28 → 16",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-4 발사 게이지 곡선 상수: SKILL_MIN_SPEED 900 · SKILL_SPEED_RANGE 1200 · BOSS_LAUNCH 905~925 · JITTER 0.03/0.02 · BOSS_GATE_EXIT_VX 70",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-5 firePlunger: 일반 v = 900 + 1200·c² · 보스 905~925 밴드 · 보스만 지터 0.02",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-6 updateLaneGate: 보스(stage 4) 게이트 탈출 편향 오른쪽 고정(+70) · 일반은 기존 랜덤 ±40~80 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-1 CSS: #effectChips height 34px (28→34) · #chipsRow 30px · .chip height 30px",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-2 CSS: .cfill 진행 바(하단 3px · scaleX) + 등급색 NORMAL/SPECIAL/RARE/LEGEND + clear 골드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-3 래퍼 pointer-events:none · 칩/도감만 auto 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-4 ui: chipProgText — 발동 중 · x.xs / 진행 n/m · x.xs / CLEAR / 완료 / 대기 · x.xs",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-5 ui: chipFillFrac + .cfill 생성 + 매 프레임 scaleX 갱신",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-6 기존 3상태 반짝임 CSS 유지(민트 펄스 chMintPulse / 달성 직전 코너 핍 chPip / CLEAR 골드 chGoldPulse)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S4-1 physics TARGETS_NEW_X: 144.5/222.5/300.5 · 169/253/337 · 127/225/323 · 146.7/224.7/302.7",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S4-2 physics 범퍼 r ×0.9: s1 24.8 · s2 25.7 · s3 30.1 · boss 27",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "C1-1 PinballArt 메타: 5프레임 · 5종(trail 없음) · 크기 72/96/80/88/120",
+   "pass": true,
+   "detail": {
+    "N": 5,
+    "kinds": [
+     "normal",
+     "strong",
+     "bumper",
+     "combo",
+     "multiball"
+    ],
+    "sizes": {
+     "normal": 72,
+     "strong": 96,
+     "bumper": 80,
+     "combo": 88,
+     "multiball": 120
+    }
+   }
+  },
+  {
+   "name": "C1-2 WebP 실파일 캔버스 × 0.5 = VFX_SIZES (5종)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "C2-1 타겟 clear gap(테두리↔테두리 틈) v2.1.8 43/41/48/36 → v0.9 51/49/56/44 (+8 world 전부)",
+   "pass": true,
+   "detail": {
+    "s1": [
+     51,
+     51
+    ],
+    "s2": [
+     49,
+     49
+    ],
+    "s3": [
+     56,
+     56
+    ],
+    "s4": [
+     44,
+     44
+    ]
+   }
+  },
+  {
+   "name": "C2-2 타겟 x: s1 144.5/222.5/300.5 · s2 169/253/337 · s3 127/225/323 · boss 146.7/224.7/302.7",
+   "pass": true,
+   "detail": [
+    [
+     144.5,
+     222.5,
+     300.5
+    ],
+    [
+     169,
+     253,
+     337
+    ],
+    [
+     127,
+     225,
+     323
+    ],
+    [
+     146.7,
+     224.7,
+     302.7
+    ]
+   ]
+  },
+  {
+   "name": "C2-3 범퍼 r: s1 24.8 · s2 25.7 · s3 30.1 · boss 27 (v2.1.8 27.6/28.5/33.5/30 → −10.1~−10.2%)",
+   "pass": true,
+   "detail": {
+    "1": [
+     24.8,
+     24.8,
+     24.8
+    ],
+    "2": [
+     25.7,
+     25.7,
+     25.7
+    ],
+    "3": [
+     30.1,
+     30.1,
+     30.1
+    ],
+    "4": [
+     27,
+     27,
+     27
+    ]
+   }
+  },
+  {
+   "name": "C2-4 스킬샷 구멍: Stage1 만 archHole(width 36 · cx=worldW/2=237.062 · left 219.06/right 255.06) · 경계 2 loop · Stage 2/3/4 는 null/1 loop",
+   "pass": true,
+   "detail": {
+    "1": [
+     {
+      "cx": 237.06179999999998,
+      "halfW": 18,
+      "width": 36,
+      "left": 219.06179999999998,
+      "right": 255.06179999999998
+     },
+     2
+    ],
+    "2": [
+     null,
+     1
+    ],
+    "3": [
+     null,
+     1
+    ],
+    "4": [
+     null,
+     1
+    ]
+   }
+  },
+  {
+   "name": "C2-5 게이트 경사 유지(왼쪽 낮음 ay > by) 4스테이지",
+   "pass": true,
+   "detail": {
+    "1": [
+     207,
+     199
+    ],
+    "2": [
+     209,
+     202
+    ],
+    "3": [
+     186,
+     178
+    ],
+    "4": [
+     289,
+     281
+    ]
+   }
+  },
+  {
+   "name": "C3-1 Stage1 아치 구멍 낙하: 중심 ±16 world 통과 · ±20 이상은 아치에 막힘(실효 개방 폭 32~36 world = 공 지름의 1.6~1.8배)",
+   "pass": true,
+   "detail": [
+    {
+     "dx": -16,
+     "passed": true,
+     "maxY": 146
+    },
+    {
+     "dx": -14,
+     "passed": true,
+     "maxY": 144
+    },
+    {
+     "dx": -7,
+     "passed": true,
+     "maxY": 147
+    },
+    {
+     "dx": 0,
+     "passed": true,
+     "maxY": 147
+    },
+    {
+     "dx": 7,
+     "passed": true,
+     "maxY": 147
+    },
+    {
+     "dx": 14,
+     "passed": true,
+     "maxY": 144
+    },
+    {
+     "dx": 16,
+     "passed": true,
+     "maxY": 145
+    },
+    {
+     "dx": 20,
+     "passed": false,
+     "maxY": 69
+    },
+    {
+     "dx": 22,
+     "passed": false,
+     "maxY": 72
+    }
+   ]
+  },
+  {
+   "name": "C4-1 Stage1 스킬샷 윈도우: 파워 1262(게이지 0.33) 구멍 통과 >= 45% (실측 17/30) · 풀차지 2100 = 0%(외곽 아치 회전)",
+   "pass": true,
+   "detail": {
+    "1100": "0/30",
+    "1262": "17/30",
+    "1300": "10/30",
+    "1475": "0/30",
+    "2100": "0/30"
+   }
+  },
+  {
+   "name": "C4-2 Stage2 상단 개방 낙하 윈도우: 파워 1410 >= 45% (실측 14/30) · 풀차지 2100 = 0%",
+   "pass": true,
+   "detail": {
+    "1262": "1/30",
+    "1410": "14/30",
+    "1475": "10/30",
+    "1600": "0/30",
+    "2100": "0/30"
+   }
+  },
+  {
+   "name": "C4-3 Stage3 상단 개방 낙하 윈도우: 파워 1600/1788 >= 45% · 풀차지 2100 >= 50% (실측 21/30)",
+   "pass": true,
+   "detail": {
+    "1225": "10/30",
+    "1350": "14/30",
+    "1600": "20/30",
+    "1788": "18/30",
+    "2100": "21/30"
+   }
+  },
+  {
+   "name": "C5-1 풀차지 30런: 레인 재진입 0 · 게이트 포켓 정체 0 · 열림 재발생 0 · OOB 0 · NaN 0 · 필드 진입 30/30",
+   "pass": true,
+   "detail": {
+    "stage": 1,
+    "n": 30,
+    "closes": 30,
+    "entered": 30,
+    "reopen": 0,
+    "reenter": 0,
+    "gateStuck": 0,
+    "nudge": 0,
+    "oob": 0,
+    "nan": 0,
+    "maxSlow": 0,
+    "stallNudgeRuns": 0,
+    "drain": 30
+   }
+  },
+  {
+   "name": "C5-2 풀차지 30런: 레인 재진입 0 · 게이트 포켓 정체 0 · 열림 재발생 0 · OOB 0 · NaN 0 · 필드 진입 30/30",
+   "pass": true,
+   "detail": {
+    "stage": 2,
+    "n": 30,
+    "closes": 30,
+    "entered": 30,
+    "reopen": 0,
+    "reenter": 0,
+    "gateStuck": 0,
+    "nudge": 0,
+    "oob": 0,
+    "nan": 0,
+    "maxSlow": 0.07,
+    "stallNudgeRuns": 0,
+    "drain": 30
+   }
+  },
+  {
+   "name": "C5-3 풀차지 30런: 레인 재진입 0 · 게이트 포켓 정체 0 · 열림 재발생 0 · OOB 0 · NaN 0 · 필드 진입 28/30",
+   "pass": true,
+   "detail": {
+    "stage": 3,
+    "n": 30,
+    "closes": 28,
+    "entered": 28,
+    "reopen": 0,
+    "reenter": 0,
+    "gateStuck": 0,
+    "nudge": 5,
+    "oob": 0,
+    "nan": 0,
+    "maxSlow": 1.5,
+    "stallNudgeRuns": 4,
+    "drain": 28
+   }
+  },
+  {
+   "name": "C5-4 스톨 넛지(>1.0s 정지) 구제 카운트 기록 — Stage1 0 · Stage2 0 · Stage3 4 (v2.1.8 베이스라인 3/30, 물리 무변경)",
+   "pass": true,
+   "detail": {
+    "1": 0,
+    "2": 0,
+    "3": 4
+   }
+  },
+  {
+   "name": "C6-1 보스 풀차지 20회 무입력: 기물 무접촉 직행 드레인 0/20 (0%) <= 10% · NaN 0",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "directNoObj": 0,
+    "firstGood": 20,
+    "kickbackAny": 0,
+    "first": {
+     "bumperA": 6,
+     "boss": 8,
+     "bumperB": 3,
+     "bumperC": 3
+    },
+    "drain": 13,
+    "nan": 0
+   }
+  },
+  {
+   "name": "C6-2 보스 풀차지 20회: 첫 접촉이 범퍼 A/B/C 또는 보스 약점 20/20 (>= 80%)",
+   "pass": true,
+   "detail": {
+    "bumperA": 6,
+    "boss": 8,
+    "bumperB": 3,
+    "bumperC": 3
+   }
+  },
+  {
+   "name": "C6-3 보스 풀차지 60회(다른 시드): 직행 드레인 0/60 (<= 10%) · 첫 접촉 A/B/C·보스 58/60",
+   "pass": true,
+   "detail": {
+    "n": 60,
+    "directNoObj": 0,
+    "firstGood": 58,
+    "kickbackAny": 11,
+    "first": {
+     "boss": 21,
+     "bumperA": 12,
+     "bumperB": 8,
+     "bumperC": 17,
+     "kickback": 2
+    },
+    "drain": 27,
+    "nan": 0
+   }
+  },
+  {
+   "name": "C7-1 보스 railPolys 물리 세그먼트 생성(inlane >= 60)",
+   "pass": true,
+   "detail": {
+    "1": 24,
+    "2": 30,
+    "3": 33,
+    "4": 74
+   }
+  },
+  {
+   "name": "C7-2 보스 레일 반사: 좌/우 캡·박판 모두 공을 받아냄",
+   "pass": true,
+   "detail": [
+    {
+     "name": "Lcap",
+     "minY": 505,
+     "bounced": true,
+     "caught": true
+    },
+    {
+     "name": "Lthin",
+     "minY": 576,
+     "bounced": true,
+     "caught": true
+    },
+    {
+     "name": "Rthin",
+     "minY": 577,
+     "bounced": true,
+     "caught": true
+    },
+    {
+     "name": "Rcap",
+     "minY": 505,
+     "bounced": true,
+     "caught": true
+    }
+   ]
+  },
+  {
+   "name": "C7-3 보스 스윕(35~385, 10간격): 레일·슬링 사이 정체(>1.5s) 0 · OOB 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "C8-1 왼쪽 아웃레인 투입 30회(채널 10지점 × 속도 3종): SAVE! 배너 30/30 · 필드 복귀 30/30 · 끼임 0 · OOB 0",
+   "pass": true,
+   "detail": {
+    "n": 30,
+    "saves": 30,
+    "saveBanner": 30,
+    "reachField": 30,
+    "stuck": 0,
+    "oob": 0,
+    "nan": 0
+   }
+  },
+  {
+   "name": "A1 Stage 1~3 bg: 타겟 연꽃 아트 중심 x = 물리 타겟 x (±1.5 world 이내)",
+   "pass": true,
+   "detail": {
+    "1": {
+     "image": [
+      711,
+      1200
+     ],
+     "target_art_x": [
+      16.3,
+      62.3,
+      144.7,
+      222.7,
+      300.1,
+      375.1,
+      420.4,
+      457.5
+     ],
+     "target_phys_x": [
+      144.5,
+      222.5,
+      300.5
+     ],
+     "delta_world": [
+      0.2,
+      0.2,
+      0.4
+     ]
+    },
+    "2": {
+     "image": [
+      760,
+      1200
+     ],
+     "target_art_x": [
+      169.0,
+      253.1,
+      336.8,
+      495.1
+     ],
+     "target_phys_x": [
+      169.0,
+      253.0,
+      337.0
+     ],
+     "delta_world": [
+      0.0,
+      0.1,
+      0.2
+     ]
+    },
+    "3": {
+     "image": [
+      704,
+      1200
+     ],
+     "target_art_x": [
+      30.3,
+      127.0,
+      224.9,
+      323.2,
+      406.5
+     ],
+     "target_phys_x": [
+      127.0,
+      225.0,
+      323.0
+     ],
+     "delta_world": [
+      0.0,
+      0.1,
+      0.2
+     ]
+    },
+    "4": {
+     "image": [
+      675,
+      1200
+     ],
+     "target_art_x": [
+      25.7,
+      146.7,
+      224.7,
+      302.3,
+      393.7,
+      424.7
+     ],
+     "target_phys_x": [
+      146.7,
+      224.7,
+      302.7
+     ],
+     "delta_world": [
+      0.0,
+      0.0,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "name": "A2 bg_boss: 타겟 연꽃 아트 중심 x = 물리 v0.9 좌표 146.7/224.7/302.7 (±1.5 world) — v2.1.8 어긋남(173.8/224.7/275.3) 교정 · 구 자리(173.8·275.3) 어두움",
+   "pass": true,
+   "detail": {
+    "image": [
+     675,
+     1200
+    ],
+    "target_art_x": [
+     25.7,
+     146.7,
+     224.7,
+     302.3,
+     393.7,
+     424.7
+    ],
+    "target_phys_x": [
+     146.7,
+     224.7,
+     302.7
+    ],
+    "delta_world": [
+     0.0,
+     0.0,
+     0.4
+    ]
+   }
+  },
+  {
+   "name": "A3 bg 4장: 범퍼 스프라이트 시각 반폭이 물리 r 과 1:1(0.85r~1.30r · 과대 아트 0)",
+   "pass": true,
+   "detail": {
+    "1": {
+     "art_half_extent_world": [
+      25.4,
+      24.8,
+      25.1
+     ],
+     "r": [
+      24.8,
+      24.8,
+      24.8
+     ]
+    },
+    "2": {
+     "art_half_extent_world": [
+      26.3,
+      26.0,
+      25.8
+     ],
+     "r": [
+      25.7,
+      25.7,
+      25.7
+     ]
+    },
+    "3": {
+     "art_half_extent_world": [
+      30.4,
+      30.4,
+      30.4
+     ],
+     "r": [
+      30.1,
+      30.1,
+      30.1
+     ]
+    },
+    "4": {
+     "art_half_extent_world": [
+      27.0,
+      27.2,
+      27.3
+     ],
+     "r": [
+      27,
+      27,
+      27
+     ]
+    }
+   }
+  },
+  {
+   "name": "A4-1 bg_stage1 아치 꼭대기 구멍: 중심 x 237.06 · y 45~60 이 배경 남색(금색 밴드 사라짐)",
+   "pass": true,
+   "detail": [
+    [
+     17,
+     29,
+     43
+    ],
+    [
+     17,
+     29,
+     43
+    ],
+    [
+     18,
+     29,
+     46
+    ],
+    [
+     17,
+     30,
+     46
+    ],
+    [
+     18,
+     31,
+     47
+    ]
+   ]
+  },
+  {
+   "name": "A4-2 구멍 좌우 바깥 아치 밴드 금색 유지(왼 x 208~217 · 오른 x 257~266, y 47)",
+   "pass": true,
+   "detail": {
+    "L": [
+     [
+      178,
+      151,
+      105
+     ],
+     [
+      216,
+      189,
+      136
+     ],
+     [
+      216,
+      189,
+      136
+     ],
+     [
+      212,
+      184,
+      132
+     ]
+    ],
+    "R": [
+     [
+      207,
+      181,
+      128
+     ],
+     [
+      214,
+      186,
+      136
+     ],
+     [
+      210,
+      184,
+      138
+     ],
+     [
+      169,
+      144,
+      112
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A4-3 구멍 폭 실측: x 222~252 world 11표본 전부 배경 · 절단면 AA 경계(x 219 · 255)는 반투명 혼합(금색 아님)",
+   "pass": true,
+   "detail": {
+    "inside": [
+     [
+      14,
+      27,
+      46
+     ],
+     [
+      17,
+      28,
+      45
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      17,
+      29,
+      43
+     ],
+     [
+      18,
+      30,
+      42
+     ]
+    ],
+    "edgeL": [
+     180,
+     170,
+     146
+    ],
+    "edgeR": [
+     144,
+     132,
+     107
+    ]
+   }
+  },
+  {
+   "name": "R1 칩 팝업 자동 일시정지 배선 유지(pausedByChip · onChipPop · !chipPause)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "R2 보스 kickback 상수(400-basis) 유지: cx42 cy612 triggerY590 xMax54 startX74 startY556",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "R3 STAGE_TABLES[4].railPolys 유지(좌/우 2개 폴리곤)",
+   "pass": true,
+   "detail": 929
+  },
+  {
+   "name": "R4 보스 HUD 1줄 · 하단 페이드(보스 5 / 일반 30 world) · 발사 게이지 단일(세로 1개) 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "R5 넛지 상수(vx 380 · vy 820) · 플리퍼 fxHit(FLIPPER_FX_MIN_POWER 170) 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "R6 5종 VFX 트리거 배선(normal/strong/bumper/combo/multiball) 유지",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "geometry": {
+  "stages": {
+   "1": {
+    "worldW": 474.12359999999995,
+    "targets": [
+     144.5,
+     222.5,
+     300.5
+    ],
+    "gaps": [
+     51,
+     51
+    ],
+    "tr": 13.5,
+    "bumpers": [
+     {
+      "id": "A",
+      "x": 138.1,
+      "y": 318,
+      "r": 24.8
+     },
+     {
+      "id": "B",
+      "x": 306.9,
+      "y": 318,
+      "r": 24.8
+     },
+     {
+      "id": "C",
+      "x": 222.5,
+      "y": 364.4,
+      "r": 24.8
+     }
+    ],
+    "hole": {
+     "cx": 237.06179999999998,
+     "halfW": 18,
+     "width": 36,
+     "left": 219.06179999999998,
+     "right": 255.06179999999998
+    },
+    "loops": 2,
+    "gate": {
+     "open": true,
+     "ay": 207,
+     "by": 199,
+     "ax": 421.97000399999996,
+     "bx": 456.34396499999997
+    }
+   },
+   "2": {
+    "worldW": 506.812,
+    "targets": [
+     169,
+     253,
+     337
+    ],
+    "gaps": [
+     49,
+     49
+    ],
+    "tr": 17.5,
+    "bumpers": [
+     {
+      "id": "A",
+      "x": 163,
+      "y": 306.7,
+      "r": 25.7
+     },
+     {
+      "id": "B",
+      "x": 343.4,
+      "y": 306.7,
+      "r": 25.7
+     },
+     {
+      "id": "C",
+      "x": 253.2,
+      "y": 352.9,
+      "r": 25.7
+     }
+    ],
+    "hole": null,
+    "loops": 1,
+    "gate": {
+     "open": true,
+     "ay": 209,
+     "by": 202,
+     "ax": 453.216631,
+     "bx": 487.80655
+    }
+   },
+   "3": {
+    "worldW": 469.1864,
+    "targets": [
+     127,
+     225,
+     323
+    ],
+    "gaps": [
+     56,
+     56
+    ],
+    "tr": 21,
+    "bumpers": [
+     {
+      "id": "A",
+      "x": 137,
+      "y": 294,
+      "r": 30.1
+     },
+     {
+      "id": "B",
+      "x": 313,
+      "y": 294,
+      "r": 30.1
+     },
+     {
+      "id": "C",
+      "x": 225,
+      "y": 339.6,
+      "r": 30.1
+     }
+    ],
+    "hole": null,
+    "loops": 1,
+    "gate": {
+     "open": true,
+     "ay": 186,
+     "by": 178,
+     "ax": 420.7429042,
+     "bx": 449.245978
+    }
+   },
+   "4": {
+    "worldW": 450,
+    "targets": [
+     146.7,
+     224.7,
+     302.7
+    ],
+    "gaps": [
+     44,
+     44
+    ],
+    "tr": 17,
+    "bumpers": [
+     {
+      "id": "A",
+      "x": 144.3375,
+      "y": 377.3,
+      "r": 27
+     },
+     {
+      "id": "B",
+      "x": 304.53749999999997,
+      "y": 377.7,
+      "r": 27
+     },
+     {
+      "id": "C",
+      "x": 224.6625,
+      "y": 427.3,
+      "r": 27
+     }
+    ],
+    "hole": null,
+    "loops": 1,
+    "gate": {
+     "open": true,
+     "ay": 289,
+     "by": 281,
+     "ax": 395.4375,
+     "bx": 424.125
+    }
+   }
+  }
+ },
+ "hole": {
+  "drops": [
+   {
+    "dx": -16,
+    "passed": true,
+    "maxY": 146
+   },
+   {
+    "dx": -14,
+    "passed": true,
+    "maxY": 144
+   },
+   {
+    "dx": -7,
+    "passed": true,
+    "maxY": 147
+   },
+   {
+    "dx": 0,
+    "passed": true,
+    "maxY": 147
+   },
+   {
+    "dx": 7,
+    "passed": true,
+    "maxY": 147
+   },
+   {
+    "dx": 14,
+    "passed": true,
+    "maxY": 144
+   },
+   {
+    "dx": 16,
+    "passed": true,
+    "maxY": 145
+   },
+   {
+    "dx": 20,
+    "passed": false,
+    "maxY": 69
+   },
+   {
+    "dx": 22,
+    "passed": false,
+    "maxY": 72
+   }
+  ],
+  "pass": [
+   -16,
+   -14,
+   -7,
+   0,
+   7,
+   14,
+   16
+  ],
+  "block": [
+   20,
+   22
+  ]
+ },
+ "sweep": {
+  "1": [
+   {
+    "power": 1100,
+    "n": 30,
+    "crown": 0,
+    "obj": 0,
+    "drain": 0,
+    "first": {
+     "none": 30
+    }
+   },
+   {
+    "power": 1262,
+    "n": 30,
+    "crown": 17,
+    "obj": 24,
+    "drain": 3,
+    "first": {
+     "target0": 2,
+     "bumper1": 5,
+     "flipper": 9,
+     "bumper2": 6,
+     "none": 6,
+     "sling1": 1,
+     "bumper0": 1
+    }
+   },
+   {
+    "power": 1300,
+    "n": 30,
+    "crown": 10,
+    "obj": 28,
+    "drain": 8,
+    "first": {
+     "flipper": 19,
+     "bumper1": 2,
+     "bumper2": 5,
+     "none": 2,
+     "sling1": 2
+    }
+   },
+   {
+    "power": 1475,
+    "n": 30,
+    "crown": 0,
+    "obj": 25,
+    "drain": 22,
+    "first": {
+     "flipper": 25,
+     "none": 5
+    }
+   },
+   {
+    "power": 2100,
+    "n": 30,
+    "crown": 0,
+    "obj": 0,
+    "drain": 30,
+    "first": {
+     "none": 30
+    }
+   }
+  ],
+  "2": [
+   {
+    "power": 1262,
+    "n": 30,
+    "crown": 1,
+    "obj": 1,
+    "drain": 0,
+    "first": {
+     "none": 29,
+     "bumper0": 1
+    }
+   },
+   {
+    "power": 1410,
+    "n": 30,
+    "crown": 14,
+    "obj": 23,
+    "drain": 2,
+    "first": {
+     "bumper0": 10,
+     "bumper1": 2,
+     "flipper": 1,
+     "target2": 2,
+     "target0": 6,
+     "none": 7,
+     "bumper2": 2
+    }
+   },
+   {
+    "power": 1475,
+    "n": 30,
+    "crown": 10,
+    "obj": 27,
+    "drain": 6,
+    "first": {
+     "bumper2": 3,
+     "target0": 13,
+     "bumper1": 4,
+     "none": 3,
+     "bumper0": 3,
+     "flipper": 4
+    }
+   },
+   {
+    "power": 1600,
+    "n": 30,
+    "crown": 0,
+    "obj": 27,
+    "drain": 11,
+    "first": {
+     "target0": 26,
+     "none": 3,
+     "target1": 1
+    }
+   },
+   {
+    "power": 2100,
+    "n": 30,
+    "crown": 0,
+    "obj": 30,
+    "drain": 15,
+    "first": {
+     "target0": 27,
+     "bumper2": 1,
+     "sling0": 1,
+     "bumper0": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "power": 1225,
+    "n": 30,
+    "crown": 10,
+    "obj": 8,
+    "drain": 0,
+    "first": {
+     "none": 22,
+     "bumper2": 2,
+     "bumper1": 2,
+     "bumper0": 3,
+     "target0": 1
+    }
+   },
+   {
+    "power": 1350,
+    "n": 30,
+    "crown": 14,
+    "obj": 17,
+    "drain": 1,
+    "first": {
+     "bumper2": 4,
+     "bumper0": 9,
+     "none": 13,
+     "target0": 2,
+     "bumper1": 2
+    }
+   },
+   {
+    "power": 1600,
+    "n": 30,
+    "crown": 20,
+    "obj": 25,
+    "drain": 0,
+    "first": {
+     "bumper2": 5,
+     "none": 5,
+     "target2": 3,
+     "bumper1": 12,
+     "bumper0": 3,
+     "target1": 2
+    }
+   },
+   {
+    "power": 1788,
+    "n": 30,
+    "crown": 18,
+    "obj": 26,
+    "drain": 5,
+    "first": {
+     "target2": 4,
+     "target1": 2,
+     "none": 4,
+     "bumper1": 10,
+     "bumper2": 4,
+     "bumper0": 4,
+     "target0": 1,
+     "sling1": 1
+    }
+   },
+   {
+    "power": 2100,
+    "n": 30,
+    "crown": 21,
+    "obj": 24,
+    "drain": 1,
+    "first": {
+     "none": 6,
+     "target0": 2,
+     "target2": 1,
+     "bumper0": 8,
+     "bumper2": 4,
+     "bumper1": 9
+    }
+   }
+  ]
+ },
+ "fullcharge": {
+  "1": {
+   "stage": 1,
+   "n": 30,
+   "closes": 30,
+   "entered": 30,
+   "reopen": 0,
+   "reenter": 0,
+   "gateStuck": 0,
+   "nudge": 0,
+   "oob": 0,
+   "nan": 0,
+   "maxSlow": 0,
+   "stallNudgeRuns": 0,
+   "drain": 30
+  },
+  "2": {
+   "stage": 2,
+   "n": 30,
+   "closes": 30,
+   "entered": 30,
+   "reopen": 0,
+   "reenter": 0,
+   "gateStuck": 0,
+   "nudge": 0,
+   "oob": 0,
+   "nan": 0,
+   "maxSlow": 0.07,
+   "stallNudgeRuns": 0,
+   "drain": 30
+  },
+  "3": {
+   "stage": 3,
+   "n": 30,
+   "closes": 28,
+   "entered": 28,
+   "reopen": 0,
+   "reenter": 0,
+   "gateStuck": 0,
+   "nudge": 5,
+   "oob": 0,
+   "nan": 0,
+   "maxSlow": 1.5,
+   "stallNudgeRuns": 4,
+   "drain": 28
+  }
+ },
+ "boss20": {
+  "n": 20,
+  "directNoObj": 0,
+  "firstGood": 20,
+  "kickbackAny": 0,
+  "first": {
+   "bumperA": 6,
+   "boss": 8,
+   "bumperB": 3,
+   "bumperC": 3
+  },
+  "drain": 13,
+  "nan": 0
+ },
+ "boss60": {
+  "n": 60,
+  "directNoObj": 0,
+  "firstGood": 58,
+  "kickbackAny": 11,
+  "first": {
+   "boss": 21,
+   "bumperA": 12,
+   "bumperB": 8,
+   "bumperC": 17,
+   "kickback": 2
+  },
+  "drain": 27,
+  "nan": 0
+ },
+ "rail": {
+  "stages": {
+   "1": {
+    "inlaneSegs": 24
+   },
+   "2": {
+    "inlaneSegs": 30
+   },
+   "3": {
+    "inlaneSegs": 33
+   },
+   "4": {
+    "inlaneSegs": 74
+   }
+  },
+  "bounce": [
+   {
+    "name": "Lcap",
+    "minY": 505,
+    "bounced": true,
+    "caught": true
+   },
+   {
+    "name": "Lthin",
+    "minY": 576,
+    "bounced": true,
+    "caught": true
+   },
+   {
+    "name": "Rthin",
+    "minY": 577,
+    "bounced": true,
+    "caught": true
+   },
+   {
+    "name": "Rcap",
+    "minY": 505,
+    "bounced": true,
+    "caught": true
+   }
+  ],
+  "sweep": {
+   "35": {
+    "aliveT": 3.17,
+    "oob": 0,
+    "pos": {
+     "x": 196.1,
+     "y": 730.8
+    }
+   },
+   "45": {
+    "aliveT": 3.17,
+    "oob": 0,
+    "pos": {
+     "x": 196.1,
+     "y": 730.8
+    }
+   },
+   "55": {
+    "aliveT": 3.25,
+    "oob": 0,
+    "pos": {
+     "x": 200.5,
+     "y": 733.9
+    }
+   },
+   "65": {
+    "aliveT": 3.7,
+    "oob": 0,
+    "pos": {
+     "x": 197,
+     "y": 731.4
+    }
+   },
+   "75": {
+    "aliveT": 3.95,
+    "oob": 0,
+    "pos": {
+     "x": 195.2,
+     "y": 730.2
+    }
+   },
+   "85": {
+    "aliveT": 1.55,
+    "oob": 0,
+    "pos": {
+     "x": 227.5,
+     "y": 730.4
+    }
+   },
+   "95": {
+    "aliveT": 3.65,
+    "oob": 0,
+    "pos": {
+     "x": 200.5,
+     "y": 733.9
+    }
+   },
+   "105": {
+    "aliveT": 3.37,
+    "oob": 0,
+    "pos": {
+     "x": 230.9,
+     "y": 731
+    }
+   },
+   "115": {
+    "aliveT": 2.95,
+    "oob": 0,
+    "pos": {
+     "x": 227.1,
+     "y": 732.2
+    }
+   },
+   "125": {
+    "aliveT": 2.3,
+    "oob": 0,
+    "pos": {
+     "x": 232.6,
+     "y": 734.7
+    }
+   },
+   "135": {
+    "aliveT": 3.92,
+    "oob": 0,
+    "pos": {
+     "x": 200.5,
+     "y": 733.9
+    }
+   },
+   "145": {
+    "aliveT": 1.97,
+    "oob": 0,
+    "pos": {
+     "x": 208.9,
+     "y": 734.5
+    }
+   },
+   "155": {
+    "aliveT": 2.1,
+    "oob": 0,
+    "pos": {
+     "x": 224.8,
+     "y": 730.8
+    }
+   },
+   "165": {
+    "aliveT": 1.97,
+    "oob": 0,
+    "pos": {
+     "x": 225.9,
+     "y": 733.5
+    }
+   },
+   "175": {
+    "aliveT": 1.78,
+    "oob": 0,
+    "pos": {
+     "x": 232.3,
+     "y": 730.2
+    }
+   },
+   "185": {
+    "aliveT": 1.77,
+    "oob": 0,
+    "pos": {
+     "x": 232.4,
+     "y": 732.6
+    }
+   },
+   "195": {
+    "aliveT": 1.9,
+    "oob": 0,
+    "pos": {
+     "x": 231.6,
+     "y": 730.5
+    }
+   },
+   "205": {
+    "aliveT": 1.77,
+    "oob": 0,
+    "pos": {
+     "x": 227.3,
+     "y": 732.4
+    }
+   },
+   "215": {
+    "aliveT": 2.07,
+    "oob": 0,
+    "pos": {
+     "x": 212.1,
+     "y": 732.6
+    }
+   },
+   "225": {
+    "aliveT": 2.72,
+    "oob": 0,
+    "pos": {
+     "x": 220,
+     "y": 731.6
+    }
+   },
+   "235": {
+    "aliveT": 2.03,
+    "oob": 0,
+    "pos": {
+     "x": 215.6,
+     "y": 732.7
+    }
+   },
+   "245": {
+    "aliveT": 1.82,
+    "oob": 0,
+    "pos": {
+     "x": 215.7,
+     "y": 730.9
+    }
+   },
+   "255": {
+    "aliveT": 1.82,
+    "oob": 0,
+    "pos": {
+     "x": 222.6,
+     "y": 733.1
+    }
+   },
+   "265": {
+    "aliveT": 1.83,
+    "oob": 0,
+    "pos": {
+     "x": 222.3,
+     "y": 731.4
+    }
+   },
+   "275": {
+    "aliveT": 2.02,
+    "oob": 0,
+    "pos": {
+     "x": 220.6,
+     "y": 732.3
+    }
+   },
+   "285": {
+    "aliveT": 2.05,
+    "oob": 0,
+    "pos": {
+     "x": 213.7,
+     "y": 734
+    }
+   },
+   "295": {
+    "aliveT": 2.13,
+    "oob": 0,
+    "pos": {
+     "x": 204.2,
+     "y": 730.9
+    }
+   },
+   "305": {
+    "aliveT": 1.57,
+    "oob": 0,
+    "pos": {
+     "x": 243.2,
+     "y": 731.4
+    }
+   },
+   "315": {
+    "aliveT": 1.32,
+    "oob": 0,
+    "pos": {
+     "x": 241,
+     "y": 734.3
+    }
+   },
+   "325": {
+    "aliveT": 1.88,
+    "oob": 0,
+    "pos": {
+     "x": 208.9,
+     "y": 730.1
+    }
+   },
+   "335": {
+    "aliveT": 1.7,
+    "oob": 0,
+    "pos": {
+     "x": 245.6,
+     "y": 730.3
+    }
+   },
+   "345": {
+    "aliveT": 1.27,
+    "oob": 0,
+    "pos": {
+     "x": 204.8,
+     "y": 730.4
+    }
+   },
+   "355": {
+    "aliveT": 1.62,
+    "oob": 0,
+    "pos": {
+     "x": 247.7,
+     "y": 732.6
+    }
+   },
+   "365": {
+    "aliveT": 1.83,
+    "oob": 0,
+    "pos": {
+     "x": 201.4,
+     "y": 731.4
+    }
+   },
+   "375": {
+    "aliveT": 0.95,
+    "oob": 0,
+    "pos": {
+     "x": 243.3,
+     "y": 730.3
+    }
+   },
+   "385": {
+    "aliveT": 0.95,
+    "oob": 0,
+    "pos": {
+     "x": 240.3,
+     "y": 732.8
+    }
+   }
+  },
+  "stuck": []
+ },
+ "kickback": {
+  "n": 30,
+  "saves": 30,
+  "saveBanner": 30,
+  "reachField": 30,
+  "stuck": 0,
+  "oob": 0,
+  "nan": 0
+ },
+ "bg_align": {
+  "1": {
+   "image": [
+    711,
+    1200
+   ],
+   "target_art_x": [
+    16.3,
+    62.3,
+    144.7,
+    222.7,
+    300.1,
+    375.1,
+    420.4,
+    457.5
+   ],
+   "target_phys_x": [
+    144.5,
+    222.5,
+    300.5
+   ],
+   "delta_world": [
+    0.2,
+    0.2,
+    0.4
+   ]
+  },
+  "2": {
+   "image": [
+    760,
+    1200
+   ],
+   "target_art_x": [
+    169.0,
+    253.1,
+    336.8,
+    495.1
+   ],
+   "target_phys_x": [
+    169.0,
+    253.0,
+    337.0
+   ],
+   "delta_world": [
+    0.0,
+    0.1,
+    0.2
+   ]
+  },
+  "3": {
+   "image": [
+    704,
+    1200
+   ],
+   "target_art_x": [
+    30.3,
+    127.0,
+    224.9,
+    323.2,
+    406.5
+   ],
+   "target_phys_x": [
+    127.0,
+    225.0,
+    323.0
+   ],
+   "delta_world": [
+    0.0,
+    0.1,
+    0.2
+   ]
+  },
+  "4": {
+   "image": [
+    675,
+    1200
+   ],
+   "target_art_x": [
+    25.7,
+    146.7,
+    224.7,
+    302.3,
+    393.7,
+    424.7
+   ],
+   "target_phys_x": [
+    146.7,
+    224.7,
+    302.7
+   ],
+   "delta_world": [
+    0.0,
+    0.0,
+    0.4
+   ]
+  }
+ },
+ "bumper_art": {
+  "1": {
+   "art_half_extent_world": [
+    25.4,
+    24.8,
+    25.1
+   ],
+   "r": [
+    24.8,
+    24.8,
+    24.8
+   ]
+  },
+  "2": {
+   "art_half_extent_world": [
+    26.3,
+    26.0,
+    25.8
+   ],
+   "r": [
+    25.7,
+    25.7,
+    25.7
+   ]
+  },
+  "3": {
+   "art_half_extent_world": [
+    30.4,
+    30.4,
+    30.4
+   ],
+   "r": [
+    30.1,
+    30.1,
+    30.1
+   ]
+  },
+  "4": {
+   "art_half_extent_world": [
+    27.0,
+    27.2,
+    27.3
+   ],
+   "r": [
+    27,
+    27,
+    27
+   ]
+  }
+ },
+ "bg_md5": {
+  "bg_stage1.webp": "1ba27a3930179ebcda1e2ae28ba50543",
+  "bg_stage2.webp": "13a52d7af0488494cf9f2f89529c623f",
+  "bg_stage3.webp": "d10d32af8f81afe7f7f86fc70b5e2fa4",
+  "bg_boss.webp": "cdc16ddfbba900a936bf3a241a8ca03a"
+ }
+}
