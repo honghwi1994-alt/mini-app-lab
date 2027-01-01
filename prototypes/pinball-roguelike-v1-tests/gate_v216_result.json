@@ -1,0 +1,1783 @@
+{
+ "summary": "74/74 PASS",
+ "fails": [],
+ "checks": [
+  {
+   "name": "S1-1 bottomHud/chCard/bottomRow/mchip 완전 제거",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-2 통합 스트립 DOM (#effectChips > #chipsRow + #btnCodex)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-3 스트립 높이 ~28px",
+   "pass": true,
+   "detail": "#effectChips { display: flex; align-items: center; gap: 4px; height: 28px; min-width: 0; max-width: 100%; padding: 0 0 2px; pointer-events: none; }"
+  },
+  {
+   "name": "S1-4 스트립 래퍼 pointer-events:none",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-5 칩 행 pointer-events:none",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-6 칩 pointer-events:auto",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-7 도감 버튼 pointer-events:auto",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-8 #app 하단 safe-area 패딩",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-9 #chipPop 상단 기준 배치(top, bottomHud calc 제거)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-10 JS가 HUD 하단 기준으로 pop.style.top 설정",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-3 도감 스크롤 padding-bottom >= calc(36px + safe)",
+   "pass": true,
+   "detail": "ain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: calc(44px + env(safe-area-inset-bottom)); }"
+  },
+  {
+   "name": "S1-11 3상태 CSS(민트 펄스·코너 핍·골드 플래시)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-12 빈 상태: 빈 칩(● -) 없이 문구만 + 도감",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-13 버전 v2.1.6",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S1-14 shadowBlur 0 (render 코드)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-1 MAX_DPR = 1.5 불변",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S0-2 imageSmoothingEnabled = false 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S5-1 우측 차단 게이트 함수 + normal 전용 호출",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S5-2 bgLayoutSig에 kind 포함",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S5-3 차단 게이트에 gap 사용",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-1 보스 HP 팝업 타이틀 안전선(214) + 최대 3 + 22px 스택",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-2 보스 점수 팝업 좌/우 바깥 + 같은 쪽 중복 페이드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-3 보스 HP 기본 y = 보스 림 위 20 (collision)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S2-4 보스 점수 기본 y = 보스 중심 - 40 (collision)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S4-1 힌트 픽셀 화살표(↘) + lastLaneHint",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-1 라벨-배지 간격 헬퍼(bumperBadgeDy/targetBadgeDy, 림 +8.6)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S3-2 롤오버 2개 유지(삭제/숨김 없음)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S6-1 DOTBURST_LIFE 0.24",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S6-2 공용 크로스페이드 헬퍼(explosion·chaos 공통)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S6-3 ease-out 팽창 0.85→1.22 + chaos 0.90→1.15 + 후반 페이드(0.55)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S6-4 잔여 스파크 5개 동기화",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "S6-5 VFX_N 시트 전부 헬퍼 적용(헬퍼 안 ART.vfx 2회 외 직접 호출 0)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "C7-1 S11 2공 → R19 3공 보충: 2→3 정확히 +1",
+   "pass": true,
+   "detail": {
+    "afterS11": 2,
+    "afterR19": 3,
+    "target": 3,
+    "flash": {
+     "kind": "multiballSupplement",
+     "target": 3,
+     "spawned": 1,
+     "id": "R19",
+     "t": 0
+    },
+    "scoreDelta": 0,
+    "maxBalls": 3
+   }
+  },
+  {
+   "name": "C7-2 이미 3공이면 공 추가 0 + +300 + 시간 연장",
+   "pass": true,
+   "detail": {
+    "ballsAfter": 3,
+    "scoreDelta": 300,
+    "untilExtended": 1,
+    "flashKind": "multiballExtend",
+    "spawned": 0,
+    "maxBalls": 3
+   }
+  },
+  {
+   "name": "C7-3 새 R19=3공 / S11=2공",
+   "pass": true,
+   "detail": {
+    "s11_to_r19": {
+     "afterS11": 2,
+     "afterR19": 3,
+     "target": 3,
+     "flash": {
+      "kind": "multiballSupplement",
+      "target": 3,
+      "spawned": 1,
+      "id": "R19",
+      "t": 0
+     },
+     "scoreDelta": 0,
+     "maxBalls": 3
+    },
+    "at_cap": {
+     "ballsAfter": 3,
+     "scoreDelta": 300,
+     "untilExtended": 1,
+     "flashKind": "multiballExtend",
+     "spawned": 0,
+     "maxBalls": 3
+    },
+    "fresh_r19": {
+     "balls": 3,
+     "maxBalls": 3
+    },
+    "fresh_s11": {
+     "balls": 2
+    },
+    "cap": {
+     "over": 0,
+     "peak": 3,
+     "maxBalls": 3,
+     "finalBalls": 3
+    },
+    "recheck": {
+     "after": 3,
+     "after2": 3,
+     "maxBalls": 3
+    }
+   }
+  },
+  {
+   "name": "C7-4 캡 3 준수(20회 반복·cap 초과 요청)",
+   "pass": true,
+   "detail": {
+    "over": 0,
+    "peak": 3,
+    "maxBalls": 3,
+    "finalBalls": 3
+   }
+  },
+  {
+   "name": "C7-5 재발동 체인에서도 3공 유지",
+   "pass": true,
+   "detail": {
+    "after": 3,
+    "after2": 3,
+    "maxBalls": 3
+   }
+  },
+  {
+   "name": "C6-1 vy 랜덤 편차 ±6% 범위(풀차지) & MIN 이상",
+   "pass": true,
+   "detail": {
+    "full": {
+     "min": 1974.78,
+     "max": 2200,
+     "avg": 2094.71
+    },
+    "weak": {
+     "min": 1300,
+     "max": 1300,
+     "avg": 1300
+    },
+    "minLaunch": 1300,
+    "vyJitter": 0.06,
+    "spreadRatio": 0.1072,
+    "fullAboveMin": true,
+    "weakClamped": true
+   }
+  },
+  {
+   "name": "C6-2 약한 발사도 MIN_LAUNCH_SPEED(1300) 이상 보장",
+   "pass": true,
+   "detail": {
+    "min": 1300,
+    "max": 1300,
+    "avg": 1300
+   }
+  },
+  {
+   "name": "C6-3 S1 풀차지 20회: 아치 상단 도달(maxMinY<170) · 게이트 조기 폐쇄 0 · 정체 0 · OOB/NaN 0",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 23,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -71.2,
+    "biasMax": 79.1,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-4 S1 게이트 통과 직후 vx 편향 ±40~80",
+   "pass": true,
+   "detail": {
+    "biasMin": -71.2,
+    "biasMax": 79.1,
+    "closes": 20
+   }
+  },
+  {
+   "name": "C6-5 S1 약한 발사(300→1300) 20회: 조기 폐쇄 0 · 정체 0 · 아치 도달(maxMinY<170)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 27,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.2,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-6 S1 첫 bumper/target 충돌 위치 x 분산 (봇 30회: n>=18, std>=12, 범위>=45)",
+   "pass": true,
+   "detail": {
+    "n": 30,
+    "maxMinY": 23,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 30,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76,
+    "biasMax": 79.7,
+    "xs": [
+     319,
+     285.6,
+     230.8,
+     229.1,
+     242.4,
+     318.1,
+     146.7,
+     209.4,
+     213.8,
+     217.7,
+     148.3,
+     245.8,
+     218.8,
+     319.2,
+     241.5,
+     147.9
+    ],
+    "kinds": {
+     "bumper": 7,
+     "target": 9
+    },
+    "noHit": 14,
+    "trap": 0,
+    "mean": 233.4,
+    "std": 55,
+    "xmin": 146.7,
+    "xmax": 319.2
+   }
+  },
+  {
+   "name": "C6-7 S1 상단 아치·벽 영구 끼임 0 (12초 발사 20회)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 23,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76.1,
+    "biasMax": 77.3,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-3 S2 풀차지 20회: 아치 상단 도달(maxMinY<170) · 게이트 조기 폐쇄 0 · 정체 0 · OOB/NaN 0",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 32,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76.6,
+    "biasMax": 73.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-4 S2 게이트 통과 직후 vx 편향 ±40~80",
+   "pass": true,
+   "detail": {
+    "biasMin": -76.6,
+    "biasMax": 73.8,
+    "closes": 20
+   }
+  },
+  {
+   "name": "C6-5 S2 약한 발사(300→1300) 20회: 조기 폐쇄 0 · 정체 0 · 아치 도달(maxMinY<170)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 33,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -78.8,
+    "biasMax": 79,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-6 S2 첫 bumper/target 충돌 위치 x 분산 (봇 30회: n>=18, std>=12, 범위>=45)",
+   "pass": true,
+   "detail": {
+    "n": 30,
+    "maxMinY": 32,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 30,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -74.5,
+    "biasMax": 77.8,
+    "xs": [
+     227.6,
+     160.6,
+     160.8,
+     160.3,
+     159.8,
+     161.1,
+     134.5,
+     342.3,
+     164.9,
+     164.9,
+     160.9,
+     161.6,
+     161.4,
+     246.2,
+     159.8,
+     160.5,
+     164.9,
+     160.9,
+     161.4,
+     161.4,
+     135.1,
+     164.9,
+     249.1,
+     161.3,
+     177.3,
+     160.7,
+     161.1,
+     164.9,
+     162.6,
+     160.8
+    ],
+    "kinds": {
+     "bumper": 4,
+     "target": 26
+    },
+    "noHit": 0,
+    "trap": 0,
+    "mean": 174.5,
+    "std": 40.3,
+    "xmin": 134.5,
+    "xmax": 342.3
+   }
+  },
+  {
+   "name": "C6-7 S2 상단 아치·벽 영구 끼임 0 (12초 발사 20회)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 32,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -78.4,
+    "biasMax": 73,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-3 S3 풀차지 20회: 아치 상단 도달(maxMinY<170) · 게이트 조기 폐쇄 0 · 정체 0 · OOB/NaN 0",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 157,
+    "entered": 17,
+    "earlyClose": 0,
+    "closes": 17,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-4 S3 게이트 통과 직후 vx 편향 ±40~80",
+   "pass": true,
+   "detail": {
+    "biasMin": -77.9,
+    "biasMax": 79.8,
+    "closes": 17
+   }
+  },
+  {
+   "name": "C6-5 S3 약한 발사(300→1300) 20회: 조기 폐쇄 0 · 정체 0 · 아치 도달(maxMinY<170)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 159,
+    "entered": 16,
+    "earlyClose": 0,
+    "closes": 16,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.6,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-6 S3 첫 bumper/target 충돌 위치 x 분산 (봇 30회: n>=18, std>=12, 범위>=45)",
+   "pass": true,
+   "detail": {
+    "n": 30,
+    "maxMinY": 65,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 36,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -79.9,
+    "biasMax": 79.4,
+    "xs": [
+     315.8,
+     285.1,
+     245.2,
+     327.8,
+     343.6,
+     332.7,
+     343,
+     204.8,
+     154.2,
+     147.5,
+     333.2,
+     311.4,
+     156,
+     139.1,
+     332.6,
+     303.1,
+     312.4,
+     345.2,
+     333.9,
+     196.4,
+     230.4,
+     127.2,
+     167.5,
+     206.6,
+     335.5,
+     295.2,
+     160.9,
+     239.9
+    ],
+    "kinds": {
+     "target": 6,
+     "bumper": 22
+    },
+    "noHit": 2,
+    "trap": 0,
+    "mean": 258.1,
+    "std": 76,
+    "xmin": 127.2,
+    "xmax": 345.2
+   }
+  },
+  {
+   "name": "C6-7 S3 상단 아치·벽 영구 끼임 0 (12초 발사 20회)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 40,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.5,
+    "biasMax": 79.4,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-3 S4 풀차지 20회: 아치 상단 도달(maxMinY<170) · 게이트 조기 폐쇄 0 · 정체 0 · OOB/NaN 0",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 140,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -75.3,
+    "biasMax": 75.9,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-4 S4 게이트 통과 직후 vx 편향 ±40~80",
+   "pass": true,
+   "detail": {
+    "biasMin": -75.3,
+    "biasMax": 75.9,
+    "closes": 20
+   }
+  },
+  {
+   "name": "C6-5 S4 약한 발사(300→1300) 20회: 조기 폐쇄 0 · 정체 0 · 아치 도달(maxMinY<170)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 143,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -64.7,
+    "biasMax": 75.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C6-6 S4 첫 bumper/target 충돌 위치 x 분산 (봇 30회: n>=18, std>=12, 범위>=45)",
+   "pass": true,
+   "detail": {
+    "n": 30,
+    "maxMinY": 132,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 33,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -79.6,
+    "biasMax": 70.4,
+    "xs": [
+     285.6,
+     119.8,
+     212.7,
+     220,
+     286.5,
+     311.5,
+     311.5,
+     118.8,
+     118.8,
+     118.8,
+     232.4,
+     118.8,
+     206.6,
+     118.8,
+     298.1,
+     223.4,
+     118.8,
+     228,
+     118.8,
+     278.7,
+     310.5,
+     114.9,
+     159.1,
+     118.8,
+     118.8,
+     118.8,
+     218.2
+    ],
+    "kinds": {
+     "bumper": 18,
+     "target": 9
+    },
+    "noHit": 3,
+    "trap": 0,
+    "mean": 192.8,
+    "std": 74.8,
+    "xmin": 114.9,
+    "xmax": 311.5
+   }
+  },
+  {
+   "name": "C6-7 S4 상단 아치·벽 영구 끼임 0 (12초 발사 20회)",
+   "pass": true,
+   "detail": {
+    "n": 20,
+    "maxMinY": 160,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.7,
+    "biasMax": 74.9,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  {
+   "name": "C3-1 S1 롤오버 2개 유지 + 통과 +40점 + vx ±55 유도",
+   "pass": true,
+   "detail": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   }
+  },
+  {
+   "name": "C3-1 S2 롤오버 2개 유지 + 통과 +40점 + vx ±55 유도",
+   "pass": true,
+   "detail": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   }
+  },
+  {
+   "name": "C3-1 S3 롤오버 2개 유지 + 통과 +40점 + vx ±55 유도",
+   "pass": true,
+   "detail": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   }
+  },
+  {
+   "name": "C3-2 S4 롤오버 없음(보스)",
+   "pass": true,
+   "detail": {
+    "count": 0
+   }
+  },
+  {
+   "name": "C5-1 S1 우측 아웃레인 normal 16.0 닫힘(기둥·외벽 통과 0/8)",
+   "pass": true,
+   "detail": {
+    "pass": 0,
+    "gap": 16,
+    "postX": 393.23
+   }
+  },
+  {
+   "name": "C5-2 S1 우측 아웃레인 elite 22.0 개방(통과 >=5/8)",
+   "pass": true,
+   "detail": {
+    "pass": 8,
+    "gap": 22,
+    "postX": 387.23
+   }
+  },
+  {
+   "name": "C5-1 S2 우측 아웃레인 normal 16.0 닫힘(기둥·외벽 통과 0/8)",
+   "pass": true,
+   "detail": {
+    "pass": 0,
+    "gap": 16,
+    "postX": 424.18
+   }
+  },
+  {
+   "name": "C5-2 S2 우측 아웃레인 elite 22.0 개방(통과 >=5/8)",
+   "pass": true,
+   "detail": {
+    "pass": 8,
+    "gap": 22,
+    "postX": 418.18
+   }
+  },
+  {
+   "name": "C5-1 S3 우측 아웃레인 normal 16.0 닫힘(기둥·외벽 통과 0/8)",
+   "pass": true,
+   "detail": {
+    "pass": 0,
+    "gap": 16,
+    "postX": 390.41
+   }
+  },
+  {
+   "name": "C5-2 S3 우측 아웃레인 elite 22.0 개방(통과 >=5/8)",
+   "pass": true,
+   "detail": {
+    "pass": 8,
+    "gap": 22,
+    "postX": 384.41
+   }
+  },
+  {
+   "name": "C2-1 보스 HP 팝업 기본 y = 보스 상단 위 20 (타이틀 아래끝 190과 분리)",
+   "pass": true,
+   "detail": {
+    "bossX": 224.7,
+    "bossY": 300.3,
+    "bossR": 20,
+    "bdCount": 5,
+    "bdY": [
+     260.3,
+     260.3,
+     260.3,
+     260.3,
+     260.3
+    ],
+    "bdX": [
+     224.7,
+     224.7,
+     224.7,
+     224.7,
+     224.7
+    ],
+    "hitCount": 4,
+    "hitX": [
+     310.7,
+     138.7,
+     310.7,
+     138.7
+    ],
+    "hitY": [
+     260.3,
+     260.3,
+     260.3,
+     260.3
+    ],
+    "sides": [
+     1,
+     -1,
+     1,
+     -1
+    ]
+   }
+  },
+  {
+   "name": "C2-2 보스 점수 팝업 좌/우 번갈아 + y=보스중심-40 + WEAKPOINT(322) 위",
+   "pass": true,
+   "detail": {
+    "bossX": 224.7,
+    "bossY": 300.3,
+    "bossR": 20,
+    "bdCount": 5,
+    "bdY": [
+     260.3,
+     260.3,
+     260.3,
+     260.3,
+     260.3
+    ],
+    "bdX": [
+     224.7,
+     224.7,
+     224.7,
+     224.7,
+     224.7
+    ],
+    "hitCount": 4,
+    "hitX": [
+     310.7,
+     138.7,
+     310.7,
+     138.7
+    ],
+    "hitY": [
+     260.3,
+     260.3,
+     260.3,
+     260.3
+    ],
+    "sides": [
+     1,
+     -1,
+     1,
+     -1
+    ]
+   }
+  },
+  {
+   "name": "C8-1 60판 전부 stuck/nan/oob 0",
+   "pass": true,
+   "detail": {
+    "P1normal": [
+     0,
+     0,
+     0
+    ],
+    "P1elite": [
+     0,
+     0,
+     0
+    ],
+    "P2normal": [
+     0,
+     0,
+     0
+    ],
+    "P2elite": [
+     0,
+     0,
+     0
+    ],
+    "P3normal": [
+     0,
+     0,
+     0
+    ],
+    "P3elite": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "C8-2 멀티볼 캡 3 준수 (전 모드 maxBalls <= 3)",
+   "pass": true,
+   "detail": {
+    "P1normal": 1,
+    "P1elite": 1,
+    "P2normal": 1,
+    "P2elite": 1,
+    "P3normal": 3,
+    "P3elite": 3
+   }
+  },
+  {
+   "name": "C8-3 60판 모두 유한 점수(음수/NaN 없음)",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "multiball": {
+  "s11_to_r19": {
+   "afterS11": 2,
+   "afterR19": 3,
+   "target": 3,
+   "flash": {
+    "kind": "multiballSupplement",
+    "target": 3,
+    "spawned": 1,
+    "id": "R19",
+    "t": 0
+   },
+   "scoreDelta": 0,
+   "maxBalls": 3
+  },
+  "at_cap": {
+   "ballsAfter": 3,
+   "scoreDelta": 300,
+   "untilExtended": 1,
+   "flashKind": "multiballExtend",
+   "spawned": 0,
+   "maxBalls": 3
+  },
+  "fresh_r19": {
+   "balls": 3,
+   "maxBalls": 3
+  },
+  "fresh_s11": {
+   "balls": 2
+  },
+  "cap": {
+   "over": 0,
+   "peak": 3,
+   "maxBalls": 3,
+   "finalBalls": 3
+  },
+  "recheck": {
+   "after": 3,
+   "after2": 3,
+   "maxBalls": 3
+  }
+ },
+ "launch": {
+  "jitter": {
+   "full": {
+    "min": 1974.78,
+    "max": 2200,
+    "avg": 2094.71
+   },
+   "weak": {
+    "min": 1300,
+    "max": 1300,
+    "avg": 1300
+   },
+   "minLaunch": 1300,
+   "vyJitter": 0.06,
+   "spreadRatio": 0.1072,
+   "fullAboveMin": true,
+   "weakClamped": true
+  },
+  "full": {
+   "1": {
+    "n": 20,
+    "maxMinY": 23,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -71.2,
+    "biasMax": 79.1,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "2": {
+    "n": 20,
+    "maxMinY": 32,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76.6,
+    "biasMax": 73.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "3": {
+    "n": 20,
+    "maxMinY": 157,
+    "entered": 17,
+    "earlyClose": 0,
+    "closes": 17,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "4": {
+    "n": 20,
+    "maxMinY": 140,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -75.3,
+    "biasMax": 75.9,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  "weak": {
+   "1": {
+    "n": 20,
+    "maxMinY": 27,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.2,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "2": {
+    "n": 20,
+    "maxMinY": 33,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -78.8,
+    "biasMax": 79,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "3": {
+    "n": 20,
+    "maxMinY": 159,
+    "entered": 16,
+    "earlyClose": 0,
+    "closes": 16,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.9,
+    "biasMax": 79.6,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "4": {
+    "n": 20,
+    "maxMinY": 143,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -64.7,
+    "biasMax": 75.8,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  "firstHit": {
+   "1": {
+    "n": 30,
+    "maxMinY": 23,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 30,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76,
+    "biasMax": 79.7,
+    "xs": [
+     319,
+     285.6,
+     230.8,
+     229.1,
+     242.4,
+     318.1,
+     146.7,
+     209.4,
+     213.8,
+     217.7,
+     148.3,
+     245.8,
+     218.8,
+     319.2,
+     241.5,
+     147.9
+    ],
+    "kinds": {
+     "bumper": 7,
+     "target": 9
+    },
+    "noHit": 14,
+    "trap": 0,
+    "mean": 233.4,
+    "std": 55,
+    "xmin": 146.7,
+    "xmax": 319.2
+   },
+   "2": {
+    "n": 30,
+    "maxMinY": 32,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 30,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -74.5,
+    "biasMax": 77.8,
+    "xs": [
+     227.6,
+     160.6,
+     160.8,
+     160.3,
+     159.8,
+     161.1,
+     134.5,
+     342.3,
+     164.9,
+     164.9,
+     160.9,
+     161.6,
+     161.4,
+     246.2,
+     159.8,
+     160.5,
+     164.9,
+     160.9,
+     161.4,
+     161.4,
+     135.1,
+     164.9,
+     249.1,
+     161.3,
+     177.3,
+     160.7,
+     161.1,
+     164.9,
+     162.6,
+     160.8
+    ],
+    "kinds": {
+     "bumper": 4,
+     "target": 26
+    },
+    "noHit": 0,
+    "trap": 0,
+    "mean": 174.5,
+    "std": 40.3,
+    "xmin": 134.5,
+    "xmax": 342.3
+   },
+   "3": {
+    "n": 30,
+    "maxMinY": 65,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 36,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -79.9,
+    "biasMax": 79.4,
+    "xs": [
+     315.8,
+     285.1,
+     245.2,
+     327.8,
+     343.6,
+     332.7,
+     343,
+     204.8,
+     154.2,
+     147.5,
+     333.2,
+     311.4,
+     156,
+     139.1,
+     332.6,
+     303.1,
+     312.4,
+     345.2,
+     333.9,
+     196.4,
+     230.4,
+     127.2,
+     167.5,
+     206.6,
+     335.5,
+     295.2,
+     160.9,
+     239.9
+    ],
+    "kinds": {
+     "target": 6,
+     "bumper": 22
+    },
+    "noHit": 2,
+    "trap": 0,
+    "mean": 258.1,
+    "std": 76,
+    "xmin": 127.2,
+    "xmax": 345.2
+   },
+   "4": {
+    "n": 30,
+    "maxMinY": 132,
+    "entered": 30,
+    "earlyClose": 0,
+    "closes": 33,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -79.6,
+    "biasMax": 70.4,
+    "xs": [
+     285.6,
+     119.8,
+     212.7,
+     220,
+     286.5,
+     311.5,
+     311.5,
+     118.8,
+     118.8,
+     118.8,
+     232.4,
+     118.8,
+     206.6,
+     118.8,
+     298.1,
+     223.4,
+     118.8,
+     228,
+     118.8,
+     278.7,
+     310.5,
+     114.9,
+     159.1,
+     118.8,
+     118.8,
+     118.8,
+     218.2
+    ],
+    "kinds": {
+     "bumper": 18,
+     "target": 9
+    },
+    "noHit": 3,
+    "trap": 0,
+    "mean": 192.8,
+    "std": 74.8,
+    "xmin": 114.9,
+    "xmax": 311.5
+   }
+  },
+  "trap": {
+   "1": {
+    "n": 20,
+    "maxMinY": 23,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -76.1,
+    "biasMax": 77.3,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "2": {
+    "n": 20,
+    "maxMinY": 32,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -78.4,
+    "biasMax": 73,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "3": {
+    "n": 20,
+    "maxMinY": 40,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.5,
+    "biasMax": 79.4,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   },
+   "4": {
+    "n": 20,
+    "maxMinY": 160,
+    "entered": 20,
+    "earlyClose": 0,
+    "closes": 20,
+    "gateStuck": 0,
+    "oob": 0,
+    "nan": 0,
+    "biasMin": -77.7,
+    "biasMax": 74.9,
+    "xs": [],
+    "kinds": {},
+    "noHit": 0,
+    "trap": 0
+   }
+  },
+  "rollover": {
+   "1": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   },
+   "2": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   },
+   "3": {
+    "count": 2,
+    "event": true,
+    "vxAfter": 55,
+    "expectVx": 55,
+    "scoreDelta": 40
+   },
+   "4": {
+    "count": 0
+   }
+  },
+  "gap": {
+   "1": {
+    "normal": {
+     "pass": 0,
+     "gap": 16,
+     "postX": 393.23
+    },
+    "elite": {
+     "pass": 8,
+     "gap": 22,
+     "postX": 387.23
+    }
+   },
+   "2": {
+    "normal": {
+     "pass": 0,
+     "gap": 16,
+     "postX": 424.18
+    },
+    "elite": {
+     "pass": 8,
+     "gap": 22,
+     "postX": 418.18
+    }
+   },
+   "3": {
+    "normal": {
+     "pass": 0,
+     "gap": 16,
+     "postX": 390.41
+    },
+    "elite": {
+     "pass": 8,
+     "gap": 22,
+     "postX": 384.41
+    }
+   }
+  }
+ },
+ "boss": {
+  "bossX": 224.7,
+  "bossY": 300.3,
+  "bossR": 20,
+  "bdCount": 5,
+  "bdY": [
+   260.3,
+   260.3,
+   260.3,
+   260.3,
+   260.3
+  ],
+  "bdX": [
+   224.7,
+   224.7,
+   224.7,
+   224.7,
+   224.7
+  ],
+  "hitCount": 4,
+  "hitX": [
+   310.7,
+   138.7,
+   310.7,
+   138.7
+  ],
+  "hitY": [
+   260.3,
+   260.3,
+   260.3,
+   260.3
+  ],
+  "sides": [
+   1,
+   -1,
+   1,
+   -1
+  ]
+ },
+ "sim": {
+  "P1normal": {
+   "runs": 10,
+   "kind": "normal",
+   "phase": 1,
+   "scores": [
+    5655,
+    1125,
+    5145,
+    5370,
+    1200,
+    5105,
+    3075,
+    5235,
+    5060,
+    5205
+   ],
+   "avg": 4218,
+   "min": 1125,
+   "max": 5655,
+   "clears": 7,
+   "fails": 3,
+   "timeouts": 0,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 14,
+   "maxBalls": 1,
+   "avgTime": 24.6,
+   "gimmick": null
+  },
+  "P1elite": {
+   "runs": 10,
+   "kind": "elite",
+   "phase": 1,
+   "scores": [
+    2425,
+    8425,
+    9215,
+    9345,
+    7215,
+    9040,
+    9035,
+    9065,
+    6035,
+    6735
+   ],
+   "avg": 7654,
+   "min": 2425,
+   "max": 9345,
+   "clears": 5,
+   "fails": 5,
+   "timeouts": 0,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 21,
+   "maxBalls": 1,
+   "avgTime": 24.9,
+   "gimmick": {
+    "armorDestroys": 13,
+    "armorBonus": 7800,
+    "seqSteps": 41,
+    "seqCompletes": 3,
+    "seqBonus": 19400,
+    "armorAvgPerRun": 780,
+    "seqAvgPerRun": 1940,
+    "totalAvgPerRun": 2720
+   }
+  },
+  "P2normal": {
+   "runs": 10,
+   "kind": "normal",
+   "phase": 2,
+   "scores": [
+    3975,
+    3150,
+    7665,
+    7725,
+    2925,
+    7773,
+    1350,
+    5633,
+    7783,
+    7363
+   ],
+   "avg": 5534,
+   "min": 1350,
+   "max": 7783,
+   "clears": 4,
+   "fails": 5,
+   "timeouts": 1,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 20,
+   "maxBalls": 1,
+   "avgTime": 24.6,
+   "gimmick": null
+  },
+  "P2elite": {
+   "runs": 10,
+   "kind": "elite",
+   "phase": 2,
+   "scores": [
+    17350,
+    17153,
+    11755,
+    15445,
+    10825,
+    7468,
+    17587,
+    18695,
+    15505,
+    17978
+   ],
+   "avg": 14976,
+   "min": 7468,
+   "max": 18695,
+   "clears": 5,
+   "fails": 2,
+   "timeouts": 3,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 12,
+   "maxBalls": 1,
+   "avgTime": 38.3,
+   "gimmick": {
+    "armorDestroys": 26,
+    "armorBonus": 15600,
+    "seqSteps": 78,
+    "seqCompletes": 16,
+    "seqBonus": 47200,
+    "armorAvgPerRun": 1560,
+    "seqAvgPerRun": 4720,
+    "totalAvgPerRun": 6280
+   }
+  },
+  "P3normal": {
+   "runs": 10,
+   "kind": "normal",
+   "phase": 3,
+   "scores": [
+    13488,
+    13045,
+    13200,
+    10145,
+    13177,
+    13275,
+    13118,
+    13127,
+    13230,
+    13183
+   ],
+   "avg": 12899,
+   "min": 10145,
+   "max": 13488,
+   "clears": 9,
+   "fails": 1,
+   "timeouts": 0,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 22,
+   "maxBalls": 3,
+   "avgTime": 34.3,
+   "gimmick": null
+  },
+  "P3elite": {
+   "runs": 10,
+   "kind": "elite",
+   "phase": 3,
+   "scores": [
+    20116,
+    20268,
+    20453,
+    20465,
+    20323,
+    20053,
+    20308,
+    20817,
+    21678,
+    20143
+   ],
+   "avg": 20462,
+   "min": 20053,
+   "max": 21678,
+   "clears": 10,
+   "fails": 0,
+   "timeouts": 0,
+   "stuck": 0,
+   "nan": 0,
+   "oob": 0,
+   "drains": 29,
+   "maxBalls": 3,
+   "avgTime": 36.8,
+   "gimmick": {
+    "armorDestroys": 58,
+    "armorBonus": 34800,
+    "seqSteps": 80,
+    "seqCompletes": 11,
+    "seqBonus": 43000,
+    "armorAvgPerRun": 3480,
+    "seqAvgPerRun": 4300,
+    "totalAvgPerRun": 7780
+   }
+  }
+ }
+}

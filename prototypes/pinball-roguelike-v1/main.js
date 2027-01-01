@@ -481,7 +481,7 @@
       else if (f.kind === 'drain') name = 'drain';
       else if (f.kind === 'armorBreak') name = 'armorBreak';
       else if (f.kind === 'armorDestroy') name = 'armorDestroy';
-      else if (f.kind === 'multiballSpawn' || f.kind === 'multiball') name = 'multiball';
+      else if (f.kind === 'multiballSpawn' || f.kind === 'multiball' || f.kind === 'multiballSupplement' || f.kind === 'multiballExtend') name = 'multiball';
       else if (f.kind === 'effect') name = 'effect';
       else if (f.kind === 'synergy') name = 'synergy';
       else if (f.kind === 'comboMilestone') name = 'combo';

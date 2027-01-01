@@ -108,6 +108,12 @@
   var GATE_Y0 = 300, GATE_Y1 = 288; // 게이트 왼쪽(분리벽 상단) / 오른쪽 끝 y — 오른쪽이 살짝 높다
   var GATE_CLEAR_Y = 280;          // 레인 공이 이 y 위로 완전히 벗어나면 게이트 폐쇄
   var LANE_ARM_Y = 302;            // 레인 안(분리벽 상단 아래) 공만 원웨이 판정 대상으로 무장
+  /* v2.1.6 발사 궤도 랜덤 편향 — 100번 같은 궤도 반복 방지
+   *  · firePlunger: vy 에 ±6% 미세 편차, 단 MIN_LAUNCH_SPEED 이상 보장(아치 상단 도달 → 게이트 미통과 버그 방지)
+   *  · 원웨이 게이트 통과 직후(메인 필드 진입) 약한 좌/우 랜덤 vx 편향 ±40~80 */
+  var MIN_LAUNCH_SPEED = 1300;
+  var LAUNCH_VY_JITTER = 0.06;
+  var GATE_EXIT_VX_MIN = 40, GATE_EXIT_VX_MAX = 80;
 
   /* v1.5 왼쪽 아웃레인 1회성 물리 구제 장치 (스테이지당 1회 충전 · 오른쪽 아웃레인은 없음)
    *  · 왼쪽 아웃레인 채널(외벽 표면 16 ~ 아웃레인 레일 표면 42) 하단 y>=742 로 공이 내려오면
@@ -301,6 +307,18 @@
       G.rollovers = ro ? ro.map(function (r, ri) { return { id: 'R' + ri, x: r[0], y: r[1], r: r[2] }; }) : [];
     }
   }
+  /* v2.1.6: 벽·아치 끼임 포켓 제거 (발사 궤도 랜덤 편향 후 실측 — 공이 영구히 갇히던 두 곳의 입구를 가로벽으로 차단)
+   *  · Stage 3: 좌측 아치 외벽 ↔ 첫 안내 레일 상단 사이 데드엔드 채널 입구
+   *  · Stage 2: 좌측 윙 패널 끝 ↔ 외벽 틈 21.1 → 31.5 로 넓혀 끼임 없이 아래로 빠지게 (아트는 그대로) */
+  (function patchPockets() {
+    STAGE_TABLES[3].extraWalls.push([[84.0, 69.3], [100.6, 88.2]]);
+    var ew2 = STAGE_TABLES[2].extraWalls[1];
+    for (var pi2 = 0; pi2 < ew2.length; pi2++) {
+      if (ew2[pi2][0] === 35.3 && ew2[pi2][1] === 518.0) ew2[pi2] = [44.5, 519.0];
+      else if (ew2[pi2][0] === 32.5 && ew2[pi2][1] === 512.7) ew2[pi2] = [41.0, 513.5];
+      else if (ew2[pi2][0] === 32.0 && ew2[pi2][1] === 508.7) ew2[pi2] = [40.2, 509.0];
+    }
+  })();
   _applyArtScale();
 
   function stageGeom(stage) { return STAGE_TABLES[(stage === 2 || stage === 3 || stage === 4) ? stage : 1]; }
@@ -590,7 +608,14 @@
         } else if (b.laneArmed && (b.x < dx - GATE_CLOSE_DEPTH)) {
           g.open = false;                           // v2.1: 메인 필드로 완전 진입 후에만 닫는다
           b.laneArmed = false;
-          world.events.push({ type: 'gate', open: false, phase: 'close', ballId: b.id });
+          /* v2.1.6: 게이트 통과 직후 약한 좌/우 랜덤 편향 — 좌·중·우로 자연스럽게 흩어짐 */
+          var biasDir = (Math.random() < 0.5) ? -1 : 1;
+          var biasMag = GATE_EXIT_VX_MIN + Math.random() * (GATE_EXIT_VX_MAX - GATE_EXIT_VX_MIN);
+          var gateBias = biasDir * biasMag;
+          b.vx += gateBias;
+          var spB = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+          if (spB > MAX_SPEED) { var kB = MAX_SPEED / spB; b.vx *= kB; b.vy *= kB; }
+          world.events.push({ type: 'gate', open: false, phase: 'close', ballId: b.id, bias: gateBias });
         }
       } else if (b.laneArmed) {
         b.laneArmed = false;
@@ -1268,16 +1293,29 @@
       var inLane = b.x > laneL.dividerX && b.y > laneL.restY - 48;
       if (!inLane && sp < STALL_SPEED) {
         b.still += h;
-        if (b.still >= STALL_TIME) {
-          var dir = (b.id % 2 === 0) ? 1 : -1;
-          b.vx += 90 * dir;
-          b.vy -= 160;
+        /* v2.1.6: 벽·아치 포켓 끼임 탈출 — 재끼임은 0.55배 간격으로 빨리, 단계마다 강하게 필드 중앙으로 */
+        var stallT = (b.nudges ? STALL_TIME * 0.55 : STALL_TIME);
+        if (b.still >= stallT) {
+          b.nudges = (b.nudges || 0) + 1;
+          b.freeT = 0;
+          var wwN = (world.table && world.table.worldW) || WORLD_W;
+          var toC = (b.x < wwN / 2) ? 1 : -1;
+          var lvl = b.nudges;
+          var kvx = lvl === 1 ? 90 : (lvl === 2 ? 200 : 420);
+          var kvy = lvl === 1 ? 160 : (lvl === 2 ? 300 : 160);
+          if (lvl >= 3) { b.vx = kvx * toC; b.vy = kvy; }     // 3단계: 위로 튕기면 아치에 되돌아오므로 중앙·아래로 확실히 빼낸다
+          else { b.vx += kvx * toC; b.vy -= kvy; }
+          var spN = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+          if (spN > MAX_SPEED) { var kN = MAX_SPEED / spN; b.vx *= kN; b.vy *= kN; }
           b.still = 0;
           world.stats.nudges++;
-          world.events.push({ type: 'nudge', x: b.x, y: b.y, ballId: b.id });
+          world.events.push({ type: 'nudge', x: b.x, y: b.y, ballId: b.id, level: lvl });
         }
       } else if (sp >= STALL_SPEED) {
         b.still = 0;
+        // v2.1.6: 끼임 단계는 1.2초 이상 자유롭게 움직였을 때만 리셋 (넛지 직후 짧은 이동으로 단계가 풀리지 않게)
+        b.freeT = (b.freeT || 0) + h;
+        if (b.nudges && b.freeT > 1.2) b.nudges = 0;
       }
 
       // 센서(비물리) 진입/이탈
@@ -1353,6 +1391,9 @@
     var b = getLaneBall(world);
     if (!b) return null;
     var v = Math.max(300, Math.min(MAX_SPEED, speed || 1150));
+    /* v2.1.6: 발사 속도 vy 에 ±6% 미세 랜덤 편차 — MIN_LAUNCH_SPEED 이상 보장(아치 상단 도달) */
+    var jitter = 1 + (Math.random() * 2 - 1) * LAUNCH_VY_JITTER;
+    v = Math.max(MIN_LAUNCH_SPEED, Math.min(MAX_SPEED, v * jitter));
     b.vx = (Math.random() * 2 - 1) * 6;   // 매 발사마다 미세한 좌우 편차
     b.vy = -v;
     b.still = 0;
@@ -1444,6 +1485,10 @@
     FLIP_DOWN_ANG_SPEED: FLIP_DOWN_ANG_SPEED,
     GRAVITY: GRAVITY,
     MAX_SPEED: MAX_SPEED,
+    MIN_LAUNCH_SPEED: MIN_LAUNCH_SPEED,
+    LAUNCH_VY_JITTER: LAUNCH_VY_JITTER,
+    GATE_EXIT_VX_MIN: GATE_EXIT_VX_MIN,
+    GATE_EXIT_VX_MAX: GATE_EXIT_VX_MAX,
     STALL_SPEED: STALL_SPEED,
     STALL_TIME: STALL_TIME,
     DRAIN_Y: DRAIN_Y,

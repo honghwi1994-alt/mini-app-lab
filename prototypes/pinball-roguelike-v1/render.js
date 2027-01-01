@@ -53,6 +53,23 @@
     return (run && run.facilityGrowth && run.facilityGrowth[kind] && run.facilityGrowth[kind].lv) || 1;
   }
 
+  /* v2.1.6 기물 라벨 ↔ LV 배지 ↔ 본체 림 간격 (2~3 CSS px 여유) 공용 계산
+   *  · 직접 그리는 라벨(스테이지 1·3): 글자 중심 = 림 + 8.6 world(반높이 5.4 → 라벨 아래끝 = 림 + 14.0)
+   *  · LV 배지: 폰트 8.2 CSS px 고정 → 반높이 = (8.2/s)*1.26/2 · 라벨 아래끝 + 2.6 CSS + 반높이
+   *  · 배경에 라벨이 이미 그려진 스테이지(2 · 보스 4)는 실측 플레이트 아래끝 기준 */
+  var LV_FS_CSS = 8.2;
+  function lvBadgeHalfH(s) { return (LV_FS_CSS / (s || 1)) * 1.26 / 2; }
+  function bumperBadgeDy(stg, r, s) {
+    if (stg === 2) return r + 38.0;
+    if (stg === 4) return r + 27.0;
+    return r + 14.0 + (2.6 / (s || 1)) + lvBadgeHalfH(s);
+  }
+  function targetBadgeDy(stg, r, s) {
+    if (stg === 2) return r + 26.5;
+    if (stg === 4) return r + 22.0;
+    return r + 14.0 + (2.6 / (s || 1)) + lvBadgeHalfH(s);
+  }
+
   /* ══════════════════════════════════════════════════════════════════
    * v1.7.0 황동 파이프 레일 도우미 (ref3) — 정적 레이어(bgCanvas) 안에서만 1회 사용
    * ══════════════════════════════════════════════════════════════════ */
@@ -184,7 +201,7 @@
       w('900 6.5px ' + PRE, '▲');
       w('800 10px ' + JBM, '▲');
       w('900 7px ' + PRE, 'S');
-      w('800 ' + (10.5 / s).toFixed(2) + 'px ' + PRE, '길게 눌러 발사');
+      w('800 ' + (9.5 / s).toFixed(2) + 'px ' + PRE, '길게 눌러 발사');
       w('900 ' + (10.5 / s).toFixed(2) + 'px ' + JBM, '0123');
       w('900 9px ' + JBM, 'S L O W');
       w('800 7px ' + JBM, '−15%');
@@ -375,12 +392,12 @@
 
     /* v2.1.4: 4프레임 도트 폭발 스탬프 — vfx-explosion-ring.png 참고(투명 픽셀 4프레임: 코어 섬광 → 스파크 링 → 비산 → 잔여 도트).
      *  · 보스 약점 / 강한 충돌 / 연쇄 폭발에만 제한 사용 · imageSmoothingEnabled=false · life 0.36s(프레임 0.09s) */
-    var DOTBURST_N = 4, DOTBURST_LIFE = 0.36;
+    var DOTBURST_N = 4, DOTBURST_LIFE = 0.24;   // v2.1.6: 0.36→0.24s (프레임당 ~0.06s) — 타격감 있게 가속 + 연속 크로스페이드
     function spawnDotBurst(x, y, size, layerBoss) {
       var cnt = 0;
       for (var i = 0; i < R.vfx.length; i++) if (R.vfx[i].type === 'dotburst') cnt++;
       if (cnt >= 6) { for (var j = 0; j < R.vfx.length; j++) if (R.vfx[j].type === 'dotburst') { R.vfx.splice(j, 1); break; } }
-      R.vfx.push({ type: 'dotburst', x: x, y: y, count: size || 80, age: 0, life: DOTBURST_LIFE, layerBoss: !!layerBoss, frame: 0, acc: 0 });
+      R.vfx.push({ type: 'dotburst', x: x, y: y, count: size || 80, age: 0, life: DOTBURST_LIFE, layerBoss: !!layerBoss, frame: 0, acc: 0, seed: Math.random() * 6.283185 });
     }
     R.spawnDotBurst = spawnDotBurst;
     /* v2.1.3 §21: 16-bit 충돌 VFX — 사각 도트 스파크·꽃잎 6개 + 1프레임 중심 코어 점등.
@@ -498,6 +515,7 @@
       var tabS = run && run.world && run.world.table;
       var CXs = tabS ? (tabS.worldW || 400) / 2 : 179;
       var sxs = tabS ? (tabS.sx || 1) : 1;
+      var wwS = (tabS && tabS.worldW) ? tabS.worldW : W;   // v2.1.6: 보스전(450) 포함 월드 폭 기준 클램프
       var fl = run.flashes;
       for (var i = 0; i < fl.length; i++) {
         var f = fl[i];
@@ -730,10 +748,18 @@
         /* v2.1: 점수·콤보 팝업은 오브젝트 본체를 가리지 않게 위/바깥으로 올려 그린다 */
         if (kind === 'hit' && !src.bossTarget) { np.y = (np.y || 0) - 30; }
         if (kind === 'hit' && src.bossTarget) {
-          // v2.1.5 보스전: 점수 팝업은 타깃 바깥 좌/우 번갈아 고정 — HP 팝업('보스 위')과 영역 분리
+          // v2.1.6 보스전: 점수 팝업은 보스 좌/우 바깥 고정(x=보스±86) · y=보스중심−40(260) — 타이틀(아래끝 190)·WEAKPOINT(위끝 322) 모두 비껴간다
           np.bossTarget = true; np.bossSide = src.bossSide || 0;
-          np.x = Math.max(66, Math.min(W - 66, np.x));
-          np.y = Math.max(110, Math.min(H - 120, np.y));
+          np.x = Math.max(70, Math.min(wwS - 70, np.x));
+          np.y = Math.max(232, Math.min(300, np.y));
+          // 같은 쪽에 이미 살아 있는 보스 점수 팝업은 즉시 페이드아웃 → COMBO/×N/+300 중복·겹침 0
+          for (var qbt = R.popups.length - 1; qbt >= 0; qbt--) {
+            var obt = R.popups[qbt];
+            if (obt.kind === 'hit' && obt.bossTarget && obt.bossSide === np.bossSide && obt.age < 0.55) {
+              obt.life = Math.min(obt.life, obt.age + 0.008);   // 다음 프레임에 즉시 소멸 — 같은 쪽 COMBO/×N/+300 겹침 0
+              obt.quickFade = true;
+            }
+          }
         } else if (kind === 'hit') {
           // 같은 공의 직전 팝업은 빠르게 페이드아웃시켜 교체 (연속 타격 시 팝업 누적 방지)
           for (var q = R.popups.length - 1; q >= 0; q--) {
@@ -782,15 +808,11 @@
           // v1.6.x VFX: 콤보 발동 ×N — ×5/×10 마일스톤은 comboMilestone 플래시에서 이미 스폰(중복 방지)
           if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) { /* v2.1.4: 약한 연쇄에는 도트 폭발 스탬프 없음 (스파크만) */ }
         } else if (kind === 'bossDamage') {
-          /* v2.1.5: HP 피해 팝업은 '보스 위' 고정열 — 연속 타격 시 위로 16px씩 쌓아 겹침 0 (점수 팝업은 좌/우 바깥) */
-          np.x = Math.max(56, Math.min(W - 56, np.x));
-          var bdStack = 0;
-          for (var qb = R.popups.length - 1; qb >= 0; qb--) {
-            var ob = R.popups[qb];
-            if (ob.kind === 'bossDamage' && ob.age < 0.6) bdStack++;
-          }
-          np.y -= bdStack * 24;
-          np.x += ((bdStack % 2) ? 2 : -2);
+          /* v2.1.6: HP 피해 팝업은 '보스 위' 고정열 — 기본 y(260)는 collision 이 보스 림 위 20으로 주며,
+           *  아래 재배열 패스가 최대 3개 · 20px 간격 · 타이틀 안전선(214)을 강제한다 (점수 팝업은 좌/우 바깥). */
+          np.x = Math.max(56, Math.min(wwS - 56, np.x));
+          np.baseX = np.x; np.baseY = np.y;
+          R._bdSeq = (R._bdSeq || 0) + 1; np.bdSeq = R._bdSeq;
         } else {
           // info 텍스트도 이전 info 팝업과 가깝지 않게 한 번만 비켜 준다
           for (var q3 = R.popups.length - 1; q3 >= 0; q3--) {
@@ -801,6 +823,20 @@
         R.popups.push(np);
       }
       ps.length = 0;
+      /* v2.1.6 보스 -10 HP 팝업 재배열 — 최대 3개(초과 시 가장 오래된 것 제거) · 오래된 것=아래, 새것=위 20px 간격 · y>=214(타이틀 명판 아래끝 190) 유지 */
+      (function () {
+        var bd = [];
+        for (var i3 = 0; i3 < R.popups.length; i3++) if (R.popups[i3].kind === 'bossDamage') bd.push(R.popups[i3]);
+        if (!bd.length) return;
+        bd.sort(function (a, b) { return (a.bdSeq || 0) - (b.bdSeq || 0); });
+        while (bd.length > 3) { var oldP = bd.shift(); var oi = R.popups.indexOf(oldP); if (oi >= 0) R.popups.splice(oi, 1); }
+        for (var i4 = 0; i4 < bd.length; i4++) {
+          var by4 = (bd[i4].baseY != null) ? bd[i4].baseY : 260;
+          bd[i4].y = Math.max(214, by4 - i4 * 22);   // 22 world(≈17 CSS) 간격 — 15px 폰트가 서로 닿지 않게
+          var bx4 = (bd[i4].baseX != null) ? bd[i4].baseX : bd[i4].x;
+          bd[i4].x = bx4 + ((i4 % 2) ? 2 : -2);
+        }
+      })();
       // v1.3 동시 과밀 처리: hit 팝업 최대 5개 — 초과분(가장 오래된 것)은 조기 페이드아웃/만료, 전체 14개
       (function () {
         var hits = [];
@@ -902,6 +938,7 @@
       R.pump = {}; R.shakeT = 0; R.shakeAmp = 0; R.shakeCd = 0;
       R.bloomFlash = { bumper: 0, target: 0, sling: 0 };
       R.objChecks.length = 0; R.clearFlash = 0; R.kickStreak = null;
+      R.lastLaneHint = null; R._bdSeq = 0;
     };
 
     /* ---- v1.5 공통 헬퍼 (둥근 사각형 · 체크 표시) ------------------------- */
@@ -1157,12 +1194,12 @@
       }
     }
 
-    /* ---- v1.5 발사 레인 직접 발사: 공 위 '길게 눌러 발사' 힌트 + 스프링 게이지 ---- */
+    /* ---- v1.6 발사 레인 직접 발사: 스프링 게이지 + v2.1.6 오른쪽 레인 옆 '길게 눌러 발사' 힌트 + 픽셀 화살표 ---- */
     function drawLaneLaunch(run, opts) {
       var w = run.world;
       if (!w) return;
       var ball = P.getLaneBall ? P.getLaneBall(w) : null;
-      if (!ball) return;
+      if (!ball) { R.lastLaneHint = null; return; }
       var s = R.view.scale || 1;
       var chg = Math.max(0, Math.min(1, opts.plungerCharge || 0));
       var lnL = w.table.lane;
@@ -1177,23 +1214,85 @@
         ctx.fillStyle = chg > 0.75 ? '#f97316' : (chg > 0.4 ? '#fde047' : '#38bdf8');
         ctx.fillRect(gx, gBot - hh, gw, hh);
       }
-      // 힌트 필 (대기 중일 때만 · v2.1: 첫 발사 전까지만 표시)
+      // 힌트 필 (대기 중일 때만 · 첫 발사 전까지) — v2.1.6: 타깃/슬링을 가리지 않고 오른쪽 발사 레인 옆에 배치
       if (chg <= 0.001 && !w.everLaunched) {
         var txt = '길게 눌러 발사';
-        var fpx = 10.5 / s;
+        var fpx = 9.5 / s;
         setFont('800 ' + fpx.toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         var tw = ctx.measureText(txt).width;
-        var ph = 20 / s, padX = 8 / s;
+        var ph = 18 / s, padX = 4.5 / s;
         var bw = tw + padX * 2;
-        var bx = lnL.x - bw / 2, by = ball.y - 44 / s;
-        if (bx < 16) bx = 16;
-        if (bx + bw > 384) bx = 384 - bw;
-        rrPath(bx, by, bw, ph, ph / 2);
-        ctx.fillStyle = 'rgba(4,10,24,0.88)'; ctx.fill();
+        var wwH = w.table.worldW || 400;
+        var stgL = w.table.stage || 1;
+        var tgs = w.table.targets || [];
+        // 타깃 LV 배지 아래끝 / 배지 오른쪽끝 계산
+        var maxTB = 0, maxTR = 0, ti, tgL;
+        var bHalfW = (2.4 * (8.2 / s) + 6 / s) / 2;       // LV 배지 반폭(world) ≈ (텍스트 2.4em + 패딩 6px CSS)
+        for (ti = 0; ti < tgs.length; ti++) {
+          tgL = tgs[ti];
+          if (tgL.kind === 'boss' || tgL.disabled) continue;
+          var bot = tgL.y + targetBadgeDy(stgL, tgL.r, s) + lvBadgeHalfH(s);
+          if (bot > maxTB) maxTB = bot;
+          if (tgL.x + bHalfW > maxTR) maxTR = tgL.x + bHalfW;
+        }
+        // 레인 분리벽 옆에 바짝 붙여 배치 — 타깃 배지 오른쪽을 넘지 않게, 분리벽은 넘지 않게
+        var bx = lnL.dividerX - 4 - bw;
+        var minBx = maxTR + (2 / s);
+        if (bx < minBx) bx = minBx;
+        if (bx + bw > lnL.dividerX - 1) bx = lnL.dividerX - 1 - bw;
+        if (bx < 6) bx = 6;
+        // 오른쪽 슬링과 겹치는지 판정 (세그먼트 위 점 샘플 → 사각형 근접)
+        var sls2 = w.table.slings || [];
+        function pillHitsSling(px0, py0) {
+          for (var sk = 0; sk < sls2.length; sk++) {
+            var sg = sls2[sk];
+            var pts2 = [[sg.ax, sg.ay], [sg.bx, sg.by]];
+            for (var q = 0; q < pts2.length; q++) {
+              for (var tt = 0; tt <= 10; tt++) {
+                var ux = pts2[0][0] + (pts2[1][0] - pts2[0][0]) * (tt / 10);
+                var uy = pts2[0][1] + (pts2[1][1] - pts2[0][1]) * (tt / 10);
+                if (ux > px0 - 5 && ux < px0 + bw + 5 && uy > py0 - 5 && uy < py0 + ph + 5) return true;
+              }
+            }
+          }
+          return false;
+        }
+        var topW = maxTB + (2 / s);
+        if (pillHitsSling(bx, topW)) {
+          // 밴드가 좁으면(보스 등) 슬링 윗선 위로 올려 배치 — 타깃 배지 위·본체 옆 여유 공간
+          var sTopY = 999;
+          for (var si2 = 0; si2 < sls2.length; si2++) {
+            var sga = sls2[si2];
+            if (Math.max(sga.ax, sga.bx) < bx - 5) continue;
+            sTopY = Math.min(sTopY, sga.ay, sga.by);
+          }
+          var upTop = sTopY - (6 / s) - ph;   // 슬링 윗선과 6 CSS px 여유
+          if (upTop > 80) topW = upTop;
+        }
+        rrPath(bx, topW, bw, ph, ph / 2);
+        ctx.fillStyle = 'rgba(4,10,24,0.90)'; ctx.fill();
         ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.3 / s; ctx.stroke();
         ctx.fillStyle = '#e0f2fe';
-        ctx.fillText(txt, bx + bw / 2, by + ph / 2 + 0.5 / s);
+        ctx.fillText(txt, bx + bw / 2, topW + ph / 2 + 0.5 / s);
+        // 공을 가리키는 작은 픽셀 화살표(↘) — 레인 안, 힌트 오른쪽 아래 → 공 쪽
+        var arU = 1.2 / s;
+        var arX = lnL.dividerX + 11, arY = topW + ph + (3 / s);   // 스프링 게이지(dividerX+3.2~9.1) 오른쪽 — 레인 안에서 공을 가리킴
+        var arrowRows = ['XX.....', '.XX....', '..XX..X', '...XX.X', '....XXX', '.....XX', '...XXXX'];
+        for (var pass = 0; pass < 2; pass++) {
+          ctx.fillStyle = pass === 0 ? 'rgba(4,8,16,0.92)' : '#7dd3fc';
+          var off = pass === 0 ? (1 / (s * (R.view.dpr || 1))) : 0;
+          for (var ry = 0; ry < arrowRows.length; ry++) {
+            var row = arrowRows[ry];
+            for (var cx2 = 0; cx2 < row.length; cx2++) {
+              if (row.charAt(cx2) !== 'X') continue;
+              ctx.fillRect(arX + cx2 * arU - off, arY + ry * arU - off, arU + 2 * off, arU + 2 * off);
+            }
+          }
+        }
+        R.lastLaneHint = { x: bx, y: topW, w: bw, h: ph, arrow: { x: arX, y: arY, w: 7 * arU, h: 7 * arU }, ball: { x: ball.x, y: ball.y }, dividerX: lnL.dividerX, stage: stgL };
+      } else {
+        R.lastLaneHint = null;
       }
     }
 
@@ -1444,6 +1543,11 @@
       if (world && world.table && world.table.rollovers) {
         for (var rvi = 0; rvi < world.table.rollovers.length; rvi++) drawRolloverArch(bgCtx, world.table.rollovers[rvi]);
       }
+      // v2.1.6: 일반전만 — 우측 아웃레인 입구 황동 차단 게이트 (elite 22.0 개방 시 없음)
+      R.lastOutlaneGate = null;
+      if (world && world.table && world.table.kind === 'normal' && st1 !== 4) {
+        drawRightOutlaneGate(bgCtx, world.table);
+      }
     }
 
     /* v1.6.x: 정적 레이어 서명은 테이블 '객체'가 아니라 그려지는 기하(세그먼트·포스트 좌표) 기준.
@@ -1454,7 +1558,7 @@
       var segs = tbl.segments || [], posts = tbl.posts || [];
       var count = segs.length + ':' + posts.length;
       if (bgLayoutTbl === tbl && bgLayoutCount === count) return bgLayoutSig;
-      var s = count, i;
+      var s = count + '|k' + (tbl.kind || 'normal'), i;   // v2.1.6: normal/elite 전환 시 즉시 재구축
       for (i = 0; i < segs.length; i++) {
         var sg = segs[i];
         if (sg.kind === 'sling' || sg.kind === 'gate') continue;      // 정적 레이어에 그리지 않는 세그먼트
@@ -1542,6 +1646,51 @@
       c2.fillRect(cx + 5, cy - 10, 2, 2);
     }
 
+    /* v2.1.6: 일반전(우측 아웃레인 닫힘 16.0) 전용 — 실제 눈에 보이는 황동 차단 바리케이드/게이트.
+     *  · 분리 기둥 표면(post.x−post.r−2) ~ 외벽 표면(post.x+post.r+gap) 사이를 정확히 메운다 (물리 봉쇄 틈과 일치)
+     *  · 황동 몸통 + 상단 톱니 3 + 세로 슬랫 4 + 가로 잠금 빔 + 리벳 + 민트 닫힘 램프 · 정적 레이어 1회 베이킹
+     *  · kind === 'elite' (22.0 개방) / 보스(포스트 없음) 에서는 그리지 않는다 */
+    function drawRightOutlaneGate(c2, tbl) {
+      if (!tbl) return;
+      var gap = tbl.rightOutlaneGap;
+      if (gap == null) return;
+      var posts = tbl.posts || [], wwG = tbl.worldW || 400, post = null, i;
+      for (i = 0; i < posts.length; i++) if (posts[i].x > wwG / 2) post = posts[i];
+      if (!post) return;
+      var p0 = post.x - post.r, p1 = post.x + post.r;
+      var wallX = p1 + gap;                       // 외벽 표면 = 물리 틈 16.0 끝
+      var cy = post.y;
+      var gx0 = p0 - 2, gw = wallX - gx0;
+      var rimX = post.x, top = cy - 11;
+      // 어두운 외곽
+      c2.fillStyle = '#060B13'; c2.fillRect(gx0 - 1.5, top - 5, gw + 3, 32);
+      // 상단 톱니 3개 (차단 게이트 표식)
+      var teeth = [gx0 + 3, rimX - 2.2, rimX + 8];
+      for (i = 0; i < teeth.length; i++) {
+        var tx = teeth[i], th = (i === 1) ? 6 : 4;
+        c2.fillStyle = '#C9A96E'; c2.fillRect(tx, top - th, 4.6, th + 1);
+        c2.fillStyle = '#FFE9B8'; c2.fillRect(tx, top - th, 4.6, 1.5);
+      }
+      // 황동 게이트 몸통 (베벨)
+      c2.fillStyle = '#B9975C'; c2.fillRect(gx0, top, gw, 24);
+      c2.fillStyle = '#FFE9B8'; c2.fillRect(gx0, top, gw, 2.2);
+      c2.fillStyle = '#8F6D38'; c2.fillRect(gx0, top + 17, gw, 5);
+      c2.fillStyle = '#5E4620'; c2.fillRect(gx0, top + 22, gw, 2);
+      // 세로 슬랫(닫힘 격자)
+      c2.fillStyle = '#3B2C14';
+      for (i = 0; i < 4; i++) c2.fillRect(gx0 + 6 + i * 6.5, top + 4, 2.2, 14);
+      // 가로 잠금 빔 (골드)
+      c2.fillStyle = '#F3C052'; c2.fillRect(gx0 + 1.5, top + 9, gw - 3, 2.6);
+      c2.fillStyle = '#FFE89E'; c2.fillRect(gx0 + 1.5, top + 9, gw - 3, 1);
+      // 리벳 4 + 민트 닫힘 램프
+      c2.fillStyle = '#FFFDF5';
+      c2.fillRect(gx0 + 2.5, top + 3, 1.8, 1.8); c2.fillRect(wallX - 4.5, top + 3, 1.8, 1.8);
+      c2.fillRect(gx0 + 2.5, top + 14.5, 1.8, 1.8); c2.fillRect(wallX - 4.5, top + 14.5, 1.8, 1.8);
+      c2.fillStyle = '#3FE0C5'; c2.fillRect(rimX - 1.5, top + 13, 3, 3);
+      c2.fillStyle = '#A8FFF0'; c2.fillRect(rimX - 1.5, top + 13, 3, 1.2);
+      R.lastOutlaneGate = { x: gx0, y: top - 6, w: gw, h: 29, wallX: wallX, postX: post.x, gap: gap };
+    }
+
     /* v2.1.4: VFX 레이어 — 픽셀 도트 링 · 4프레임 도트 폭발 스탬프 · 도트 스파크.
      *  · 매끈한 arc() 링 제거 → 원주를 사각 도트로 찍은 링(1~2px 정수 스냅). 보스전(6구간)은 layerBoss 항목만 먼저(범퍼 위쪽 띠 클립) 그린다. */
     var RING_DOTS = 20;
@@ -1567,6 +1716,38 @@
         ctx.fillRect(qx - sz2 / 2, qy - sz2 / 2, sz2, sz2);
       }
     }
+    /* v2.1.6 공용 VFX 프레임시트 크로스페이드 헬퍼 — ART.VFX_N 다중 프레임 시트 전부에 적용
+     *  (explosion: art_vfx_explosion_0~3 · chaos: art_vfx_chaos_0~3 — render.js 가 프레임 시트로 그리는 모든 VFX)
+     *  · f = vk*(frameCount-1) → f0=floor(f), f1=min(f0+1, N-1), t=smoothstep(f-f0)
+     *  · 현재 프레임 alpha*(1-t) + 다음 프레임 alpha*t 겹침 (계단 전환 제거)
+     *  · ease-out 미세 팽창 growFrom→growTo · 후반(vk>0.55) alpha 1.0→0.0 감쇠
+     *  · drawImage 만 · imageSmoothingEnabled=false · shadowBlur 0 (iOS WebView 최적화 불변) */
+    function drawVfxSheet(kind, x, y, size, vk, opts) {
+      opts = opts || {};
+      var N = (ART && ART.VFX_N) ? ART.VFX_N : 4;
+      var kk = Math.max(0, Math.min(0.9999, vk));
+      var pos = Math.max(0, Math.min(N - 1, kk * (N - 1)));
+      var f0 = Math.floor(pos), f1 = Math.min(N - 1, f0 + 1), ft = pos - f0;
+      var fs = ft * ft * (3 - 2 * ft);
+      var g0 = (opts.growFrom != null) ? opts.growFrom : 1;
+      var g1 = (opts.growTo != null) ? opts.growTo : 1;
+      var sz = size * (g0 + (g1 - g0) * (1 - Math.pow(1 - kk, 2.2)));
+      var fade = kk <= 0.55 ? 1 : Math.max(0, 1 - (kk - 0.55) / 0.45);
+      var baseA = (opts.alpha != null ? opts.alpha : 1) * fade;
+      var a0 = (1 - fs) * baseA, a1 = fs * baseA;
+      var im0 = ART.vfx(kind, f0), im1 = ART.vfx(kind, f1);
+      var dx = Math.round(x - sz / 2), dy = Math.round(y - sz / 2);
+      ctx.imageSmoothingEnabled = false;
+      if (im0 && a0 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a0)); ctx.drawImage(im0, dx, dy, sz, sz); }
+      if (im1 && a1 > 0.004) { ctx.globalAlpha = Math.max(0, Math.min(1, a1)); ctx.drawImage(im1, dx, dy, sz, sz); }
+      ctx.globalAlpha = 1;
+      // 검증용 카운터 (렌더 결과에는 영향 없음 · 정수 증가만)
+      var st2 = R.vfxDrawStats || (R.vfxDrawStats = { calls: 0, blended: 0, kinds: {} });
+      st2.calls++; st2.kinds[kind] = (st2.kinds[kind] || 0) + 1;
+      if (im0 && im1 && a0 > 0.004 && a1 > 0.004 && f1 > f0) st2.blended++;
+      return { size: sz, fade: fade, frame: pos, f0: f0, f1: f1, a0: a0, a1: a1 };
+    }
+
     function drawFxLayer(onlyBossLayer, skipBossLayer) {
       var i;
       ctx.imageSmoothingEnabled = false;
@@ -1579,7 +1760,7 @@
         drawDotRing(rg, rgA);
       }
       ctx.globalAlpha = 1;
-      // VFX 시트 — 4프레임 도트 폭발(dotburst: 보스 약점/강한 충돌/연쇄 폭발만) + 카오스 리액터(chaos)
+      // VFX 시트 — ART.VFX_N 다중 프레임(explosion=도트 폭발, chaos=카오스 리액터) 공용 크로스페이드
       if (ART && R.vfx.length) {
         for (i = 0; i < R.vfx.length; i++) {
           var vf2 = R.vfx[i];
@@ -1587,16 +1768,31 @@
           if (skipBossLayer && vf2.layerBoss) continue;
           var vKind = vf2.type === 'dotburst' ? 'explosion' : (vf2.type === 'chaos' ? 'chaos' : null);
           if (!vKind) continue;
-          var vk = Math.max(0, Math.min(0.999, vf2.age / vf2.life));
-          var vFrame = (vf2.frame == null) ? Math.floor(vk * ART.VFX_N) : vf2.frame;
-          vFrame = Math.max(0, Math.min(ART.VFX_N - 1, vFrame));
-          var vImg = ART.vfx(vKind, vFrame);
-          if (!vImg) continue;
-          var vSize = (vf2.type === 'dotburst') ? (vf2.count || 84) : 78;
-          var vA = (vf2.type === 'dotburst') ? (vFrame >= 3 ? 0.92 * (1 - (vk - 0.75) / 0.25 * 0.55) : 0.96) : 0.94 * (1 - vk * 0.5);
-          ctx.globalAlpha = Math.max(0, Math.min(1, vA));
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(vImg, Math.round(vf2.x - vSize / 2), Math.round(vf2.y - vSize / 2), vSize, vSize);
+          var vk = Math.max(0, Math.min(0.9999, vf2.age / vf2.life));
+          if (vKind === 'explosion') {
+            /* v2.1.6: 4프레임 도트 폭발 — 공용 헬퍼로 인접 프레임 크로스페이드 + ease-out 팽창(0.85→1.22) + 후반 페이드
+             *  + 잔여 골드/오렌지 도트 스파크 5개 동기화 (마지막 프레임이 허무하게 꺼지지 않게) */
+            var vRes = drawVfxSheet('explosion', vf2.x, vf2.y, vf2.count || 84, vk, { growFrom: 0.85, growTo: 1.22, alpha: 0.98 });
+            var sizeN = (vf2.count || 84);
+            var vFade = vRes.fade;
+            var nSp = 5, seedSp = vf2.seed || 0;
+            for (var sp2 = 0; sp2 < nSp; sp2++) {
+              var tSp = Math.max(0, Math.min(1, (vk - 0.28) / 0.72));
+              if (tSp <= 0) continue;
+              var angS = sp2 * 1.2566 + seedSp;                 // 72° 간격 결정적 분산
+              var distS = sizeN * (0.20 + 0.42 * (1 - Math.pow(1 - tSp, 2)));
+              var spxS = Math.round(vf2.x + Math.cos(angS) * distS);
+              var spyS = Math.round(vf2.y + Math.sin(angS) * distS * 0.86 + 9 * tSp * tSp * (sizeN / 84));
+              var ssS = Math.max(2, Math.round(3.2 - 1.8 * tSp));
+              ctx.globalAlpha = Math.max(0, Math.min(1, (1 - tSp) * vFade * 0.95));
+              ctx.fillStyle = (sp2 % 2 === 0) ? '#F3C052' : '#FF8A3D';
+              ctx.fillRect(spxS - ssS / 2, spyS - ssS / 2, ssS, ssS);
+            }
+            ctx.globalAlpha = 1;
+            continue;
+          }
+          // chaos(카오스 리액터) — 같은 공용 헬퍼 (ease-out 팽창 0.90→1.15 · 후반 페이드아웃)
+          drawVfxSheet('chaos', vf2.x, vf2.y, 78, vk, { growFrom: 0.90, growTo: 1.15, alpha: 0.94 });
         }
         ctx.globalAlpha = 1;
       }
@@ -1891,12 +2087,12 @@
           ctx.drawImage(bLvImg, bmp.x - bLvS / 2, bmp.y - bLvS / 2, bLvS, bLvS);
           ctx.imageSmoothingEnabled = false;
         }
-        var bLabY = bmp.y + bmp.r + 5.5;
+        var bLabY = bmp.y + bmp.r + 8.6;                 // v2.1.6: 본체 림과 2~3 CSS px 여유
         if (!paintedLabels) {
           setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(cracked ? '!' : bmp.id, bmp.x, bLabY, cracked ? '#FFE89E' : (armored ? '#8CF0CE' : '#FFFDF5'), 1.0);
         }
-        var bBadgeDy = paintedLabels ? (stg === 4 ? bmp.r + 27 : bmp.r + 31.5) : bmp.r + 19.5;
+        var bBadgeDy = bumperBadgeDy(stg, bmp.r, R.view.scale || 1);
         drawLvBadge(bmp.x, bmp.y + bBadgeDy, blv, 'bumper');
       }
 
@@ -1947,11 +2143,11 @@
           ctx.imageSmoothingEnabled = false;
         }
         if (!paintedLabels) {
-          var tLabY = tg.y + tg.r + 7.0;
+          var tLabY = tg.y + tg.r + 8.6;                 // v2.1.6: 본체 림과 2~3 CSS px 여유
           setFont('800 11.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(String(tg.num), tg.x, tLabY, tf > 0 ? '#FFE89E' : '#FFFDF5', 1.0);
         }
-        var tBadgeDy = paintedLabels ? (stg === 4 ? tg.r + 17 : tg.r + 26.5) : tg.r + 20.0;
+        var tBadgeDy = targetBadgeDy(stg, tg.r, R.view.scale || 1);
         drawLvBadge(tg.x, tg.y + tBadgeDy, tlv, 'target');
 
         if (run.effects && run.effects.ownedSet && run.effects.ownedSet.S17 && run.effects.buf.bountyTargetId === tg.id) {
@@ -2331,6 +2527,7 @@
 
     R.bgCanvas = bgCanvas;      // v1.9.0: 검증용 참조(베이킹 픽셀 확인)
     R.lvBadgeColor = lvBadgeColor; R.LV_BADGE_COL = LV_BADGE_COL;   // v2.1.5: LV 배지 색 검증용
+    R.bumperBadgeDy = bumperBadgeDy; R.targetBadgeDy = targetBadgeDy; R.lvBadgeHalfH = lvBadgeHalfH;   // v2.1.6: 라벨·배지 간격 검증용
     R.bgImgs = bgImgs;
     return R;
   }

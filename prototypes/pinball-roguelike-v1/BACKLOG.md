@@ -519,3 +519,17 @@
 - [x] **17종 단일 조합 밸런스·문구 정합**: effects.js 단일 테이블(trigger/effect/scope/rule/short) → 카드·상점·보상·일시정지·도감·칩 상세 1:1 · minicards 17종 라벨/동작 동기화(순서 무관·수동/자동 구제·재발동 +300·좁게/넓게·3분열/프리즘·방사형)
 - [x] **LV.1/2/3 배지**: 3칸 핍 제거 → 하단 림 밀착 배지(슬레이트/민트/골드, 정수 픽셀 스냅, shadowBlur 0) · 레벨업 순간에만 황금 플래시 + `LV UP!` 0.7초 단발 팝업(중복 0)
 - [x] **README `MAX_DPR = 1.5` 문구 최신화** · 검증 gate 51/51 · pw 115/115(390×650·712·844@2x) · sim 30런 ×7 · bench D R p95 0.4/max 0.7ms · 스샷 9장 `tmp/starfall-v215/`
+
+
+## 26. v2.1.6 완료 (2027-01-01 — 통합 마감 · 상단 1줄 스트립 · 보스 팝업 분리 · 우측 차단 구조물 · 발사 궤도 분산 · 멀티볼 보충 · 4프레임 VFX 크로스페이드)
+- [x] **상단 1줄 통합 스트립(28px) + 하단 ACTIVE CHALLENGE 바 완전 삭제**: `#bottomHud`/`#chCard`/`#bottomRow` 제거 · `#effectChips`(`pointer-events:none`, height 28) 안 `#chipsRow`(최대 2개 상세 칩: 등급 색 점 7px + 2자 약칭 + 진행/상태 · 나머지 `+N`) + `#btnCodex`(`도감`, auto) · 보유 0개는 빈 칩 없이 `보유 조합 없음`(정예는 기믹 1줄) · 3상태(민트 1px 펄스 / 코너 핍 5×5 / CLEAR 골드) · 칩 탭 `#chipPop`은 HUD 하단+5px · `#app` 하단 safe-area 패딩 · 390×650/712/844 아치·SAVE!·플리퍼 겹침 0
+- [x] **보스 팝업/타이틀 분리**: `-10 HP` 보스 위 고정열(기본 260.3 · 최대 3 · 22 world 간격 · 안전선 y≥214, 타이틀 아래끝 190과 비겹침) · 점수 `COMBO ×N`/`+점수`는 보스 좌/우 바깥 `x=보스±(r+66)`·`y=보스중심−40` + 같은 쪽 기존 팝업 다음 프레임 즉시 소멸 → WEAKPOINT 라벨·타이틀 겹침 0·중복 0
+- [x] **간격·롤오버·도감**: 라벨-배지 간격 헬퍼(≥2 CSS px, s1/s3 림+8.6 · s2/boss 픽셀 플레이트 실측) · 상단 롤오버 2개 유지(+40점·`vx ±55`) · `#codexBody` padding-bottom `calc(44px + env(safe-area-inset-bottom))` → 마지막 카드 `범위 [table]` 잘림 0
+- [x] **`길게 눌러 발사` 이동 + 픽셀 화살표 ↘**: 타깃·배지·슬링을 피해 오른쪽 레인 옆(9.5px, 분리벽−4px 정렬 · 슬링 겹치면 슬링 윗선 −6px) · 레인 안 게이지 오른쪽(`dividerX+11`)에 공을 가리키는 도트 화살표 · `R.lastLaneHint`
+- [x] **일반전 우측 아웃레인 차단 구조물**: `kind==='normal'`(보스 제외)만 `bgCanvas`에 황동 바리케이드(이빨 3·슬랫 4·빔·리벳·램프) 베이킹, `rightOutlaneGap 16.0` 일치 · `tableLayoutSig`에 kind 포함(elite→normal 즉시 복원) · 정예/보스 구조물 없음(22.0/개방)
+- [x] **첫 발사 궤도 랜덤 편향**: `firePlunger` vy ±6%(`MIN_LAUNCH_SPEED=1300`) · 게이트 통과 직후 `vx ±40~80` · 첫 bumper/target 충돌 x 분산 std 55.0/40.3/76.0/74.8 · 조기 폐쇄 0 · 게이트 정체 0 · 풀차지 20회 ×4 아치 상단 도달(maxMinY 23/32/157/140 < 170)
+- [x] **벽 끼임 포켓 2곳 제거 + 스톨 넛지 에스컬레이션**(v2.1.5 이전부터 Stage 3 좌측 아치 데드엔드 채널에 첫 발사 50%+가 영구 갇히던 문제 — P3 시뮬 타임아웃 8/10의 원인): Stage 3 채널 입구 가로벽 · Stage 2 윙 패널 끝 틈 21.1→31.5 · 넛지 재끼임 0.55배 간격·3단계 중앙/아래 탈출 → 60회 발사 ×4스테이지 영구 끼임 0
+- [x] **멀티볼 보충**: `activateMultiball` wasActive에서도 `balls.length < min(cap,target)`이면 부족분만 `spawnExtraBall`(S11 2공→R19 3공 = +1, `multiballSupplement spawned:1`, 점수 변화 0) · 캡이면 공 0 + `+300` + 시간 연장 · 캡 3·재분열 방지 유지
+- [x] **4프레임 VFX 크로스페이드(전 시트 공용)**: `DOTBURST_LIFE 0.36→0.24s` · `drawVfxSheet` 헬퍼로 `explosion`(`art_vfx_explosion_0~3`)·`chaos`(`art_vfx_chaos_0~3`)를 `f=vk*(N−1)` smoothstep 블렌드 + ease-out 팽창(0.85→1.22 / 0.90→1.15) + vk>0.55 페이드 + dotburst 스파크 5개(72° 분산) · `MAX_DPR=1.5`·`imageSmoothingEnabled=false`·`shadowBlur 0`
+- [x] **검증**: `gate_v216.py` **74/74 PASS** · `pw_v216.py` **112/112 PASS**(390×650·712·844@2x · 콘솔 에러 0 · 에셋 200 OK · bench D 30초 R p95 0.4 / max 0.6ms · over20ms 0) · 60판 시뮬: P1 normal 4,218(7/10·1,125~5,655) / elite 7,654(5/10·2,425~9,345) · P2 normal 5,534(4/10·1,350~7,783) / elite 14,976(5/10·7,468~18,695) · P3 normal 12,899(9/10·10,145~13,488) / elite 20,462(10/10·20,053~21,678) · 정예 기믹 평균 기여 P1 2,720(장갑 780·순차 1,940) / P2 6,280(1,560·4,720) / P3 7,780(3,480·4,300) · stuck/NaN/OOB 0 · maxBalls ≤3
+- [x] **배포**: `index.html` md5 `40aef8f080b7a50ab4a52cc5ecb4afbb` · 폴더 48파일 2,245,235 B · 스크린샷 7장 `tmp/starfall-v216/01~07` · 리포트 `reviews/pinball-roguelike-v2-1-6-report.md`

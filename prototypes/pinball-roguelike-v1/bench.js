@@ -83,7 +83,7 @@
     'body.bench-run:not(.bench-d) #banner { display: none !important; }',
     'body.bench-run #screenBench { display: none !important; }',
     'body.bench-a #app { visibility: hidden !important; }',
-    'body.bench-b #hud, body.bench-b #bottomHud { visibility: hidden !important; }',
+    'body.bench-b #hud { visibility: hidden !important; }',
     '#btnBench { margin-top: 8px; width: 100%; min-height: 44px; border-radius: 13px;',
     '  border: 1px dashed rgba(125,211,252,.5); background: rgba(10,20,38,.7); color: #7dd3fc;',
     '  font-size: 13px; font-weight: 800; letter-spacing: .2px; touch-action: manipulation; }',

@@ -195,6 +195,7 @@
     run.bossEffBank = 0; run.bossHpConverted = 0; run.bossVHitCd = 0; run.bossVHitTimes = []; run.bossVHitSuppressed = 0;
     run.bossHitFlip = false; run.multiballActivations = 0; run.maxBallsSeen = 0;
     run.combo = {};
+    run.eliteGimmick = { armorBreaks: 0, armorDestroys: 0, armorBonus: 0, seqSteps: 0, seqCompletes: 0, seqBonus: 0 };   // v2.1.6: 정예 기믹 기여 계측(시뮬 리포트용)
     run.comboLastBallId = null;
     run.scoreSrc = { base: 0, effect: 0, synergy: 0 };
     run.bannerSeen = {};

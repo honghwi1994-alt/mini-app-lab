@@ -321,7 +321,8 @@
     run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, convert: !!opts.convert, t: run.time });
     var bt = bossTargetOf(run);
     var cxB = bt ? bt.x : ((run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200));
-    var topY = bt ? (bt.y - bt.r - 46) : 250;
+    /* v2.1.6: -10 HP 팝업 시작 y — 보스 상단 림 위 20 (타이틀 명판 아래 · 최대 3개까지 위로 20px 스택, render 가 타이틀 안전선 클램프) */
+    var topY = bt ? (bt.y - bt.r - 20) : 250;
     run.popups.push({
       kind: 'bossDamage', x: cxB, y: topY,
       dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : (opts.convert ? ' (환산)' : '')),
@@ -558,6 +559,10 @@
     addScore(run, 'synergy', pts - effOnly);
     run.flashes.push({ kind: 'bumper', idx: idx, virtual: virtual, t: run.time });
 
+    if (run.eliteGimmick) {
+      if (armorNote === 'break') run.eliteGimmick.armorBreaks++;
+      else if (armorNote === 'destroy') { run.eliteGimmick.armorDestroys++; run.eliteGimmick.armorBonus += stageBonus; }
+    }
     if (armorNote) {
       run.flashes.push({ kind: armorNote === 'break' ? 'armorBreak' : 'armorDestroy', idx: idx, t: run.time });
       run.popups.push({
@@ -618,6 +623,10 @@
         } else {
           seqNote = '순차 단계!';
         }
+        if (run.eliteGimmick) {
+          run.eliteGimmick.seqSteps++; run.eliteGimmick.seqBonus += stageBonus;
+          if (seqNote === '순차 완성!') run.eliteGimmick.seqCompletes++;
+        }
       } else {
         run.seqNext = (t.num === 1) ? 2 : 1;
       }
@@ -627,8 +636,9 @@
     var bossSide = 0;
     if (isBoss && bossFight) { run.bossHitFlip = !run.bossHitFlip; bossSide = run.bossHitFlip ? 1 : -1; }
     var tx = txBegin(run, {
+      /* v2.1.6: 보스 점수 팝업은 보스 좌/우 바깥 + 보스 중심보다 위(y=t.y−40) — WEAKPOINT 라벨·타이틀과 겹침 0 */
       x: isBoss ? (t.x + bossSide * (t.r + 66)) : t.x,
-      y: isBoss ? (t.y + 6) : (t.y - t.r - 10),
+      y: isBoss ? (t.y - 40) : (t.y - t.r - 10),
       ballId: opts.ballId, virtual: virtual, cause: opts.cause,
       bossTarget: isBoss && bossFight, bossSide: bossSide
     });
@@ -901,9 +911,20 @@
     if (wasActive) {
       mb.target = Math.min(cap, Math.max(mb.target || 0, target));
       mb.until = Math.max(mb.until, run.time + duration);
-      var cxR = (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200);
-      award(run, TUNE.multiballRecompense, cxR, 250, DEF_NAME(srcId) + ' 연장 +' + TUNE.multiballRecompense, '#3FE0C5', false);
-      run.flashes.push({ kind: 'multiballExtend', target: mb.target, id: srcId || null, t: run.time });
+      /* v2.1.6: 활성 중 재발동이라도 현재 활성 공 수 < min(cap, target) 이면 부족한 개수만큼만 보충
+       *  (예: S11 2공 → R19 3공이면 딱 1개). 이미 충분하면 기존대로 공 추가 없이 +300 + 시간 연장. */
+      var want = Math.min(cap, target);
+      var spawned = 0, guard2 = 0;
+      while (run.world.balls.length < want && guard2 < 4) {
+        guard2++;
+        if (!spawnExtraBall(run)) break;
+        spawned++;
+      }
+      if (spawned === 0) {
+        var cxR = (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200);
+        award(run, TUNE.multiballRecompense, cxR, 250, DEF_NAME(srcId) + ' 연장 +' + TUNE.multiballRecompense, '#3FE0C5', false);
+      }
+      run.flashes.push({ kind: spawned > 0 ? 'multiballSupplement' : 'multiballExtend', target: mb.target, spawned: spawned, id: srcId || null, t: run.time });
     } else {
       mb.target = Math.min(cap, target);
       mb.until = run.time + duration;

@@ -225,19 +225,7 @@
     /* 종료 화면 */
     on('btnEndTitle', 'click', function () { if (handlers.onEndTitle) handlers.onEndTitle(); });
     on('btnEndRetry', 'click', function () { if (handlers.onEndRetry) handlers.onEndRetry(); });
-    /* v2.1.5 하단 마이크로 칩(탭 → 상세 팝업) · 도감 버튼 · 도감 닫기 */
-    for (var ci = 0; ci < 2; ci++) {
-      (function (idx) {
-        var chip = $('mchip' + idx);
-        if (!chip) return;
-        chip.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-        chip.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          if (U.isChipDetailOpen() && U._chipPopIdx === idx) { U.hideChipDetail(); return; }
-          U.showChipDetail(idx);
-        });
-      })(ci);
-    }
+    /* v2.1.6 상단 스트립 칩(동적 생성 · 탭 → 상세 팝업) · 도감 버튼 · 도감 닫기 */
     var cpc = $('chipPopClose');
     if (cpc) { cpc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); cpc.addEventListener('click', function (ev) { ev.stopPropagation(); U.hideChipDetail(); }); }
     var cp = $('chipPop');
@@ -731,111 +719,41 @@
       setTxt($('objText'), 'HP ' + run.bossHp + ' / ' + run.bossMaxHp);
       setTxt($('scoreGoal'), '');
     }
-    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    if (now - U.chipsAt > 100) { U.chipsAt = now; U.syncChips(E.getStatus(run), run); }
-    U.checkChipPulse(run);
     updateChallenge(run);
     if (run.banners.length) { for (var b = 0; b < run.banners.length; b++) U.enqueueBanner(run.banners[b]); run.banners.length = 0; }
     if (!U.bannerBusy && U.bannerQueue.length) showNextBanner();
   }
 
-  /* v2.1: 상단 보유 칩은 최대 3개만 노출하고 나머지는 "+N" 칩으로 축약한다 (우측 잘림 방지)
-   * v2.1.4: 정예전에서는 보유 조합이 없을 때 그 자리에 정예 기믹 1줄 힌트를 보여준다. */
-  var CHIP_MAX_SHOWN = 3;
-  U.syncChips = function (st, run) {
-    var box = $('effectChips');
-    var eliteEmpty = !!(run && run.stageKind === 'elite');
-    var emptyHtml = eliteEmpty
-      ? '<span class="chipEmpty eliteHint">장갑 2타 +600 · 순차 1→2→3 +1,000</span>'
-      : '<span class="chipEmpty">보유 조합 없음 — 클리어 후 조합 카드 선택</span>';
-    if (!st || !st.length) {
-      if (U.chipMode !== 'empty' || U.chipEmptyHtml !== emptyHtml) {
-        U.chipMode = 'empty'; U.chipEmptyHtml = emptyHtml;
-        box.innerHTML = emptyHtml;
-        U.chipEls = {}; U.chipMoreEl = null; U.dbg.domWrites++;
-      }
-      return;
-    }
-    if (U.chipMode !== 'chips') { U.chipMode = 'chips'; box.innerHTML = ''; U.chipEls = {}; U.chipMoreEl = null; U.dbg.domWrites++; }
-    var vis = st.slice(0, CHIP_MAX_SHOWN);
-    var seen = {};
-    for (var i = 0; i < vis.length; i++) {
-      var s = vis[i]; seen[s.id] = true;
-      var el = U.chipEls[s.id];
-      if (!el) {
-        el = document.createElement('span'); el.className = 'chip'; el.setAttribute('data-id', s.id); el.setAttribute('data-grade', s.grade);
-        var cdot = document.createElement('span'); cdot.className = 'cdot';
-        var cn = document.createElement('span'); cn.className = 'cname'; cn.textContent = s.name;
-        el.appendChild(cdot); el.appendChild(cn); U.chipEls[s.id] = el; box.appendChild(el); U.dbg.domWrites++;
-      }
-      setAttr(el, 'data-state', s.state);
-    }
-    for (var id in U.chipEls) {
-      if (!seen[id]) { var old = U.chipEls[id]; if (old.parentNode) old.parentNode.removeChild(old); delete U.chipEls[id]; U.dbg.domWrites++; }
-    }
-    var extra = st.length - vis.length;
-    if (extra > 0) {
-      if (!U.chipMoreEl) { U.chipMoreEl = document.createElement('span'); U.chipMoreEl.className = 'chipMore'; box.appendChild(U.chipMoreEl); U.dbg.domWrites++; }
-      setTxt(U.chipMoreEl, '+' + extra);
-    } else if (U.chipMoreEl && U.chipMoreEl.parentNode) {
-      U.chipMoreEl.parentNode.removeChild(U.chipMoreEl); U.chipMoreEl = null; U.dbg.domWrites++;
-    }
-  };
-  U.checkChipPulse = function (run) {
-    var gs = run.gameStats;
-    if (!gs || !gs.effectActivations) return;
-    if (U._actRef !== gs) { U._actRef = gs; U.lastAct = {}; }
-    var act = gs.effectActivations;
-    for (var id in act) {
-      var n = act[id] || 0, prev = U.lastAct[id] || 0;
-      if (n > prev) { U.lastAct[id] = n; U.pulseChip(id); } else if (n < prev) U.lastAct[id] = n;
-    }
-  };
-  U.pulseChip = function (id) {
-    var el = U.chipEls[id]; if (!el) return false;
-    if (typeof el.animate === 'function') {
-      try {
-        el._pulseAnim = el.animate([
-          { transform: 'scale(1)', boxShadow: '0 0 0 rgba(253,224,71,0)' },
-          { transform: 'scale(1.18)', boxShadow: '0 0 10px rgba(253,224,71,.95)', offset: 0.25 },
-          { transform: 'scale(1)', boxShadow: '0 0 0 rgba(253,224,71,0)' }
-        ], { duration: 640, easing: 'ease-out' });
-      } catch (e) { /* noop */ }
-    }
-    setClass(el, 'firing', true);
-    if (U._pulseTimer) clearTimeout(U._pulseTimer);
-    U._pulseTimer = setTimeout(function () { setClass(el, 'firing', false); }, 640);
-    return true;
-  };
-
-  /* ---- ACTIVE CHALLENGE 카드 ---- */
-  var CH_IDS = [
-    { item: 'chItem0', name: 'chName', id: 'chId', count: 'chCount', seq: 'chSeq', time: 'chTime', bar: 'chBar', note: 'chNote' },
-    { item: 'chItemB', name: 'chNameB', id: 'chIdB', count: 'chCountB', seq: 'chSeqB', time: 'chTimeB', bar: 'chBarB', note: 'chNoteB' }
-  ];
-  function seqHtml(seq) {
-    if (!seq) return '';
-    var labels = seq.kind === 'flipper' ? seq.pattern : seq.nums;
-    var both = !!(seq.both && seq.lit === 0);
-    var html = '';
-    for (var i = 0; i < labels.length; i++) {
-      if (i) html += '<span class="arrow">' + (both ? '/' : '→') + '</span>';
-      var cls, txt = String(labels[i]);
-      if (both) cls = 'step both';
-      else if (i < seq.lit) { cls = 'step done'; txt = txt + '✓'; }
-      else if (i === seq.lit) cls = 'step next';
-      else cls = 'step';
-      html += '<span class="' + cls + '">' + esc(txt) + '</span>';
-    }
-    return html;
-  }
-  /* v2.1.4 ACTIVE CHALLENGE 피드백 — 평상시 차분 · 카운트 전진 민트 1px 펄스(240ms·쿨다운) · 달성 직전 코너 핍 점멸(CSS) · CLEAR 골드 플래시 → 차분한 완료
-   *  · 블러 box-shadow 0 · 캔버스 그림자 효과 0 · 1px 테두리·불투명도 기반. */
+  /* ==========================================================================
+   * v2.1.6 상단 1줄 통합 스트립 — 보유 칩 최대 2개 상세(등급 색 점 + 2자 약칭 + 진행/상태)
+   *   + 나머지 +N + 우측 도감 버튼. 보유 0개면 빈 칩 없이 문구만.
+   *   · 래퍼(#effectChips)는 pointer-events:none — 탭 가능한 .chip · #btnCodex 만 auto
+   *   · 3상태 피드백: 카운트 전진 민트 1px 펄스(240ms·쿨다운) / 달성 직전 코너 핍(CSS) / CLEAR 골드 플래시
+   * ======================================================================== */
   U._chPrev = [null, null]; U._chPulseCd = [0, 0]; U._chPulseLog = []; U._chTimers = [null, null]; U._chStageKey = '';
+  U._chipEls = []; U._chipMode = ''; U._chipKey = '';
   function nowMsUi() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+
+  /* 칩 우측 진행/상태 텍스트: CLEAR / 남은 시간(활성) / 시퀀스 진행 / 카운트 진행 / 상태 */
+  function chipProgText(it) {
+    if (!it) return '';
+    if (it.clear) return 'CLEAR';
+    if (it.state === 'active' && it.timeLeft != null) return Math.max(0, it.timeLeft).toFixed(1) + 's';
+    if (it.seq) {
+      var len = it.seq.kind === 'flipper' ? it.seq.pattern.length : it.seq.nums.length;
+      return (it.seq.lit || 0) + '/' + len;
+    }
+    if (it.count != null && it.target) return it.count + '/' + it.target;
+    if (it.state === 'active') return '발동';
+    if (it.state === 'spent') return '완료';
+    if (it.state === 'cd') return '대기';
+    if (it.timeLeft != null) return Math.max(0, it.timeLeft).toFixed(1) + 's';
+    return it.state === 'progress' ? '진행' : '0/1';
+  }
+  U.chipProgText = chipProgText;
+
   U.pulseChItem = function (idx, kind) {
-    var els = U._chEls; if (!els || !els[idx]) return false;
-    var el = els[idx].item; if (!el) return false;
+    var el = U._chipEls && U._chipEls[idx]; if (!el) return false;
     var now = nowMsUi();
     if (kind === 'mint') {
       if (now - (U._chPulseCd[idx] || 0) < 240) return false;     // 연속 충돌 난사 방지
@@ -844,6 +762,7 @@
       el.classList.remove('chPulseMint'); el.classList.remove('chPulseClear'); void el.offsetWidth; el.classList.add('chPulseMint');
       U._chTimers[idx] = setTimeout(function () { el.classList.remove('chPulseMint'); }, 250);
       U._chPulseLog.push({ idx: idx, kind: 'mint', at: now });
+      if (U._chPulseLog.length > 60) U._chPulseLog.shift();
       return true;
     }
     if (kind === 'clear') {
@@ -851,65 +770,100 @@
       el.classList.remove('chPulseMint'); el.classList.remove('chPulseClear'); void el.offsetWidth; el.classList.add('chPulseClear');
       U._chTimers[idx] = setTimeout(function () { el.classList.remove('chPulseClear'); }, 270);
       U._chPulseLog.push({ idx: idx, kind: 'clear', at: now });
+      if (U._chPulseLog.length > 60) U._chPulseLog.shift();
       return true;
     }
     return false;
   };
   U.getChPulseLog = function () { return U._chPulseLog.slice(); };
 
+  function buildChipEl(idx, id) {
+    var btn = document.createElement('button');
+    btn.className = 'chip'; btn.type = 'button';
+    btn.setAttribute('data-idx', String(idx)); btn.setAttribute('data-id', id);
+    var dot = document.createElement('i'); dot.className = 'mdot';
+    var sh = document.createElement('span'); sh.className = 'cshort';
+    var pr = document.createElement('span'); pr.className = 'cprog';
+    btn.appendChild(dot); btn.appendChild(sh); btn.appendChild(pr);
+    btn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var k = parseInt(this.getAttribute('data-idx'), 10);
+      if (U.isChipDetailOpen() && U._chipPopIdx === k) { U.hideChipDetail(); return; }
+      U.showChipDetail(k);
+    });
+    return btn;
+  }
+
   function updateChallenge(run) {
     var list = E.getChallengeHudList ? E.getChallengeHudList(run) : null;
-    var card = $('chCard');
-    var els = U._chEls;
-    if (!els) {
-      els = U._chEls = CH_IDS.map(function (c) {
-        return { item: $(c.item), name: $(c.name), id: $(c.id), count: $(c.count), seq: $(c.seq), time: $(c.time), bar: $(c.bar), note: $(c.note) };
-      });
-    }
     var items = (list && list.items) ? list.items : [];
+    var more = (list && list.more) ? list.more : 0;
+    var row = $('chipsRow');
+    if (!row) { U._lastRun = run; U._lastChItems = items; return; }
     var stageKey = (run.phaseNo || 0) + '|' + (run.stageKind || '') + '|' + (run.world ? (run.world.table.stage || 0) : 0);
     if (U._chStageKey !== stageKey) {
       U._chStageKey = stageKey; U._chPrev = [null, null]; U._chPulseCd = [0, 0];
-      U._mcPrev = [null, null]; U._mcKey = '';
+      U._chipKey = '';
       for (var ti = 0; ti < 2; ti++) {
-        if (els[ti] && els[ti].item) { els[ti].item.classList.remove('chPulseMint'); els[ti].item.classList.remove('chPulseClear'); }
         if (U._chTimers[ti]) { clearTimeout(U._chTimers[ti]); U._chTimers[ti] = null; }
       }
+      if (U.isChipDetailOpen()) U.hideChipDetail();
     }
+    var eliteEmpty = !!(run && run.stageKind === 'elite');
+    var emptyHtml = eliteEmpty
+      ? '<span class="chipEmpty eliteHint">장갑 2타 +600 · 순차 1→2→3 +1,000</span>'
+      : '<span class="chipEmpty">보유 조합 없음</span>';
     var key = items.map(function (it) {
-      var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit + ':' + (it.seq.both ? 'b' : '')) : '';
-      return [it.id, it.state, it.clear ? 'CLEAR' : '', it.urgent ? 'URGENT' : '', it.countText, it.note, seqKey].join('|');
-    }).join('##') + '#' + (list ? list.more : 'none') + '#' + (run.effects.owned.length);
-    if (key !== U.chKey) {
-      U.chKey = key;
+      return [it.id, it.state, it.clear ? 'C' : '', it.urgent ? 'U' : '', chipProgText(it), it.grade].join('|');
+    }).join('##') + '#' + more + '#' + (items.length ? '' : emptyHtml);
+    if (key !== U._chipKey) {
+      U._chipKey = key;
       if (!items.length) {
-        card.setAttribute('data-state', 'none');
-        els[0].item.style.visibility = 'visible';
-        els[0].item.setAttribute('data-state', 'none');
-        els[0].name.textContent = '보유 조합 없음 — 클리어 후 조합 카드 선택';
-        els[0].id.textContent = ''; els[0].count.textContent = ''; els[0].seq.innerHTML = '';
-        els[0].note.textContent = '클리어 후 조합 카드를 선택하면 조건·효과가 여기 표시된다';
-        els[1].item.style.visibility = 'hidden';
-        els[1].item.setAttribute('data-state', 'none');
-        $('chMore').textContent = '';
+        row.innerHTML = emptyHtml;
+        U._chipEls = []; U._chipMode = 'empty';
+        U.dbg.domWrites++;
       } else {
-        card.setAttribute('data-state', items[0].state);
-        for (var k = 0; k < 2; k++) {
-          var it = items[k], eEl = els[k];
-          if (!it) { eEl.item.style.visibility = 'hidden'; eEl.item.setAttribute('data-state', 'none'); continue; }
-          eEl.item.style.visibility = 'visible';
-          var effState = it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state);
-          eEl.item.setAttribute('data-state', effState);
-          eEl.name.textContent = it.name;
-          eEl.id.textContent = '';
-          eEl.count.textContent = it.clear ? 'CLEAR ✓' : (it.countText || '');
-          eEl.note.textContent = it.note || '';
-          eEl.seq.innerHTML = it.clear ? '' : seqHtml(it.seq);
+        var same = (U._chipMode === 'chips') && U._chipEls && U._chipEls.length === items.length;
+        if (same) {
+          for (var s = 0; s < items.length; s++) {
+            if (!U._chipEls[s] || U._chipEls[s].getAttribute('data-id') !== items[s].id) { same = false; break; }
+          }
         }
-        $('chMore').textContent = list.more > 0 ? ('+' + list.more + '개') : '';
+        if (!same) {
+          row.innerHTML = '';
+          U._chipEls = [];
+          for (var c = 0; c < items.length; c++) {
+            var el = buildChipEl(c, items[c].id);
+            row.appendChild(el); U._chipEls.push(el); U.dbg.domWrites++;
+          }
+          U._chipMode = 'chips';
+        }
+        var E2 = root.PinballEffects;
+        for (var k = 0; k < items.length; k++) {
+          var it = items[k], cel = U._chipEls[k];
+          if (!cel) continue;
+          var effState = it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state);
+          setAttr(cel, 'data-state', effState);
+          setAttr(cel, 'data-grade', it.grade);
+          var shortTxt = (E2 && E2.shortOf) ? E2.shortOf(it.id) : String(it.name || '').slice(0, 2);
+          var pTxt = chipProgText(it);
+          var shEl = cel.querySelector('.cshort'), prEl = cel.querySelector('.cprog');
+          if (shEl && shEl.textContent !== shortTxt) { shEl.textContent = shortTxt; U.dbg.domWrites++; }
+          if (prEl && prEl.textContent !== pTxt) { prEl.textContent = pTxt; U.dbg.domWrites++; }
+          var aria = it.name + ' ' + pTxt;
+          if (cel.getAttribute('aria-label') !== aria) cel.setAttribute('aria-label', aria);
+        }
+        var moreEl = row.querySelector('.chipMore');
+        if (more > 0) {
+          if (!moreEl || !moreEl.parentNode) { moreEl = document.createElement('span'); moreEl.className = 'chipMore'; row.appendChild(moreEl); U.dbg.domWrites++; }
+          setTxt(moreEl, '+' + more);
+        } else if (moreEl && moreEl.parentNode) {
+          moreEl.parentNode.removeChild(moreEl); U.dbg.domWrites++;
+        }
       }
     }
-    // v2.1.4 상태 전이 감지 → 펄스 (카운트 전진 = 민트 / CLEAR = 골드)
+    // v2.1.6 상태 전이 감지 → 펄스 (카운트 전진 = 민트 / CLEAR = 골드)
     for (var pj = 0; pj < 2; pj++) {
       var cur = items[pj], prev = U._chPrev[pj];
       if (cur && prev && prev.id === cur.id) {
@@ -923,70 +877,10 @@
       }
       U._chPrev[pj] = cur ? { id: cur.id, count: cur.count || 0, lit: cur.seq ? (cur.seq.lit || 0) : -1, state: cur.state, clear: !!cur.clear, countText: cur.countText || '', seq: cur.seq } : null;
     }
-    for (var j = 0; j < 2; j++) {
-      var it2 = items[j], el = els[j];
-      if (!it2) { setTxt(el.time, ''); setScaleX(el.bar, 0); continue; }
-      if (it2.clear) { setTxt(el.time, ''); setScaleX(el.bar, 1); continue; }
-      setTxt(el.time, it2.timeLeft != null ? Math.max(0, it2.timeLeft).toFixed(1) + 's' : '');
-      setScaleX(el.bar, it2.barFrac || 0);
-    }
-    var lbEl = $('chLineB');
-    if (lbEl) lbEl.classList.toggle('on', items.length > 1);
     U._lastRun = run; U._lastChItems = items;
-    updateMicroChips(items);
   }
 
-  /* ==== v2.1.5 아랫줄 마이크로 조합 칩 2개 (등급 색 점 + 2자 약칭) + 도감 버튼 ==== */
-  U._mcPrev = [null, null]; U._mcIds = [null, null]; U._mcBlinkLog = []; U._mcTimers = [null, null]; U._mcKey = '';
-  function blinkChipDot(idx, kind) {
-    var chip = $('mchip' + idx); if (!chip) return false;
-    var dot = chip.querySelector('.mdot'); if (!dot) return false;
-    if (U._mcTimers[idx]) clearTimeout(U._mcTimers[idx]);
-    dot.classList.remove('blinkOnce'); dot.classList.remove('clearBlink'); void dot.offsetWidth;
-    dot.classList.add('blinkOnce'); if (kind === 'clear') dot.classList.add('clearBlink');
-    U._mcTimers[idx] = setTimeout(function () { dot.classList.remove('blinkOnce'); dot.classList.remove('clearBlink'); }, 290);
-    U._mcBlinkLog.push({ idx: idx, kind: kind, at: nowMsUi() });
-    if (U._mcBlinkLog.length > 40) U._mcBlinkLog.shift();
-    return true;
-  }
-  U.blinkChipDot = blinkChipDot;
-  U.getChipBlinkLog = function () { return U._mcBlinkLog.slice(); };
-  function updateMicroChips(items) {
-    items = items || [];
-    var key = items.slice(0, 2).map(function (it) { return [it.id, it.state, it.clear ? 'C' : '', it.urgent ? 'U' : '', it.grade].join('|'); }).join('#');
-    if (key !== U._mcKey) {
-      U._mcKey = key;
-      for (var k = 0; k < 2; k++) {
-        var chip = $('mchip' + k); if (!chip) continue;
-        var it = items[k];
-        var txt = chip.querySelector('.mtext');
-        if (!it) {
-          chip.setAttribute('data-empty', '1'); chip.setAttribute('data-grade', 'NORMAL'); chip.setAttribute('data-state', 'none');
-          if (txt) txt.textContent = '—';
-          U._mcIds[k] = null;
-        } else {
-          chip.setAttribute('data-empty', '0'); chip.setAttribute('data-grade', it.grade);
-          chip.setAttribute('data-state', it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state));
-          if (txt) txt.textContent = (root.PinballEffects && root.PinballEffects.shortOf) ? root.PinballEffects.shortOf(it.id) : it.id;
-          U._mcIds[k] = it.id;
-        }
-      }
-    }
-    // 색 점 연동 점멸: 달성 직전 진입 1회 · CLEAR 진입 1회 (전이 순간에만)
-    for (var j = 0; j < 2; j++) {
-      var cur = items[j] || null;
-      var curS = cur ? { id: cur.id, urgent: !!cur.urgent, clear: !!cur.clear } : null;
-      var prev = U._mcPrev[j];
-      if (curS && prev && prev.id === curS.id) {
-        if (curS.clear && !prev.clear) blinkChipDot(j, 'clear');
-        else if (curS.urgent && !prev.urgent) blinkChipDot(j, 'urgent');
-      }
-      U._mcPrev[j] = curS;
-    }
-  }
-  U.updateMicroChips = updateMicroChips;
-
-  /* ==== v2.1.5 마이크로 칩 상세 팝업 ==== */
+  /* ==== v2.1.6 칩 상세 팝업 (상단 스트립 바로 아래 배치 · 아치/플리퍼 침범 최소) ==== */
   function defRowHtml(def) {
     return '<div class="cpHead"><i class="cpDot"></i><span class="cpName">' + esc(def.name) + '</span><span class="cpGrade">' + esc(def.grade) + '</span></div>' +
       (def.showTrigger ? '<div class="cpRow"><span class="cpLbl">조건</span>' + esc(def.trigger) + '</div>' : '') +
@@ -999,7 +893,7 @@
     var E = root.PinballEffects;
     var items = U._lastChItems || [];
     var it = items[idx];
-    var id = it ? it.id : (U._mcIds ? U._mcIds[idx] : null);
+    var id = it ? it.id : null;
     var def = (id && E && E.defOf) ? E.defOf(id) : null;
     if (!def) return false;
     var body = $('chipPopBody');
@@ -1011,6 +905,12 @@
     body.innerHTML = defRowHtml(def) + nowTxt;
     pop.setAttribute('data-grade', def.grade);
     pop.setAttribute('data-id', def.id);
+    // 스트립 바로 아래에 배치 — 보스전(점수 줄 추가)에서도 HUD 하단 기준으로 자동 이동
+    var hud = $('hud'), app = $('app');
+    if (hud && app) {
+      var hr = hud.getBoundingClientRect(), ar = app.getBoundingClientRect();
+      pop.style.top = Math.max(0, Math.round(hr.bottom - ar.top + 5)) + 'px';
+    }
     pop.classList.remove('hidden');
     U._chipPopIdx = idx;
     return true;

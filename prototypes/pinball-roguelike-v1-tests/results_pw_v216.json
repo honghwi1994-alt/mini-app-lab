@@ -1,0 +1,1760 @@
+{
+ "summary": "112/112 PASS",
+ "fails": [],
+ "checks": [
+  {
+   "name": "P0-1 에셋 전부 200 OK (>=40개)",
+   "pass": true,
+   "detail": {
+    "n": 46,
+    "bad": []
+   }
+  },
+  {
+   "name": "P0-2 타이틀 화면 fit",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650
+   }
+  },
+  {
+   "name": "P0-3 경로 지도 fit·가로 넘침 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P1-1 하단 바(#bottomHud/#chCard/#bottomRow) DOM 완전 제거",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P1-2 스트립 높이 ~28px",
+   "pass": true,
+   "detail": 28
+  },
+  {
+   "name": "P1-3 pointer-events: 래퍼 none / 칩 행 none / 도감 auto",
+   "pass": true,
+   "detail": {
+    "bottomHud": false,
+    "bottomRow": false,
+    "chCard": false,
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 650,
+     "h": 580
+    },
+    "stripH": 28,
+    "stripPe": "none",
+    "rowPe": "none",
+    "codexPe": "auto",
+    "codexRect": {
+     "x": 334.375,
+     "y": 43,
+     "width": 43.625,
+     "height": 24,
+     "top": 43,
+     "right": 378,
+     "bottom": 67,
+     "left": 334.375
+    },
+    "chipCount": 0,
+    "rowText": "보유 조합 없음",
+    "chipEmpty": true,
+    "flipMaxY": 623.7815201649839,
+    "innerH": 650,
+    "safePadB": "0px",
+    "overflowX": false
+   }
+  },
+  {
+   "name": "P1-4 보유 0개: 빈 칩 없음 + 보유 조합 없음 문구 + 도감 버튼",
+   "pass": true,
+   "detail": {
+    "chipCount": 0,
+    "rowText": "보유 조합 없음"
+   }
+  },
+  {
+   "name": "P1-5 HUD 아래에서 스테이지 시작(아치·배지 가림 0)",
+   "pass": true,
+   "detail": {
+    "hudB": 70,
+    "stageT": 70
+   }
+  },
+  {
+   "name": "P1-6 플리퍼가 화면 안(하단 바 제거 후 안전 여백)",
+   "pass": true,
+   "detail": {
+    "flipMaxY": 623.7815201649839,
+    "innerH": 650
+   }
+  },
+  {
+   "name": "P1-7 가로 넘침 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HS1-0 힌트·레인 상태",
+   "pass": true,
+   "detail": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  },
+  {
+   "name": "HS1-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     330.5,
+     529.0,
+     416.4,
+     553.7
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HS1-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     330.5,
+     529.0,
+     416.4,
+     553.7
+    ]
+   }
+  },
+  {
+   "name": "HS1-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 330.5,
+    "hx1": 416.4,
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "HS1-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     431.4,
+     557.8,
+     443.0,
+     569.3
+    ],
+    "ball": [
+     442.7,
+     595.4
+    ],
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "LS1-1 범퍼 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "B",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "C",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "LS1-2 타깃 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "T1",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T2",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T3",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "P1-8 일반전 우측 차단 게이트 존재(gap 16.0)",
+   "pass": true,
+   "detail": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  },
+  {
+   "name": "P1-9 롤오버 게이트 2개 유지",
+   "pass": true,
+   "detail": [
+    {
+     "x": 175,
+     "y": 168
+    },
+    {
+     "x": 299,
+     "y": 168
+    }
+   ]
+  },
+  {
+   "name": "P2-1 칩 최대 2개 상세 + 나머지 +N",
+   "pass": true,
+   "detail": [
+    {
+     "id": "N01",
+     "state": "progress",
+     "grade": "NORMAL",
+     "short": "별꽃",
+     "prog": "2/3",
+     "pe": "auto",
+     "r": {
+      "x": 12,
+      "y": 43,
+      "width": 67.015625,
+      "height": 24,
+      "top": 43,
+      "right": 79.015625,
+      "bottom": 67,
+      "left": 12
+     }
+    },
+    {
+     "id": "S13",
+     "state": "progress",
+     "grade": "SPECIAL",
+     "short": "파동",
+     "prog": "2/3",
+     "pe": "auto",
+     "r": {
+      "x": 83.015625,
+      "y": 43,
+      "width": 67.015625,
+      "height": 24,
+      "top": 43,
+      "right": 150.03125,
+      "bottom": 67,
+      "left": 83.015625
+     }
+    },
+    {
+     "more": "+1"
+    }
+   ]
+  },
+  {
+   "name": "P2-2 칩: 등급 dot·2자 약칭(별꽃/파동)·진행(2/3)",
+   "pass": true,
+   "detail": [
+    {
+     "id": "N01",
+     "state": "progress",
+     "grade": "NORMAL",
+     "short": "별꽃",
+     "prog": "2/3",
+     "pe": "auto",
+     "r": {
+      "x": 12,
+      "y": 43,
+      "width": 67.015625,
+      "height": 24,
+      "top": 43,
+      "right": 79.015625,
+      "bottom": 67,
+      "left": 12
+     }
+    },
+    {
+     "id": "S13",
+     "state": "progress",
+     "grade": "SPECIAL",
+     "short": "파동",
+     "prog": "2/3",
+     "pe": "auto",
+     "r": {
+      "x": 83.015625,
+      "y": 43,
+      "width": 67.015625,
+      "height": 24,
+      "top": 43,
+      "right": 150.03125,
+      "bottom": 67,
+      "left": 83.015625
+     }
+    }
+   ]
+  },
+  {
+   "name": "P2-3 칩 pointer-events auto",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P2-4 민트 펄스 로그(전진 시)",
+   "pass": true,
+   "detail": 2
+  },
+  {
+   "name": "P3-1 칩 탭 → 상세 팝업 열림(조건/효과/범위 포함)",
+   "pass": true,
+   "detail": "✕\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n범위테이블 [table]\n실제 범퍼 타격만 집계 (가상 타격 미반영)\n현재 · 조건 진행 중 · 2 / 3 HI"
+  },
+  {
+   "name": "P3-2 팝업이 스트립 바로 아래(top≈hud하단+5)",
+   "pass": true,
+   "detail": {
+    "popTop": 75,
+    "hudB": 70,
+    "stripB": 70
+   }
+  },
+  {
+   "name": "P3-3 팝업이 플리퍼를 침범하지 않음",
+   "pass": true,
+   "detail": {
+    "popB": 203.171875,
+    "flipTop": 616.5865689443973
+   }
+  },
+  {
+   "name": "P3-4 칩 탭이 플리퍼를 발동시키지 않음",
+   "pass": true,
+   "detail": {
+    "before": {
+     "L": 0,
+     "R": 0
+    },
+    "after": {
+     "L": 0,
+     "R": 0
+    }
+   }
+  },
+  {
+   "name": "P3-5 ✕ 닫기",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P4-1 달성 직전(urgent): 코너 핍 5×5 점멸 CSS",
+   "pass": true,
+   "detail": {
+    "state": "urgent",
+    "prog": "2/3",
+    "pipContent": "\"\"",
+    "pipAnim": "chPip",
+    "pipW": "5px",
+    "hasAfter": "\"\""
+   }
+  },
+  {
+   "name": "P4-2 CLEAR: 골드 플래시(chPulseClear 로그·data-state=clear)",
+   "pass": true,
+   "detail": {
+    "state": "clear",
+    "prog": "CLEAR",
+    "lastClear": 1,
+    "lastMint": 3
+   }
+  },
+  {
+   "name": "P5-1 도감 17종 + 하단까지 스크롤",
+   "pass": true,
+   "detail": {
+    "n": 17,
+    "scrollTop": 1586,
+    "scrollH": 2135,
+    "clientH": 549,
+    "padB": "44px",
+    "lastBottom": 586.640625,
+    "bodyBottom": 636,
+    "lastId": "L27",
+    "lastRow": {
+     "t": "범위공별+테이블 [ball/table]",
+     "b": 564
+    },
+    "atBottom": true,
+    "paused": true,
+    "miniActive": 17
+   }
+  },
+  {
+   "name": "P5-2 마지막 카드 범위([table]/[ball/table]) 행이 스크롤 컨테이너 안에 온전히 보임",
+   "pass": true,
+   "detail": {
+    "lastId": "L27",
+    "rowB": 564,
+    "bodyB": 636,
+    "row": "범위공별+테이블 [ball/table]"
+   }
+  },
+  {
+   "name": "P5-3 스크롤 padding-bottom ≥ 36px+safe",
+   "pass": true,
+   "detail": "44px"
+  },
+  {
+   "name": "P5-4 도감 열림 동안 일시정지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P5-5 도감 닫으면 재개",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P6-1 정예전: 차단 게이트 없음(gap 22.0)",
+   "pass": true,
+   "detail": {
+    "gate": null,
+    "gap": 22
+   }
+  },
+  {
+   "name": "P6-2 픽셀: 일반전 게이트 황동 밝음 vs 정예전 어두움",
+   "pass": true,
+   "detail": {
+    "normal": {
+     "r": 196,
+     "g": 164,
+     "b": 96,
+     "lum": 166,
+     "px": 471,
+     "py": 622
+    },
+    "elite": {
+     "r": 19,
+     "g": 32,
+     "b": 46,
+     "lum": 30
+    }
+   }
+  },
+  {
+   "name": "HE1-0 힌트·레인 상태",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HE1-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     330.5,
+     529.0,
+     416.4,
+     553.7
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HE1-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     330.5,
+     529.0,
+     416.4,
+     553.7
+    ]
+   }
+  },
+  {
+   "name": "HE1-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 330.5,
+    "hx1": 416.4,
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "HE1-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     431.4,
+     557.8,
+     443.0,
+     569.3
+    ],
+    "ball": [
+     443.6,
+     595.5
+    ],
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "LE1-1 범퍼 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "B",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "C",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "LE1-2 타깃 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "T1",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T2",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T3",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "P6-3 elite→normal 전환 시 차단 게이트 즉시 복원(bgLayoutSig kind)",
+   "pass": true,
+   "detail": {
+    "gate": {
+     "x": 383.228768,
+     "y": 559,
+     "w": 34,
+     "h": 29,
+     "wallX": 417.228768,
+     "postX": 393.228768,
+     "gap": 16
+    },
+    "reb0": 5,
+    "reb1": 6
+   }
+  },
+  {
+   "name": "HS2-0 힌트·레인 상태",
+   "pass": true,
+   "detail": {
+    "x": 412.175759,
+    "y": 558.5,
+    "w": 38,
+    "h": 29,
+    "wallX": 450.175759,
+    "postX": 424.175759,
+    "gap": 16
+   }
+  },
+  {
+   "name": "HS2-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     363.2,
+     534.8,
+     449.2,
+     559.5
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HS2-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     363.2,
+     534.8,
+     449.2,
+     559.5
+    ]
+   }
+  },
+  {
+   "name": "HS2-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 363.2,
+    "hx1": 449.2,
+    "dividerX": 453.2
+   }
+  },
+  {
+   "name": "HS2-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     464.2,
+     563.7,
+     475.7,
+     575.2
+    ],
+    "ball": [
+     468.4,
+     683.1
+    ],
+    "dividerX": 453.2
+   }
+  },
+  {
+   "name": "LS2-1 범퍼 픽셀 플레이트·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "gap": 2.99
+    },
+    {
+     "id": "B",
+     "gap": 2.99
+    },
+    {
+     "id": "C",
+     "gap": 2.99
+    }
+   ]
+  },
+  {
+   "name": "LS2-2 타깃 픽셀 플레이트·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "T1",
+     "gap": 5.76
+    },
+    {
+     "id": "T2",
+     "gap": 5.76
+    },
+    {
+     "id": "T3",
+     "gap": 5.76
+    }
+   ]
+  },
+  {
+   "name": "P7-2 S2 일반전 차단 게이트 있음",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HS3-0 힌트·레인 상태",
+   "pass": true,
+   "detail": {
+    "x": 380.4088878,
+    "y": 546,
+    "w": 34,
+    "h": 29,
+    "wallX": 414.4088878,
+    "postX": 390.4088878,
+    "gap": 16
+   }
+  },
+  {
+   "name": "HS3-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     331.0,
+     521.0,
+     416.9,
+     545.7
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HS3-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     331.0,
+     521.0,
+     416.9,
+     545.7
+    ]
+   }
+  },
+  {
+   "name": "HS3-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 331.0,
+    "hx1": 416.9,
+    "dividerX": 417.9
+   }
+  },
+  {
+   "name": "HS3-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     428.9,
+     549.8,
+     440.5,
+     561.3
+    ],
+    "ball": [
+     432.3,
+     603.5
+    ],
+    "dividerX": 417.9
+   }
+  },
+  {
+   "name": "LS3-1 범퍼 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "B",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "C",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "LS3-2 타깃 림·라벨·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "T1",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T2",
+     "gapRim": 2.33,
+     "gap": 2.6
+    },
+    {
+     "id": "T3",
+     "gapRim": 2.33,
+     "gap": 2.6
+    }
+   ]
+  },
+  {
+   "name": "P7-3 S3 일반전 차단 게이트 있음",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "P8-1 보스전 차단 게이트 없음",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HB1-0 힌트·레인 상태",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HB1-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     313.5,
+     499.5,
+     393.1,
+     522.4
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HB1-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     313.5,
+     499.5,
+     393.1,
+     522.4
+    ]
+   }
+  },
+  {
+   "name": "HB1-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 313.5,
+    "hx1": 393.1,
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "HB1-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     405.9,
+     526.2,
+     416.5,
+     536.9
+    ],
+    "ball": [
+     409.5,
+     584
+    ],
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "LB1-1 범퍼 픽셀 플레이트·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "gap": 12.39
+    },
+    {
+     "id": "B",
+     "gap": 12.39
+    },
+    {
+     "id": "C",
+     "gap": 12.39
+    }
+   ]
+  },
+  {
+   "name": "LB1-2 타깃 픽셀 플레이트·배지 간격 ≥2 CSS px",
+   "pass": true,
+   "detail": [
+    {
+     "id": "T1",
+     "gap": 2.71
+    },
+    {
+     "id": "T2",
+     "gap": 2.71
+    },
+    {
+     "id": "T3",
+     "gap": 2.71
+    }
+   ]
+  },
+  {
+   "name": "P8-2 -10 HP 팝업(최대 3개)이 타이틀 명판(y 162~190)과 절대 겹치지 않음",
+   "pass": true,
+   "detail": [
+    {
+     "x": 222.7,
+     "y": 260.3,
+     "age": 0.05,
+     "life": 1.15
+    },
+    {
+     "x": 226.7,
+     "y": 238.3,
+     "age": 0.05,
+     "life": 1.15
+    },
+    {
+     "x": 222.7,
+     "y": 216.3,
+     "age": 0.05,
+     "life": 1.15
+    }
+   ]
+  },
+  {
+   "name": "P8-3 HP 팝업 22px 간격·최상단/최하단 y 216.3/238.3/260.3",
+   "pass": true,
+   "detail": [
+    216.3,
+    238.3,
+    260.3
+   ]
+  },
+  {
+   "name": "P8-4 COMBO/×N/+300·HP 팝업이 WEAKPOINT(약점) 라벨 영역(y≥322)을 침범하지 않음",
+   "pass": true,
+   "detail": {
+    "hits": [
+     {
+      "x": 138.7,
+      "y": 260.3,
+      "side": -1,
+      "combo": 4,
+      "total": 300,
+      "age": 0.05,
+      "life": 1
+     },
+     {
+      "x": 310.7,
+      "y": 260.3,
+      "side": 1,
+      "combo": 5,
+      "total": 600,
+      "age": 0.05,
+      "life": 1
+     }
+    ],
+    "bd": [
+     {
+      "x": 222.7,
+      "y": 260.3,
+      "age": 0.05,
+      "life": 1.15
+     },
+     {
+      "x": 226.7,
+      "y": 238.3,
+      "age": 0.05,
+      "life": 1.15
+     },
+     {
+      "x": 222.7,
+      "y": 216.3,
+      "age": 0.05,
+      "life": 1.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "P8-5 좌/우 COMBO 팝업 한 쪽에 1개만(동시 표시 중복·겹침 0)",
+   "pass": true,
+   "detail": {
+    "L": 1,
+    "R": 1
+   }
+  },
+  {
+   "name": "P8-6 점수 팝업 x = 보스 ± (r+66) 좌/우 분리",
+   "pass": true,
+   "detail": [
+    138.7,
+    310.7
+   ]
+  },
+  {
+   "name": "P9-1 explosion·chaos 둘 다 공용 크로스페이드 헬퍼로 그려짐",
+   "pass": true,
+   "detail": {
+    "a": 0.235,
+    "calls": 12,
+    "blended": 10,
+    "kinds": {
+     "explosion": 6,
+     "chaos": 6
+    }
+   }
+  },
+  {
+   "name": "P9-2 연속 보간 블렌드(중간 프레임마다 두 장 겹침) 발생",
+   "pass": true,
+   "detail": {
+    "a": 0.235,
+    "calls": 12,
+    "blended": 10,
+    "kinds": {
+     "explosion": 6,
+     "chaos": 6
+    }
+   }
+  },
+  {
+   "name": "P9-3 DOTBURST_LIFE 0.24s",
+   "pass": true,
+   "detail": 0.24
+  },
+  {
+   "name": "P10-1 390×650 콘솔/페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "V712-1 하단 바 제거·HUD 아래 스테이지·아치/플리퍼 안전",
+   "pass": true,
+   "detail": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 712,
+    "stripH": 28,
+    "stageH": 642,
+    "flipMaxY": 682.9788550791718,
+    "archTop": 99.03517587939697,
+    "innerH": 712,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "V712-2 가로 넘침 0·스트립 28px",
+   "pass": true,
+   "detail": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 712,
+    "stripH": 28,
+    "stageH": 642,
+    "flipMaxY": 682.9788550791718,
+    "archTop": 99.03517587939697,
+    "innerH": 712,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "V712-3 힌트/게이트/롤오버",
+   "pass": true,
+   "detail": {
+    "gate": {
+     "x": 383.228768,
+     "y": 559,
+     "w": 34,
+     "h": 29,
+     "wallX": 417.228768,
+     "postX": 393.228768,
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "HV712-0 힌트·레인 상태",
+   "pass": true,
+   "detail": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  },
+  {
+   "name": "HV712-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     338.8,
+     527.0,
+     416.4,
+     549.3
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HV712-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     338.8,
+     527.0,
+     416.4,
+     549.3
+    ]
+   }
+  },
+  {
+   "name": "HV712-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 338.8,
+    "hx1": 416.4,
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "HV712-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     431.4,
+     553.1,
+     441.8,
+     563.5
+    ],
+    "ball": [
+     442.4,
+     595.4
+    ],
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "V712-4 도감 하단 [table] 잘림 0",
+   "pass": true,
+   "detail": {
+    "lastId": "L27",
+    "rowTxt": "범위공별+테이블 [ball/table]",
+    "rowB": 625.734375,
+    "bodyB": 698,
+    "ok": true
+   }
+  },
+  {
+   "name": "HVB712-0 힌트·레인 상태",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HVB712-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     318.6,
+     502.3,
+     390.9,
+     523.1
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HVB712-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     318.6,
+     502.3,
+     390.9,
+     523.1
+    ]
+   }
+  },
+  {
+   "name": "HVB712-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 318.6,
+    "hx1": 390.9,
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "HVB712-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     405.9,
+     526.5,
+     415.6,
+     536.2
+    ],
+    "ball": [
+     409.5,
+     584
+    ],
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "V712-5 콘솔/페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "V844-1 하단 바 제거·HUD 아래 스테이지·아치/플리퍼 안전",
+   "pass": true,
+   "detail": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 844,
+    "stripH": 28,
+    "stageH": 774,
+    "flipMaxY": 695.1677509613221,
+    "archTop": 99.61253141585865,
+    "innerH": 844,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "V844-2 가로 넘침 0·스트립 28px",
+   "pass": true,
+   "detail": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 844,
+    "stripH": 28,
+    "stageH": 774,
+    "flipMaxY": 695.1677509613221,
+    "archTop": 99.61253141585865,
+    "innerH": 844,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "V844-3 힌트/게이트/롤오버",
+   "pass": true,
+   "detail": {
+    "gate": {
+     "x": 383.228768,
+     "y": 559,
+     "w": 34,
+     "h": 29,
+     "wallX": 417.228768,
+     "postX": 393.228768,
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "HV844-0 힌트·레인 상태",
+   "pass": true,
+   "detail": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  },
+  {
+   "name": "HV844-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     340.3,
+     526.7,
+     416.4,
+     548.5
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HV844-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     340.3,
+     526.7,
+     416.4,
+     548.5
+    ]
+   }
+  },
+  {
+   "name": "HV844-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 340.3,
+    "hx1": 416.4,
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "HV844-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     431.4,
+     552.2,
+     441.6,
+     562.4
+    ],
+    "ball": [
+     442.4,
+     595.4
+    ],
+    "dividerX": 420.4
+   }
+  },
+  {
+   "name": "V844-4 도감 하단 [table] 잘림 0",
+   "pass": true,
+   "detail": {
+    "lastId": "L27",
+    "rowTxt": "범위공별+테이블 [ball/table]",
+    "rowB": 757.734375,
+    "bodyB": 830,
+    "ok": true
+   }
+  },
+  {
+   "name": "HVB844-0 힌트·레인 상태",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "HVB844-1 힌트가 타깃·배지를 가리지 않음",
+   "pass": true,
+   "detail": {
+    "hint": [
+     318.6,
+     502.3,
+     390.9,
+     523.1
+    ],
+    "hit": []
+   }
+  },
+  {
+   "name": "HVB844-2 힌트가 슬링샷과 겹치지 않음",
+   "pass": true,
+   "detail": {
+    "hit": [],
+    "hint": [
+     318.6,
+     502.3,
+     390.9,
+     523.1
+    ]
+   }
+  },
+  {
+   "name": "HVB844-3 힌트가 오른쪽 레인 옆(분리벽 왼쪽·필드 안)",
+   "pass": true,
+   "detail": {
+    "hx0": 318.6,
+    "hx1": 390.9,
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "HVB844-4 픽셀 화살표 ↘ 레인 안·게이지 오른쪽·공 위",
+   "pass": true,
+   "detail": {
+    "arrow": [
+     405.9,
+     526.5,
+     415.6,
+     536.2
+    ],
+    "ball": [
+     409.5,
+     584
+    ],
+    "dividerX": 394.9
+   }
+  },
+  {
+   "name": "V844-5 콘솔/페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "B1-1 bench D 30초 완료·샘플>0",
+   "pass": true,
+   "detail": 1801
+  },
+  {
+   "name": "B1-2 over20ms 0건",
+   "pass": true,
+   "detail": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  },
+  {
+   "name": "B1-3 렌더 R p95/max 기록",
+   "pass": true,
+   "detail": {
+    "P": {
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "R": {
+     "p95": 0.4,
+     "max": 0.6
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   }
+  },
+  {
+   "name": "B1-4 bench 중 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "viewports": {
+  "650": {
+   "dom": {
+    "bottomHud": false,
+    "bottomRow": false,
+    "chCard": false,
+    "hud": {
+     "t": 0,
+     "b": 70,
+     "h": 70
+    },
+    "stage": {
+     "t": 70,
+     "b": 650,
+     "h": 580
+    },
+    "stripH": 28,
+    "stripPe": "none",
+    "rowPe": "none",
+    "codexPe": "auto",
+    "codexRect": {
+     "x": 334.375,
+     "y": 43,
+     "width": 43.625,
+     "height": 24,
+     "top": 43,
+     "right": 378,
+     "bottom": 67,
+     "left": 334.375
+    },
+    "chipCount": 0,
+    "rowText": "보유 조합 없음",
+    "chipEmpty": true,
+    "flipMaxY": 623.7815201649839,
+    "innerH": 650,
+    "safePadB": "0px",
+    "overflowX": false
+   },
+   "gatePxNormal": {
+    "r": 196,
+    "g": 164,
+    "b": 96,
+    "lum": 166,
+    "px": 471,
+    "py": 622
+   },
+   "gatePxElite": {
+    "r": 19,
+    "g": 32,
+    "b": 46,
+    "lum": 30
+   }
+  },
+  "712": {
+   "dom": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 712,
+    "stripH": 28,
+    "stageH": 642,
+    "flipMaxY": 682.9788550791718,
+    "archTop": 99.03517587939697,
+    "innerH": 712,
+    "overflowX": false
+   },
+   "hint": {
+    "x": 338.8358060707177,
+    "y": 527.0138193146418,
+    "w": 77.59329622928227,
+    "h": 22.317757009345794,
+    "arrow": {
+     "x": 431.42910229999995,
+     "y": 553.0512024922118,
+     "w": 10.414953271028036,
+     "h": 10.414953271028036
+    },
+    "ball": {
+     "x": 442.40642089759694,
+     "y": 595.3919567784153
+    },
+    "dividerX": 420.42910229999995,
+    "stage": 1
+   },
+   "gate": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  },
+  "844": {
+   "dom": {
+    "bim": false,
+    "hudB": 70,
+    "stageT": 70,
+    "stageB": 844,
+    "stripH": 28,
+    "stageH": 774,
+    "flipMaxY": 695.1677509613221,
+    "archTop": 99.61253141585865,
+    "innerH": 844,
+    "overflowX": false
+   },
+   "hint": {
+    "x": 340.288539186268,
+    "y": 526.6528553723076,
+    "w": 76.14056311373197,
+    "h": 21.88262769230769,
+    "arrow": {
+     "x": 431.42910229999995,
+     "y": 552.1825876799999,
+     "w": 10.211892923076922,
+     "h": 10.211892923076922
+    },
+    "ball": {
+     "x": 442.40642089759694,
+     "y": 595.3919567784153
+    },
+    "dividerX": 420.42910229999995,
+    "stage": 1
+   },
+   "gate": {
+    "x": 383.228768,
+    "y": 559,
+    "w": 34,
+    "h": 29,
+    "wallX": 417.228768,
+    "postX": 393.228768,
+    "gap": 16
+   }
+  }
+ },
+ "bench": {
+  "cond": "D",
+  "condName": "전체 게임 ON",
+  "samples": 1801,
+  "avgRafHz": 60,
+  "durationSec": 30,
+  "warmupSec": 3,
+  "intervalMs": {
+   "min": 16.5,
+   "p50": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "max": 16.8
+  },
+  "over": {
+   "gt20": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt33": {
+    "n": 0,
+    "pct": 0
+   },
+   "gt50": {
+    "n": 0,
+    "pct": 0
+   }
+  },
+  "pruMs": {
+   "P": {
+    "p95": 0.2,
+    "max": 0.2
+   },
+   "R": {
+    "p95": 0.4,
+    "max": 0.6
+   },
+   "U": {
+    "p95": 0.1,
+    "max": 0.2
+   }
+  },
+  "sim": {
+   "steps": 1980,
+   "launches": 0,
+   "flips": 30,
+   "restarts": 0,
+   "score": 0
+  }
+ },
+ "boss": {
+  "bd": [
+   {
+    "x": 222.7,
+    "y": 260.3,
+    "age": 0.05,
+    "life": 1.15
+   },
+   {
+    "x": 226.7,
+    "y": 238.3,
+    "age": 0.05,
+    "life": 1.15
+   },
+   {
+    "x": 222.7,
+    "y": 216.3,
+    "age": 0.05,
+    "life": 1.15
+   }
+  ],
+  "hits": [
+   {
+    "x": 138.7,
+    "y": 260.3,
+    "side": -1,
+    "combo": 4,
+    "total": 300,
+    "age": 0.05,
+    "life": 1
+   },
+   {
+    "x": 310.7,
+    "y": 260.3,
+    "side": 1,
+    "combo": 5,
+    "total": 600,
+    "age": 0.05,
+    "life": 1
+   }
+  ],
+  "aliveHitsPerSide": {
+   "L": 1,
+   "R": 1
+  },
+  "vfxStats": {
+   "calls": 10,
+   "blended": 10,
+   "kinds": {
+    "explosion": 10
+   }
+  },
+  "vfxLife": 0.24
+ },
+ "vfx": [
+  {
+   "a": 0.01,
+   "calls": 2,
+   "blended": 2,
+   "kinds": {
+    "explosion": 1,
+    "chaos": 1
+   }
+  },
+  {
+   "a": 0.055,
+   "calls": 4,
+   "blended": 4,
+   "kinds": {
+    "explosion": 2,
+    "chaos": 2
+   }
+  },
+  {
+   "a": 0.1,
+   "calls": 6,
+   "blended": 6,
+   "kinds": {
+    "explosion": 3,
+    "chaos": 3
+   }
+  },
+  {
+   "a": 0.155,
+   "calls": 8,
+   "blended": 8,
+   "kinds": {
+    "explosion": 4,
+    "chaos": 4
+   }
+  },
+  {
+   "a": 0.21,
+   "calls": 10,
+   "blended": 10,
+   "kinds": {
+    "explosion": 5,
+    "chaos": 5
+   }
+  },
+  {
+   "a": 0.235,
+   "calls": 12,
+   "blended": 10,
+   "kinds": {
+    "explosion": 6,
+    "chaos": 6
+   }
+  }
+ ],
+ "shots": [
+  "/workspace/tmp/starfall-v216/01-stage1-normal-650.png",
+  "/workspace/tmp/starfall-v216/02-stage1-chips-active-650.png",
+  "/workspace/tmp/starfall-v216/07-vfx-crossfade-650.png",
+  "/workspace/tmp/starfall-v216/06-chip-detail-650.png",
+  "/workspace/tmp/starfall-v216/05-codex-bottom-650.png",
+  "/workspace/tmp/starfall-v216/03-stage1-elite-650.png",
+  "/workspace/tmp/starfall-v216/04-boss-battle-popups.png"
+ ]
+}
