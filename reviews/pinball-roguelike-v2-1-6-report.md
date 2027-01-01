@@ -145,7 +145,7 @@
 ## 5. 배포 · GitHub
 - `mini-app list` seen `pDGVMX2eWRuOJ_JHk8yqUACAa6-QQlkHrm6Ol54f_Yaw` → `mini-app update 0c654c5f-… --file mini-apps/pinball-roguelike/index.html --seen …` → `updated` · 제목 `STARFALL GARDEN v2.1.6` · 45파일 전송(README/BACKLOG는 형식 제외) · 저장 값 2개 유지 · CLI가 업로드 바이트 일치 확인.
 - `mini-app pull … --out tmp/starfall-v216/pulled-index.html` md5 **`40aef8f080b7a50ab4a52cc5ecb4afbb`** = 로컬 `index.html` md5 3자 일치.
-- GitHub `repos/mini-app-lab` `origin/main`: 코드 커밋(이 커밋) — `prototypes/pinball-roguelike-v1/` 10파일 수정 + `prototypes/pinball-roguelike-v1-tests/{gate_v216.py, gate_v216_result.json, pw_v216.py, results_pw_v216.json}` 추가 · `phase1/` diff 0줄 · 리포트 커밋 `reviews/pinball-roguelike-v2-1-6-report.md`(이 문서, 커밋 SHA는 직후 별도 커밋 메시지에 기록).
+- GitHub `repos/mini-app-lab` `origin/main`: 코드+리포트 커밋 **`7e7482f`** — `prototypes/pinball-roguelike-v1/` 10파일 수정 + `prototypes/pinball-roguelike-v1-tests/{gate_v216.py, gate_v216_result.json, pw_v216.py, results_pw_v216.json}` 추가 + `reviews/pinball-roguelike-v2-1-6-report.md` · `phase1/` diff 0줄 · 이 문서의 커밋 SHA 기록 커밋이 직후 이어진다.
 
 ## 6. 알려진 한계 · 잔여
 - iOS 실기 WKWebView 체감(스크롤 멈춤·터치·발열)은 이번에도 Chromium 헤드리스 실측까지다 · `env(safe-area-inset-*)` 실제 값 미검증(0px 기준).
