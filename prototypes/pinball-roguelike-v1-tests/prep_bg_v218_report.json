@@ -1,0 +1,110 @@
+{
+ "version": "v2.1.8",
+ "source": {
+  "path": "downloads/starfall-kit/boss-battle.png",
+  "size": [
+   756,
+   1344
+  ]
+ },
+ "old": {
+  "size": [
+   675,
+   1200
+  ],
+  "bytes": 90206,
+  "md5": "26b0e282458f3fbbbdf88a6db11439bf",
+  "ratio": 0.5625
+ },
+ "new": {
+  "size": [
+   675,
+   1200
+  ],
+  "bytes": 125126,
+  "md5": "a160cafa09989d9a2367b7ea84e61d9d",
+  "ratio": 0.5625
+ },
+ "webpQuality": 89,
+ "resample": "PIL LANCZOS 756x1344 -> 675x1200 (single pass, 0.892857 uniform)",
+ "mask": {
+  "xMax": 660,
+  "tabTopRow": 1211,
+  "mainBoxTopRow": 1239,
+  "slant": [
+   [
+    260,
+    1211
+   ],
+   [
+    287,
+    1239
+   ]
+  ]
+ },
+ "geometry": {
+  "tunnelCircle": {
+   "cx": 371.0,
+   "cy": 1248.4,
+   "r": 45.5,
+   "lipPx": 3,
+   "lipRGB": [
+    53,
+    71,
+    92
+   ],
+   "innerRGB": [
+    15,
+    23,
+    36
+   ]
+  },
+  "leftBand": {
+   "centerAt1206": 251.45,
+   "slopeDxDy": 1.7094,
+   "halfWidth": 10.0,
+   "verticalX": [
+    315.4,
+    325.5
+   ]
+  },
+  "rightBand": {
+   "centerAt1206": 486.89,
+   "slopeDxDy": -1.6107,
+   "halfWidth": 10.0,
+   "verticalX": [
+    416.5,
+    426.6
+   ]
+  },
+  "floorRGB": [
+   26,
+   38.5,
+   55.5
+  ],
+  "outerTopRGB": [
+   39,
+   54,
+   72
+  ],
+  "outerBottomRGB": [
+   33,
+   46.5,
+   63.5
+  ]
+ },
+ "restored": [
+  "drain arch + tunnel (semicircle r45.5 + vertical walls to image bottom)",
+  "left/right diagonal brass V bands continuing into vertical pillars",
+  "outer night-sky floor below/outside the V",
+  "right plunger-lane left rail (x656..668, rows 1239..1291) rebuilt from row-1230 profile",
+  "teal flower lower-right petal (gray diamond artifact removed)",
+  "painted flippers erased to clean floor (26,38,55) with diagonal rail corners restored"
+ ],
+ "sprites": {
+  "flipperErase": "sprite silhouette dilate10 & non-floor -> floor color",
+  "grayDiamond": "removed; petal tip rebuilt from bright petal rows 1218..1211, tapered, 1px outline (52,112,104)"
+ },
+ "gate": "tmp/starfall-v218/gate_v218_result.json",
+ "pw": "tmp/starfall-v218/results_pw_v218.json"
+}

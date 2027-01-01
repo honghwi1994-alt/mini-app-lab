@@ -2580,26 +2580,34 @@
         ctx.globalAlpha = 1;
       }
       /* v2.1.7: 하단 경계 마감 — 보드/배경이 화면 아래에서 뚝 끊기지 않게 밤하늘 톤(#05080F)으로 자연 페이드.
-       *  보스 뷰(하단 world 775 · 드레인 735)에서는 745~775 구간만 덮어 살아 있는 공을 가리지 않는다. */
+       * v2.1.8: 보스전 배경 하단 원본 복원(드레인 아치·스프링 받침대)에 맞춰, 보스 뷰는 맨 끝 5 world 얇은 경계만
+       *         덮고 화면 아래 여백·아트 밖(월드 800 아래)은 #05080F 로 이어 마감한다. 일반 뷰는 기존 30 world 유지. */
       (function () {
         var vv = R.view || {};
         var cr = vv.crop || { x0: 0, x1: wwD, y0: 0, y1: H };
-        var vb = cr.y1 || H;                                   // 배경 아트가 끝나는 월드 y (일반 800 · 보스 775)
-        var vsb = (vv.scale ? (cr.y0 || 0) + (vv.h || 0) / vv.scale : vb);   // 캔버스 화면 최하단의 월드 y (긴 화면은 vb 보다 아래)
-        var fh = 30;   // world
-        if (!R._gradBottom || R._gradBottomY !== vb) {
-          R._gradBottom = ctx.createLinearGradient(0, vb - fh, 0, vb);
+        var vb = cr.y1 || H;                                   // 뷰 크롭 하단 (일반 800 · 보스 775)
+        var vsb = (vv.scale ? (cr.y0 || 0) + (vv.h || 0) / vv.scale : vb);   // 캔버스 화면 최하단의 월드 y
+        var artBot = H;                                        // 배경 아트가 끝나는 월드 y (800)
+        var fadeEnd = Math.min(vsb, artBot);                   // 화면에서 아트가 끝나는 지점
+        var fh = (vb < artBot - 0.5) ? 5 : 30;                 // 보스 뷰(크롭 775) = 맨 끝 5 world · 일반 = 30 world
+        var gkey = fadeEnd * 100 + fh;
+        if (!R._gradBottom || R._gradBottomKey !== gkey) {
+          R._gradBottom = ctx.createLinearGradient(0, fadeEnd - fh, 0, fadeEnd);
           R._gradBottom.addColorStop(0, 'rgba(5,8,15,0)');
-          R._gradBottom.addColorStop(0.55, 'rgba(5,8,15,0.62)');
+          if (fh < 10) {
+            R._gradBottom.addColorStop(0.55, 'rgba(5,8,15,0.42)');
+          } else {
+            R._gradBottom.addColorStop(0.55, 'rgba(5,8,15,0.62)');
+          }
           R._gradBottom.addColorStop(1, '#05080F');
-          R._gradBottomY = vb;
+          R._gradBottomKey = gkey; R._gradBottomY = fadeEnd;
         }
         ctx.fillStyle = R._gradBottom;
-        ctx.fillRect(cr.x0 - 2, vb - fh, (cr.x1 - cr.x0) + 4, fh + 2);
-        // v2.1.7: 712·844 처럼 스테이지가 아트 보다 긴 화면 — 아트 아래 빈 여백(#0A1220)도 같은 밤하늘 톤으로 이어 마감
-        if (vsb > vb + 0.5) {
+        ctx.fillRect(cr.x0 - 2, fadeEnd - fh, (cr.x1 - cr.x0) + 4, fh + 2);
+        // v2.1.7: 712·844 처럼 스테이지가 아트 보다 긴 화면 — 아트 아래 빈 여백도 같은 밤하늘 톤으로 이어 마감
+        if (vsb > fadeEnd + 0.5) {
           ctx.fillStyle = '#05080F';
-          ctx.fillRect(cr.x0 - 2, vb, (cr.x1 - cr.x0) + 4, (vsb - vb) + 4);
+          ctx.fillRect(cr.x0 - 2, fadeEnd, (cr.x1 - cr.x0) + 4, (vsb - fadeEnd) + 4);
         }
       })();
     };
