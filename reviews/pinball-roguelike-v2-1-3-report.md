@@ -21,7 +21,7 @@
 - `s_title.webp` `s_map.webp` `s_shop.webp` `s_event.webp` `s_clear.webp` (원본 9:16 **900×1600** q90 재출력)
 - `bg_stage1.webp` `bg_stage2.webp` `bg_stage3.webp` (기물 상향 재합성 — Stage2 옛 원형 음영 제거 · Stage3 별자리 링 복원)
 - **삭제** `starfall-miniloop17.webp`
-- `README.md` · `BACKLOG.md` (§20·§21·§22 추가)
+- `README.md` · `BACKLOG.md` (§20~§23 처리 완료 갱신)
 - (배포 안 함) 테스트: `pw_v213.py`, `rollover_v213.py`, `sim_v213.py`, `prep_bg_v213.py` + 결과 json
 
 `game.js`·`main.js`·`rewards.js`·`synergy.js`·`starfallArt.js`·`bench.js`·`bg_boss.webp`·아트 시트 23장은 **diff 0**.
