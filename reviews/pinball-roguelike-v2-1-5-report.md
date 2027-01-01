@@ -117,7 +117,7 @@
 ### 3.5 라이브 배포 · GitHub
 - `mini-app update 0c654c5f-… --file mini-apps/pinball-roguelike/index.html --seen pDGVMX2…RDQ` → `ok updated`, 제목 `STARFALL GARDEN v2.1.5`, 페이지+폴더 45파일, 저장값 2개 유지.
 - `mini-app pull … --out tmp/starfall-v215/pulled-index.html` md5 **`e55fad5bd121fb2499282e08e0154d6f`** = 로컬 `index.html` md5 일치(68,251 B).
-- GitHub `repos/mini-app-lab` `origin/main`: 코드·테스트 커밋 + 본 리포트. `prototypes/pinball-roguelike-v1/` = 앱 폴더 diff 0. `phase1/` 변경 0.
+- GitHub `repos/mini-app-lab` `origin/main`: 코드·테스트·리포트 커밋 **`8ca9d7f`** (`5171caa..8ca9d7f`). `prototypes/pinball-roguelike-v1/` = 앱 폴더 diff 0. `phase1/` 변경 0 · 변경 파일 전부 `prototypes/pinball-roguelike-v1*/` 하위.
 
 ---
 
