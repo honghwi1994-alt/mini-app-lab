@@ -44,7 +44,7 @@
       elite: { type: 'elite', name: '정예 게임', short: '정예', icon: '♛', color: '#F3C052', desc: '목표가 높은 대신 레어 이상 카드 확정' },
       shop: { type: 'shop', name: '상점', short: '상점', icon: '◈', color: '#3FE0C5', desc: '별씨앗으로 카드·공·시설 강화를 산다' },
       event: { type: 'event', name: '이벤트', short: '이벤트', icon: '✦', color: '#B57CFF', desc: '선택에 따라 보상과 위험이 갈린다' },
-      boss: { type: 'boss', name: '보스전', short: '보스', icon: '☠', color: '#E05252', desc: '보스의 약점을 맞혀 HP를 0으로 만든다' }
+      boss: { type: 'boss', name: '보스전', short: '보스', icon: '✧', color: '#E05252', desc: '보스의 약점을 맞혀 HP를 0으로 만든다' }
     },
 
     /* ── 재화(별씨앗) 수급 ────────────────────────────────────────────── */

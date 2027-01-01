@@ -1,378 +1,407 @@
-/* ============================================================================
- * minicards.js — v1.8.0 STARFALL GARDEN 미니루프 17종: ref8 HD PNG(1648×328) + 17칸 정중앙 bbox 점등 오버레이
- * ----------------------------------------------------------------------------
- *  · 사용자 확정: "그냥 PNG 그대로 붙일래?" → ref8 17칸의 중앙 도식 영역을 정밀 crop 해
- *    starfall-miniloop17.png (824×164 · 팔레트 PNG) 1장으로 패킹한 스프라이트 시트를 그대로 그린다.
- *  · 잘라낸 것: 바깥 카드 테두리 · 카드 제목 · 우상단 체크() · 맨 아래 중복 캡션.
- *  · 덮어쓴/교정한 것 (effects.js 기준):
- *      - N08 별씨앗 수집 : "+1 coin" 오기재 → "+1" (보너스 재화 +1) · 하단 진행률 핍 3칸 유지
- *      - S16 마지막 꽃잎 : "Auto Trigger" → AUTO 배지 (showTrigger:false · 체크 없음)
- *      - N04 뿌리의 가호 : "L → R Lane" → "L → R Flip" (플리퍼 양쪽 받기)
- *      - S14 수호 꽃받침 : 체크 없이 진행률 핍 5칸
- *  · 2.1초 점등 오버레이 (B안 유지):
- *      0~0.7s 좌측 트리거 은은한 강조 → 0.7~1.1s 중앙 화살표 번쩍 →
- *      1.1~1.85s 우측 이펙트 강조 → 1.85~2.1s 휴지.
- *  · 캔버스는 카드 좌측 장식 프레임 안의 .miniCv 슬롯 (CSS 122×78 · 내부 183×117 @dpr1.5) —
- *    imageSmoothingEnabled=false 픽셀 확대. 화면이 닫히면 stopAll() 로 rAF 즉시 정지.
- *  · 화면에 박자(비트) 용어 문구 0건. dpr 상한 1.5.
- * ========================================================================== */
 (function (root) {
   'use strict';
 
   var MAX_DPR = 1.5;
   var LOOP_MS = 2100;
-  var W = 127, H = 81;              // .miniCv CSS 슬롯 (127×81)
-  var GW = 64, GH = 20;             // 호환용 논리 그리드 상수 (v1.6.x 규격 유지)
+  var W = 92, H = 72;
 
-  /* ── 팔레트 ─────────────────────────────────────────────────────── */
   var PAL = {
-    gold: '#F3C052', goldHi: '#FFE89E', brass: '#C9A96E', cream: '#F5EBD6', white: '#FFFDF5',
-    mint: '#3FE0C5', mintHi: '#A8FFF0', purple: '#B57CFF', purpleHi: '#D9B8FF',
-    amber: '#FF8A3D', amberHi: '#FFC58A', ink: '#060B14'
+    bg: '#0C1522',
+    panel: '#132234',
+    rimDark: '#4B3D24',
+    brass: '#C9A96E',
+    gold: '#F3C052',
+    mint: '#3FE0C5',
+    ivory: '#FFFDF5',
+    slate: '#6E7E94',
+    violet: '#B57CFF',
+    amber: '#FF8A3D',
+    coral: '#E85D75'
   };
 
-  /* ── ref8 HD 스프라이트 시트 (1648×328 · 풀컬러 PNG, 2×) ─────────────────
-   *  v1.8.0: 17칸 우상단 체크 배지 제거 · N08 과녁 3개+"+1" · N04 "L → R Flip" · S16 AUTO 배지 로 직접 픽셀 교정.
-   *  CELL[id] = [sx, sy, sw, sh] — 시트 픽셀 crop (meta_miniloop_hd.json cell2x 그대로). */
-  var SHEET_SRC = 'starfall-miniloop17.webp';
-  var SHEET_W = 1648, SHEET_H = 328;
-  var CELL = {
-    N01: [4, 4, 210, 74], N02: [218, 4, 210, 74], N03: [432, 4, 212, 74], N04: [648, 4, 212, 74],
-    N05: [864, 4, 212, 74], N06: [1080, 4, 210, 74], N08: [1294, 4, 210, 74], S11: [4, 82, 316, 76],
-    S13: [324, 82, 326, 76], S14: [654, 82, 326, 76], S16: [984, 82, 330, 76], S17: [1318, 82, 326, 76],
-    R19: [4, 162, 366, 82], R20: [374, 162, 366, 82], R21: [744, 162, 366, 82], L26: [4, 248, 342, 76],
-    L27: [350, 248, 342, 76]
-  };
-  /* 17칸 정중앙 점등 박스 — 교정된 HD 시트에서 실제 (트리거/화살표/이펙트) 그룹 bbox 실측 (셀 로컬 px)
-   *  [tx0,ty0,tx1,ty1, ax0,ay0,ax1,ay1, ex0,ey0,ex1,ey1] */
-  var GROUPS = {
-    N01: [8, 11, 87, 66, 94, 29, 117, 44, 131, 11, 193, 62],
-    N02: [14, 11, 81, 66, 94, 28, 117, 44, 143, 11, 194, 62],
-    N03: [6, 19, 88, 65, 90, 28, 119, 45, 133, 14, 198, 62],
-    N04: [10, 12, 81, 62, 95, 28, 118, 44, 135, 18, 193, 62],
-    N05: [13, 16, 84, 62, 95, 29, 118, 44, 144, 11, 181, 62],
-    N06: [11, 14, 81, 62, 94, 28, 118, 44, 131, 12, 195, 62],
-    N08: [9, 16, 84, 65, 94, 29, 118, 44, 149, 14, 176, 61],
-    S11: [42, 13, 111, 63, 141, 28, 165, 46, 201, 15, 261, 63],
-    S13: [39, 13, 129, 67, 152, 28, 176, 45, 198, 13, 292, 63],
-    S14: [38, 19, 132, 63, 152, 28, 176, 47, 214, 10, 266, 63],
-    S16: [37, 11, 125, 68, 152, 27, 176, 45, 211, 19, 269, 62],
-    S17: [52, 14, 121, 67, 151, 28, 176, 47, 218, 13, 263, 63],
-    R19: [53, 14, 146, 69, 171, 31, 196, 48, 216, 14, 322, 66],
-    R20: [62, 15, 133, 66, 170, 31, 196, 48, 216, 13, 323, 66],
-    R21: [45, 16, 153, 70, 171, 31, 195, 48, 232, 16, 300, 66],
-    L26: [34, 10, 136, 60, 158, 25, 183, 43, 204, 8, 308, 60],
-    L27: [39, 9, 140, 64, 164, 25, 189, 43, 219, 7, 307, 60]
-  };
-  var PAD_X = 5, PAD_Y = 4;                  // 점등 박스 여유 (셀 px)
-  var PIPS = { N08: 3, S14: 5 };             // 진행률 핍 (체크 대신) — effects.js 기준
-
-  /* 기존 호환 메타 (도식 코드) — 실제 수치는 effects.js 정의를 따른다 */
-  var MINI_LOOP_SPECS = {
-    N01: { trig: 'B3', sep: '→', eff: 'P40', accent: '#3FE0C5' },
-    N02: { trig: 'T2', sep: '→', eff: 'M300', accent: '#3FE0C5' },
-    N03: { trig: 'LR', sep: '→', eff: 'W6S', accent: '#3FE0C5' },
-    N04: { trig: 'L2R', sep: '→', eff: 'G1', accent: '#3FE0C5' },
-    N05: { trig: 'H4', sep: '→', eff: 'M500', accent: '#3FE0C5' },
-    N06: { trig: 'D3', sep: '→', eff: 'SLW', accent: '#3FE0C5' },
-    N08: { trig: 'T123', sep: '→', eff: 'C+1', accent: '#F3C052' },
-    S11: { trig: 'LRL', sep: '→', eff: 'B2', accent: '#3FE0C5' },
-    S13: { trig: 'ABC', sep: '→', eff: 'WV_N', accent: '#3FE0C5' },
-    S14: { trig: 'H5', sep: '→', eff: 'GD30', accent: '#3FE0C5' },
-    S16: { trig: 'AUTO', sep: '→', eff: 'SAV1', accent: '#F3C052' },
-    S17: { trig: 'TT2', sep: '→', eff: 'M1200', accent: '#F3C052' },
-    R19: { trig: 'LRLT', sep: '→', eff: 'B3_30', accent: '#F3C052' },
-    R20: { trig: 'ABC4', sep: '→', eff: 'BL_W', accent: '#FF8A3D' },
-    R21: { trig: '123O', sep: '⇒', eff: 'J2500', accent: '#F3C052' },
-    L26: { trig: '2B2T', sep: '→', eff: 'RX15', accent: '#B57CFF' },
-    L27: { trig: 'LR4T', sep: '→', eff: 'PR_HP', accent: '#3FE0C5' }
-  };
-  var LOOPS = (function () {
-    var out = {}, E = root.PinballEffects, list = (E && E.EFFECTS) ? E.EFFECTS : [];
-    for (var i = 0; i < list.length; i++) {
-      var d = list[i];
-      out[d.id] = { trigger: d.trigger, effect: d.effect, showTrigger: !!d.showTrigger };
-    }
-    return out;
-  })();
-
-  /* ── 스프라이트 시트 로더 ───────────────────────────────────────── */
-  var sheetImg = null, sheetState = 'idle';    // idle → loading → ready | error
-  function loadSheet() {
-    if (sheetState !== 'idle') return;
-    if (typeof root.Image === 'undefined') { sheetState = 'error'; return; }
-    sheetState = 'loading';
-    var img = new root.Image();
-    img.onload = function () { sheetState = 'ready'; };
-    img.onerror = function () { sheetState = 'error'; };
-    img.src = SHEET_SRC;
-    sheetImg = img;
+  function clear(ctx) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = PAL.rimDark;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    ctx.strokeStyle = 'rgba(201,169,110,0.45)';
+    ctx.strokeRect(2.5, 2.5, W - 5, H - 5);
   }
 
-  /* ── 한 장면 그리기 (2.1초 타임라인) ─────────────────────────────── */
-  var T_TRIG = 0.70, T_ARROW = 1.10, T_EFF = 1.85;      // 초 단위
-
-  function rr(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
+  function ringPulse(ctx, x, y, r, color, alpha) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
-    ctx.lineTo(x + w, y + h - r); ctx.arc(x + w - r, y + h - r, r, 0, Math.PI / 2);
-    ctx.lineTo(x + r, y + h); ctx.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
-    ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
-    ctx.closePath();
-  }
-
-  function drawPips(ctx, n, cx, y, px, accent, prog) {
-    // 진행률 핍: n칸, prog(0..1) 만큼 채움 (점등 박자에 맞춰 함께 차오른다)
-    var gap = px * 2, size = px * 3;
-    var total = n * size + (n - 1) * gap;
-    var x0 = cx - total / 2;
-    for (var i = 0; i < n; i++) {
-      var x = x0 + i * (size + gap);
-      ctx.fillStyle = 'rgba(4,6,13,0.9)';
-      ctx.fillRect(x - 1, y - 1, size + 2, size + 2);
-      ctx.fillStyle = '#3A3020';
-      ctx.fillRect(x, y, size, size);
-      var thr = (i + 1) / n;
-      if (prog >= thr - 0.001) {
-        ctx.fillStyle = accent;
-        ctx.fillRect(x, y, size, size);
-        ctx.fillStyle = PAL.goldHi;
-        ctx.fillRect(x, y, size, Math.max(1, Math.floor(px)));
-      }
-    }
-  }
-
-  function drawFrame(ctx, id, p, state, lay) {
-    var cell = CELL[id];
-    if (!cell) return;
-    var spec = MINI_LOOP_SPECS[id] || { accent: PAL.mint };
-    var cw = lay.cw, ch = lay.ch;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cw, ch);
+    ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
-    ctx.imageSmoothingEnabled = false;      // 오버레이·핍(픽셀 도형)은 crisp
-
-    var st = state || 'ACTIVE';
-    var alpha = st === 'DONE' ? 0.45 : (st === 'IDLE' ? 0.72 : 1);
-    var pp = p - Math.floor(p);
-    var t = pp * (LOOP_MS / 1000);                 // 0..2.1s
-    var trigLit = t < T_TRIG;
-    var arrowLit = t >= T_TRIG && t < T_ARROW;
-    var effLit = t >= T_ARROW && t < T_EFF;
-    var kTrig = Math.max(0, Math.min(1, t / T_TRIG));
-    var kArrow = arrowLit ? (t - T_TRIG) / (T_ARROW - T_TRIG) : (t >= T_ARROW ? 1 : 0);
-    var kEff = Math.max(0, Math.min(1, (t - T_ARROW) / (T_EFF - T_ARROW)));
-    if (t >= T_EFF) kEff = 0;                       // 휴지: 이펙트 소등
-
-    if (sheetState === 'idle') loadSheet();
-    var hasPips = !!PIPS[id];
-    var pipBand = hasPips ? Math.round(ch * 0.16) : 0;
-    var availH = ch - pipBand;
-
-    if (sheetState !== 'ready' || !sheetImg) {
-      // 시트 로딩 전/실패: 자리 표시 (박스 + 점등만)
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#0C1522';
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.strokeStyle = '#4B3D24';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0.5, 0.5, cw - 1, ch - 1);
-      ctx.globalAlpha = 1;
-      drawOverlay(ctx, id, spec, cw, availH, 0, 0, cw, availH, trigLit, arrowLit, effLit, kTrig, kArrow, kEff, alpha);
-      if (hasPips) drawPips(ctx, PIPS[id], cw / 2, ch - pipBand + Math.round(pipBand * 0.25), Math.max(1, Math.round(cw / 60)), spec.accent, effLit ? kEff : (t >= T_EFF ? 0 : 0));
-      return;
-    }
-
-    var sw = cell[2], sh = cell[3];
-    var scale = Math.min(cw / sw, availH / sh);
-    var dw = sw * scale, dh = sh * scale;
-    var dx = Math.floor((cw - dw) / 2);
-    var dy = Math.floor((availH - dh) / 2);
-
-    ctx.globalAlpha = alpha;
-    // v1.8.0 HD 시트는 1648×328 풀컬러 → 축소 시 부드러운 보간 (그리는 동안만 smoothing ON)
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(sheetImg, cell[0], cell[1], sw, sh, dx, dy, dw, dh);
-    ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = 1;
-
-    // 2.1초 점등 오버레이 — 17칸 실측 bbox 중심의 정중앙 박스
-    drawOverlay(ctx, id, spec, cw, availH, dx, dy, dw, dh, trigLit, arrowLit, effLit, kTrig, kArrow, kEff, alpha);
-
-    // N08 / S14 진행률 핍 (체크 없음)
-    if (hasPips) {
-      var prog = effLit ? kEff : (t >= T_EFF ? 0 : 0);
-      drawPips(ctx, PIPS[id], cw / 2, ch - pipBand + Math.round(pipBand * 0.22), Math.max(1, Math.round(cw / 64)), spec.accent, prog);
-    }
-    ctx.globalAlpha = 1;
   }
 
-  /* v1.8.0: 17칸 전부 실측 그룹 bbox(GROUPS) 기준 점등 박스 — 어느 카드에서도 정중앙.
-   *  0~0.7s 좌측 트리거 → 0.7~1.1s 중앙 화살표 → 1.1~1.85s 우측 이펙트 → 1.85~2.1s 휴지. */
-  function drawOverlay(ctx, id, spec, cw, ch, dx, dy, dw, dh, trigLit, arrowLit, effLit, kTrig, kArrow, kEff, alpha) {
-    var acc = spec.accent || PAL.mint;
-    var cell = CELL[id] || [0, 0, dw, dh];
-    var grp = GROUPS[id];
-    var sw = cell[2], sh = cell[3];
-    var kx = dw / sw, ky = dh / sh;
-    function boxOf(i) {
-      if (!grp) {
-        var f = i === 0 ? [0.015, 0.385] : (i === 1 ? [0.40, 0.58] : [0.615, 0.985]);
-        var yy0 = i === 1 ? 0.22 : 0.06, yy1 = i === 1 ? 0.78 : 0.94;
-        return [dx + dw * f[0], dy + dh * yy0, dw * (f[1] - f[0]), dh * (yy1 - yy0)];
+  function ball(ctx, x, y, r, trailPts) {
+    if (trailPts && trailPts.length) {
+      for (var i = 0; i < trailPts.length; i++) {
+        var t = trailPts[i];
+        var a = (i + 1) / (trailPts.length + 1) * 0.35;
+        ctx.fillStyle = 'rgba(255,253,245,' + a.toFixed(3) + ')';
+        ctx.fillRect(Math.round(t.x - 1.5), Math.round(t.y - 1.5), 3, 3);
       }
-      var gx0 = grp[i * 4], gy0 = grp[i * 4 + 1], gx1 = grp[i * 4 + 2], gy1 = grp[i * 4 + 3];
-      var x0 = Math.max(dx, dx + (gx0 - PAD_X) * kx);
-      var y0 = Math.max(dy, dy + (gy0 - PAD_Y) * ky);
-      var x1 = Math.min(dx + dw, dx + (gx1 + PAD_X) * kx);
-      var y1 = Math.min(dy + dh, dy + (gy1 + PAD_Y) * ky);
-      return [x0, y0, Math.max(2, x1 - x0), Math.max(2, y1 - y0)];
     }
-    var r = Math.max(3, Math.round(dh / 30));
-    ctx.save();
-    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.ivory;
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = PAL.brass;
+    ctx.stroke();
+  }
 
-    if (trigLit) {
-      var b0 = boxOf(0), st = Math.sin(kTrig * Math.PI);
-      ctx.fillStyle = hexA(acc, (0.05 + 0.10 * st) * alpha);
-      rr(ctx, b0[0], b0[1], b0[2], b0[3], r); ctx.fill();
-      ctx.strokeStyle = hexA(acc, (0.32 + 0.46 * st) * alpha);
-      ctx.lineWidth = 1.2;
-      rr(ctx, b0[0] + 0.6, b0[1] + 0.6, b0[2] - 1.2, b0[3] - 1.2, r); ctx.stroke();
-      // 좌→우 스캔 라인 (박스 안쪽 — 얇게)
-      var sx = b0[0] + 2 + (b0[2] - 4) * kTrig;
-      ctx.fillStyle = hexA(PAL.white, 0.30 * alpha);
-      ctx.fillRect(Math.round(sx), b0[1] + 3, 1.5, Math.max(2, b0[3] - 6));
+  function bumper(ctx, x, y, r, flash, col, id) {
+    var active = flash > 0.25;
+    ringPulse(ctx, x, y, r + 3 + flash * 3, col || PAL.mint, flash * 0.7);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = active ? PAL.gold : PAL.panel;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = active ? PAL.ivory : PAL.brass;
+    ctx.stroke();
+    if (id) {
+      ctx.fillStyle = active ? PAL.bg : (col || PAL.mint);
+      ctx.font = '700 6px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(id, x, y + 0.5);
     }
-    if (arrowLit) {
-      var b1 = boxOf(1), pu = Math.sin(kArrow * Math.PI);
-      ctx.fillStyle = hexA(PAL.goldHi, (0.08 + 0.16 * pu) * alpha);
-      rr(ctx, b1[0], b1[1], b1[2], b1[3], r); ctx.fill();
-      ctx.strokeStyle = hexA(PAL.white, (0.38 + 0.46 * pu) * alpha);
-      ctx.lineWidth = 1.2;
-      rr(ctx, b1[0] + 0.6, b1[1] + 0.6, b1[2] - 1.2, b1[3] - 1.2, r); ctx.stroke();
-    }
-    if (effLit) {
-      var b2 = boxOf(2), se = Math.sin(kEff * Math.PI);
-      ctx.fillStyle = hexA(acc, (0.05 + 0.11 * se) * alpha);
-      rr(ctx, b2[0], b2[1], b2[2], b2[3], r); ctx.fill();
-      ctx.strokeStyle = hexA(PAL.goldHi, (0.34 + 0.46 * se) * alpha);
-      ctx.lineWidth = 1.2;
-      rr(ctx, b2[0] + 0.6, b2[1] + 0.6, b2[2] - 1.2, b2[3] - 1.2, r); ctx.stroke();
-      // 반짝임 2점 (박스 안쪽 모서리)
-      ctx.fillStyle = hexA(PAL.white, 0.8 * se * alpha);
-      var px1 = b2[0] + b2[2] * 0.16, py1 = b2[1] + b2[3] * 0.14;
-      ctx.fillRect(Math.round(px1) - 3, Math.round(py1), 7, 1);
-      ctx.fillRect(Math.round(px1), Math.round(py1) - 3, 1, 7);
-      var px2 = b2[0] + b2[2] * 0.86, py2 = b2[1] + b2[3] * 0.86;
-      ctx.fillRect(Math.round(px2) - 2, Math.round(py2), 5, 1);
-      ctx.fillRect(Math.round(px2), Math.round(py2) - 2, 1, 5);
+  }
+
+  function target(ctx, x, y, w, h, num, flash, opt) {
+    opt = opt || {};
+    ctx.save();
+    if (opt.dim) ctx.globalAlpha = 0.35;
+    var hit = flash > 0.25;
+    ctx.fillStyle = hit ? PAL.gold : (opt.boss ? '#3B1219' : PAL.panel);
+    ctx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = opt.boss ? PAL.coral : (opt.gold || hit ? PAL.gold : PAL.brass);
+    ctx.strokeRect(Math.round(x - w / 2) + 0.5, Math.round(y - h / 2) + 0.5, w - 1, h - 1);
+    if (num != null) {
+      ctx.fillStyle = hit ? PAL.bg : PAL.ivory;
+      ctx.font = '700 7px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), x, y + 0.5);
     }
     ctx.restore();
   }
 
-  function hexA(hex, a) {
-    var h = hex.replace('#', '');
-    var r = parseInt(h.substring(0, 2), 16), g = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
-    a = Math.max(0, Math.min(1, a));
-    return 'rgba(' + r + ',' + g + ',' + b + ',' + a.toFixed(3) + ')';
+  function sling(ctx, ax, ay, bx, by, flash) {
+    ctx.strokeStyle = flash > 0.25 ? PAL.gold : PAL.brass;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'square';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.strokeStyle = PAL.mint;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ax, ay - 2); ctx.lineTo(bx, by - 2); ctx.stroke();
   }
 
-  /* 레이아웃: 캔버스 내부 픽셀 크기 그대로 사용 (내부 183×117 @dpr1.5) */
-  function layoutFor(cw, ch) {
-    return { cw: cw, ch: ch, px: Math.max(1, Math.floor(cw / 64)), ox: 0, oy: 0 };
+  function flipper(ctx, px, py, ang, len, active, ext) {
+    var ex = px + Math.cos(ang) * len;
+    var ey = py + Math.sin(ang) * len;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = PAL.rimDark; ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = active ? PAL.gold : (ext ? PAL.mint : PAL.ivory);
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = PAL.brass;
+    ctx.beginPath(); ctx.arc(px, py, 2.3, 0, Math.PI * 2); ctx.fill();
   }
 
-  /* 기존 API 호환 진입점: drawEffect(ctx, id, p [, state]) */
-  function drawEffect(ctx, id, p, state) {
-    p = (p == null) ? 0 : p;
-    drawFrame(ctx, id, p, state || 'ACTIVE', layoutFor(183, 117));
-  }
-  function drawOnCanvas(ctx, cv, id, p, state) {
-    drawFrame(ctx, id, p == null ? 0 : p, state || 'ACTIVE', layoutFor(cv.width, cv.height));
+  function tag(ctx, txt, x, y, col, size) {
+    ctx.fillStyle = 'rgba(12,21,34,0.86)';
+    var w = txt.length * (size || 7) * 0.62 + 6;
+    ctx.fillRect(x - w / 2, y - (size || 7) * 0.65, w, (size || 7) + 2);
+    ctx.fillStyle = col || PAL.gold;
+    ctx.font = '700 ' + (size || 7) + 'px monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y);
   }
 
-  /* ── rAF 루프 관리 (화면이 닫히면 반드시 stopAll) ─────────────────── */
-  var items = [];
-  var rafId = 0;
-  function nowMs() { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); }
+  function pulse(p, t0, w) {
+    var d = Math.abs(p - t0);
+    if (d > 0.5) d = 1 - d;
+    return Math.max(0, 1 - d / (w || 0.07));
+  }
+  function lerp(a, b, k) { return a + (b - a) * Math.max(0, Math.min(1, k)); }
+  function seg(p, a, b) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }
+  function fly(p, x0, y0, x1, y1, t0, t1, bulge) {
+    var k = seg(p, t0, t1);
+    return { x: lerp(x0, x1, k), y: lerp(y0, y1, k) - (bulge || 0) * Math.sin(k * Math.PI) };
+  }
+
+  var SCENES = {
+    N01: function (ctx, p) {
+      var pts = [[18, 25], [46, 15], [74, 25]];
+      var hits = [0.10, 0.22, 0.34], fx = [0.58, 0.72, 0.86], on = p >= 0.46;
+      for (var i = 0; i < 3; i++) {
+        bumper(ctx, pts[i][0], pts[i][1], 7.5, Math.max(pulse(p, hits[i], 0.06), on ? pulse(p, fx[i], 0.06) : 0), on ? PAL.gold : PAL.mint, 'ABC'.charAt(i));
+      }
+      var pos = p < 0.10 ? fly(p, 46, 56, 18, 32, 0, 0.10, 6)
+        : p < 0.22 ? fly(p, 18, 32, 46, 22, 0.10, 0.22, 6)
+        : p < 0.34 ? fly(p, 46, 22, 74, 32, 0.22, 0.34, 6)
+        : p < 0.58 ? fly(p, 74, 32, 18, 32, 0.34, 0.58, 12)
+        : p < 0.72 ? fly(p, 18, 32, 46, 22, 0.58, 0.72, 6)
+        : fly(p, 46, 22, 46, 54, 0.72, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (on && p > 0.56) tag(ctx, '+40%', 46, 48, PAL.gold, 7);
+    },
+    N02: function (ctx, p) {
+      var tx = [18, 46, 74];
+      target(ctx, tx[0], 22, 20, 15, 1, pulse(p, 0.12, 0.07));
+      target(ctx, tx[1], 22, 20, 15, 2, pulse(p, 0.28, 0.07));
+      target(ctx, tx[2], 22, 20, 15, 3, pulse(p, 0.78, 0.07), { gold: p >= 0.46 });
+      if (p >= 0.46 && p < 0.80) ringPulse(ctx, tx[2], 22, 12, PAL.gold, 0.8);
+      var pos = p < 0.12 ? fly(p, 30, 54, tx[0], 30, 0, 0.12, 4)
+        : p < 0.28 ? fly(p, tx[0], 30, tx[1], 30, 0.12, 0.28, 8)
+        : p < 0.78 ? fly(p, tx[1], 30, tx[2], 30, 0.28, 0.78, 14)
+        : fly(p, tx[2], 30, 46, 56, 0.78, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (p >= 0.78) tag(ctx, '+300', 46, 48, PAL.gold, 8);
+    },
+    N03: function (ctx, p) {
+      var ext = p >= 0.46 ? Math.sin(seg(p, 0.46, 1) * Math.PI) * 10 : 0;
+      var lUp = pulse(p, 0.14, 0.08) > 0.2, rUp = pulse(p, 0.30, 0.08) > 0.2;
+      flipper(ctx, 14, 52, lUp ? -0.55 : 0.4, 15 + ext, lUp, ext > 2);
+      flipper(ctx, 78, 52, rUp ? Math.PI + 0.55 : Math.PI - 0.4, 15 + ext, rUp, ext > 2);
+      var pos = fly(p, 46, 16, 46, 46, 0, 1, 4);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (ext > 2) tag(ctx, '6s', 46, 16, PAL.mint, 7);
+    },
+    N04: function (ctx, p) {
+      var lUp = p > 0.10 && p < 0.22, rUp = p > 0.28 && p < 0.40;
+      flipper(ctx, 14, 50, lUp ? -0.55 : 0.4, 16, lUp, false);
+      flipper(ctx, 78, 50, rUp ? Math.PI + 0.55 : Math.PI - 0.4, 16, rUp, false);
+      var saved = p >= 0.58;
+      ringPulse(ctx, 46, 64, 14, PAL.mint, saved ? 0.8 : 0.25);
+      var pos = p < 0.22 ? fly(p, 26, 22, 24, 48, 0, 0.22, 0)
+        : p < 0.40 ? fly(p, 24, 48, 68, 48, 0.22, 0.40, -14)
+        : p < 0.62 ? fly(p, 68, 48, 46, 64, 0.40, 0.62, 0)
+        : fly(p, 46, 64, 46, 18, 0.62, 1, -8);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (saved && p < 0.90) tag(ctx, 'SAVE!', 46, 32, PAL.mint, 8);
+    },
+    N05: function (ctx, p) {
+      bumper(ctx, 16, 20, 6.5, pulse(p, 0.08, 0.06), PAL.mint, '');
+      target(ctx, 44, 24, 18, 13, 2, pulse(p, 0.19, 0.06));
+      sling(ctx, 56, 38, 76, 46, pulse(p, 0.30, 0.06));
+      target(ctx, 70, 18, 18, 13, 1, pulse(p, 0.40, 0.06));
+      var pos = p < 0.40 ? fly(p, 22, 54, 70, 26, 0, 0.40, 10) : fly(p, 70, 26, 46, 52, 0.40, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (p >= 0.46) {
+        ringPulse(ctx, 46, 42, 6 + seg(p, 0.46, 0.85) * 18, PAL.gold, 1 - seg(p, 0.46, 0.85));
+        tag(ctx, '+500', 46, 44, PAL.gold, 8);
+      }
+    },
+    N06: function (ctx, p) {
+      var slow = p >= 0.48;
+      bumper(ctx, 16, 20, 6.5, pulse(p, 0.10, 0.06), PAL.mint, '');
+      target(ctx, 44, 20, 18, 13, 3, pulse(p, 0.22, 0.06));
+      sling(ctx, 60, 40, 80, 48, pulse(p, 0.34, 0.06));
+      var bp = slow ? { x: 46 + Math.sin(p * 12) * 20, y: 40 + Math.cos(p * 8) * 9 } : fly(p, 26, 52, 70, 44, 0, 0.48, 12);
+      var tr = slow ? [{ x: bp.x - 6, y: bp.y }, { x: bp.x - 12, y: bp.y }] : null;
+      ball(ctx, bp.x, bp.y, 3.8, tr);
+      if (slow) tag(ctx, 'SLOW 4s', 46, 62, PAL.mint, 7);
+    },
+    N08: function (ctx, p) {
+      var tx = [18, 46, 74], done = p >= 0.52;
+      target(ctx, tx[0], 22, 20, 15, 1, Math.max(pulse(p, 0.24, 0.07), done ? 0.5 : 0), { gold: done });
+      target(ctx, tx[1], 22, 20, 15, 2, Math.max(pulse(p, 0.38, 0.07), done ? 0.5 : 0), { gold: done });
+      target(ctx, tx[2], 22, 20, 15, 3, Math.max(pulse(p, 0.10, 0.07), done ? 0.5 : 0), { gold: done });
+      var pos = p < 0.10 ? fly(p, 46, 54, tx[2], 30, 0, 0.10, 0)
+        : p < 0.24 ? fly(p, tx[2], 30, tx[0], 30, 0.10, 0.24, 8)
+        : p < 0.38 ? fly(p, tx[0], 30, tx[1], 30, 0.24, 0.38, 6)
+        : fly(p, tx[1], 30, 46, 52, 0.38, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.6);
+      if (done) tag(ctx, 'END +1', 46, 52, PAL.gold, 7);
+    },
+    S11: function (ctx, p) {
+      flipper(ctx, 14, 54, pulse(p, 0.12, 0.07) > 0.2 ? -0.55 : 0.4, 15, false, false);
+      flipper(ctx, 78, 54, pulse(p, 0.24, 0.07) > 0.2 ? Math.PI + 0.55 : Math.PI - 0.4, 15, false, false);
+      ringPulse(ctx, 46, 32, 10, PAL.mint, p >= 0.46 ? 0.8 : 0.3);
+      if (p < 0.48) {
+        var a = fly(p, 12, 32, 46, 32, 0, 0.48, 0);
+        ball(ctx, a.x, a.y, 4);
+      } else {
+        var k = seg(p, 0.48, 0.96);
+        ball(ctx, lerp(46, 78, k), lerp(32, 18, k), 3.8);
+        ball(ctx, lerp(46, 78, k), lerp(32, 48, k), 3.8);
+        tag(ctx, 'x2 6s', 46, 62, PAL.mint, 7);
+      }
+    },
+    S13: function (ctx, p) {
+      var A = [18, 32], B = [46, 16], C = [74, 32], trig = p >= 0.56;
+      bumper(ctx, A[0], A[1], 7, Math.max(pulse(p, 0.10, 0.06), trig ? pulse(p, 0.64, 0.08) : 0), PAL.mint, 'A');
+      bumper(ctx, B[0], B[1], 7.5, Math.max(pulse(p, 0.22, 0.06), pulse(p, 0.56, 0.07)), PAL.mint, 'B');
+      bumper(ctx, C[0], C[1], 7, Math.max(pulse(p, 0.34, 0.06), trig ? pulse(p, 0.64, 0.08) : 0), PAL.mint, 'C');
+      var pos = p < 0.56 ? fly(p, 46, 56, B[0], B[1] + 8, 0, 0.56, 8) : fly(p, B[0], B[1] + 8, 46, 56, 0.56, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (trig && p < 0.86) {
+        ctx.strokeStyle = PAL.mint; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(A[0], A[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.stroke();
+      }
+    },
+    S14: function (ctx, p) {
+      bumper(ctx, 16, 18, 6.5, pulse(p, 0.08, 0.05), PAL.mint, '');
+      target(ctx, 46, 18, 18, 13, 1, pulse(p, 0.20, 0.05));
+      sling(ctx, 60, 34, 78, 42, pulse(p, 0.32, 0.05));
+      var shieldOn = p >= 0.48;
+      if (shieldOn) bumper(ctx, 46, 58, 7.5, pulse(p, 0.66, 0.08), PAL.mint, 'G');
+      var pos = p < 0.66 ? fly(p, 46, 26, 46, 50, 0, 0.66, 0) : fly(p, 46, 50, 46, 16, 0.66, 1, -6);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (shieldOn) tag(ctx, '30s', 74, 62, PAL.mint, 7);
+    },
+    S16: function (ctx, p) {
+      var charged = p < 0.54;
+      bumper(ctx, 46, 60, 6.5, charged ? 0.6 : 0, charged ? PAL.gold : PAL.slate, '');
+      var pos = p < 0.44 ? fly(p, 46, 10, 46, 56, 0, 0.44, 0) : fly(p, 46, 56, 46, 12, 0.44, 0.92, -6);
+      ball(ctx, pos.x, pos.y, 3.8);
+      tag(ctx, charged ? 'SAVE!' : 'USED', 46, 34, charged ? PAL.gold : PAL.slate, 7);
+    },
+    S17: function (ctx, p) {
+      target(ctx, 18, 24, 18, 14, 1, 0, { dim: true });
+      var marked = p >= 0.46 && p < 0.84;
+      target(ctx, 46, 24, 21, 16, 2, Math.max(pulse(p, 0.14, 0.06), pulse(p, 0.34, 0.06), pulse(p, 0.80, 0.07)), { gold: marked });
+      target(ctx, 74, 24, 18, 14, 3, 0, { dim: true });
+      if (marked) tag(ctx, 'BOUNTY', 46, 10, PAL.gold, 6.5);
+      var pos = p < 0.34 ? fly(p, 28, 54, 46, 32, 0, 0.34, 8) : fly(p, 46, 32, 46, 54, 0.34, 1, 0);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (p >= 0.80) tag(ctx, '+1200', 46, 50, PAL.gold, 7);
+    },
+    R19: function (ctx, p) {
+      target(ctx, 46, 18, 20, 14, 1, pulse(p, 0.38, 0.07), { gold: p >= 0.46 });
+      if (p < 0.46) {
+        ball(ctx, 46, lerp(54, 26, seg(p, 0, 0.46)), 3.8);
+      } else {
+        var k = seg(p, 0.46, 0.92);
+        ball(ctx, lerp(46, 18, k), lerp(26, 50, k), 3.6);
+        ball(ctx, lerp(46, 46, k), lerp(26, 54, k), 3.6);
+        ball(ctx, lerp(46, 74, k), lerp(26, 50, k), 3.6);
+        tag(ctx, 'x3 +30%', 46, 38, PAL.gold, 7);
+      }
+    },
+    R20: function (ctx, p) {
+      var A = [18, 22], B = [46, 18], C = [74, 22], blast = p >= 0.56;
+      bumper(ctx, A[0], A[1], 7, blast ? 0.8 : 0, PAL.amber, 'A');
+      bumper(ctx, B[0], B[1], 7.5, Math.max(pulse(p, 0.24, 0.06), blast ? 0.9 : 0), PAL.amber, 'B');
+      bumper(ctx, C[0], C[1], 7, blast ? 0.8 : 0, PAL.amber, 'C');
+      target(ctx, 26, 46, 20, 13, 1, blast ? 0.7 : 0, { gold: blast });
+      target(ctx, 66, 46, 20, 13, 2, blast ? 0.7 : 0, { gold: blast });
+      if (blast) ringPulse(ctx, 46, 24, 10 + seg(p, 0.56, 0.95) * 34, PAL.amber, 1 - seg(p, 0.56, 0.95));
+      ball(ctx, 46, 58, 3.6);
+    },
+    R21: function (ctx, p) {
+      var tx = [18, 46, 74], done = p >= 0.50;
+      for (var i = 0; i < 3; i++) target(ctx, tx[i], 22, 20, 15, i + 1, pulse(p, 0.14 + i * 0.12, 0.06), { gold: done });
+      ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(28, 22); ctx.lineTo(36, 22); ctx.moveTo(56, 22); ctx.lineTo(64, 22); ctx.stroke();
+      var pos = fly(p, 18, 30, 74, 30, 0, 0.45, 6);
+      ball(ctx, pos.x, pos.y, 3.8);
+      if (done) tag(ctx, '+2500 x3', 46, 50, PAL.gold, 7);
+    },
+    L26: function (ctx, p) {
+      var on = p >= 0.48;
+      bumper(ctx, 18, 20, 6.5, pulse(p, 0.12, 0.06), PAL.violet, 'A');
+      bumper(ctx, 74, 20, 6.5, pulse(p, 0.24, 0.06), PAL.violet, 'B');
+      bumper(ctx, 46, 36, 7, on ? pulse(p, 0.72, 0.10) : 0, PAL.violet, 'R');
+      target(ctx, 26, 52, 18, 12, 1, pulse(p, 0.34, 0.06));
+      target(ctx, 66, 52, 18, 12, 2, pulse(p, 0.44, 0.06));
+      if (on) {
+        ctx.strokeStyle = PAL.violet; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(46, 36); ctx.lineTo(26, 52); ctx.stroke();
+        tag(ctx, 'x1.5', 46, 63, PAL.violet, 7);
+      }
+      ball(ctx, 46, 14, 3.6);
+    },
+    L27: function (ctx, p) {
+      target(ctx, 46, 16, 22, 13, 1, pulse(p, 0.36, 0.07), { boss: true });
+      bumper(ctx, 20, 40, 7, pulse(p, 0.64, 0.08), PAL.gold, 'A');
+      if (p >= 0.56) {
+        var g = ctx.createLinearGradient(20, 40, 46, 16);
+        g.addColorStop(0, PAL.coral); g.addColorStop(0.5, PAL.gold); g.addColorStop(1, PAL.mint);
+        ctx.strokeStyle = g; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(20, 40); ctx.lineTo(46, 16); ctx.stroke();
+        tag(ctx, 'HP -2', 70, 38, PAL.coral, 7);
+      }
+      ball(ctx, 46, 56, 3.8);
+    }
+  };
+
+  var items = [], rafId = 0;
   function getDpr() { return Math.min((root.devicePixelRatio || 1), MAX_DPR); }
-
   function prepare(cv) {
-    var dpr = getDpr();
-    /* v2.1.1: 캔버스 내부 픽셀 = 실제 CSS 박스 비율 × dpr (상점 썸네일 128×46 등 슬롯마다 다른 비율에 맞춘다).
-     * 이전엔 127×81 고정 버퍼를 128×46 박스에 늘려 그려 세로로 찌그러져 보였다 — object-fit: contain 과 같은 효과. */
-    var cw = cv.clientWidth || W, ch = cv.clientHeight || H;
-    if (cw < 4 || ch < 4) { cw = W; ch = H; }
-    var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    var dpr = getDpr(), pw = Math.round(W * dpr), ph = Math.round(H * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     var ctx = cv.getContext('2d');
     if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
     return { ctx: ctx, dpr: dpr };
   }
-
+  function drawEffect(ctx, id, p) {
+    p = p - Math.floor(p || 0);
+    ctx.imageSmoothingEnabled = false;
+    clear(ctx);
+    var fn = SCENES[id];
+    if (fn) fn(ctx, p);
+  }
   function tick(ts) {
     rafId = 0;
     if (!items.length) return;
-    var t = (typeof ts === 'number' ? ts : nowMs());
-    var phase = (t % LOOP_MS) / LOOP_MS;
+    var phase = ((ts || 0) % LOOP_MS) / LOOP_MS;
     for (var i = items.length - 1; i >= 0; i--) {
       var it = items[i];
       if (!it.cv || !it.cv.isConnected) { items.splice(i, 1); continue; }
-      var pr = prepare(it.cv);
-      if (pr) { it.ctx = pr.ctx; it.dpr = pr.dpr; }
-      if (!it.ctx) continue;
-      var state = it.cv.getAttribute ? (it.cv.getAttribute('data-state') || 'ACTIVE') : 'ACTIVE';
-      drawOnCanvas(it.ctx, it.cv, it.id, phase, state);
+      it.ctx.setTransform(it.dpr, 0, 0, it.dpr, 0, 0);
+      drawEffect(it.ctx, it.id, phase);
     }
     if (items.length) rafId = root.requestAnimationFrame(tick);
   }
-
   function stopAll() {
     items.length = 0;
-    if (rafId && root.cancelAnimationFrame) {
-      try { root.cancelAnimationFrame(rafId); } catch (e) { /* noop */ }
-    }
+    if (rafId && root.cancelAnimationFrame) root.cancelAnimationFrame(rafId);
     rafId = 0;
   }
-
   function start(container) {
     stopAll();
     if (!container || !container.querySelectorAll) return 0;
-    loadSheet();
     var cvs = container.querySelectorAll('canvas.miniCv');
     for (var i = 0; i < cvs.length; i++) {
-      var cv = cvs[i];
-      var pr = prepare(cv);
+      var pr = prepare(cvs[i]);
       if (!pr) continue;
-      var entry = { cv: cv, ctx: pr.ctx, dpr: pr.dpr, id: cv.getAttribute('data-id') || '' };
+      var entry = { cv: cvs[i], ctx: pr.ctx, dpr: pr.dpr, id: cvs[i].getAttribute('data-id') || '' };
       items.push(entry);
-      drawOnCanvas(pr.ctx, cv, entry.id, 0, (cv.getAttribute && cv.getAttribute('data-state')) || 'ACTIVE');
+      pr.ctx.setTransform(pr.dpr, 0, 0, pr.dpr, 0, 0);
+      drawEffect(pr.ctx, entry.id, 0);
     }
-    if (items.length && !rafId && root.requestAnimationFrame) rafId = root.requestAnimationFrame(tick);
+    if (items.length) rafId = root.requestAnimationFrame(tick);
     return items.length;
   }
 
+  /* v2.1.3 호환 래퍼 — 기존 ui.js/bench.js/검증 스크립트가 쓰던 얇은 메서드만 유지.
+   *  · start/stopAll 은 위 Canvas 2D 17종 애니메이션(2.1초 루프) 그대로.
+   *  · drawOnCanvas(ctx, cv, id, phase, state) → drawEffect(ctx, id, phase) 위임(구 시그니처 호환). */
+  function drawOnCanvas(ctx, cv, id, phase, state) { drawEffect(ctx, id, phase || 0); }
+  function sheetState() { return 0; }      // 스프라이트 시트 제거(miniloop17.webp 삭제) — 사용 안 함
+  function layoutFor() { return { x: 0, y: 0, w: W, h: H }; }
   root.PinballMiniCards = {
-    MAX_DPR: MAX_DPR,
-    LOOP_MS: LOOP_MS,
-    W: W, H: H, GW: GW, GH: GH,
-    SHEET_SRC: SHEET_SRC, SHEET_W: SHEET_W, SHEET_H: SHEET_H,
-    CELL: CELL, GROUPS: GROUPS, PAD_X: PAD_X, PAD_Y: PAD_Y, PIPS: PIPS,
-    T_TRIG: T_TRIG, T_ARROW: T_ARROW, T_EFF: T_EFF,
-    MINI_LOOP_SPECS: MINI_LOOP_SPECS,
-    LOOPS: LOOPS,
-    drawEffect: drawEffect,
-    drawOnCanvas: drawOnCanvas,
-    layoutFor: layoutFor,
-    start: start,
-    stopAll: stopAll,
-    sheetState: function () { return sheetState; },
-    activeCount: function () { return items.length; },
-    isRunning: function () { return !!rafId; },
-    getDpr: getDpr
+    MAX_DPR: MAX_DPR, LOOP_MS: LOOP_MS, W: W, H: H, ASPECT: W / H,
+    SCENES: SCENES, drawEffect: drawEffect, start: start, stopAll: stopAll,
+    drawOnCanvas: drawOnCanvas, activeCount: function () { return items.length; },
+    isRunning: function () { return !!rafId; }, getDpr: getDpr,
+    sheetState: sheetState, layoutFor: layoutFor
   };
-
 })(typeof globalThis !== 'undefined' ? globalThis : this);

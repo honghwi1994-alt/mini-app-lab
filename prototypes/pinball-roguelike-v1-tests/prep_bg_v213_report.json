@@ -1,0 +1,231 @@
+{
+ "stages": {
+  "1": {
+   "src": "stage1.png.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    6.65,
+    161.44,
+    1504.03,
+    2688.0
+   ],
+   "crop_w": 1497.38,
+   "crop_h": 2526.56,
+   "crop_ratio": 0.59265,
+   "out_size": [
+    711,
+    1200
+   ],
+   "out_ratio": 0.5925,
+   "ratio_err": 0.000155,
+   "sx": 1.18531,
+   "webp_kb": 70.5,
+   "watermark": "flat-bg fill mask px=5819",
+   "blades": [
+    [
+     515.7,
+     2496.3
+    ],
+    [
+     878.6,
+     2497.2
+    ]
+   ]
+  },
+  "2": {
+   "src": "stage2.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    -3.98,
+    288.75,
+    1515.98,
+    2688.0
+   ],
+   "crop_w": 1519.96,
+   "crop_h": 2399.25,
+   "crop_ratio": 0.63351,
+   "out_size": [
+    760,
+    1200
+   ],
+   "out_ratio": 0.63333,
+   "ratio_err": 0.000181,
+   "sx": 1.26703,
+   "webp_kb": 112.7,
+   "watermark": "spring-period-tile rows 2530..2617 cols 1341..1462",
+   "blades": [
+    [
+     583.6,
+     2507.8
+    ],
+    [
+     927.7,
+     2507.4
+    ]
+   ]
+  },
+  "3": {
+   "src": "stage3.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    32.64,
+    217.88,
+    1481.33,
+    2688.0
+   ],
+   "crop_w": 1448.69,
+   "crop_h": 2470.12,
+   "crop_ratio": 0.58648,
+   "out_size": [
+    704,
+    1200
+   ],
+   "out_ratio": 0.58667,
+   "ratio_err": 0.000182,
+   "sx": 1.17297,
+   "webp_kb": 136.5,
+   "watermark": "flat-bg fill mask px=4468",
+   "blades": [
+    [
+     526.9,
+     2464.8
+    ],
+    [
+     880.1,
+     2464.7
+    ]
+   ]
+  },
+  "2": {
+   "src": "stage2.png",
+   "src_size": [
+    1512,
+    2688
+   ],
+   "crop_box_src": [
+    -3.98,
+    288.75,
+    1515.98,
+    2688.0
+   ],
+   "crop_w": 1519.96,
+   "crop_h": 2399.25,
+   "crop_ratio": 0.63351,
+   "out_size": [
+    760,
+    1200
+   ],
+   "out_ratio": 0.63333,
+   "ratio_err": 0.000181,
+   "sx": 1.26703,
+   "webp_kb": 107.9,
+   "watermark": "spring-period-tile rows 2530..2617 cols 1341..1462",
+   "blades": [
+    [
+     583.6,
+     2507.8
+    ],
+    [
+     927.7,
+     2507.4
+    ]
+   ]
+  }
+ },
+ "moves": [
+  {
+   "stage": 2,
+   "targets": [
+    {
+     "i": 0,
+     "new_world": [
+      177.0,
+      473.0
+     ],
+     "shift_src": [
+      -33,
+      -137
+     ]
+    },
+    {
+     "i": 1,
+     "new_world": [
+      253.0,
+      473.0
+     ],
+     "shift_src": [
+      -1,
+      -137
+     ]
+    },
+    {
+     "i": 2,
+     "new_world": [
+      329.0,
+      473.0
+     ],
+     "shift_src": [
+      31,
+      -137
+     ]
+    }
+   ],
+   "bumpers": [
+    {
+     "i": 0,
+     "old_world": [
+      172.57,
+      282.7
+     ],
+     "new_world": [
+      163.0,
+      330.7
+     ],
+     "shift_world": [
+      -9.57,
+      48.0
+     ]
+    },
+    {
+     "i": 1,
+     "old_world": [
+      333.61,
+      282.8
+     ],
+     "new_world": [
+      343.4,
+      330.7
+     ],
+     "shift_world": [
+      9.79,
+      47.9
+     ]
+    },
+    {
+     "i": 2,
+     "old_world": [
+      253.28,
+      379.7
+     ],
+     "new_world": [
+      253.2,
+      380.5
+     ],
+     "shift_world": [
+      -0.08,
+      0.8
+     ]
+    }
+   ]
+  }
+ ]
+}

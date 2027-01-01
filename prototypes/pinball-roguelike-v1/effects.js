@@ -121,7 +121,7 @@
       id: 'L26', name: '별빛 순환', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수',
       showTrigger: true,
       trigger: '8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기',
-      effect: '8초간 칠 때마다 가까운 장치 1개 추가 발동 + 점수 1.5배'
+      effect: '8초간 칠 때마다 가까운 장치 1개 추가 작동 + 점수 1.5배'
     },
     {
       id: 'L27', name: '프리즘 개화', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄',
@@ -403,7 +403,7 @@
     st.objRev = (st.objRev || 0) + 1;
     run.flashes.push({ kind: 'objectiveClear', id: id, name: def.name, t: t });
     // v1.1 발동 배너: EFFECT ACTIVATED + 효과명 (점수 보너스 표식 ✦ 와는 다른 역할)
-    var eb = { kind: 'effect', id: id, name: def.name, kicker: 'EFFECT ACTIVATED', text: def.name, t: t };
+    var eb = { kind: 'effect', id: id, name: def.name, kicker: '조건 달성', text: def.name, t: t };
     if (C.pushBanner) C.pushBanner(run, eb, 0.3); else run.banners.push(eb);
     run.flashes.push({ kind: 'effect', id: id, t: t });
     // 필드 효과 즉시 반영 (와이드 플리퍼 길이 목표 · 슬로우 필드 시간 배율 목표)
@@ -592,7 +592,7 @@
         st.game.distinctTargets[tid] = true;
         if (countKeys(st.game.distinctTargets) >= 3) {
           st.game.n08Earned = true;
-          var nb = { kind: 'effect', id: 'N08', name: '별씨앗 수집', kicker: 'EFFECT ACTIVATED', text: DEF_BY_ID.N08.name + ' — 게임 종료 시 재화 +1', t: t };
+          var nb = { kind: 'effect', id: 'N08', name: '별씨앗 수집', kicker: '조건 달성', text: DEF_BY_ID.N08.name + ' — 게임 종료 시 재화 +1', t: t };
           if (C.pushBanner) C.pushBanner(run, nb, 0.3); else run.banners.push(nb);
           run.flashes.push({ kind: 'effect', id: 'N08', t: t });
         }
@@ -790,8 +790,8 @@
     function cdItem() {
       it.clear = clearFlash;
       it.state = 'cd'; it.timeLeft = cdLeft; it.timeTotal = def.cooldown || w;
-      it.countText = '재발동까지 ' + cdLeft.toFixed(1) + 's';
-      it.note = '다음 발동 대기';
+      it.countText = '재사용까지 ' + cdLeft.toFixed(1) + 's';
+      it.note = '다음 효과 대기';
       it.seq = null;
       it.barFrac = Math.max(0, 1 - cdLeft / (def.cooldown || 1));
       it.score = -1 - cdLeft;
@@ -1093,7 +1093,7 @@
       case 'L26': {
         if (t < buf.chaosUntil) {
           it.state = 'active'; it.timeLeft = Math.max(0, buf.chaosUntil - t); it.timeTotal = 8;
-          it.countText = '×1.5 적용 중'; it.note = '칠 때마다 가까운 장치 1개 추가 발동';
+          it.countText = '×1.5 적용 중'; it.note = '칠 때마다 가까운 장치 1개 추가 작동';
           it.barFrac = it.timeLeft / 8; it.score = 2.6;
         } else {
           var arr = inWindow(tr.list, t, 8);

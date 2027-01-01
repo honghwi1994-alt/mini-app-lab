@@ -125,9 +125,9 @@
   }
   U.pieModel = pieModel; U.drawPieCanvas = drawPieCanvas;
 
-  /* ── 장면(Scene) contain 스케일 (v2.1) ──
-   * 400×800 월드를 피클 상·하단 크롬을 제외한 가용 영역(safe-area inset 반영) 안에 통째로 넣는다.
-   * cover 와 달리 좌우/상하 크롭이 없어 하단 이동 버튼이 잘리지 않고, 배경 원본 비율도 1:1 로 유지된다. */
+  /* ── 장면(Scene) contain 스케일 (v2.1.3: 450×800 = 9:16) ──
+   * 450×800 월드를 피클 상·하단 크롬을 제외한 가용 영역(safe-area inset 반영) 안에 통째로 넣는다.
+   * 배경 5종(900×1600 = 9:16)이 좌우 잘림 없이 월드에 1:1로 채워지고, 오버레이는 배경 표시 영역 안에 정렬된다. */
   var insetProbe = null;
   function safeInsets() {
     if (typeof document === 'undefined' || !document.createElement) return { top: 0, bottom: 0 };
@@ -144,7 +144,7 @@
     var w = root.innerWidth || 390, h = root.innerHeight || 844;
     var ins = safeInsets();
     var availH = Math.max(200, h - ins.top - ins.bottom);
-    var s = Math.min(w / 400, availH / 800);
+    var s = Math.min(w / 450, availH / 800);
     var y = ins.top + Math.max(0, (availH - 800 * s) / 2);
     var boxes = document.querySelectorAll('.sceneBox');
     var tr = 'translate(-50%, ' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
@@ -285,10 +285,13 @@
   /* ==========================================================================
    * 경로 지도
    * ======================================================================== */
-  var MAP_NODE_X = [122, 278];
-  var MAP_ROW_Y = [393, 334, 274, 215, 155];
-  var MAP_BOSS_Y = 96, MAP_START_Y = 452;
-  var MAP_PANEL_X = 16, MAP_PANEL_Y = 50;   // #mapEdges 캔버스 좌표계 기준 (368x442)
+  /* v2.1.3: 450×800 세계 기준 지도 좌표 — #mapEdges 캔버스 426×500 (left 12 · top 58) */
+  var MAP_NODE_X = [142, 308];
+  var MAP_ROW_Y = [432, 368, 304, 240, 176];
+  var MAP_BOSS_Y = 112, MAP_START_Y = 502;
+  var MAP_PANEL_X = 12, MAP_PANEL_Y = 58;   // #mapEdges 캔버스 좌표계 기준 (426x500)
+  /* v2.1.3: 보스 엠블럼 — 해골 기호 제거, 별꽃/다이아몬드(#F3C052 + #FFFDF5). 정예 왕관(♛)과 구분 */
+  var BOSS_EMBLEM_SVG = '<svg class="bossEmblem" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0.5 L12.3 7.7 L19.5 10 L12.3 12.3 L10 19.5 L7.7 12.3 L0.5 10 L7.7 7.7 Z" fill="#F3C052"/><path d="M10 4.4 L11.4 8.6 L15.6 10 L11.4 11.4 L10 15.6 L8.6 11.4 L4.4 10 L8.6 8.6 Z" fill="#FFFDF5"/></svg>';
 
   function takenColForRow(run, row) {
     var v = run.visited || [];
@@ -319,7 +322,7 @@
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       ctx.restore();
     }
-    var start = pt(200, MAP_START_Y);
+    var start = pt(225, MAP_START_Y);
     // start → row1 (양쪽)
     for (var c = 0; c < 2; c++) {
       var t = run.route.rows[0][c].type;
@@ -340,7 +343,7 @@
     // row5 → boss
     for (var c2 = 0; c2 < 2; c2++) {
       var onP = seg >= 5 && takenColForRow(run, 5) === c2;
-      line(pt(MAP_NODE_X[c2], MAP_ROW_Y[4]), pt(200, MAP_BOSS_Y), onP ? 'rgba(243,192,82,.95)' : (seg === 5 ? 'rgba(224,82,82,.8)' : 'rgba(110,126,148,.3)'), onP ? 3 : 2, (seg === 5 || onP) ? null : [4, 5]);
+      line(pt(MAP_NODE_X[c2], MAP_ROW_Y[4]), pt(225, MAP_BOSS_Y), onP ? 'rgba(243,192,82,.95)' : (seg === 5 ? 'rgba(224,82,82,.8)' : 'rgba(110,126,148,.3)'), onP ? 3 : 2, (seg === 5 || onP) ? null : [4, 5]);
     }
   }
 
@@ -375,9 +378,9 @@
       }
     }
     /* 시작 · 보스 */
-    html += '<div class="mapNode taken" style="left:200px;top:' + MAP_START_Y + 'px">✦</div>';
+    html += '<div class="mapNode taken" style="left:225px;top:' + MAP_START_Y + 'px">✦</div>';
     var bossState = run.seg >= 6 ? 'taken' : (run.seg === 5 ? 'next cur' : 'locked');
-    html += '<div class="mapNode ' + bossState + ' boss" style="left:200px;top:' + MAP_BOSS_Y + 'px">☠</div>';
+    html += '<div class="mapNode ' + bossState + ' boss" style="left:225px;top:' + MAP_BOSS_Y + 'px">' + BOSS_EMBLEM_SVG + '</div>';
     var nodesEl = $('mapNodes'); nodesEl.innerHTML = html;
     drawMapEdges(run);
 
@@ -401,7 +404,7 @@
           '<div class="cName">' + esc(m.name) + '</div>' +
           '<div class="cGoal">' + esc(goalTxt) + '</div>' +
           '<div class="cDesc">' + esc(m.desc) + '</div>' +
-          '<div class="cGo">▶ 출발</div></div>';
+          '<div class="cGo">▸ 출발</div></div>';
       }
       ch.innerHTML = h;
     } else {
@@ -409,11 +412,11 @@
       setTxt($('mapHintSub'), '약점을 맞혀 HP를 0으로');
       var hp = d.bossHpFor(run.phaseNo);
       ch.innerHTML = '<div class="mapChoice boss" data-pick="boss" style="width:100%;flex:1 1 auto;height:196px">' +
-        '<div class="cIcon" style="width:54px;height:54px;font-size:26px">☠</div>' +
+        '<div class="cIcon">' + BOSS_EMBLEM_SVG + '</div>' +
         '<div class="cName" style="font-size:17px">' + esc(d.BOSS.phaseNames[(run.phaseNo - 1) % d.BOSS.phaseNames.length]) + ' · 보스전</div>' +
         '<div class="cGoal">보스 HP ' + hp + ' · 약점 직접 −' + d.BOSS.directDamage + '</div>' +
         '<div class="cDesc">보스-battle 아레나에서 약점을 맞힌다. 격파하면 ' + (run.phaseNo >= d.maxPhases() ? '런 클리어!' : '다음 Phase로 진입') + '</div>' +
-        '<div class="cGo">▶ 보스전 출발</div></div>';
+        '<div class="cGo">▸ 보스전 출발</div></div>';
     }
   }
 
@@ -421,7 +424,7 @@
    * 상점
    * ======================================================================== */
   function slotPos(i) {
-    return i === 0 ? [24, 180] : i === 1 ? [206, 180] : i === 2 ? [24, 362] : [206, 362];
+    return i === 0 ? [30, 183] : i === 1 ? [232, 183] : i === 2 ? [30, 448] : [232, 448];
   }
 
   function renderShop(run) {
@@ -442,7 +445,7 @@
         var id = s.cards[i];
         var def = id ? E.defOf(id) : null;
         if (!def) {
-          html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="sold"><div class="sTop"><span class="sName">품절</span></div><div class="sDesc">남은 카드가 없다.</div></div>';
+          html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="sold"><div class="sTop"><span class="sName">품절</span></div><div class="sRows"><div class="sRow">남은 카드가 없다.</div></div></div>';
           continue;
         }
         var price = G.shopCardPrice(run, i);
@@ -450,8 +453,9 @@
         var poor = run.currency < price;
         html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold ? 'sold' : 'on') + '">' +
           '<div class="sTop"><span class="sName">' + esc(def.name) + '</span><span class="sTag ' + def.grade + '">' + esc(def.grade) + '</span></div>' +
-          '<div class="sArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + def.id + '"></canvas></div>' +
-          '<div class="sDesc">' + esc(def.effect) + '</div>' +
+          '<div class="sArt"><canvas class="miniCv" data-kind="effect" data-id="' + def.id + '"></canvas></div>' +
+          '<div class="sRows">' + (def.showTrigger ? '<div class="sRow"><span class="lbl">조건</span>' + esc(def.trigger) + '</div>' : '') +
+          '<div class="sRow"><span class="lbl fx">효과</span>' + esc(def.effect) + '</div></div>' +
           '<div class="sPrice"><span class="sCost' + ((poor && !sold) ? ' poor' : '') + '">◉ ' + price + '</span>' +
           '<button class="btn16 sBuy' + (sold ? ' dim' : (poor ? ' dim' : '')) + '" data-buy="' + i + '" type="button">' + (sold ? '구매됨' : 'BUY') + '</button></div>' +
           '</div>';
@@ -461,7 +465,7 @@
         html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold2 ? 'sold' : 'on') + '">' +
           '<div class="sTop"><span class="sName">별빛 회복</span><span class="sTag SPECIAL">공 +1</span></div>' +
           '<div class="sArt"><span class="sIcon">●</span></div>' +
-          '<div class="sDesc">다음 전투부터 시작 공이 1개 늘어난다. (현재 ' + curBalls + ' → ' + Math.min(d.BALLS_MAX, curBalls + 1) + ')</div>' +
+          '<div class="sRows"><div class="sRow"><span class="lbl fx">효과</span>다음 전투부터 시작 공이 1개 늘어난다. (현재 ' + curBalls + ' → ' + Math.min(d.BALLS_MAX, curBalls + 1) + ')</div></div>' +
           '<div class="sPrice"><span class="sCost' + ((poor2 && !sold2) ? ' poor' : '') + '">◉ ' + d.SHOP.ballPrice + '</span>' +
           '<button class="btn16 sBuy' + (sold2 ? ' dim' : (poor2 ? ' dim' : '')) + '" data-buy="2" type="button">' + (sold2 ? '구매됨' : 'BUY') + '</button></div>' +
           '</div>';
@@ -470,7 +474,7 @@
         html += '<div class="shopSlot" style="left:' + pos[0] + 'px;top:' + pos[1] + 'px" data-state="' + (sold3 ? 'sold' : 'on') + '">' +
           '<div class="sTop"><span class="sName">정원사의 가호</span><span class="sTag RARE">시설 ↑</span></div>' +
           '<div class="sArt"><span class="sIcon" style="color:#F3C052">✿</span></div>' +
-          '<div class="sDesc">시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)</div>' +
+          '<div class="sRows"><div class="sRow"><span class="lbl fx">효과</span>시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)</div></div>' +
           '<div class="sPrice"><span class="sCost' + ((poor3 && !sold3) ? ' poor' : '') + '">◉ ' + d.SHOP.facilityPrice + '</span>' +
           '<button class="btn16 sBuy' + (sold3 ? ' dim' : (poor3 ? ' dim' : '')) + '" data-buy="3" type="button">' + (sold3 ? '구매됨' : 'BUY') + '</button></div>' +
           '</div>';
@@ -556,8 +560,8 @@
       '</div>' +
       '<div class="clrStats">' +
       '<div class="st"><div class="k">플레이 시간</div><div class="v">' + mm + ':' + (ss < 10 ? '0' : '') + ss + '</div></div>' +
-      '<div class="st"><div class="k">조합 발동</div><div class="v">' + acts + '</div></div>' +
-      '<div class="st"><div class="k">시너지 발동</div><div class="v">' + synP + '</div></div>' +
+      '<div class="st"><div class="k">조합 효과</div><div class="v">' + acts + '</div></div>' +
+      '<div class="st"><div class="k">시너지 효과</div><div class="v">' + synP + '</div></div>' +
       '</div>';
     $('clrBody').innerHTML = h;
     /* 도넛 그리기 */
@@ -607,14 +611,14 @@
       var d = E.defOf(list[i]); if (!d) continue;
       var recs = (root.PinballSynergy && root.PinballSynergy.recommendFor) ? root.PinballSynergy.recommendFor(run, d.id) : [];
       var synHtml = recs.length ? '<div class="cSyn">✦ 시너지 · ' + esc(recs[0].name) + ' — ' + esc(recs[0].reason) + '</div>' : '';
-      var trigRow = d.showTrigger ? '<div class="cardRow trigRow"><span class="lbl">트리거</span>' + esc(d.trigger) + '</div>' : '';
+      var trigRow = d.showTrigger ? '<div class="cardRow trigRow"><span class="lbl">조건</span>' + esc(d.trigger) + '</div>' : '';
       html += '<button class="card" data-id="' + d.id + '" data-grade="' + d.grade + '" data-show-trigger="' + (d.showTrigger ? '1' : '0') + '">' +
         '<span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>' +
-        '<div class="cArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
+        '<div class="cArt"><canvas class="miniCv" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
         '<div class="cMain">' +
         '<div class="cTop"><span class="cardName">' + esc(d.name) + '</span><span class="gradeTag">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
-        '<div class="cardFoot">' + esc(d.tag) + ' · 재발동 대기 ' + d.cooldown + '초</div>' + synHtml +
-        '<div class="cRows">' + trigRow + '<div class="cardRow fxRow"><span class="lbl fx">조합</span>' + esc(d.effect) + '</div></div>' +
+        '<div class="cardFoot">' + esc(d.tag) + ' · 재사용 대기 ' + d.cooldown + '초</div>' + synHtml +
+        '<div class="cRows">' + trigRow + '<div class="cardRow fxRow"><span class="lbl fx">효과</span>' + esc(d.effect) + '</div></div>' +
         '<div class="cSelect">✦ 선택 ✦</div>' +
         '</div></button>';
     }
@@ -891,9 +895,10 @@
       for (var i = 0; i < own.length; i++) {
         var d = E.defOf(own[i]); if (!d) continue;
         html += '<div class="pauseItem" data-grade="' + d.grade + '">' +
-          '<div class="pArt"><canvas class="miniCv" width="183" height="117" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
+          '<div class="pArt"><canvas class="miniCv" data-kind="effect" data-id="' + d.id + '"></canvas></div>' +
           '<div class="pText"><div class="pName">' + esc(d.name) + '<span class="pGrade">' + esc(gradeBadgeText(d.grade)) + '</span></div>' +
-          '<div class="pDesc">' + esc(d.effect) + '</div></div></div>';
+          (d.showTrigger ? '<div class="pDesc"><span class="plbl">조건</span>' + esc(d.trigger) + '</div>' : '') +
+          '<div class="pDesc"><span class="plbl fx">효과</span>' + esc(d.effect) + '</div></div></div>';
       }
     }
     var FC = root.PinballCollision;

@@ -109,7 +109,8 @@
     slowObjectsNeeded: 3,             // N06 슬로우 필드: 5초 안에 서로 다른 점수 오브젝트 3개
     slowWindow: 5,
     slowDuration: 4,                  // 4초 지속
-    slowFieldFactor: 0.85             // 공 속도 15% 감소
+    slowFieldFactor: 0.85,            // 공 속도 15% 감소
+    rolloverScore: 40                 // v2.1.3: 상단 롤오버 게이트 1회 통과 기본 점수(소량)
   };
 
   /* ---- 단계별 테이블 구성 (v1.9.0: physics.STAGE_TABLES 실측 좌표) ------ */
@@ -350,6 +351,11 @@
           } else if (ev.kind === 'inlane') {
             if (ev.phase === 'enter' && ev.vy > 0) onInlaneReturn(run, ev);
           }
+          break;
+        case 'rollover':
+          // v2.1.3: 상단 리턴 레인 롤오버 게이트 — 소량 기본 점수 + 게이트 점등 플래시(효과·시너지 배율 없음)
+          addScore(run, 'base', TUNE.rolloverScore);
+          run.flashes.push({ kind: 'rollover', idx: ev.idx, x: ev.x, y: ev.y, ballId: ev.ballId, t: run.time });
           break;
         case 'launch':
           run.flashes.push({ kind: 'launch', ballId: ev.ballId, t: run.time });

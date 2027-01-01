@@ -155,7 +155,7 @@
       targets: [{"id":"T1","num":1,"x":146.7,"y":505.8,"r":13.5},{"id":"T2","num":2,"x":187.7,"y":505.8,"r":13.5},{"id":"T3","num":3,"x":229.0,"y":505.8,"r":13.5}],
       boss: null,
       slings: {"SL":{"hy":[[83,561],[122,661]],"sup":[[[75.3,569],[75.3,637]],[[75.3,637],[115,666]]]},"SR":{"hy":[[283,561],[247,659]],"sup":[[[293.3,568],[293.3,637]],[[293.3,637],[254,666]]]}},
-      posts: [[329.6,576.0,8.0]],
+      posts: [[325.846,576.0,8.0]],   // v2.1.3: 우측 분리 기둥 ~ 외벽 틈 23.0 world (22~24 재개방 · 공 지름 20의 1.15배)
       flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":51}],
       lane: {"dividerX":354.7,"wallX":385.65,"dividerTopY":214,"floorY":604.7,"x":370.3,"restY":594.7,"gate":[[356.0,207.0],[385.0,199.0]],"gateClearY":191.0,"laneArmY":209.0},
       kickback: {"cx":29.5,"cy":699.0,"moonX":29.4,"moonY":698.9,"triggerY":676.0,"xMax":44.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
@@ -170,7 +170,7 @@
       targets: [{"id":"T1","num":1,"x":148.0,"y":508.0,"r":17.5},{"id":"T2","num":2,"x":199.7,"y":508.0,"r":17.5},{"id":"T3","num":3,"x":251.3,"y":508.0,"r":17.5}],
       boss: null,
       slings: {"SL":{"hy":[[103,566],[137,662]],"sup":[[[94.5,573],[96,652]],[[96,652],[132,678]]]},"SR":{"hy":[[296,566],[263,660]],"sup":[[[304,571],[303.5,653]],[[303.5,653],[268,678]]]}},
-      posts: [[69.5,575.5,4.5],[332.6,575.5,10.0]],
+      posts: [[69.5,575.5,4.5],[329.255,575.5,10.0]],   // v2.1.3: 우측 기둥 ~ 외벽 틈 23.0 world
       flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":46}],
       lane: {"dividerX":357.65,"wallX":385.65,"dividerTopY":206,"floorY":693.3,"x":371.5,"restY":683.3,"gate":[[357.7,205.0],[385.0,202.0]],"gateClearY":193.0,"laneArmY":208.0},
       kickback: {"cx":27.0,"cy":659.0,"moonX":26.3,"moonY":658.8,"triggerY":628.0,"xMax":41.0,"startX":82.5,"startY":610.0,"vx":170.0,"speed":1150.0},
@@ -183,9 +183,9 @@
       railPolys: [[[45.2,564.0],[48.7,564.7],[50.0,646.0],[54.0,654.7],[64.0,665.3],[76.7,672.0],[86.0,680.7],[113.3,698.7],[103.3,714.0],[105.2,719.0],[103.3,722.0],[98.7,722.0],[54.0,689.3],[44.7,677.3],[47.3,674.7],[42.7,664.0],[42.7,564.7]],[[324.8,564.0],[327.3,564.7],[327.3,664.0],[325.3,670.6],[324.5,676.8],[322.0,684.0],[272.7,720.7],[267.2,722.3],[264.5,721.0],[264.7,717.4],[266.7,714.0],[257.3,699.3],[312.7,659.3],[316.2,651.9],[320.0,646.7],[321.3,564.7]]],
       bumpers: [{"id":"A","x":120.6,"y":299.5,"r":36},{"id":"B","x":276.9,"y":299.5,"r":36},{"id":"C","x":199.5,"y":381.0,"r":36}],
       targets: [{"id":"T1","num":1,"x":131.6,"y":493.5,"r":21.0},{"id":"T2","num":2,"x":191.5,"y":493.5,"r":21.0},{"id":"T3","num":3,"x":252.0,"y":493.5,"r":21.0}],
-      boss: {"x":200.5,"y":203.0,"r":24.0},
+      boss: null,   // v2.1.3: 보스 코어는 6구간 보스전(stage 4)에만 — Phase 3 일반/정예(stage 3) 상단 아치 중앙에는 노출하지 않는다
       slings: {"SL":{"hy":[[81,559],[122,652]],"sup":[[[73.3,565],[74.7,641]],[[74.7,641],[118,669]]]},"SR":{"hy":[[285,559],[247,652]],"sup":[[[293.5,560],[296,638.7]],[[296,638.7],[251.3,670.7]]]}},
-      posts: [[331.4,563.0,8.0]],
+      posts: [[326.871,563.0,8.0]],   // v2.1.3: 우측 기둥 ~ 외벽 틈 23.0 world
       flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":50}],
       lane: {"dividerX":356.3,"wallX":386.0,"dividerTopY":188,"floorY":615.5,"x":370.2,"restY":605.5,"gate":[[358.7,186.0],[385.0,199.3]],"gateClearY":176.0,"laneArmY":189.0},
       kickback: {"cx":29.0,"cy":673.5,"moonX":28.4,"moonY":673.6,"triggerY":650.0,"xMax":42.0,"startX":61.0,"startY":600.0,"vx":170.0,"speed":1150.0},
@@ -228,12 +228,24 @@
     3: [135.0, 225.0, 315.0],   // 간격 90.0 · r 21.0 → clear gap 48.0
     4: [154.7, 224.7, 294.7]    // 보스 간격 70.0 · r 17.0 → clear gap 36.0
   };
-  var TARGETS_NEW_Y = { 1: 518.0, 2: 518.0, 3: 505.5, 4: 512.0 };
+  /* v2.1.3: v2.1.2 에서 너무 내려왔던 범퍼·타깃을 중간 높이로 -45 world 상향(삼각형 밀도·간격은 그대로 = y 만 평행이동).
+   *  · s1 A/B 342.0 · C 391.8 · 타깃 473.0 · s2 330.7 / 380.5 / 473.0 · s3 316.0 / 365.8 / 460.5
+   *  · 반폭 0.178·ww · A/B→C 49.8 · C rim→타깃 rim 37.7/44 · clearGap 43/41/48 전부 유지 */
+  var TARGETS_NEW_Y = { 1: 473.0, 2: 473.0, 3: 460.5, 4: 512.0 };
   var BUMPERS_NEW_XY = {
-    1: [[138.1, 387.0], [306.9, 387.0], [222.5, 436.8]],
-    2: [[163.0, 375.7], [343.4, 375.7], [253.2, 425.5]],
-    3: [[137.0, 361.0], [313.0, 361.0], [225.0, 410.8]]
+    1: [[138.1, 342.0], [306.9, 342.0], [222.5, 391.8]],
+    2: [[163.0, 330.7], [343.4, 330.7], [253.2, 380.5]],
+    3: [[137.0, 316.0], [313.0, 316.0], [225.0, 365.8]]
   };
+  /* v2.1.3: 상단 리턴 레인 롤오버 게이트 2개(Stage 1~3) — 아치 아래 상단(y 168) 좌·우 대칭.
+   *  물리 충돌체가 아닌 점등 센서(통과 시 +40점 · 가벼운 중앙 유도 vx). 좌표는 sx 적용 후 world 그대로. */
+  var ROLLOVERS_NEW = {
+    1: [[175.0, 168.0, 14.0], [299.0, 168.0, 14.0]],
+    2: [[195.0, 168.0, 14.0], [312.0, 168.0, 14.0]],
+    3: [[175.0, 168.0, 14.0], [295.0, 168.0, 14.0]]
+  };
+  var ROLLOVER_GUIDE_VX = 55;      // 통과 시 필드 중앙 방향 가로 속도 가산(가벼운 유도)
+  var ROLLOVER_COOLDOWN = 0.55;    // 같은 공·같은 게이트 재점등 최소 간격(s)
   function _txPoly(poly, sx) { for (var i = 0; i < poly.length; i++) poly[i] = [poly[i][0] * sx, poly[i][1]]; }
   function _applyArtScale() {
     var keys = [1, 2, 3, 4];
@@ -280,6 +292,8 @@
       if (TARGETS_NEW_Y[st] != null) for (var ty2 = 0; ty2 < G.targets.length; ty2++) G.targets[ty2].y = TARGETS_NEW_Y[st];
       var nb = BUMPERS_NEW_XY[st];
       if (nb && G.bumpers.length === nb.length) for (var b2 = 0; b2 < nb.length; b2++) { G.bumpers[b2].x = nb[b2][0]; G.bumpers[b2].y = nb[b2][1]; }
+      var ro = ROLLOVERS_NEW[st];
+      G.rollovers = ro ? ro.map(function (r, ri) { return { id: 'R' + ri, x: r[0], y: r[1], r: r[2] }; }) : [];
     }
   }
   _applyArtScale();
@@ -357,6 +371,11 @@
       targets.push({ id: tg.id, num: tg.num, x: tg.x, y: tg.y, r: tg.r, kind: 'target', e: E_TARGET, kick: TARGET_KICK });
     }
     if (G.boss) targets.push({ id: 'BOSS', num: 0, x: G.boss.x, y: G.boss.y, r: G.boss.r, kind: 'boss', e: E_TARGET, kick: TARGET_KICK });
+    var rollovers = [];
+    for (i = 0; i < (G.rollovers || []).length; i++) {
+      var rv = G.rollovers[i];
+      rollovers.push({ id: rv.id || ('R' + i), x: rv.x, y: rv.y, r: rv.r });
+    }
     var gateSeg = {
       ax: G.lane.gate[0][0], ay: G.lane.gate[0][1], bx: G.lane.gate[1][0], by: G.lane.gate[1][1],
       kind: 'gate', e: E_WALL, r: WALL_R, open: true
@@ -373,6 +392,7 @@
       bumpers: bumpers,
       posts: posts,
       targets: targets,
+      rollovers: rollovers,
       slings: slings,
       sensors: G.sensors,
       safety: null,
@@ -451,6 +471,8 @@
       ballTimeScale: 1,         // v1.2 슬로우 필드: 공 물리 시간 배율 (1=정상, 0.85=15% 감속)
       ballTimeScaleTarget: 1,
       ballTimeScaleRamp: 1.0,   // 배율 변화 속도 (/s — 0.15 변화 ≈ 0.15s)
+      rolloverLamp: ((table.rollovers || []).map(function () { return 0; })),   // v2.1.3: 롤오버 게이트 점등 잔광(초)
+      rolloverCd: {},           // v2.1.3: 같은 공·게이트 재점등 쿨다운(ballId|idx → world.time)
       contacts: {},             // 활성 접촉: key → { kind, idx, objId, ballId, serial }
       rearm: {},                // 재무장 시각: key → world.time
       sensorState: {},          // 센서 내부 상태: ballId|sensorId → true
@@ -460,7 +482,7 @@
         targetHits: 0, slingHits: 0, suppressedHits: 0, sensorEnters: 0,
         steps: 0, substeps: 0, lastSubsteps: 0,
         speedClamps: 0, nudges: 0, drains: 0, outOfBounds: 0,
-        safetyHits: 0, kickbackSaves: 0, chainCaps: 0,
+        safetyHits: 0, kickbackSaves: 0, chainCaps: 0, rolloverHits: 0,
         lastFlipperHit: null
       }
     };
@@ -493,7 +515,7 @@
     s.wallHits = 0; s.archHits = 0; s.ballHits = 0; s.bumperHits = 0; s.flipperHits = 0;
     s.targetHits = 0; s.slingHits = 0; s.suppressedHits = 0; s.sensorEnters = 0;
     s.speedClamps = 0; s.nudges = 0; s.drains = 0; s.outOfBounds = 0;
-    s.safetyHits = 0; s.kickbackSaves = 0; s.chainCaps = 0;
+    s.safetyHits = 0; s.kickbackSaves = 0; s.chainCaps = 0; s.rolloverHits = 0;
     s.lastFlipperHit = null;
     for (var i = 0; i < world.flippers.length; i++) world.flippers[i].hitCount = 0;
   }
@@ -1139,6 +1161,34 @@
     }
   }
 
+  /* v2.1.3: 상단 리턴 레인 롤오버 게이트 — 충돌체 없음(점등 센서 + 가벼운 중앙 유도).
+   *  · 공 중심이 게이트 반지름 + 공 반지름×0.9 안을 지날 때 1회 점등(같은 공·게이트 0.55s 쿨다운)
+   *  · 점수·연출은 collision.resolveEvents 'rollover' 에서 처리. 여기서는 유도 속도만 건다. */
+  function updateRollovers(world, b) {
+    var rs = world.table.rollovers;
+    if (!rs || !rs.length) return;
+    for (var r = 0; r < rs.length; r++) {
+      var g = rs[r];
+      var dx = b.x - g.x, dy = b.y - g.y;
+      var rr = g.r + BALL_R * 0.9;
+      if (dx * dx + dy * dy > rr * rr) continue;
+      var key = b.id + '|' + r;
+      var last = world.rolloverCd[key];
+      if (last != null && world.time - last < ROLLOVER_COOLDOWN) continue;
+      world.rolloverCd[key] = world.time;
+      world.rolloverLamp[r] = 1.0;
+      world.stats.rolloverHits++;
+      var cxW = ((world.table.worldW || WORLD_W) / 2);
+      var dir = cxW > g.x ? 1 : -1;
+      var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (sp < MAX_SPEED - ROLLOVER_GUIDE_VX) {
+        var gv = (b.vy > -50) ? ROLLOVER_GUIDE_VX : ROLLOVER_GUIDE_VX * 0.5;   // 내려올 때 온전히, 상승 루프 중엔 절반
+        b.vx += dir * gv;
+      }
+      world.events.push({ type: 'rollover', idx: r, x: g.x, y: g.y, ballId: b.id, vx: b.vx, vy: b.vy });
+    }
+  }
+
   function substep(world, h) {
     world.substepSerial++;
     updateFlippers(world, h);
@@ -1149,6 +1199,8 @@
 
     var bs = world.balls;
     var i, b;
+    var rlamp = world.rolloverLamp;
+    if (rlamp) for (i = 0; i < rlamp.length; i++) if (rlamp[i] > 0) rlamp[i] = Math.max(0, rlamp[i] - h);
 
     // 1) 적분 (세미임플리시트 오일러)
     for (i = 0; i < bs.length; i++) {
@@ -1173,6 +1225,7 @@
     // 3) 후처리: 경계 안전, 속도 상한, 저속 정체 탈출, 드레인
     for (i = 0; i < bs.length; i++) {
       b = bs[i];
+      updateRollovers(world, b);
 
       // 월드 밖 이탈 안전장치 (정상적으론 벽이 막아 0건이어야 함)
       var wwB = (world.table && world.table.worldW) || WORLD_W;
@@ -1381,6 +1434,7 @@
     TARGETS_NEW_X: TARGETS_NEW_X,
     TARGETS_NEW_Y: TARGETS_NEW_Y,
     BUMPERS_NEW_XY: BUMPERS_NEW_XY,
+    ROLLOVERS_NEW: ROLLOVERS_NEW,
     stageWorldWidth: stageWorldWidth,
     E_WALL: E_WALL,
     E_FLIPPER: E_FLIPPER,
