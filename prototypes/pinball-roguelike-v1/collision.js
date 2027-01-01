@@ -9,9 +9,12 @@
  *                       (virtualDepth 상한 1 — 무한 연쇄 차단).
  *  · 물리 충돌체는 만들지 않는다 — 가상 타격은 논리 이벤트다.
  *  · v1.6.0 STARFALL GARDEN: 시설군 공유 자동 성장(facilityGrowth) —
- *      범퍼(별꽃) 0/10/25 · 타깃(달빛 열매) 0/10/25 · 슬링샷(탄성 덩굴) 0/7/15회
+ *      v0.9.2 완만화: 범퍼(별꽃) 0/30/80 · 타깃(달빛 열매) 0/25/65 · 슬링샷(탄성 덩굴) 0/18/45회
  *      → Lv.2 ×1.2 / Lv.3 ×1.4 (기본 점수 base 에만 적용 · 실제 물리 충돌만 누적).
  *      선택형 시설 보상(+30%)은 제거 — 시설 배율은 성장 레벨 하나로만 관리.
+ *  · v0.9.2 보스 기믹(bossGimmick) — P2: HP 50% 이하 1회 보호막(직접 피격 차단),
+ *      타깃 1→2→3 순차 1세트 또는 범퍼 A·B·C 각 1회로 파괴 → 5초 약점 노출 ×1.5.
+ *      P3: 같은 보호막 + 직접 약점 타격 3회마다 약점 위치가 중앙→좌→우로 이동.
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -25,21 +28,23 @@
     sling: 75
   };
   /* v1.6.0 시설군 공유 자동 성장 — 실제 물리 충돌(!virtual)만 누적.
-   *  · 범퍼 A·B·C(별꽃) / 타깃 1·2·3(달빛 열매): 0 / 10 / 25회 → Lv.1 / 2 / 3
-   *  · 슬링샷 좌·우(탄성 덩굴): 0 / 7 / 15회 → Lv.1 / 2 / 3 (반발력·물리 불변)
+   *  v0.9.2 레벨업 속도 하향:
+   *  · 범퍼 A·B·C(별꽃): 0 / 30 / 80회 → Lv.1 / 2 / 3
+   *  · 타깃 1·2·3(달빛 열매): 0 / 25 / 65회 → Lv.1 / 2 / 3
+   *  · 슬링샷 좌·우(탄성 덩굴): 0 / 18 / 45회 → Lv.1 / 2 / 3 (반발력·물리 불변)
    *  · 점수 배율 Lv.1 ×1.0 / Lv.2 ×1.2 / Lv.3 ×1.4 — 기본 점수(base)에만 곱한다.
    *    (기존 트리거·이펙트·시너지 배율과 분리 — effect/synergy 집계 오염 없음) */
   var FACILITY_GROWTH = {
-    bumper: { lv2: 10, lv3: 25 },
-    target: { lv2: 10, lv3: 25 },
-    sling: { lv2: 7, lv3: 15 }
+    bumper: { lv2: 30, lv3: 80 },
+    target: { lv2: 25, lv3: 65 },
+    sling: { lv2: 18, lv3: 45 }
   };
   var FACILITY_LV_MULT = { 1: 1.0, 2: 1.2, 3: 1.4 };
   var FACILITY_KINDS = ['bumper', 'target', 'sling'];
   var FACILITY_META = {
-    bumper: { name: '별꽃 범퍼', obj: '범퍼 A·B·C', max: 25 },
-    target: { name: '달빛 열매', obj: '타깃 1·2·3', max: 25 },
-    sling: { name: '탄성 덩굴', obj: '슬링샷 좌·우', max: 15 }
+    bumper: { name: '별꽃 범퍼', obj: '범퍼 A·B·C', max: 80 },
+    target: { name: '달빛 열매', obj: '타깃 1·2·3', max: 65 },
+    sling: { name: '탄성 덩굴', obj: '슬링샷 좌·우', max: 45 }
   };
   function blankFacilityGrowth() {
     return { bumper: { hits: 0, lv: 1 }, target: { hits: 0, lv: 1 }, sling: { hits: 0, lv: 1 } };
@@ -308,6 +313,84 @@
     return null;
   }
 
+  /* v0.9.2 보스 기믹(Phase 2·3): 쉴드 · 약점 노출 · 약점 이동 */
+  function bossGimmickCfg(run) {
+    var D = root.PinballV2Data;
+    if (!D || !D.bossGimmickFor) return null;
+    return D.bossGimmickFor(run && run.phaseNo);
+  }
+  function initBossGimmick(run) {
+    run.bossGimmick = null;
+    if (!run || run.stageKind !== 'boss') return null;
+    var cfg = bossGimmickCfg(run);
+    if (!cfg) return null;
+    var gi = {
+      phase: run.phaseNo,
+      shield: false, shieldUsed: false,
+      shieldAtHp: Math.max(1, Math.floor(run.bossMaxHp * (cfg.shieldPct || 0.5))),
+      seqNext: 1, bumperMask: 0,
+      exposedUntil: 0, exposedSec: cfg.exposedSec || 5, exposedMult: cfg.exposedMult || 1.5,
+      moveEvery: cfg.moveEvery || 0, directHits: 0, weakPos: 0, baseX: null,
+      blocks: 0, breaks: 0, moves: 0, exposedHits: 0
+    };
+    var bt = bossTargetOf(run);
+    if (bt) gi.baseX = bt.x;
+    run.bossGimmick = gi;
+    return gi;
+  }
+  function bossExposed(run) {
+    var gi = run && run.bossGimmick;
+    return !!(gi && gi.exposedUntil > run.time);
+  }
+  function moveBossWeakpoint(run) {
+    var gi = run && run.bossGimmick;
+    if (!gi || !gi.moveEvery) return false;
+    var D = root.PinballV2Data;
+    var cyc = (D && D.BOSS.WEAK_MOVE_CYCLE) || [0, -1, 1];
+    var off = (D && D.BOSS.WEAK_MOVE_OFFSET) || 34;
+    var bt = bossTargetOf(run);
+    if (!bt) return false;
+    if (gi.baseX == null) gi.baseX = bt.x;
+    gi.weakPos = (gi.weakPos + 1) % cyc.length;
+    var ww = (run.world && run.world.table && run.world.table.worldW) || 450;
+    var nx = Math.max(60, Math.min(ww - 60, gi.baseX + cyc[gi.weakPos] * off));
+    bt.x = nx;
+    gi.moves++;
+    run.flashes.push({ kind: 'weakMove', x: nx, y: bt.y, t: run.time });
+    run.popups.push({ kind: 'info', x: nx, y: bt.y - 44, text: '약점 이동!', color: '#F3C052', t: run.time });
+    return true;
+  }
+  function breakBossShield(run, gi) {
+    gi.shield = false; gi.breaks++;
+    gi.exposedUntil = run.time + (gi.exposedSec || 5);
+    var bt = bossTargetOf(run);
+    var bx = bt ? bt.x : 225, by = bt ? bt.y : 300;
+    run.flashes.push({ kind: 'shieldBreak', x: bx, y: by, t: run.time });
+    run.popups.push({ kind: 'info', x: bx, y: by - 74, text: 'BREAK!', color: '#FFE89E', t: run.time, big: true });
+    pushBanner(run, { kind: 'bossHit', text: '보호막 파괴!  약점 노출 ×1.5 (' + (gi.exposedSec || 5) + '초)', t: run.time }, 0.3);
+  }
+  /* 보호막 활성 중 실제 타격: 범퍼 A·B·C 각 1회 또는 타깃 1→2→3 순차 1세트 → 파괴 */
+  function bossGimmickOnRealHit(run, type, key) {
+    var gi = run && run.bossGimmick;
+    if (!gi || !gi.shield) return false;
+    if (type === 'bumper') {
+      var bit = (key === 'A') ? 1 : (key === 'B') ? 2 : (key === 'C') ? 4 : 0;
+      if (!bit) return false;
+      gi.bumperMask |= bit;
+      if ((gi.bumperMask & 7) === 7) { breakBossShield(run, gi); return true; }
+    } else if (type === 'target') {
+      var num = parseInt(key, 10) || 0;
+      if (!num) return false;
+      if (num === gi.seqNext) {
+        gi.seqNext++;
+        if (gi.seqNext > 3) { breakBossShield(run, gi); return true; }
+      } else {
+        gi.seqNext = (num === 1) ? 2 : 1;
+      }
+    }
+    return false;
+  }
+
   /* v2.1.5 보스 HP 피해 팝업은 '보스 위'(약점 코어 위쪽 고정열)로만 —
    *  점수(+300) 팝업은 타깃 바깥 좌/우 번갈아 배치라 서로 겹치지 않는다. */
   function damageBoss(run, dmg, virtual, opts) {
@@ -317,8 +400,24 @@
     opts = opts || {};
     dmg = Math.max(0, dmg);
     if (!dmg) return;
+    var gi0 = run.bossGimmick;
+    /* v0.9.2: 보호막 활성 중에는 모든 보스 HP 피해 차단 (0 + 튀김 연출) */
+    if (gi0 && gi0.shield) {
+      gi0.blocks++;
+      var btS = bossTargetOf(run);
+      run.flashes.push({ kind: 'shieldBlock', x: btS ? btS.x : 225, y: btS ? btS.y : 300, t: run.time });
+      if (!opts.silent) pushBanner(run, { kind: 'bossHit', text: '보호막 — 피해 차단!  타깃 1→2→3 · 범퍼 A·B·C 로 파괴', t: run.time }, 0.9);
+      return;
+    }
     run.bossHp = Math.max(0, run.bossHp - dmg);
     run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, convert: !!opts.convert, t: run.time });
+    /* v0.9.2: HP 50% 이하가 되면 1회 보호막 전개 (Phase 2·3) */
+    if (gi0 && !gi0.shieldUsed && run.bossHp > 0 && run.bossHp <= gi0.shieldAtHp) {
+      gi0.shield = true; gi0.shieldUsed = true;
+      var btU = bossTargetOf(run);
+      run.flashes.push({ kind: 'shieldUp', x: btU ? btU.x : 225, y: btU ? btU.y : 300, t: run.time });
+      pushBanner(run, { kind: 'bossHit', text: '보호막 전개!  타깃 1→2→3 · 범퍼 A·B·C 를 맞혀 파괴', t: run.time }, 0.5);
+    }
     var bt = bossTargetOf(run);
     var cxB = bt ? bt.x : ((run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200));
     /* v2.1.6: -10 HP 팝업 시작 y — 보스 상단 림 위 20 (타이틀 명판 아래 · 최대 3개까지 위로 20px 스택, render 가 타이틀 안전선 클램프) */
@@ -585,6 +684,8 @@
 
     // v1.6.0 시설군 자동 성장: 실제 범퍼 충돌만 누적 (이번 타격 점수는 타격 전 레벨 기준)
     growFacility(run, 'bumper');
+    // v0.9.2 보스 보호막: 범퍼 A·B·C 각 1회 (실제 타격만)
+    bossGimmickOnRealHit(run, 'bumper', b.id);
 
     // v1.5 계측: 실제 범퍼 충돌 직후 플리퍼 앞으로 튕겨 나오는지 추적
     if (root.PinballTelemetry && root.PinballTelemetry.noteBumperHit) root.PinballTelemetry.noteBumperHit(run, { virtual: false, x: b.x, y: b.y, ballId: opts.ballId });
@@ -683,15 +784,28 @@
     }
 
     if (bossFight) {
-      // 보스 약점(보스전 전용): 실제 -10 HP / 가상 -2 HP — HP 팝업은 보스 위 고정열
+      // 보스 약점(보스전 전용): 실제 -10 HP(노출 중 ×1.5 = -15) / 가상 -2 HP — HP 팝업은 보스 위 고정열
+      // v0.9.2: 보호막 활성 중에는 damageBoss가 차단(0) · 노출 중 직접 타격은 ×1.5
+      var gi = run.bossGimmick;
       if (!virtual) {
-        damageBoss(run, TUNE.bossDirectDamage, false);
+        var dBoss = TUNE.bossDirectDamage;
+        var exposedNow = !!(gi && gi.exposedUntil > run.time);
+        if (exposedNow) dBoss = Math.round(dBoss * (gi.exposedMult || 1.5));
+        damageBoss(run, dBoss, false);
+        if (gi && !gi.shield && run.bossHp > 0) {
+          gi.directHits++;
+          if (exposedNow) gi.exposedHits++;
+          if (gi.moveEvery && gi.directHits % gi.moveEvery === 0) moveBossWeakpoint(run);
+        }
       } else if (bossVirtualAllowed(run)) {
         damageBoss(run, TUNE.bossVirtualDamage, true);
       }
     }
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄·시설 경험치 없음
+
+    // v0.9.2 보스 보호막: 번호 타깃 1→2→3 순차 1세트 (실제 타격만)
+    if (!isBoss) bossGimmickOnRealHit(run, 'target', t.num);
 
     // v1.6.0 시설군 자동 성장: 번호 타깃(1·2·3) 실제 충돌만 누적 (보스 약점 제외)
     if (!isBoss) growFacility(run, 'target');
@@ -1019,6 +1133,10 @@
     freeSpot: freeSpot,
     award: award,
     damageBoss: damageBoss,
+    initBossGimmick: initBossGimmick,
+    bossGimmickOnRealHit: bossGimmickOnRealHit,
+    moveBossWeakpoint: moveBossWeakpoint,
+    bossExposed: bossExposed,
     convertBossEffectScore: convertBossEffectScore,
     bossVirtualAllowed: bossVirtualAllowed,
     bossTargetOf: bossTargetOf,

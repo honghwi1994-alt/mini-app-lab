@@ -5,14 +5,15 @@
  *    등급별 재발동 대기시간 / Phase 목표점수가 전부 바뀐다 (순수 데이터 · DOM 비의존).
  *  · 경로: Phase 당 6구간 = 1~5구간 2갈래 선택(일반/정예/상점/이벤트), 6구간 보스 고정.
  *    상점·이벤트는 Phase 마다 최소 1회씩 보장.
- *  · 보스: Phase 별 HP = 60 + 40 × (phase − 1) · 약점 직접 −10 / 가상 −2 / 프리즘 −2.
+ *  · 보스: Phase 별 HP = PHASES[n].bossHp (60 / 100 / 140) · 약점 직접 −10 / 가상 −2 / 프리즘 −2.
+ *    Phase 2·3 보스 기믹 = GIMMICKS (P2 쉴드 · P3 쉴드 + 약점 좌/중/우 이동).
  *  · 등급별 재발동 대기: Normal 6s · Special 8s · Rare 10s · Legend 12s.
  * ========================================================================== */
 (function (root) {
   'use strict';
 
   var D = {
-    VERSION: '2.0.0',
+    VERSION: '0.9.2',
     GRADE_COOLDOWN: { NORMAL: 6, SPECIAL: 8, RARE: 10, LEGEND: 12 },
     GRADES: { NORMAL: '노멀', SPECIAL: '스페셜', RARE: '레어', LEGEND: '레전드' },
 
@@ -24,12 +25,12 @@
 
     /* Phase 1~3 — 스테이지 배경(stage1~3) · 목표 점수 · 보스 HP */
     PHASES: [
-      // v2.1.2: Phase 1~2 일반 목표 점수 완화 (P1 6000→5000 · P2 9000→7500, P3 유지)
-      // v2.1.5: 정예전 역전 해소 — 순차(+400×3+1,000)·장갑(+600) 보너스는 유지하고 정예 목표만 상향
-      //   P1 7500→9000 · P2 11000→17000 · P3 18000→20000 (30런 시뮬: elite ≤ normal 각 스테이지)
+      // v0.9.2 Phase 2·3 목표 점수 상향(스노우볼 방지) · 보스 HP 는 적정선 유지 (P1: 일반 5,000 · 정예 9,000 · 보스 HP 60)
+      //   P2 일반 7,500→12,000 · 정예 17,000→24,000 · 보스 HP 100 (쉴드 임계 50)
+      //   P3 일반 13,000→25,000 · 정예 20,000→40,000 · 보스 HP 140 (쉴드 임계 70 + 약점 이동)
       { no: 1, name: '잠든 정원', sub: 'PHASE 1', stage: 1, goalNormal: 5000, goalElite: 9000, bossHp: 60 },
-      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 7500, goalElite: 17000, bossHp: 100 },
-      { no: 3, name: '별빛 정원', sub: 'PHASE 3', stage: 3, goalNormal: 13000, goalElite: 20000, bossHp: 140 }
+      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 12000, goalElite: 24000, bossHp: 100 },
+      { no: 3, name: '별빛 정원', sub: 'PHASE 3', stage: 3, goalNormal: 25000, goalElite: 40000, bossHp: 140 }
     ],
 
     /* ── 경로 생성 확률 (가중치 합 100) ─────────────────────────────── */
@@ -131,12 +132,24 @@
 
     /* ── 보스 ────────────────────────────────────────────────────────── */
     BOSS: {
-      baseHp: 60, hpPerPhase: 40,        // HP = 60 + 40 × (phase − 1) → 60 / 100 / 140
+      baseHp: 60, hpPerPhase: 40,        // (구 공식 — 이제 PHASES[].bossHp 가 우선: 60 / 100 / 140)
       directDamage: 10,                   // 약점 실제 타격
       virtualDamage: 2,                   // 가상 타격 (L26·L27 프리즘 연동)
       prismDamage: 2,                     // L27 프리즘 추가 HP −2
       weakR: 20,                          // boss-battle.png 약점 마커 반지름(world)
-      phaseNames: ['별빛 심장', '달빛 심장', '영원의 심장']
+      phaseNames: ['별빛 심장', '달빛 심장', '영원의 심장'],
+      /* v0.9.2 보스 기믹 — Phase 1 기본(기믹 없음) · Phase 2 쉴드 · Phase 3 쉴드 + 약점 이동
+       *  · shield: 보스 HP가 50% 이하가 되면 1회 보호막 전개 (직접 피격 차단)
+       *            타깃 1→2→3 순차 1세트 또는 범퍼 A·B·C 각 1회(실제 타격)로 파괴
+       *  · exposedSec / exposedMult: 파괴 직후 약점 노출 — 직접 타격 ×1.5 (5초)
+       *  · moveEvery: 직접 약점 타격 n회마다 약점 위치가 좌/중/우로 이동 */
+      GIMMICKS: {
+        1: null,
+        2: { shield: true, shieldPct: 0.5, exposedSec: 5, exposedMult: 1.5, moveEvery: 0 },
+        3: { shield: true, shieldPct: 0.5, exposedSec: 5, exposedMult: 1.5, moveEvery: 3 }
+      },
+      WEAK_MOVE_CYCLE: [0, -1, 1],      // 중앙 → 좌 → 우 → 중앙 …
+      WEAK_MOVE_OFFSET: 34              // world (±34 = 보스 연꽃 몸통 안쪽)
     }
   };
 
@@ -218,7 +231,12 @@
     for (var i = 0; i < D.PHASES.length; i++) if (D.PHASES[i].no === no) return D.PHASES[i];
     return D.PHASES[D.PHASES.length - 1];
   }
-  function bossHpFor(phaseNo) { return D.BOSS.baseHp + D.BOSS.hpPerPhase * ((phaseNo || 1) - 1); }
+  function bossHpFor(phaseNo) {
+    var pi = phaseInfo(phaseNo || 1);
+    if (pi && pi.bossHp != null) return pi.bossHp;
+    return D.BOSS.baseHp + D.BOSS.hpPerPhase * ((phaseNo || 1) - 1);
+  }
+  function bossGimmickFor(phaseNo) { return (D.BOSS.GIMMICKS && D.BOSS.GIMMICKS[phaseNo || 1]) || null; }
   function maxPhases() { return D.PHASES.length; }
   function eventById(id) {
     for (var i = 0; i < D.EVENTS.length; i++) if (D.EVENTS[i].id === id) return D.EVENTS[i];
@@ -239,6 +257,7 @@
   D.generateRoute = generateRoute;
   D.phaseInfo = phaseInfo;
   D.bossHpFor = bossHpFor;
+  D.bossGimmickFor = bossGimmickFor;
   D.maxPhases = maxPhases;
   D.eventById = eventById;
   D.pickEvent = pickEvent;

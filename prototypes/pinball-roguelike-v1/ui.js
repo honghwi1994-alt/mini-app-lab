@@ -239,6 +239,23 @@
     if (cc) { cc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); cc.addEventListener('click', function (ev) { ev.stopPropagation(); U.closeCodex(); }); }
     var cx = $('screenCodex');
     if (cx) cx.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    /* v0.9.2: 도감 탭 [조합 카드 | 시설] */
+    var cxt = $('codexTabs');
+    if (cxt) cxt.addEventListener('click', function (ev) {
+      var tb = ev.target && ev.target.closest ? ev.target.closest('[data-cxtab]') : null;
+      if (!tb) return;
+      ev.stopPropagation();
+      U.setCodexTab(tb.getAttribute('data-cxtab'));
+    });
+    /* v0.9.2: 타이틀 도감 · 제작정보 버튼 + 모달 닫기 */
+    var tc = $('btnTitleCodex');
+    if (tc) { tc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); tc.addEventListener('click', function (ev) { ev.stopPropagation(); U.openCodex(); }); }
+    var tr = $('btnTitleCredits');
+    if (tr) { tr.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); tr.addEventListener('click', function (ev) { ev.stopPropagation(); U.openCredits(); }); }
+    var crc = $('btnCreditsClose');
+    if (crc) { crc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); crc.addEventListener('click', function (ev) { ev.stopPropagation(); U.closeCredits(); }); }
+    var crs = $('screenCredits');
+    if (crs) crs.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
   };
 
   /* ==========================================================================
@@ -955,9 +972,86 @@
   };
   U.isChipDetailOpen = function () { var pop = $('chipPop'); return !!(pop && !pop.classList.contains('hidden')); };
 
-  /* ==== v2.1.5 조합 도감 (17종 조건·효과·범위·규칙 + 미니루프) ==== */
+  /* ==== v2.1.5 조합 도감 (17종 조건·효과·범위·규칙 + 미니루프) · v0.9.2 [조합 카드 | 시설] 탭 ==== */
   var CODEX_GRADES = ['NORMAL', 'SPECIAL', 'RARE', 'LEGEND'];
+  var CODEX_NOTE_CARDS = '모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지';
+  var CODEX_NOTE_FAC = '시설은 실제 물리 타격만으로 성장한다 — 가상 타격 미반영 · 런이 끝나면 Lv.1 로 초기화 · 수치는 collision.js 상수에서 실시간 반영';
+  var codexTab = 'cards';
+  function updateCodexTabs() {
+    var tabs = $('codexTabs');
+    if (tabs) {
+      var bs = tabs.querySelectorAll('[data-cxtab]');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-cxtab') === codexTab;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    var tt = $('codexTitleText'); if (tt) tt.textContent = (codexTab === 'facility') ? '시설 도감' : '조합 도감';
+    var cnt = $('codexCount'); if (cnt) cnt.style.display = (codexTab === 'facility') ? 'none' : '';
+    var note = $('codexNote'); if (note) note.textContent = (codexTab === 'facility') ? CODEX_NOTE_FAC : CODEX_NOTE_CARDS;
+  }
+  /* v0.9.2 시설 탭 — 업그레이드 시설 3군(실제 픽셀 스프라이트 LV.1~3 + 성장 임계·배율은 collision.js 상수) + 기타 장치 */
+  function renderCodexFacility() {
+    var FC = root.PinballCollision;
+    var body = $('codexBody');
+    if (!FC || !body) return 0;
+    var kinds = FC.FACILITY_KINDS || ['bumper', 'target', 'sling'];
+    var meta = FC.FACILITY_META || {};
+    var growth = FC.FACILITY_GROWTH || {};
+    var mult = FC.FACILITY_LV_MULT || { 1: 1.0, 2: 1.2, 3: 1.4 };
+    var bases = FC.BASE_SCORES || {};
+    var run = U._lastRun;
+    var active = !!(run && run.phase === 'playing' && run.facilityGrowth);
+    var fmtM = function (v) { return '×' + (Math.round((v || 1) * 100) / 100).toFixed(1); };
+    var html = '';
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.stopAll(); } catch (e) { /* noop */ } }
+    for (var k = 0; k < kinds.length; k++) {
+      var kind = kinds[k], gm = meta[kind] || {}, g = growth[kind] || { lv2: 0, lv3: 0 };
+      var fg = (run && run.facilityGrowth && run.facilityGrowth[kind]) ? run.facilityGrowth[kind] : { hits: 0, lv: 1 };
+      var curLv = active ? (fg.lv || 1) : 0;
+      var lv2 = g.lv2, lv3 = g.lv3;
+      var rows = '<div class="fxRow' + (curLv === 1 ? ' cur' : '') + '" data-lv="1"><span class="lv">Lv.1</span>0회~ · 기본 ' + (bases[kind] || 0) + '점<span class="mul">' + fmtM(mult[1]) + '</span></div>' +
+                 '<div class="fxRow' + (curLv === 2 ? ' cur' : '') + '" data-lv="2"><span class="lv">Lv.2</span>' + lv2 + '회~<span class="mul">' + fmtM(mult[2]) + '</span></div>' +
+                 '<div class="fxRow' + (curLv === 3 ? ' cur' : '') + '" data-lv="3"><span class="lv">Lv.3</span>' + lv3 + '회~<span class="mul">' + fmtM(mult[3]) + '</span></div>';
+      var nowTxt = '';
+      if (active) {
+        var prog = (fg.lv >= 3) ? '최고 Lv.3' : ((fg.hits || 0) + '/' + (fg.lv === 1 ? lv2 : lv3) + '회');
+        nowTxt = '<span class="fxNow">현재 Lv.' + (fg.lv || 1) + ' · ' + prog + '</span>';
+      }
+      var sprs = '';
+      for (var lv = 1; lv <= 3; lv++) {
+        sprs += '<div class="fxLv' + (curLv === lv ? ' cur' : '') + '" data-lv="' + lv + '">' +
+                '<img src="art_' + kind + '_lv' + lv + '.webp" alt="' + esc(gm.name || kind) + ' LV.' + lv + '" draggable="false">' +
+                '<span class="fxLvT">LV.' + lv + '</span></div>';
+      }
+      html += '<div class="fxCard" data-kind="' + kind + '">' +
+        '<div class="fxSprites">' + sprs + '</div>' +
+        '<div class="fxInfo">' +
+          '<div class="fxTop"><span class="fxName">' + esc(gm.name || kind) + '</span><span class="fxObj">' + esc(gm.obj || '') + '</span>' + nowTxt + '</div>' +
+          '<div class="fxRows">' + rows + '</div>' +
+        '</div></div>';
+    }
+    html += '<div class="cxGrade">기타 장치</div>' +
+      '<div class="fxEtc">' +
+        '<div class="fxEtcRow"><b>SAVE!</b>왼쪽 아웃레인 1회 구제 — 스테이지마다 1회 재충전</div>' +
+        '<div class="fxEtcRow"><b>롤오버 게이트</b>상단 아치 안쪽 통과 보너스 (+40점 · 필드 중앙으로 약한 유도)</div>' +
+        '<div class="fxEtcRow"><b class="g">스킬샷 구멍</b>Stage 1 상단 아치 개방부 — 발사 게이지에 맞춰 구멍으로 통과</div>' +
+        '<div class="fxEtcRow"><b class="g">보스 약점 코어</b>보스전 중앙 약점 타깃 — 직접 −10 HP · Phase 2·3 은 보호막·약점 이동 기믹</div>' +
+      '</div>';
+    body.innerHTML = html;
+    updateCodexTabs();
+    return kinds.length;
+  }
+  U.getCodexTab = function () { return codexTab; };
+  U.setCodexTab = function (tab) {
+    codexTab = (tab === 'facility') ? 'facility' : 'cards';
+    U.renderCodex();
+    var cb = $('codexBody'); if (cb) cb.scrollTop = 0;
+    return codexTab;
+  };
   U.renderCodex = function () {
+    if (codexTab === 'facility') return renderCodexFacility();
     var E = root.PinballEffects; if (!E) return 0;
     var run = U._lastRun;
     var owned = (run && run.effects && run.effects.ownedSet) ? run.effects.ownedSet : {};
@@ -981,6 +1075,7 @@
       if (rows) html += '<div class="cxGrade">' + E.GRADES[gr] + ' · ' + gr + '</div>' + rows;
     }
     $('codexBody').innerHTML = html;
+    updateCodexTabs();
     var cnt = $('codexCount'); if (cnt) cnt.textContent = String(n);
     if (root.PinballMiniCards) { try { root.PinballMiniCards.start($('codexBody')); } catch (e) { /* noop */ } }
     return n;
@@ -999,6 +1094,48 @@
     U.renderCodex();
     el.classList.remove('hidden');
     if (U.handlers && U.handlers.onCodex) U.handlers.onCodex(true);
+    return true;
+  };
+
+  /* ==== v0.9.2 제작정보 모달 (타이틀 하단 '제작정보 v0.9.2') ==== */
+  var CREDITS_HTML = [
+    '<div class="crSec">v0.9.2 — STARFALL GARDEN 폴리시</div>',
+    '<ul class="crList">',
+    '<li>보스 맵 안쪽 곡선 레일·가로 지지대를 지우고, 그 자리에 평면 덩굴 인레이를 새겼다 (바깥쪽 레일 = 물리 벽 1:1)</li>',
+    '<li>보스전 <b>길게 눌러 발사</b> 안내 필이 타깃 3과 닿지 않게 위로 조정</li>',
+    '<li>타이틀에 <b>도감</b> · <b>제작정보 v0.9.2</b> 버튼과 © 홍크크 표시 추가</li>',
+    '<li>도감에 <b>조합 카드 | 시설</b> 탭 — 시설 3군의 LV.1~3 픽셀 스프라이트·성장 조건·배율·현재 진행도 표시</li>',
+    '<li>Phase 2·3 목표 점수 상향 (P2 12,000 / 24,000 · P3 25,000 / 40,000) · 보스 HP 60 / 100 / 140 유지</li>',
+    '<li>Phase 2 보스 <b>보호막</b> 기믹 — HP 50% 이하(≤ 50)에서 전개, 타깃 1→2→3 또는 범퍼 A·B·C 로 파괴 → 5초 약점 노출 ×1.5</li>',
+    '<li>Phase 3 보스는 보호막(HP 50% 이하 ≤ 70) + 직접 타격 3회마다 <b>약점 위치가 좌·중·우로 이동</b></li>',
+    '<li>시설 레벨업 속도 완만화 — 범퍼 30/80 · 타깃 25/65 · 슬링 18/45회</li>',
+    '<li>보스전 범퍼·타깃·슬링 최신 VFX 복구 · 왼쪽 아웃레인 입구 황동 러버 포스트 추가(직행 완화)</li>',
+    '</ul>',
+    '<div class="crSec">v0.9 — 혜성 꼬리 리본 · 스킬샷 구멍</div>',
+    '<ul class="crList">',
+    '<li>공 잔상을 좌표 히스토리 테이퍼드 리본(아이보리→민트→골드)으로 교체</li>',
+    '<li>Stage 1 상단 아치 꼭대기 상시 개방 스킬샷 구멍 · 상단 액티브 스트립 34px 진행 바</li>',
+    '<li>타겟 간격 확대 · 범퍼 반경 조정(물리↔배경 아트 1:1) · 보스 첫 발사 궤적 교정</li>',
+    '</ul>',
+    '<div class="crSec">v2.1.x — STARFALL GARDEN 별빛 정원</div>',
+    '<ul class="crList">',
+    '<li>17종 조합 카드 · 5종 시너지 · 3 Phase × 6구간 로그라이트 런 (일반 → 조합 카드 → 정예 → 보상 → 상점·이벤트 → 보스)</li>',
+    '<li>시설 3군(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴) 자동 성장 Lv.1~3 · 황동 아치 레일 · 보스 약점 코어</li>',
+    '<li>6종 VFX 시트 · 17종 미니 루프 · SAVE! 왼쪽 아웃레인 구제 · 롤오버 게이트</li>',
+    '</ul>',
+    '<div class="crSec">© 2026 홍크크 · STARFALL GARDEN</div>'
+  ].join('');
+  U.isCreditsOpen = function () { var el = $('screenCredits'); return !!(el && !el.classList.contains('hidden')); };
+  U.openCredits = function () {
+    var el = $('screenCredits'); if (!el) return false;
+    var body = $('creditsBody'); if (body && !body._filled) { body.innerHTML = CREDITS_HTML; body._filled = true; }
+    el.classList.remove('hidden');
+    if (body) body.scrollTop = 0;
+    return true;
+  };
+  U.closeCredits = function () {
+    var el = $('screenCredits'); if (!el || el.classList.contains('hidden')) return false;
+    el.classList.add('hidden');
     return true;
   };
 

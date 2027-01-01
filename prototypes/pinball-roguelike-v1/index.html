@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v0.9">
-<title>STARFALL GARDEN v0.9</title>
+<meta name="version" content="v0.9.2">
+<title>STARFALL GARDEN v0.9.2</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -179,6 +179,34 @@
   .cxTitle { margin: 0; font-size: 21px; font-weight: 900; color: #FFF6E0; letter-spacing: -.3px; }
   .cxCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #3FE0C5; }
   .cxClose { flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 5px; border: 1px solid #C9A96E; background: #132234; color: #FFE89E; font-size: 12px; font-weight: 900; }
+  /* v0.9.2: 도감 탭 [조합 카드 | 시설] */
+  .cxTabs { flex: 0 0 auto; display: flex; gap: 6px; margin-bottom: 6px; }
+  .cxTab { flex: 1 1 0; height: 32px; border-radius: 4px; border: 1px solid rgba(201,169,110,.5); background: #0C1522; color: #8FA3B6; font-size: 12.5px; font-weight: 900; letter-spacing: .2px; touch-action: manipulation; cursor: pointer; }
+  .cxTab.on { border-color: #FFE89E; background: #1B2C42; color: #FFE89E; box-shadow: inset 0 -2px 0 rgba(40,24,4,.4); }
+  .cxTab:active { filter: brightness(1.15); }
+  /* v0.9.2 도감 · 시설 탭 */
+  .fxCard { padding: 7px; margin-bottom: 7px; border-radius: 4px; border: 1px solid rgba(201,169,110,.5); background: #132234; }
+  .fxSprites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .fxLv { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px 3px; border-radius: 3px; border: 1px solid rgba(201,169,110,.28); background: #0C1522; }
+  .fxLv.cur { border-color: #3FE0C5; background: #0F2A2C; }
+  .fxLv img { width: 56px; height: 56px; display: block; image-rendering: pixelated; object-fit: contain; }
+  .fxLv .fxLvT { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 900; color: #8FA3B6; }
+  .fxLv.cur .fxLvT { color: #3FE0C5; }
+  .fxInfo { margin-top: 6px; }
+  .fxTop { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .fxName { font-size: 15px; font-weight: 900; color: #FFF6E0; }
+  .fxObj { font-size: 10px; font-weight: 800; color: #C9A96E; }
+  .fxNow { margin-left: auto; font-size: 10px; font-weight: 900; color: #8CF0CE; font-variant-numeric: tabular-nums; }
+  .fxRows { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
+  .fxRow { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #C7D5E2; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .fxRow .lv { flex: 0 0 auto; min-width: 34px; text-align: center; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 2px; border: 1px solid currentColor; color: #8FA3B6; }
+  .fxRow.cur { color: #E6FFF8; }
+  .fxRow.cur .lv { color: #04231F; background: #3FE0C5; border-color: #A8FFF0; }
+  .fxRow .mul { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-weight: 900; color: #FFE89E; }
+  .fxEtc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(201,169,110,.35); background: #0F1B2D; }
+  .fxEtcRow { font-size: 10.5px; line-height: 1.4; font-weight: 700; color: #C7D5E2; word-break: keep-all; }
+  .fxEtcRow b { display: inline-block; font-size: 9.5px; font-weight: 900; padding: 0 4px; margin-right: 4px; border-radius: 2px; color: #04231F; background: #3FE0C5; vertical-align: 1px; }
+  .fxEtcRow b.g { color: #2B1A04; background: #F3C052; }
   .cxNote { flex: 0 0 auto; font-size: 10px; line-height: 1.4; font-weight: 700; color: #A9B6C2; margin-bottom: 6px; }
   #codexBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
   .cxGrade { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 900; letter-spacing: .9px; color: #C9A96E; margin: 8px 2px 4px; }
@@ -374,6 +402,26 @@
   #btnPlay { left: 107px; top: 592px; width: 236px; height: 66px; font-size: 21px; }
   #btnContinue { left: 26px; top: 682px; width: 196px; height: 44px; font-size: 14px; }
   #btnRecords { left: 228px; top: 682px; width: 196px; height: 44px; font-size: 14px; }
+  /* v0.9.2: 타이틀 하단 도감·제작정보 버튼 + © 홍크크 */
+  .titleExtraBg { left: 0; top: 730px; width: 450px; height: 70px; background: #070d18; pointer-events: none; }
+  .titleMini { left: 26px; top: 736px; width: 398px; height: 34px; display: flex; gap: 8px; }
+  .tMiniBtn { flex: 1 1 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 4px; border: 1px solid #C9A96E; background: #132234; color: #FFE89E; font-size: 13px; font-weight: 900; letter-spacing: .3px; box-shadow: inset 0 -2px 0 rgba(40,24,4,.35); touch-action: manipulation; cursor: pointer; }
+  .tMiniBtn:active { transform: translateY(1px); filter: brightness(1.15); }
+  .tMiniBtn .ver { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #3FE0C5; letter-spacing: 0; }
+  .titleCopy { left: 26px; top: 774px; width: 398px; text-align: center; font-size: 10.5px; font-weight: 800; color: #A89370; letter-spacing: .6px; }
+  /* v0.9.2: 제작정보 모달 */
+  #screenCredits { z-index: 47; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px); background: radial-gradient(circle at 50% 14%, #13253B 0%, #0A1322 48%, #050A14 82%); }
+  .crKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: 1.2px; color: #C9A96E; }
+  .crTitle { margin: 2px 0 0; font-size: 24px; font-weight: 900; letter-spacing: .6px; color: #FFE89E; text-shadow: 0 2px 0 #5C4318; }
+  .crVerRow { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+  .crVer { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 900; padding: 2px 7px; border-radius: 3px; border: 1px solid #A8FFF0; background: #3FE0C5; color: #04211C; }
+  .crCredit { font-size: 12px; font-weight: 900; color: #F5EBD6; letter-spacing: .3px; }
+  .crBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+  .crSec { margin: 8px 2px 4px; font-size: 11px; font-weight: 900; color: #C9A96E; letter-spacing: .4px; }
+  .crList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .crList li { position: relative; padding: 4px 8px 4px 16px; border-radius: 3px; border: 1px solid rgba(201,169,110,.28); background: rgba(12,21,34,.86); font-size: 11px; line-height: 1.4; font-weight: 600; color: #DCE6F0; word-break: keep-all; }
+  .crList li::before { content: '◆'; position: absolute; left: 5px; top: 4px; font-size: 8px; color: #3FE0C5; }
+  #btnCreditsClose { flex: 0 0 auto; }
   /* v2.1.3: 원본 아트의 하단 3버튼(정원 도감/ACHIEVEMENTS/BOTANICAL SHOP)을 통째로 덮는 짙은 판 — 글자(P) 삐져나옴 0 */
   .titleMenuBg { left: 22px; top: 680px; width: 406px; height: 48px; background: #070d18; pointer-events: none; }
   #recordsPanel { left: 55px; top: 360px; width: 340px; height: 268px; padding: 12px 14px; z-index: 5; }
@@ -583,17 +631,30 @@
     <div id="chipPopNow"></div>
   </div>
 
-  <!-- ═══ 조합 도감 (v2.1.5) ═══ -->
+  <!-- ═══ 조합 도감 (v2.1.5 · v0.9.2 탭) ═══ -->
   <section id="screenCodex" class="overlay hidden" aria-label="조합 도감">
     <div class="cxHead">
       <div>
         <div class="cxKicker">STARFALL GARDEN · CODEX</div>
-        <h2 class="cxTitle">조합 도감 <span id="codexCount" class="cxCount">17</span></h2>
+        <h2 class="cxTitle"><span id="codexTitleText">조합 도감</span> <span id="codexCount" class="cxCount">17</span></h2>
       </div>
       <button id="btnCodexClose" class="cxClose" type="button">닫기 ✕</button>
     </div>
+    <div id="codexTabs" class="cxTabs" role="tablist" aria-label="도감 탭">
+      <button class="cxTab on" type="button" role="tab" data-cxtab="cards" aria-selected="true">조합 카드</button>
+      <button class="cxTab" type="button" role="tab" data-cxtab="facility" aria-selected="false">시설</button>
+    </div>
     <div id="codexNote" class="cxNote">모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지</div>
     <div id="codexBody"></div>
+  </section>
+
+  <!-- ═══ v0.9.2 제작정보 모달 ═══ -->
+  <section id="screenCredits" class="overlay hidden" aria-label="제작정보">
+    <div class="crKicker">STARFALL GARDEN · CREDITS</div>
+    <h2 class="crTitle">STARFALL GARDEN</h2>
+    <div class="crVerRow"><span class="crVer">v0.9.2</span><span class="crCredit">제작 · © 홍크크</span></div>
+    <div class="crBody" id="creditsBody"></div>
+    <button id="btnCreditsClose" class="bigBtn gold" type="button">닫기</button>
   </section>
 
   <!-- ═══ 타이틀 (title-bg.png) ═══ -->
@@ -608,6 +669,12 @@
       <div class="titleMenuBg w" aria-hidden="true"></div>
       <button id="btnContinue" class="btn16 w mint" type="button"><span class="sub" id="continueSub">이어하기</span></button>
       <button id="btnRecords" class="btn16 w dark" type="button">✦ 기록</button>
+      <div class="titleExtraBg w" aria-hidden="true"></div>
+      <div class="w titleMini">
+        <button id="btnTitleCodex" class="tMiniBtn" type="button">도감</button>
+        <button id="btnTitleCredits" class="tMiniBtn" type="button">제작정보 <span class="ver">v0.9.2</span></button>
+      </div>
+      <div class="w titleCopy">© 홍크크</div>
       <div id="recordsPanel" class="panel hidden">
         <button id="btnRecordsClose" class="btn16 dark rClose" type="button">✕</button>
         <div class="rTitle">✦ 최고 기록</div>

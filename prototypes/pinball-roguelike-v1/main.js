@@ -240,6 +240,16 @@
   root.addEventListener('keydown', function (ev) {
     var phase = run.phase;
 
+    // 0) v0.9.2 도감·제작정보가 열려 있으면 먼저 닫기만 허용 (타이틀에서 Space 로 게임이 시작되지 않게)
+    if (UI.isCodexOpen && UI.isCodexOpen()) {
+      if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) UI.closeCodex(); }
+      return;
+    }
+    if (UI.isCreditsOpen && UI.isCreditsOpen()) {
+      if (ev.key === 'Escape' || isSpaceKey(ev) || isEnterKey(ev)) { ev.preventDefault(); if (!ev.repeat) UI.closeCredits(); }
+      return;
+    }
+
     // 0) v1.5.1 일시정지 오버레이: Esc / P 로 계속하기 (다른 입력은 차단)
     if (manualPause) {
       if (ev.key === 'Escape' || ev.key === 'p' || ev.key === 'P') {

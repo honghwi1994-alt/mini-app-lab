@@ -201,6 +201,8 @@
     run.bannerSeen = {};
     run.gameStats = { effectActivations: {}, synergyProcs: {}, effectFires: [] };
     run.world = C0().createStageWorld(stIdx, type);
+    /* v0.9.2 보스 기믹 초기화 (Phase 2·3 쉴드 · Phase 3 약점 이동) — world 생성 뒤(보스 타깃 좌표 기준) */
+    run.bossGimmick = (C0().initBossGimmick) ? C0().initBossGimmick(run) : null;
     root.PinballEffects.resetForGame(run);
     run.kickbackStats = { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
     run.lastReturnAt = null;

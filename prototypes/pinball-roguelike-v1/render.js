@@ -589,6 +589,30 @@
             R.bossFlash = Math.max(R.bossFlash, 0.4);
             R.bossShake = Math.max(R.bossShake, f.virtual ? 0.1 : 0.3);
             break;
+          case 'shieldUp':
+            if (!R.gimmickFx) R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 };
+            R.gimmickFx.shieldUp = 0.75;
+            break;
+          case 'shieldBlock':
+            if (!R.gimmickFx) R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 };
+            R.gimmickFx.block = 0.34;
+            addShake(1, 0.14);
+            break;
+          case 'shieldBreak':
+            if (!R.gimmickFx) R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 };
+            R.gimmickFx.break = 0.85;
+            R.bossFlash = Math.max(R.bossFlash, 0.3);
+            if (run.world && run.world.table && run.world.table.targets) {
+              for (var sb2 = 0; sb2 < run.world.table.targets.length; sb2++) {
+                var sbt = run.world.table.targets[sb2];
+                if (sbt.kind === 'boss') { R.burst(sbt.x, sbt.y, 18, ['#F3C052', '#FFE89E', '#3FE0C5', '#FFFDF5'], 110, 360, 0.6); spawnDotBurst(sbt.x, sbt.y, 96); break; }
+              }
+            }
+            break;
+          case 'weakMove':
+            if (!R.gimmickFx) R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 };
+            R.gimmickFx.move = 0.55;
+            break;
           case 'sling':
             R.slingFlash[f.idx] = 0.2;
             var s = run.world.table.slings[f.idx];
@@ -901,6 +925,7 @@
       R.wideFlash = Math.max(0, R.wideFlash - dt);
       R.slowFlash = Math.max(0, R.slowFlash - dt);
       R.clearFlash = Math.max(0, R.clearFlash - dt);
+      if (R.gimmickFx) { for (var gk in R.gimmickFx) { if (R.gimmickFx[gk] > 0) R.gimmickFx[gk] = Math.max(0, R.gimmickFx[gk] - dt); } }
       // v2.1.3 §21: 펌프 타이머 · 셰이크 타이머/쿨다운
       for (var pk in R.pump) { R.pump[pk] -= dt; if (R.pump[pk] <= 0) delete R.pump[pk]; }
       if (R.shakeCd > 0) R.shakeCd = Math.max(0, R.shakeCd - dt);
@@ -972,6 +997,7 @@
       R.pump = {}; R.shakeT = 0; R.shakeAmp = 0; R.shakeCd = 0;
       R.bloomFlash = { bumper: 0, target: 0, sling: 0 };
       R.objChecks.length = 0; R.clearFlash = 0; R.kickStreak = null;
+      R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 };
       R.lastLaneHint = null; R._bdSeq = 0;
       R._gradBottom = null; R._gradBottomY = null;
       R.vfxDrawStats = { calls: 0, blended: 0, kinds: {}, last: null };
@@ -1306,6 +1332,22 @@
           var upTop = sTopY - (6 / s) - ph;   // 슬링 윗선과 6 CSS px 여유
           if (upTop > 80) topW = upTop;
         }
+        /* v0.9.2: 필이 번호 타깃(원 + LV 배지)에 닿지 않게 — 가로로 겹치는 타깃이 있으면 그 타깃 위로 올려 ≥6 CSS px 여유 */
+        var gapT = 6 / s;
+        var liftTop = null;
+        for (ti = 0; ti < tgs.length; ti++) {
+          var tg3 = tgs[ti];
+          if (tg3.kind === 'boss' || tg3.disabled) continue;
+          var halfExt = Math.max(tg3.r, bHalfW) + (3 / s);
+          if (tg3.x + halfExt <= bx || tg3.x - halfExt >= bx + bw) continue;
+          var tTop3 = tg3.y - tg3.r;
+          var tBot3 = tg3.y + targetBadgeDy(stgL, tg3.r, s) + lvBadgeHalfH(s);
+          if (topW < tBot3 + gapT && topW + ph > tTop3 - gapT) {
+            var cand3 = tTop3 - gapT - ph;
+            if (liftTop === null || cand3 < liftTop) liftTop = cand3;
+          }
+        }
+        if (liftTop !== null && liftTop > 80) topW = liftTop;
         rrPath(bx, topW, bw, ph, ph / 2);
         ctx.fillStyle = 'rgba(4,10,24,0.90)'; ctx.fill();
         ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.3 / s; ctx.stroke();
@@ -1505,6 +1547,43 @@
       }
     }
 
+    /* v0.9.2: 보스전 황동 러버 포스트 — 픽셀 원판(아래 그늘 · 위 하이라이트 · 고무 심). 정적 레이어 1회 베이킹 */
+    function drawBossPost(c2, x, y, r) {
+      var cx = Math.round(x), cy = Math.round(y), lim = Math.ceil(r + 2);
+      var dx, dy, d;
+      // 바닥 그림자
+      for (dy = -lim; dy <= lim; dy++) {
+        for (dx = -lim; dx <= lim; dx++) {
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= r + 1.6) { c2.fillStyle = 'rgba(3,6,12,0.85)'; c2.fillRect(cx + dx, cy + dy + 1.6, 1.2, 1.2); }
+        }
+      }
+      // 황동 몸통 (광택은 위쪽 1~2px만 — 다른 황동 아트와 같은 톤)
+      for (dy = -lim; dy <= lim; dy++) {
+        for (dx = -lim; dx <= lim; dx++) {
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d > r + 0.35) continue;
+          var col;
+          if (d > r - 1.0) col = (dy > 0.5 ? '#5E4620' : ((dx + dy) < -1 ? '#FFE9B8' : '#B9975C'));
+          else if ((dx + dy) > r * 0.55) col = '#8F6D38';
+          else if ((dx + dy) < -r * 0.5) col = '#FFE9B8';
+          else col = '#C9A96E';
+          c2.fillStyle = col;
+          c2.fillRect(cx + dx, cy + dy, 1.05, 1.05);
+        }
+      }
+      // 고무 심 (짙은 민트)
+      var cr = Math.max(1.4, r * 0.42);
+      for (dy = -lim; dy <= lim; dy++) {
+        for (dx = -lim; dx <= lim; dx++) {
+          if (dx * dx + dy * dy <= cr * cr) {
+            c2.fillStyle = ((dx + dy) <= 0) ? '#3FE0C5' : '#1E8F84';
+            c2.fillRect(cx + dx, cy + dy, 1.05, 1.05);
+          }
+        }
+      }
+    }
+
     function buildStaticLayer(world, stage) {
       var st1 = (stage === 2 || stage === 3 || stage === 4) ? stage : 1;
       if (!bgCtx) return;
@@ -1574,6 +1653,13 @@
         bgCtx.strokeStyle = 'rgba(201,169,110,0.42)';
         bgCtx.lineWidth = fpx;
         bgCtx.strokeRect(0, 0, wwB, H);
+      }
+      /* v0.9.2: 보스전 왼쪽 아웃레인 입구 황동 러버 포스트 — 물리 STAGE_TABLES[4].posts 와 1:1 (정적 레이어 1회 베이킹) */
+      if (st1 === 4 && world && world.table && world.table.posts) {
+        for (var bps = 0; bps < world.table.posts.length; bps++) {
+          var bpo = world.table.posts[bps];
+          drawBossPost(bgCtx, bpo.x, bpo.y, bpo.r);
+        }
       }
       // v2.1.3: 상단 리턴 레인 롤오버 게이트 픽셀 아치 (정적 1회 베이킹 · 점등 렌즈는 R.draw)
       if (world && world.table && world.table.rollovers) {
@@ -2413,8 +2499,9 @@
       }
       ctx.globalAlpha = 1;
 
-      // v2.1.3: 링·VFX 시트는 drawFxLayer 로 이동 (보스전은 전용 레이어에서 이미 그림)
-      if (!isBossArena) drawFxLayer(false, true);
+      // v2.1.3: 링·VFX 시트는 drawFxLayer 로 이동
+      // v0.9.2: 보스전에서도 일반 범퍼·타깃·슬링·강한 충돌·콤보 VFX(6종×5프레임 최신 시트, 크로스페이드)를 클립 없이 그린다 — 보스 코어/약점 전용 VFX만 위쪽 띠(클립) 레이어.
+      drawFxLayer(false, true);
       ctx.imageSmoothingEnabled = false;
 
       // 별빛 공 — 은백색 코어 + 금빛 테두리 (v1.6.x 사전 캐시 스탬프 · 추가 공은 민트 식별 링)
@@ -2487,8 +2574,8 @@
         } else {
           // info 텍스트(장갑 해제·순차 단계 등 — 점수 팝업 아님)
           var rise = 24 * Math.min(1, ageN * 1.4);
-          setFont('800 12.5px Pretendard, -apple-system, sans-serif');
-          fillTextCrisp(pp.text, pp.x, pp.y - rise, pp.color || '#fde047', 1.2);
+          setFont((pp.big ? '900 22px' : '800 12.5px') + ' Pretendard, -apple-system, sans-serif');
+          fillTextCrisp(pp.text, pp.x, pp.y - rise, pp.color || '#fde047', pp.big ? 1.9 : 1.2);
         }
       }
       ctx.globalAlpha = 1;
@@ -2530,6 +2617,85 @@
           ctx.fillRect(bX - 1.5, bY + bR - 1.5, 3, 3);
           ctx.fillRect(bX - bR - 1.5, bY - 1.5, 3, 3);
           ctx.fillRect(bX + bR - 1.5, bY - 1.5, 3, 3);
+        }
+      }
+
+      /* ── v0.9.2 보스 기믹(Phase 2·3): 보호막 링 · 진행 핍 · 약점 노출 / 이동 연출 ── */
+      if (stg === 4 && run.bossGimmick) {
+        var giR = run.bossGimmick;
+        var btR = null;
+        for (i = 0; i < ts.length; i++) { if (ts[i].kind === 'boss') { btR = ts[i]; break; } }
+        if (btR) {
+          var gfx = R.gimmickFx || (R.gimmickFx = { shieldUp: 0, block: 0, break: 0, move: 0 });
+          var gx = btR.x, gy = btR.y, gr = btR.r;
+          var exposedR = giR.exposedUntil > run.time;
+          /* 보호막: 청록/황동 픽셀 점 링 (피격 차단 순간 살짝 바깥으로 튕김) */
+          if (giR.shield) {
+            var puS = 0.74 + 0.26 * Math.sin(run.time * 6.4);
+            var ringRs = gr + 12 + (gfx.block > 0 ? 4 * (gfx.block / 0.34) : 0);
+            var ndS = 28;
+            for (var diS = 0; diS < ndS; diS++) {
+              var anS = (diS / ndS) * Math.PI * 2;
+              var sxS = Math.round(gx + Math.cos(anS) * ringRs), syS = Math.round(gy + Math.sin(anS) * ringRs);
+              var sdS = (diS % 2 === 0) ? 3 : 2;
+              ctx.fillStyle = (gfx.block > 0) ? 'rgba(224,255,248,0.95)' : ((diS % 2 === 0) ? 'rgba(63,224,197,' + puS.toFixed(3) + ')' : 'rgba(201,169,110,' + (puS * 0.92).toFixed(3) + ')');
+              ctx.fillRect(sxS - sdS / 2, syS - sdS / 2, sdS, sdS);
+            }
+          }
+          /* 연출 링: 보호막 전개 / 약점 이동 / 보호막 파괴 */
+          if (gfx.shieldUp > 0) {
+            var kU = 1 - gfx.shieldUp / 0.75;
+            var rU = gr + 4 + kU * 42;
+            ctx.strokeStyle = 'rgba(63,224,197,' + (0.85 * (1 - kU)).toFixed(3) + ')';
+            ctx.lineWidth = 2.4;
+            ctx.strokeRect(Math.round(gx - rU), Math.round(gy - rU), Math.round(rU * 2), Math.round(rU * 2));
+          }
+          if (gfx.break > 0) {
+            var kB = 1 - gfx.break / 0.85;
+            var rB = gr + 6 + kB * 52;
+            ctx.strokeStyle = 'rgba(243,192,82,' + (0.9 * (1 - kB)).toFixed(3) + ')';
+            ctx.lineWidth = 2.6;
+            ctx.strokeRect(Math.round(gx - rB), Math.round(gy - rB), Math.round(rB * 2), Math.round(rB * 2));
+          }
+          if (gfx.move > 0) {
+            var kM = 1 - gfx.move / 0.55;
+            var rM = gr + 8 + kM * 26;
+            ctx.strokeStyle = 'rgba(243,192,82,' + (0.8 * (1 - kM)).toFixed(3) + ')';
+            ctx.lineWidth = 2.0;
+            ctx.strokeRect(Math.round(gx - rM), Math.round(gy - rM), Math.round(rM * 2), Math.round(rM * 2));
+          }
+          /* 상태 배지 — 범퍼 LV 배지 아래 · 타깃 위 빈 띠 (y = gy + 163 ≈ 463 world) · 약점 노출 중이면 골드 카운트다운 */
+          var tagY = gy + 163;
+          if (exposedR) {
+            var leftSec = Math.max(0, giR.exposedUntil - run.time);
+            var tagW = 138, tagH = 16;
+            ctx.fillStyle = 'rgba(20,14,4,0.86)'; ctx.fillRect(gx - tagW / 2, tagY - tagH / 2, tagW, tagH);
+            ctx.strokeStyle = 'rgba(243,192,82,0.9)'; ctx.lineWidth = 1; ctx.strokeRect(gx - tagW / 2 + 0.5, tagY - tagH / 2 + 0.5, tagW - 1, tagH - 1);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            setFont('900 9px Pretendard, -apple-system, sans-serif');
+            ctx.fillStyle = '#FFE89E';
+            ctx.fillText('약점 노출 ×1.5 · ' + leftSec.toFixed(1) + 's', gx, tagY + 0.4);
+          } else if (giR.shield) {
+            var twS = 154, thS = 15;
+            ctx.fillStyle = 'rgba(6,14,24,0.88)'; ctx.fillRect(gx - twS / 2, tagY - thS / 2, twS, thS);
+            ctx.strokeStyle = 'rgba(63,224,197,0.8)'; ctx.lineWidth = 1; ctx.strokeRect(gx - twS / 2 + 0.5, tagY - thS / 2 + 0.5, twS - 1, thS - 1);
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            setFont('800 8px Pretendard, -apple-system, sans-serif');
+            ctx.fillStyle = '#9FE8D9';
+            ctx.fillText('타깃 1·2·3', gx - 72, tagY + 0.4);
+            var doneS = Math.max(0, Math.min(3, giR.seqNext - 1));
+            for (var ps1 = 0; ps1 < 3; ps1++) {
+              ctx.fillStyle = ps1 < doneS ? '#3FE0C5' : 'rgba(159,176,192,0.32)';
+              ctx.fillRect(gx - 16 + ps1 * 7, tagY - 2.5, 5, 5);
+            }
+            ctx.fillStyle = '#FFE89E';
+            ctx.fillText('범퍼 A·B·C', gx + 7, tagY + 0.4);
+            for (var ps2 = 0; ps2 < 3; ps2++) {
+              ctx.fillStyle = (giR.bumperMask & (1 << ps2)) ? '#F3C052' : 'rgba(159,176,192,0.32)';
+              ctx.fillRect(gx + 49 + ps2 * 7, tagY - 2.5, 5, 5);
+            }
+            ctx.textAlign = 'center';
+          }
         }
       }
 
