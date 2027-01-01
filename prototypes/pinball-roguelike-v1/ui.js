@@ -225,6 +225,32 @@
     /* 종료 화면 */
     on('btnEndTitle', 'click', function () { if (handlers.onEndTitle) handlers.onEndTitle(); });
     on('btnEndRetry', 'click', function () { if (handlers.onEndRetry) handlers.onEndRetry(); });
+    /* v2.1.5 하단 마이크로 칩(탭 → 상세 팝업) · 도감 버튼 · 도감 닫기 */
+    for (var ci = 0; ci < 2; ci++) {
+      (function (idx) {
+        var chip = $('mchip' + idx);
+        if (!chip) return;
+        chip.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+        chip.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (U.isChipDetailOpen() && U._chipPopIdx === idx) { U.hideChipDetail(); return; }
+          U.showChipDetail(idx);
+        });
+      })(ci);
+    }
+    var cpc = $('chipPopClose');
+    if (cpc) { cpc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); cpc.addEventListener('click', function (ev) { ev.stopPropagation(); U.hideChipDetail(); }); }
+    var cp = $('chipPop');
+    if (cp) cp.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    var bc = $('btnCodex');
+    if (bc) {
+      bc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      bc.addEventListener('click', function (ev) { ev.stopPropagation(); U.openCodex(); });
+    }
+    var cc = $('btnCodexClose');
+    if (cc) { cc.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); cc.addEventListener('click', function (ev) { ev.stopPropagation(); U.closeCodex(); }); }
+    var cx = $('screenCodex');
+    if (cx) cx.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
   };
 
   /* ==========================================================================
@@ -844,6 +870,7 @@
     var stageKey = (run.phaseNo || 0) + '|' + (run.stageKind || '') + '|' + (run.world ? (run.world.table.stage || 0) : 0);
     if (U._chStageKey !== stageKey) {
       U._chStageKey = stageKey; U._chPrev = [null, null]; U._chPulseCd = [0, 0];
+      U._mcPrev = [null, null]; U._mcKey = '';
       for (var ti = 0; ti < 2; ti++) {
         if (els[ti] && els[ti].item) { els[ti].item.classList.remove('chPulseMint'); els[ti].item.classList.remove('chPulseClear'); }
         if (U._chTimers[ti]) { clearTimeout(U._chTimers[ti]); U._chTimers[ti] = null; }
@@ -859,16 +886,17 @@
         card.setAttribute('data-state', 'none');
         els[0].item.style.visibility = 'visible';
         els[0].item.setAttribute('data-state', 'none');
-        els[0].name.textContent = '보유 조합 없음';
+        els[0].name.textContent = '보유 조합 없음 — 클리어 후 조합 카드 선택';
         els[0].id.textContent = ''; els[0].count.textContent = ''; els[0].seq.innerHTML = '';
         els[0].note.textContent = '클리어 후 조합 카드를 선택하면 조건·효과가 여기 표시된다';
         els[1].item.style.visibility = 'hidden';
+        els[1].item.setAttribute('data-state', 'none');
         $('chMore').textContent = '';
       } else {
         card.setAttribute('data-state', items[0].state);
         for (var k = 0; k < 2; k++) {
           var it = items[k], eEl = els[k];
-          if (!it) { eEl.item.style.visibility = 'hidden'; continue; }
+          if (!it) { eEl.item.style.visibility = 'hidden'; eEl.item.setAttribute('data-state', 'none'); continue; }
           eEl.item.style.visibility = 'visible';
           var effState = it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state);
           eEl.item.setAttribute('data-state', effState);
@@ -878,7 +906,7 @@
           eEl.note.textContent = it.note || '';
           eEl.seq.innerHTML = it.clear ? '' : seqHtml(it.seq);
         }
-        $('chMore').textContent = list.more > 0 ? ('+' + list.more + '개 진행 중') : '';
+        $('chMore').textContent = list.more > 0 ? ('+' + list.more + '개') : '';
       }
     }
     // v2.1.4 상태 전이 감지 → 펄스 (카운트 전진 = 민트 / CLEAR = 골드)
@@ -902,7 +930,140 @@
       setTxt(el.time, it2.timeLeft != null ? Math.max(0, it2.timeLeft).toFixed(1) + 's' : '');
       setScaleX(el.bar, it2.barFrac || 0);
     }
+    var lbEl = $('chLineB');
+    if (lbEl) lbEl.classList.toggle('on', items.length > 1);
+    U._lastRun = run; U._lastChItems = items;
+    updateMicroChips(items);
   }
+
+  /* ==== v2.1.5 아랫줄 마이크로 조합 칩 2개 (등급 색 점 + 2자 약칭) + 도감 버튼 ==== */
+  U._mcPrev = [null, null]; U._mcIds = [null, null]; U._mcBlinkLog = []; U._mcTimers = [null, null]; U._mcKey = '';
+  function blinkChipDot(idx, kind) {
+    var chip = $('mchip' + idx); if (!chip) return false;
+    var dot = chip.querySelector('.mdot'); if (!dot) return false;
+    if (U._mcTimers[idx]) clearTimeout(U._mcTimers[idx]);
+    dot.classList.remove('blinkOnce'); dot.classList.remove('clearBlink'); void dot.offsetWidth;
+    dot.classList.add('blinkOnce'); if (kind === 'clear') dot.classList.add('clearBlink');
+    U._mcTimers[idx] = setTimeout(function () { dot.classList.remove('blinkOnce'); dot.classList.remove('clearBlink'); }, 290);
+    U._mcBlinkLog.push({ idx: idx, kind: kind, at: nowMsUi() });
+    if (U._mcBlinkLog.length > 40) U._mcBlinkLog.shift();
+    return true;
+  }
+  U.blinkChipDot = blinkChipDot;
+  U.getChipBlinkLog = function () { return U._mcBlinkLog.slice(); };
+  function updateMicroChips(items) {
+    items = items || [];
+    var key = items.slice(0, 2).map(function (it) { return [it.id, it.state, it.clear ? 'C' : '', it.urgent ? 'U' : '', it.grade].join('|'); }).join('#');
+    if (key !== U._mcKey) {
+      U._mcKey = key;
+      for (var k = 0; k < 2; k++) {
+        var chip = $('mchip' + k); if (!chip) continue;
+        var it = items[k];
+        var txt = chip.querySelector('.mtext');
+        if (!it) {
+          chip.setAttribute('data-empty', '1'); chip.setAttribute('data-grade', 'NORMAL'); chip.setAttribute('data-state', 'none');
+          if (txt) txt.textContent = '—';
+          U._mcIds[k] = null;
+        } else {
+          chip.setAttribute('data-empty', '0'); chip.setAttribute('data-grade', it.grade);
+          chip.setAttribute('data-state', it.clear ? 'clear' : (it.urgent ? 'urgent' : it.state));
+          if (txt) txt.textContent = (root.PinballEffects && root.PinballEffects.shortOf) ? root.PinballEffects.shortOf(it.id) : it.id;
+          U._mcIds[k] = it.id;
+        }
+      }
+    }
+    // 색 점 연동 점멸: 달성 직전 진입 1회 · CLEAR 진입 1회 (전이 순간에만)
+    for (var j = 0; j < 2; j++) {
+      var cur = items[j] || null;
+      var curS = cur ? { id: cur.id, urgent: !!cur.urgent, clear: !!cur.clear } : null;
+      var prev = U._mcPrev[j];
+      if (curS && prev && prev.id === curS.id) {
+        if (curS.clear && !prev.clear) blinkChipDot(j, 'clear');
+        else if (curS.urgent && !prev.urgent) blinkChipDot(j, 'urgent');
+      }
+      U._mcPrev[j] = curS;
+    }
+  }
+  U.updateMicroChips = updateMicroChips;
+
+  /* ==== v2.1.5 마이크로 칩 상세 팝업 ==== */
+  function defRowHtml(def) {
+    return '<div class="cpHead"><i class="cpDot"></i><span class="cpName">' + esc(def.name) + '</span><span class="cpGrade">' + esc(def.grade) + '</span></div>' +
+      (def.showTrigger ? '<div class="cpRow"><span class="cpLbl">조건</span>' + esc(def.trigger) + '</div>' : '') +
+      '<div class="cpRow"><span class="cpLbl fx">효과</span>' + esc(def.effect) + '</div>' +
+      '<div class="cpRow"><span class="cpLbl scope">범위</span>' + esc(def.scopeText || '') + '</div>' +
+      (def.rule ? '<div class="cpRule">' + esc(def.rule) + '</div>' : '');
+  }
+  U.showChipDetail = function (idx) {
+    var pop = $('chipPop'); if (!pop) return false;
+    var E = root.PinballEffects;
+    var items = U._lastChItems || [];
+    var it = items[idx];
+    var id = it ? it.id : (U._mcIds ? U._mcIds[idx] : null);
+    var def = (id && E && E.defOf) ? E.defOf(id) : null;
+    if (!def) return false;
+    var body = $('chipPopBody');
+    var nowTxt = '';
+    if (it) {
+      var stTxt = it.clear ? 'CLEAR ✓' : (it.state === 'active' ? '효과 발동 중' : (it.state === 'progress' ? '조건 진행 중' : (it.state === 'cd' ? '재사용 대기' : (it.state === 'spent' ? '사용 완료' : '조건 대기'))));
+      nowTxt = '<div class="cpNow">현재 · ' + esc(stTxt) + (it.countText ? ' · ' + esc(it.countText) : '') + (it.timeLeft != null && !it.clear ? ' · ' + Math.max(0, it.timeLeft).toFixed(1) + 's' : '') + '</div>';
+    }
+    body.innerHTML = defRowHtml(def) + nowTxt;
+    pop.setAttribute('data-grade', def.grade);
+    pop.setAttribute('data-id', def.id);
+    pop.classList.remove('hidden');
+    U._chipPopIdx = idx;
+    return true;
+  };
+  U.hideChipDetail = function () { var pop = $('chipPop'); if (pop) pop.classList.add('hidden'); U._chipPopIdx = -1; return true; };
+  U.isChipDetailOpen = function () { var pop = $('chipPop'); return !!(pop && !pop.classList.contains('hidden')); };
+
+  /* ==== v2.1.5 조합 도감 (17종 조건·효과·범위·규칙 + 미니루프) ==== */
+  var CODEX_GRADES = ['NORMAL', 'SPECIAL', 'RARE', 'LEGEND'];
+  U.renderCodex = function () {
+    var E = root.PinballEffects; if (!E) return 0;
+    var run = U._lastRun;
+    var owned = (run && run.effects && run.effects.ownedSet) ? run.effects.ownedSet : {};
+    var html = '', n = 0;
+    for (var g = 0; g < CODEX_GRADES.length; g++) {
+      var gr = CODEX_GRADES[g], rows = '';
+      for (var i = 0; i < E.EFFECTS.length; i++) {
+        var d = E.EFFECTS[i]; if (d.grade !== gr) continue;
+        n++;
+        rows += '<div class="cxItem" data-id="' + d.id + '" data-grade="' + d.grade + '" data-owned="' + (owned[d.id] ? '1' : '0') + '">' +
+          '<canvas class="miniCv" data-kind="effect" data-id="' + d.id + '"></canvas>' +
+          '<div class="cxMain">' +
+            '<div class="cxTop"><span class="cxName">' + esc(d.name) + '</span>' + (owned[d.id] ? '<span class="cxOwned">보유</span>' : '') + '<span class="cxBadge">' + esc(d.grade) + '</span></div>' +
+            '<div class="cxTag">' + esc(d.tag) + ' · 재사용 대기 ' + d.cooldown + '초</div>' +
+            (d.showTrigger ? '<div class="cxRow"><span class="lbl">조건</span>' + esc(d.trigger) + '</div>' : '') +
+            '<div class="cxRow"><span class="lbl fx">효과</span>' + esc(d.effect) + '</div>' +
+            '<div class="cxRow"><span class="lbl scope">범위</span>' + esc(d.scopeText || '') + '</div>' +
+            (d.rule ? '<div class="cxRule">' + esc(d.rule) + '</div>' : '') +
+          '</div></div>';
+      }
+      if (rows) html += '<div class="cxGrade">' + E.GRADES[gr] + ' · ' + gr + '</div>' + rows;
+    }
+    $('codexBody').innerHTML = html;
+    var cnt = $('codexCount'); if (cnt) cnt.textContent = String(n);
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.start($('codexBody')); } catch (e) { /* noop */ } }
+    return n;
+  };
+  U.isCodexOpen = function () { var el = $('screenCodex'); return !!(el && !el.classList.contains('hidden')); };
+  U.closeCodex = function () {
+    var el = $('screenCodex'); if (!el || el.classList.contains('hidden')) return false;
+    el.classList.add('hidden');
+    if (root.PinballMiniCards) { try { root.PinballMiniCards.stopAll(); } catch (e) { /* noop */ } }
+    if (U.handlers && U.handlers.onCodex) U.handlers.onCodex(false);
+    return true;
+  };
+  U.openCodex = function () {
+    var el = $('screenCodex'); if (!el) return false;
+    U.hideChipDetail();
+    U.renderCodex();
+    el.classList.remove('hidden');
+    if (U.handlers && U.handlers.onCodex) U.handlers.onCodex(true);
+    return true;
+  };
 
   /* ---- 배너 ---- */
   var BANNER_PRIORITY = { save: 4, bossHit: 3, synergy: 2, effect: 1 };

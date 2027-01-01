@@ -92,6 +92,13 @@
     eliteSeqComplete: 1000,           // 1→2→3 완성 추가 보너스
     bossDirectDamage: 10,             // 보스 약점 실제 충돌 HP -10
     bossVirtualDamage: 2,             // 보스 약점 가상 타격 HP -2 (직접의 20%)
+    bossScoreToHp: 600,               // v2.1.5: 보스전 점수형 효과(효과+시너지 점수) 600점 = 보스 HP −1 환산
+    bossVirtualCd: 0.4,               // v2.1.5: 연쇄·추가 타격(L26·L27·R20·S13) 보스 가상 피격 내부 쿨다운(초)
+    bossVirtualMaxPerWin: 3,          // v2.1.5: 1.5초 창 가상 보스 피격 상한
+    bossVirtualWin: 1.5,
+    multiballMax: 3,                  // v2.1.5: 동시 최대 공 개수 캡 (멀티볼 재분열 포함)
+    multiballRecompense: 300,         // v2.1.5: 멀티볼 활성 중 재발동 → 공 추가 대신 +300·시간 연장
+    chainDepthMax: 3,                 // v2.1.5: 연쇄 깊이 상한 depth <= 3
     synN01S13Mult: 1.4,               // 시너지 N01+S13: 충격파 가상 범퍼 +40%
     synS11R19: 1000,                  // 시너지 S11+R19
     synS17R21: 1000,                  // 시너지 S17+R21
@@ -173,6 +180,7 @@
       x: opts.x, y: opts.y,
       ballId: (opts.ballId == null ? null : opts.ballId),
       virtual: !!opts.virtual, cause: opts.cause || null,
+      bossTarget: !!opts.bossTarget, bossSide: opts.bossSide || 0,
       base: 0, effect: 0, synergy: 0, combo: 0, milestone: 0
     };
     txStack.push(tx);
@@ -202,8 +210,13 @@
         base: tx.base, effect: tx.effect, synergy: tx.synergy,
         hasEffect: tx.effect > 0, hasSynergy: tx.synergy > 0,
         combo: tx.combo, milestone: tx.milestone,
+        bossTarget: tx.bossTarget, bossSide: tx.bossSide,
         virtual: tx.virtual, ballId: tx.ballId, t: run.time
       });
+    }
+    // v2.1.5 보스전 환산: 점수형 효과(효과+시너지 보너스)도 보스 HP 피해로 환산 (600점 = HP 1)
+    if (run.stageKind === 'boss' && (tx.effect + tx.synergy) > 0 && run.bossHp > 0 && !tx.bossScoreInternal) {
+      convertBossEffectScore(run, tx.effect + tx.synergy, tx.ballId);
     }
     return tx;
   }
@@ -288,23 +301,67 @@
     return true;
   }
 
-  function damageBoss(run, dmg, virtual, x, y) {
+  function bossTargetOf(run) {
+    var w = run && run.world, ts = w && w.table && w.table.targets;
+    if (!ts) return null;
+    for (var i = 0; i < ts.length; i++) if (ts[i].kind === 'boss') return ts[i];
+    return null;
+  }
+
+  /* v2.1.5 보스 HP 피해 팝업은 '보스 위'(약점 코어 위쪽 고정열)로만 —
+   *  점수(+300) 팝업은 타깃 바깥 좌/우 번갈아 배치라 서로 겹치지 않는다. */
+  function damageBoss(run, dmg, virtual, opts) {
     /* v2.1: 보스 HP 피해는 보스전(6구간)에서만 처리한다.
      *  일반전(stage1~3)에 보스형 타깃이 있어도 HP·토스트·비네트가 뜨지 않는다. */
     if (run.stageKind !== 'boss') return;
+    opts = opts || {};
+    dmg = Math.max(0, dmg);
+    if (!dmg) return;
     run.bossHp = Math.max(0, run.bossHp - dmg);
-    run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, t: run.time });
-    // v2.1: HP 피해 팝업은 약점 오른쪽 옆으로 분리 — 약점 마커·약점 문구·콤보(위)와 겹치지 않는다
+    run.flashes.push({ kind: 'bossDamage', dmg: dmg, virtual: !!virtual, convert: !!opts.convert, t: run.time });
+    var bt = bossTargetOf(run);
+    var cxB = bt ? bt.x : ((run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200));
+    var topY = bt ? (bt.y - bt.r - 46) : 250;
     run.popups.push({
-      kind: 'bossDamage', x: x == null ? (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200) : x, y: y == null ? 300 : y,
-      dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : ''),
-      color: '#f87171', t: run.time, virtual: !!virtual
+      kind: 'bossDamage', x: cxB, y: topY,
+      dmg: dmg, text: '-' + dmg + ' HP' + (virtual ? ' (가상)' : (opts.convert ? ' (환산)' : '')),
+      color: virtual ? '#fca5a5' : '#f87171', t: run.time, virtual: !!virtual, convert: !!opts.convert
     });
-    pushBanner(run, {
-      kind: 'bossHit',
-      text: (virtual ? '약점 가상 타격  -' : '약점 직접 타격  -') + dmg,
-      t: run.time
-    }, 0.3);
+    if (!opts.silent) {
+      pushBanner(run, {
+        kind: 'bossHit',
+        text: (virtual ? '약점 가상 타격  -' : (opts.convert ? '효과 환산  -' : '약점 직접 타격  -')) + dmg,
+        t: run.time
+      }, 0.3);
+    }
+  }
+
+  /* v2.1.5 보스전 점수형 효과 → HP 환산: 효과+시너지 보너스 점수가 TUNE.bossScoreToHp 누적 시 HP −1
+   *  (보스 약점을 직접 맞히지 않아도 점수형 조합이 보스전에서 의미를 갖도록) */
+  function convertBossEffectScore(run, pts, ballId) {
+    if (run.stageKind !== 'boss' || !(pts > 0) || run.bossHp <= 0) return 0;
+    var per = TUNE.bossScoreToHp || 600;
+    run.bossEffBank = (run.bossEffBank || 0) + pts;
+    var hpDmg = Math.floor(run.bossEffBank / per);
+    if (hpDmg <= 0) return 0;
+    run.bossEffBank -= hpDmg * per;
+    run.bossHpConverted = (run.bossHpConverted || 0) + hpDmg;
+    damageBoss(run, hpDmg, false, { convert: true, silent: true });
+    return hpDmg;
+  }
+
+  /* v2.1.5 연쇄·추가 타격형(L26·L27·R20·S13) 보스 가상 피격 가드: 내부 쿨다운 + 1.5초 창 상한 3회 */
+  function bossVirtualAllowed(run) {
+    var t = run.time;
+    if (t < (run.bossVHitCd || 0)) { run.bossVHitSuppressed = (run.bossVHitSuppressed || 0) + 1; return false; }
+    var win = TUNE.bossVirtualWin || 1.5, times = run.bossVHitTimes || (run.bossVHitTimes = []);
+    var cut = t - win, out = [];
+    for (var i = 0; i < times.length; i++) if (times[i] >= cut) out.push(times[i]);
+    run.bossVHitTimes = out;
+    if (out.length >= (TUNE.bossVirtualMaxPerWin || 3)) { run.bossVHitSuppressed = (run.bossVHitSuppressed || 0) + 1; return false; }
+    out.push(t);
+    run.bossVHitCd = t + (TUNE.bossVirtualCd || 0.4);
+    return true;
   }
 
   /* ---- 물리 이벤트 → 게임 규칙 ------------------------------------------- */
@@ -566,10 +623,14 @@
       }
     }
 
-    // 보스 약점은 위쪽 고정 좌표(총점 팝업은 위로), HP 피해 팝업은 아래로 분리
+    // v2.1.5 보스전 팝업 분리: HP 피해는 '보스 위'(damageBoss 고정), 점수 팝업은 타깃 바깥 좌/우 번갈아
+    var bossSide = 0;
+    if (isBoss && bossFight) { run.bossHitFlip = !run.bossHitFlip; bossSide = run.bossHitFlip ? 1 : -1; }
     var tx = txBegin(run, {
-      x: t.x, y: isBoss ? (t.y - t.r - 16) : (t.y - t.r - 10),
-      ballId: opts.ballId, virtual: virtual, cause: opts.cause
+      x: isBoss ? (t.x + bossSide * (t.r + 66)) : t.x,
+      y: isBoss ? (t.y + 6) : (t.y - t.r - 10),
+      ballId: opts.ballId, virtual: virtual, cause: opts.cause,
+      bossTarget: isBoss && bossFight, bossSide: bossSide
     });
     addScore(run, 'base', basePts + stageBonus);
     addScore(run, 'effect', pts - basePts);
@@ -604,8 +665,12 @@
     }
 
     if (bossFight) {
-      // 보스 약점(보스전 전용): 실제 -10 HP / 가상 -2 HP — HP 팝업은 약점 오른쪽 옆으로
-      damageBoss(run, virtual ? TUNE.bossVirtualDamage : TUNE.bossDirectDamage, virtual, t.x + t.r + 46, t.y + 2);
+      // 보스 약점(보스전 전용): 실제 -10 HP / 가상 -2 HP — HP 팝업은 보스 위 고정열
+      if (!virtual) {
+        damageBoss(run, TUNE.bossDirectDamage, false);
+      } else if (bossVirtualAllowed(run)) {
+        damageBoss(run, TUNE.bossVirtualDamage, true);
+      }
     }
 
     if (virtual) { txEnd(run); return; }   // 가상 충돌: 콤보·도전 카운터·연쇄·시설 경험치 없음
@@ -703,19 +768,22 @@
     }
   }
 
-  /* ---- 가상 충돌 (재귀 깊이 상한 1) -------------------------------------- */
+  /* ---- 가상 충돌 (연쇄 깊이 depth <= 3 상한 · 현재 구현은 virtualDepth 1) --- */
   function virtualHit(run, type, idx, opts) {
-    if (run.virtualDepth >= 1) {
+    var maxDepth = TUNE.chainDepthMax || 3;
+    run.chainDepth = run.chainDepth || 0;
+    if (run.virtualDepth >= 1 || run.chainDepth >= maxDepth) {
       run.suppressedVirtual = (run.suppressedVirtual || 0) + 1;
       return;
     }
-    run.virtualDepth++;
+    run.virtualDepth++; run.chainDepth++;
+    if (run.chainDepth > (run.maxChainDepth || 0)) run.maxChainDepth = run.chainDepth;
     try {
       opts = opts || {};
       if (type === 'bumper') hitBumper(run, idx, { virtual: true, cause: opts.cause });
       else if (type === 'target') hitTarget(run, idx, { virtual: true, cause: opts.cause });
     } finally {
-      run.virtualDepth--;
+      run.virtualDepth--; run.chainDepth--;
     }
   }
 
@@ -805,7 +873,7 @@
 
   function spawnExtraBall(run) {
     var w = run.world;
-    if (w.balls.length >= 3) return false;
+    if (w.balls.length >= (TUNE.multiballMax || 3)) return false;
     var cands = spawnCandidates(w.table);
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
@@ -824,17 +892,36 @@
     return mb.target >= 2 && run.time < mb.until;
   }
 
-  function activateMultiball(run, target, duration) {
+  /* v2.1.5 멀티볼: 활성 중 재발동은 재분열(공 추가) 금지 — 시간 연장 + 점수 보정(+300).
+   *  새 발동도 최대 공 개수 캡(TUNE.multiballMax = 3)을 넘지 않는다. */
+  function activateMultiball(run, target, duration, srcId) {
     var mb = run.effects.buf.multiBall;
-    if (run.time >= mb.until) mb.target = target;              // 만료 후 새 발동이면 목표 리셋
-    else mb.target = Math.max(mb.target || 0, target);
-    mb.until = Math.max(run.time < mb.until ? mb.until : 0, run.time + duration);
-    var guard = 0;
-    while (run.world.balls.length < Math.min(3, mb.target) && guard < 4) {
-      guard++;
-      if (!spawnExtraBall(run)) break;
+    var wasActive = run.time < mb.until && (mb.target || 0) >= 2;
+    var cap = TUNE.multiballMax || 3;
+    if (wasActive) {
+      mb.target = Math.min(cap, Math.max(mb.target || 0, target));
+      mb.until = Math.max(mb.until, run.time + duration);
+      var cxR = (run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 200);
+      award(run, TUNE.multiballRecompense, cxR, 250, DEF_NAME(srcId) + ' 연장 +' + TUNE.multiballRecompense, '#3FE0C5', false);
+      run.flashes.push({ kind: 'multiballExtend', target: mb.target, id: srcId || null, t: run.time });
+    } else {
+      mb.target = Math.min(cap, target);
+      mb.until = run.time + duration;
+      var guard = 0;
+      while (run.world.balls.length < Math.min(cap, mb.target) && guard < 4) {
+        guard++;
+        if (!spawnExtraBall(run)) break;
+      }
+      run.flashes.push({ kind: 'multiball', target: mb.target, t: run.time });
     }
-    run.flashes.push({ kind: 'multiball', target: mb.target, t: run.time });
+    run.multiballActivations = (run.multiballActivations || 0) + 1;
+    if (run.world && run.world.balls.length > (run.maxBallsSeen || 0)) run.maxBallsSeen = run.world.balls.length;
+  }
+  function DEF_NAME(id) {
+    if (!id) return '멀티볼';
+    var E = root.PinballEffects;
+    var d = E && E.defOf ? E.defOf(id) : null;
+    return d ? d.name : '멀티볼';
   }
 
   /* ---- v1.2 필드 효과 동기화: 와이드 플리퍼 길이 · 슬로우 필드 시간 배율 ------ */
@@ -903,6 +990,9 @@
     freeSpot: freeSpot,
     award: award,
     damageBoss: damageBoss,
+    convertBossEffectScore: convertBossEffectScore,
+    bossVirtualAllowed: bossVirtualAllowed,
+    bossTargetOf: bossTargetOf,
     // v1.1 점수 출처·콤보·배너
     addScore: addScore,
     addSynergy: addSynergy,

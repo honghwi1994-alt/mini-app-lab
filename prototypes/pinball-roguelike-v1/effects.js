@@ -26,105 +26,131 @@
    *   · showTrigger: 화면(카드·미니 루프)에 트리거를 함께 노출할지 여부
    *       - false = 자동/단순 발동형 (트리거 설명을 숨기고 이펙트만 노출)
    *       - true  = 도전 달성형 (트리거 → 이펙트 2박자 노출) */
+  /* v2.1.5 — 17종 단일 조합: 조건/효과 문구·판정 범위([ball]/[table]/[stage])·운영 규칙을
+   *  이 테이블 하나에서 관리한다. 카드·상점·보상·일시정지·도감·마이크로 칩 상세 팝업이 모두
+   *  def.trigger / def.effect / scopeTextOf(def) / def.rule 을 그대로 렌더하므로 표기 불일치 0. */
+  var SCOPE_TEXT = {
+    ball: '공별 [ball]',
+    table: '테이블 [table]',
+    stage: '스테이지 [stage]',
+    'ball/table': '공별+테이블 [ball/table]'
+  };
   var EFFECTS = [
     {
-      id: 'N01', name: '별꽃 리듬', grade: 'NORMAL', tag: '범퍼 · 점수',
+      id: 'N01', name: '별꽃 리듬', grade: 'NORMAL', tag: '범퍼 · 점수', short: '별꽃', scope: 'table',
+      rule: '실제 범퍼 타격만 집계 (가상 타격 미반영)',
       showTrigger: true,
-      trigger: '5초 안에 범퍼 3번 치기',
+      trigger: '5초 안에 범퍼 3번 맞히기',
       effect: '다음 범퍼 3번 치는 동안 점수 +40%'
     },
     {
-      id: 'N02', name: '달빛 예열', grade: 'NORMAL', tag: '타깃 · 점수',
+      id: 'N02', name: '달빛 예열', grade: 'NORMAL', tag: '타깃 · 점수', short: '달빛', scope: 'table',
+      rule: '단순 점수형 · 다음 타깃 1번에만 +300',
       showTrigger: true,
       trigger: '7초 안에 다른 타깃 2개 맞히기',
       effect: '다음 타깃 맞히면 +300'
     },
     {
-      id: 'N03', name: '꽃잎 날개', grade: 'NORMAL', tag: '플리퍼 · 조작',
+      id: 'N03', name: '꽃잎 날개', grade: 'NORMAL', tag: '플리퍼 · 조작', short: '날개', scope: 'table',
+      rule: '피벗 고정 · 재사용 대기 6초로 상시 유지 방지',
       showTrigger: true,
       trigger: '5초 안에 왼쪽·오른쪽 플리퍼 한 번씩 누르기',
       effect: '6초 동안 플리퍼가 길어짐'
     },
     {
-      id: 'N04', name: '뿌리의 가호', grade: 'NORMAL', tag: '플리퍼 · 생존',
+      id: 'N04', name: '뿌리의 가호', grade: 'NORMAL', tag: '플리퍼 · 생존', short: '가호', scope: 'ball',
+      rule: '수동 조건 달성형 자동 구제 · 스테이지당 1회 · 재사용 대기 6초',
       showTrigger: true,
-      trigger: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 둘 다 받기',
+      trigger: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 받기',
       effect: '이번 판 1번, 공 빠짐 살려 줌 (스테이지당 1회)'
     },
     {
-      id: 'N05', name: '꽃잎 콤보', grade: 'NORMAL', tag: '콤보 · 점수',
+      id: 'N05', name: '꽃잎 콤보', grade: 'NORMAL', tag: '콤보 · 점수', short: '콤보', scope: 'table',
+      rule: '실제 물리 충돌만 집계 (가상 타격 미반영)',
       showTrigger: true,
       trigger: '5초 안에 범퍼·타깃·막대 4번 맞히기',
       effect: '바로 +500'
     },
     {
-      id: 'N06', name: '달빛 정적', grade: 'NORMAL', tag: '조작 · 감속',
+      id: 'N06', name: '달빛 정적', grade: 'NORMAL', tag: '조작 · 감속', short: '정적', scope: 'table',
+      rule: '공만 감속 · 타이머는 정상 흐름 그대로',
       showTrigger: true,
       trigger: '5초 안에 서로 다른 장치 3개 맞히기',
-      effect: '4초간 공이 조금 천천히 움직임'
+      effect: '4초간 공만 조금 천천히 움직임'
     },
     {
-      id: 'N08', name: '별씨앗 수집', grade: 'NORMAL', tag: '타깃 · 재화',
+      id: 'N08', name: '별씨앗 수집', grade: 'NORMAL', tag: '타깃 · 재화', short: '수집', scope: 'stage',
+      rule: '순서 무관 · 스테이지(한 게임) 누적',
       showTrigger: true,
-      trigger: '한 게임 안에 타깃 1·2·3 모두 맞히기',
+      trigger: '한 게임 안에 타깃 1·2·3 모두 맞히기 (순서 무관)',
       effect: '게임이 끝나면 보너스 재화 +1'
     },
     {
-      id: 'S11', name: '쌍둥이 별씨앗', grade: 'SPECIAL', tag: '멀티볼 · 플리퍼',
+      id: 'S11', name: '쌍둥이 별씨앗', grade: 'SPECIAL', tag: '멀티볼 · 플리퍼', short: '쌍둥', scope: 'ball',
+      rule: '활성 중 재발동은 공 추가 없이 +300·시간 연장 · 최대 공 3개',
       showTrigger: true,
       trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼 누르기',
       effect: '6초간 공 2개로 늘어남'
     },
     {
-      id: 'S13', name: '꽃가루 파동', grade: 'SPECIAL', tag: '범퍼 · 연쇄',
+      id: 'S13', name: '꽃가루 파동', grade: 'SPECIAL', tag: '범퍼 · 연쇄', short: '파동', scope: 'table',
+      rule: '좁은 청록 충격파(옆 범퍼 2개) · 가상 타격 미반영',
       showTrigger: true,
       trigger: '6초 안에 범퍼 A·B·C 모두 맞히기',
       effect: '다음에 범퍼 치면 옆 범퍼 2개도 추가 득점'
     },
     {
-      id: 'S14', name: '수호 꽃받침', grade: 'SPECIAL', tag: '생존 · 범퍼',
+      id: 'S14', name: '수호 꽃받침', grade: 'SPECIAL', tag: '생존 · 범퍼', short: '받침', scope: 'table',
+      rule: '끝나면 5회 다시 치면 재생성 · 실제 충돌만 집계',
       showTrigger: true,
       trigger: '한 판에서 범퍼·타깃·막대 5번 맞히기',
       effect: '아래 구멍 앞에 안전 범퍼 30초 생성 (끝나면 5회 다시 치면 재생성)'
     },
     {
-      id: 'S16', name: '마지막 꽃잎', grade: 'SPECIAL', tag: '생존 · 구제',
+      id: 'S16', name: '마지막 꽃잎', grade: 'SPECIAL', tag: '생존 · 구제', short: '꽃잎', scope: 'table',
+      rule: '자동 발동(조건 없음) · 스테이지당 1회 · N04 수동 조건형과 역할 분리',
       showTrigger: false,
       trigger: '판을 시작하면 자동으로 켜짐',
-      effect: '이번 판 첫 번째 공 빠짐 1번 자동 구출'
+      effect: '이번 판 첫 번째 공 빠짐 자동 구출 (스테이지당 1회)'
     },
     {
-      id: 'S17', name: '황금 열매 표식', grade: 'SPECIAL', tag: '타깃 · 점수',
+      id: 'S17', name: '황금 열매 표식', grade: 'SPECIAL', tag: '타깃 · 점수', short: '표식', scope: 'table',
+      rule: 'N02보다 조건 난이도·보상 위계 상향 (재사용 대기 8초)',
       showTrigger: true,
       trigger: '7초 안에 같은 타깃 2번 맞히기',
       effect: '그 타깃에 현상금 — 다음에 맞히면 +1,200'
     },
     {
-      id: 'R19', name: '삼중 별씨앗', grade: 'RARE', tag: '멀티볼 · 플리퍼 · 점수',
+      id: 'R19', name: '삼중 별씨앗', grade: 'RARE', tag: '멀티볼 · 플리퍼 · 점수', short: '삼중', scope: 'ball/table',
+      rule: '순수 멀티볼·점수형 · 활성 중 재발동은 공 추가 없이 +300·시간 연장 · 최대 공 3개',
       showTrigger: true,
       trigger: '7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼, 이어서 7초 안에 타깃 맞히기',
       effect: '8초간 공 3개 + 모든 점수 +30%'
     },
     {
-      id: 'R20', name: '꽃가루 폭풍', grade: 'RARE', tag: '범퍼 · 연쇄',
+      id: 'R20', name: '꽃가루 폭풍', grade: 'RARE', tag: '범퍼 · 연쇄', short: '폭풍', scope: 'table',
+      rule: '넓은 주황 폭발(S13보다 넓은 범위·긴 쿨다운 10초) · 연쇄 깊이 3 · 가상 타격 미반영',
       showTrigger: true,
       trigger: '4초 안에 범퍼 A·B·C 모두 맞히기',
-      effect: '다음에 범퍼 치면 다른 범퍼 + 옆 타깃도 추가 득점'
+      effect: '다음에 범퍼 치면 다른 범퍼·옆 타깃도 추가 득점'
     },
     {
-      id: 'R21', name: '별열매 잭팟', grade: 'RARE', tag: '타깃 · 점수',
+      id: 'R21', name: '별열매 잭팟', grade: 'RARE', tag: '타깃 · 점수', short: '잭팟', scope: 'stage',
+      rule: '스테이지 누적 순서(1→2→3) · 12초 창',
       showTrigger: true,
       trigger: '12초 안에 타깃 1 → 2 → 3 순서로 맞히기',
       effect: '바로 +2,500, 6초간 타깃 점수 3배'
     },
     {
-      id: 'L26', name: '별빛 순환', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수',
+      id: 'L26', name: '별빛 순환', grade: 'LEGEND', tag: '범퍼 · 연쇄 · 특수', short: '순환', scope: 'table',
+      rule: '방사형 전격 연쇄 · 연쇄 깊이 3 · 가상 타격 미반영 · 보스전 다단히트 상한',
       showTrigger: true,
       trigger: '8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기',
       effect: '8초간 칠 때마다 가까운 장치 1개 추가 작동 + 점수 1.5배'
     },
     {
-      id: 'L27', name: '프리즘 개화', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄',
+      id: 'L27', name: '프리즘 개화', grade: 'LEGEND', tag: '멀티볼 · 타깃 · 연쇄', short: '개화', scope: 'ball/table',
+      rule: '3분열+프리즘 빔 · 최대 공 3개 · 보스 가상 피격 내부 쿨다운 0.4초',
       showTrigger: true,
       trigger: '8초 안에 왼쪽 → 오른쪽 → 왼쪽 → 오른쪽 플리퍼, 이어서 8초 안에 타깃 맞히기',
       effect: '8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)'
@@ -135,8 +161,11 @@
   for (var di = 0; di < EFFECTS.length; di++) {
     EFFECTS[di].gradeName = GRADES[EFFECTS[di].grade];
     EFFECTS[di].cooldown = GRADE_COOLDOWN[EFFECTS[di].grade];
+    EFFECTS[di].scopeText = SCOPE_TEXT[EFFECTS[di].scope] || SCOPE_TEXT.table;
     DEF_BY_ID[EFFECTS[di].id] = EFFECTS[di];
   }
+  function scopeTextOf(def) { return (def && (def.scopeText || SCOPE_TEXT[def.scope])) || SCOPE_TEXT.table; }
+  function shortOf(id) { var d = DEF_BY_ID[id]; return d ? (d.short || d.name.slice(0, 2)) : ''; }
 
   var SEQS = {
     // v1.2 N03 와이드 플리퍼는 순서 고정(L→R)이 아니라 좌·우 어느 쪽이든 각각 1회 사용 → 전용 트래커
@@ -373,11 +402,11 @@
         if (S.has(run, 'S11+R19') && C.isMultiballActive(run)) {
           S.proc(run, 'S11+R19', C.TUNE.synS11R19, run.world && run.world.table ? (run.world.table.worldW || 400) / 2 : 179, 240, '분열 연쇄 +' + C.TUNE.synS11R19);
         }
-        C.activateMultiball(run, 3, 8);
+        C.activateMultiball(run, 3, 8, 'R19');
         buf.globalMultUntil = Math.max(buf.globalMultUntil, t + 8);
         break;
       case 'S11':
-        C.activateMultiball(run, 2, 6);
+        C.activateMultiball(run, 2, 6, 'S11');
         break;
       case 'S13':
         buf.s13Pending = true;
@@ -389,7 +418,7 @@
         buf.chaosUntil = Math.max(buf.chaosUntil, t + 8);
         break;
       case 'L27':
-        C.activateMultiball(run, 3, 8);
+        C.activateMultiball(run, 3, 8, 'L27');
         buf.prismUntil = Math.max(buf.prismUntil, t + 8);
         break;
       default:
@@ -1562,6 +1591,9 @@
     GRADES: GRADES,
     GRADE_COOLDOWN: GRADE_COOLDOWN,
     defOf: defOf,
+    SCOPE_TEXT: SCOPE_TEXT,
+    scopeTextOf: scopeTextOf,
+    shortOf: shortOf,
     createState: createState,
     addEffect: addEffect,
     resetForGame: resetForGame,

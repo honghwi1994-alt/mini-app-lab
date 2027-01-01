@@ -1,0 +1,5706 @@
+{
+ "viewports": {
+  "650": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "bottomEmpty": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 603,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 628,
+     "b": 646,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 573,
+    "vh": 650,
+    "stageBottom": 603
+   },
+   "flipperTouch": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   },
+   "bottom2": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 603,
+    "chips": [
+     {
+      "l": 8,
+      "r": 48,
+      "t": 628,
+      "b": 646,
+      "text": "별꽃",
+      "empty": "0",
+      "grade": "NORMAL",
+      "state": "idle",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 54,
+      "r": 95,
+      "t": 628,
+      "b": 646,
+      "text": "파동",
+      "empty": "0",
+      "grade": "SPECIAL",
+      "state": "idle",
+      "dotBg": "rgb(63, 224, 197)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 628,
+     "b": 646,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 573,
+    "vh": 650,
+    "stageBottom": 603
+   },
+   "chipPop": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   },
+   "activeChallenge": {
+    "idle": {
+     "item": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "chip": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 4038.2999999998137
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent",
+     "chipState": "urgent",
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "urgent2": {
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ],
+     "dotCls": "mdot blinkOnce clearBlink"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ]
+    }
+   },
+   "lvup": {
+    "afterHit1": {
+     "lv": 2,
+     "hits": 10,
+     "flash": 0.78,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ],
+     "allPopCount": 2
+    },
+    "afterHit2": {
+     "lv": 2,
+     "hits": 11,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ]
+    }
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   },
+   "geo2": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "geo3": {
+    "by": [
+     294,
+     294,
+     339.6
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "ty": [
+     465.5,
+     465.5,
+     465.5
+    ],
+    "cT2": 71.4,
+    "gaps": [
+     48,
+     48
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "stageKind": "normal",
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossPop": {
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.23,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.23,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.2,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.2,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "bd": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.23,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.2,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     }
+    ],
+    "hs": [
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.23,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.2,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "overlap": 0,
+    "bbOverlap": 0,
+    "boss": {
+     "x": 224.7,
+     "y": 300.3,
+     "r": 20
+    },
+    "hp": 20,
+    "hpConverted": 0
+   },
+   "codex": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   },
+   "pause": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   },
+   "reward": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "shop": {
+    "n": 4,
+    "bad": [],
+    "cvs": [
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "712": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "bottomEmpty": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 665,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 690,
+     "b": 708,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 631,
+    "vh": 712,
+    "stageBottom": 665
+   },
+   "flipperTouch": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   },
+   "bottom2": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 665,
+    "chips": [
+     {
+      "l": 8,
+      "r": 48,
+      "t": 690,
+      "b": 708,
+      "text": "별꽃",
+      "empty": "0",
+      "grade": "NORMAL",
+      "state": "idle",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 54,
+      "r": 95,
+      "t": 690,
+      "b": 708,
+      "text": "파동",
+      "empty": "0",
+      "grade": "SPECIAL",
+      "state": "idle",
+      "dotBg": "rgb(63, 224, 197)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 690,
+     "b": 708,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 631,
+    "vh": 712,
+    "stageBottom": 665
+   },
+   "chipPop": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   },
+   "activeChallenge": {
+    "idle": {
+     "item": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "chip": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 3478.899999999907
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.72) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent",
+     "chipState": "urgent",
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "urgent2": {
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ],
+     "dotCls": "mdot blinkOnce clearBlink"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ]
+    }
+   },
+   "lvup": {
+    "afterHit1": {
+     "lv": 2,
+     "hits": 10,
+     "flash": 0.78,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ],
+     "allPopCount": 2
+    },
+    "afterHit2": {
+     "lv": 2,
+     "hits": 11,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ]
+    }
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   },
+   "geo2": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "geo3": {
+    "by": [
+     294,
+     294,
+     339.6
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "ty": [
+     465.5,
+     465.5,
+     465.5
+    ],
+    "cT2": 71.4,
+    "gaps": [
+     48,
+     48
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "stageKind": "normal",
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossPop": {
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "bd": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     }
+    ],
+    "hs": [
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "overlap": 0,
+    "bbOverlap": 0,
+    "boss": {
+     "x": 224.7,
+     "y": 300.3,
+     "r": 20
+    },
+    "hp": 20,
+    "hpConverted": 0
+   },
+   "codex": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   },
+   "pause": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   },
+   "reward": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "shop": {
+    "n": 4,
+    "bad": [],
+    "cvs": [
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "844": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "bottomEmpty": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 797,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 822,
+     "b": 840,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 675,
+    "vh": 844,
+    "stageBottom": 797
+   },
+   "flipperTouch": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   },
+   "bottom2": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 797,
+    "chips": [
+     {
+      "l": 8,
+      "r": 48,
+      "t": 822,
+      "b": 840,
+      "text": "별꽃",
+      "empty": "0",
+      "grade": "NORMAL",
+      "state": "idle",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 54,
+      "r": 95,
+      "t": 822,
+      "b": 840,
+      "text": "파동",
+      "empty": "0",
+      "grade": "SPECIAL",
+      "state": "idle",
+      "dotBg": "rgb(63, 224, 197)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 822,
+     "b": 840,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 675,
+    "vh": 844,
+    "stageBottom": 797
+   },
+   "chipPop": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   },
+   "activeChallenge": {
+    "idle": {
+     "item": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "chip": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 3443.399999999907
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "content": "\"\"",
+      "w": "5px",
+      "h": "5px",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent",
+     "chipState": "urgent",
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "urgent2": {
+     "blinkLog": [
+      "urgent"
+     ],
+     "dotCls": "mdot blinkOnce"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ],
+     "dotCls": "mdot blinkOnce clearBlink"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "content": "normal",
+      "w": "295.188px",
+      "h": "11px",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem",
+     "chipState": "clear",
+     "blinkLog": [
+      "urgent",
+      "clear"
+     ]
+    }
+   },
+   "lvup": {
+    "afterHit1": {
+     "lv": 2,
+     "hits": 10,
+     "flash": 0.78,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ],
+     "allPopCount": 2
+    },
+    "afterHit2": {
+     "lv": 2,
+     "hits": 11,
+     "pops": [
+      {
+       "text": "LV UP!",
+       "lv": 2,
+       "life": 0.7
+      }
+     ]
+    }
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   },
+   "geo2": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "geo3": {
+    "by": [
+     294,
+     294,
+     339.6
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "ty": [
+     465.5,
+     465.5,
+     465.5
+    ],
+    "cT2": 71.4,
+    "gaps": [
+     48,
+     48
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "stageKind": "normal",
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossPop": {
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "bd": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     }
+    ],
+    "hs": [
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ],
+    "overlap": 0,
+    "bbOverlap": 0,
+    "boss": {
+     "x": 224.7,
+     "y": 300.3,
+     "r": 20
+    },
+    "hp": 20,
+    "hpConverted": 0
+   },
+   "codex": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   },
+   "pause": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   },
+   "reward": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   },
+   "shop": {
+    "n": 4,
+    "bad": [],
+    "cvs": [
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+   },
+   "benchD": {
+    "cond": "D",
+    "samples": 1801,
+    "avgRafHz": 60,
+    "intervalMs": {
+     "min": 16.5,
+     "p50": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "max": 16.8
+    },
+    "pruMs": {
+     "P": {
+      "p95": 0.2,
+      "max": 0.3
+     },
+     "R": {
+      "p95": 0.4,
+      "max": 5.7
+     },
+     "U": {
+      "p95": 0.1,
+      "max": 0.2
+     }
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  }
+ },
+ "checks": [
+  {
+   "name": "650-A1. 부팅: phase title · MAX_DPR 1.5 · v2.1.5 타이틀",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "title",
+     "phaseNo": 1,
+     "stageKind": null,
+     "renderStage": 1,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 474.12,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": null,
+     "rollovers": null
+    },
+    "title": "STARFALL GARDEN v2.1.5"
+   }
+  },
+  {
+   "name": "650-A2. 타이틀: 배경 900×1600(9:16) · 화면 안 fit · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "650-B1. 경로 지도: 배경 900×1600 · fit · 오버레이 배경 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "650-C1. Stage1 일반전: 조합 0 · smoothing false · pixelated · 보스 코어 0 · 롤오버 2",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-C2. Stage1 지오메트리: 범퍼 y 318/318/364.4 · 타깃 481 · C↔T2 gap 75.5(≤기존 43.5→+32) · 타깃 gap 43/43 · r 27.6",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "650-C3. Stage1 우측 아웃레인 닫힘(16.0) · 분리 기둥 틈 16.0",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "650-D1. 하단 바: #bottomHud·#chCard pointer-events none · chCard 투명(배경 transparent·테두리 0·블러 0) · 두께 ≤24px",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 603,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 628,
+     "b": 646,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 573,
+    "vh": 650,
+    "stageBottom": 603
+   }
+  },
+  {
+   "name": "650-D2. 아랫줄 마이크로 칩 2개 + 도감 버튼 고정 · 조합 0이면 칩 empty 표시(—) · 버튼만 pointer-events auto",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 603,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 628,
+      "b": 646,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 628,
+     "b": 646,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 573,
+    "vh": 650,
+    "stageBottom": 603
+   }
+  },
+  {
+   "name": "650-D3. 플리퍼 터치 영역 미침범: 칩·도감 버튼 상단(top) > 플리퍼 최대 y+4px · 하단 바가 stage 아래",
+   "pass": true,
+   "detail": {
+    "flipMax": 573,
+    "chips": {
+     "l": 8,
+     "r": 41,
+     "t": 628,
+     "b": 646,
+     "text": "—",
+     "empty": "1",
+     "grade": "NORMAL",
+     "state": "none",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 628,
+     "b": 646,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "hudTop": 603,
+    "stageBottom": 603
+   }
+  },
+  {
+   "name": "650-D4. 좌/우 플리퍼 터치: 캔버스 좌·우 pointerdown → L/R 플리퍼 seq 증가 · 칩 pointerdown은 플리퍼 미발동",
+   "pass": true,
+   "detail": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   }
+  },
+  {
+   "name": "650-C4. LV 배지 색: Lv.1 슬레이트 #8FA3B6 · Lv.2 민트 #3FE0C5 · Lv.3 골드 #F3C052",
+   "pass": true,
+   "detail": {
+    "c1": "#8FA3B6",
+    "c2": "#3FE0C5",
+    "c3": "#F3C052"
+   }
+  },
+  {
+   "name": "650-D5. 칩 2개 = 등급 색 점 + 2자 약칭: 별꽃(NORMAL · 슬레이트 점) · 파동(SPECIAL · 민트 점)",
+   "pass": true,
+   "detail": [
+    {
+     "l": 8,
+     "r": 48,
+     "t": 628,
+     "b": 646,
+     "text": "별꽃",
+     "empty": "0",
+     "grade": "NORMAL",
+     "state": "idle",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    {
+     "l": 54,
+     "r": 95,
+     "t": 628,
+     "b": 646,
+     "text": "파동",
+     "empty": "0",
+     "grade": "SPECIAL",
+     "state": "idle",
+     "dotBg": "rgb(63, 224, 197)",
+     "pe": "auto"
+    }
+   ]
+  },
+  {
+   "name": "650-D6. 칩 탭 → 상세 팝업: 이름·조건·효과·범위·규칙이 정의(def)와 1:1 · 라벨 조건/효과/범위 · 블러 0",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   }
+  },
+  {
+   "name": "650-D6a. 팝업 ✕ 닫기",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "650-E1. ACTIVE CHALLENGE 평상시: 차분(idle/progress) · 1px 테두리/inset · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "idle",
+    "chip": "idle"
+   }
+  },
+  {
+   "name": "650-E2. 카운트 전진: chMintPulse 240ms · 쿨다운(240ms)으로 연속 호출 무시(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 4038.2999999998137
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-E3. 달성 직전(urgent): 5×5 코너 핍 ::before/::after · chPip 260ms steps(2) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent",
+    "chipState": "urgent",
+    "blinkLog": [
+     "urgent"
+    ],
+    "dotCls": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "650-E3a. 달성 직전 전이에서 마이크로 칩 색 점 1회만 점멸(urgent 1건 · 같은 상태 반복에 추가 점멸 0 · dot blinkOnce)",
+   "pass": true,
+   "detail": {
+    "u": [
+     "urgent"
+    ],
+    "u2": [
+     "urgent"
+    ],
+    "dot": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "650-E4. CLEAR: chGoldPulse 260ms 골드 플래시 · 블러 0 · CLEAR 전이에서 칩 색 점 1회 점멸(clear 1건 · clearBlink)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ],
+    "dotCls": "mdot blinkOnce clearBlink"
+   }
+  },
+  {
+   "name": "650-E4b. CLEAR 후 차분한 완료(펄스 제거 · 1px inset #C9A96E · 칩 clear 유지 · 추가 점멸 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ]
+   }
+  },
+  {
+   "name": "650-F1. 레벨업 순간에만 LV UP! 단발 팝업(0.7초 · Lv.2) + 황금 플래시(bloomFlash>0) · 중복 팝업 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 10,
+    "flash": 0.78,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ],
+    "allPopCount": 2
+   }
+  },
+  {
+   "name": "650-F2. 레벨이 오르지 않은 타격(hits 10→11 · lv 2 유지)에는 LV UP! 팝업 추가 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 11,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-G1. Stage1 정예전: kind elite · 우측 아웃레인 22.0 개방 · 목표 9,000 상향 · ELITE_SEQ/순차 태그 · 상단 1줄 힌트",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   }
+  },
+  {
+   "name": "650-H1. Stage2: 배경 gameIndex 2 · 범퍼 y 306.7/306.7/352.9 · 타깃 481 · C↔T2 82.1 · gap 41/41 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "650-H2. Stage3: gameIndex 3 · 범퍼 y 294/294/339.6 · 타깃 465.5 · C↔T2 71.4 · gap 48/48 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "playing",
+     "phaseNo": 3,
+     "stageKind": "normal",
+     "renderStage": 3,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 469.19,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": 0,
+     "rollovers": 2
+    },
+    "g": {
+     "by": [
+      294,
+      294,
+      339.6
+     ],
+     "br": [
+      33.5,
+      33.5,
+      33.5
+     ],
+     "ty": [
+      465.5,
+      465.5,
+      465.5
+     ],
+     "cT2": 71.4,
+     "gaps": [
+      48,
+      48
+     ],
+     "gap": 16,
+     "postGap": 16,
+     "rollovers": 2,
+     "boss": 0,
+     "kind": "normal"
+    }
+   }
+  },
+  {
+   "name": "650-I1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "650-I2. 보스전 연타: HP 팝업은 보스 위 고정열(x=보스 중심 ±2 · y=보스.y−r−46 에서 위로 24px씩 스택)",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.23,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 210.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.2,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 186.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.18,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 162.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.15,
+     "halfW": 32,
+     "halfH": 10
+    }
+   ]
+  },
+  {
+   "name": "650-I3. 보스전 점수(+300) 팝업은 타깃 바깥 좌/우 번갈아(bossSide ±1 · |x−보스.x| = r+66) · 최소 1개 이상 보스 밖",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.23,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.2,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.18,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.15,
+     "halfW": 40,
+     "halfH": 34
+    }
+   ]
+  },
+  {
+   "name": "650-I4. −10 HP vs +300 팝업 겹침 0 (교차 0 · HP끼리도 겹침 0)",
+   "pass": true,
+   "detail": {
+    "overlap": 0,
+    "bb": 0,
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.23,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.23,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.2,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.2,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-J1. 도감: 열림 · 17종 · 17 miniCv 활성/실행 · 버퍼 138×108 · 비율 1.278 · pixelated · 2.1초 루프",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "650-J2. 도감 텍스트 1:1: 17종 이름·태그·조건·효과·범위·규칙 전부 포함 · 불일치 0 · 잘림 0 · 보유 표시 N01/S13 · 순서 무관 표기",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "650-J3. 도감 열림 동안 게임 일시정지 · 헤더 화면 안 · 가로 넘침 0 · 범례에 가상 타격 미반영/[ball]/[table]/[stage]",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "650-J4. 도감 닫기 → 숨김 · 일시정지 해제",
+   "pass": true,
+   "detail": {
+    "hidden": true,
+    "paused": false
+   }
+  },
+  {
+   "name": "650-K1. 일시정지: 보유 3장 · 조건/효과 라벨 · 3 정의 문구 1:1 · miniCv 138×108 pixelated",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "650-K2. 보상 카드 3장: 라벨 조건/효과만 · 각 정의(조건·효과) 문구 1:1 · 미니루프 138×108 pixelated 1.278 · 잘림 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   }
+  },
+  {
+   "name": "650-K3. 상점: 카드 4장 · 조건/효과 라벨 · 정의 문구 1:1 · 썸네일 138×108 비율 1.278 pixelated · '산 물건은 즉시 적용'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "fitOk": true,
+     "overflowX": false
+    },
+    "sh": {
+     "n": 4,
+     "bad": [],
+     "cvs": [
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      },
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      }
+     ],
+     "hasCond": true,
+     "hasFx": true,
+     "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+    }
+   }
+  },
+  {
+   "name": "650-M1. 에셋 요청 전부 200 OK(요청 46개) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "650-M2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "712-A1. 부팅: phase title · MAX_DPR 1.5 · v2.1.5 타이틀",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "title",
+     "phaseNo": 1,
+     "stageKind": null,
+     "renderStage": 1,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 474.12,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": null,
+     "rollovers": null
+    },
+    "title": "STARFALL GARDEN v2.1.5"
+   }
+  },
+  {
+   "name": "712-A2. 타이틀: 배경 900×1600(9:16) · 화면 안 fit · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "712-B1. 경로 지도: 배경 900×1600 · fit · 오버레이 배경 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "712-C1. Stage1 일반전: 조합 0 · smoothing false · pixelated · 보스 코어 0 · 롤오버 2",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "712-C2. Stage1 지오메트리: 범퍼 y 318/318/364.4 · 타깃 481 · C↔T2 gap 75.5(≤기존 43.5→+32) · 타깃 gap 43/43 · r 27.6",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "712-C3. Stage1 우측 아웃레인 닫힘(16.0) · 분리 기둥 틈 16.0",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "712-D1. 하단 바: #bottomHud·#chCard pointer-events none · chCard 투명(배경 transparent·테두리 0·블러 0) · 두께 ≤24px",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 665,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 690,
+     "b": 708,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 631,
+    "vh": 712,
+    "stageBottom": 665
+   }
+  },
+  {
+   "name": "712-D2. 아랫줄 마이크로 칩 2개 + 도감 버튼 고정 · 조합 0이면 칩 empty 표시(—) · 버튼만 pointer-events auto",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 665,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 690,
+      "b": 708,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 690,
+     "b": 708,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 631,
+    "vh": 712,
+    "stageBottom": 665
+   }
+  },
+  {
+   "name": "712-D3. 플리퍼 터치 영역 미침범: 칩·도감 버튼 상단(top) > 플리퍼 최대 y+4px · 하단 바가 stage 아래",
+   "pass": true,
+   "detail": {
+    "flipMax": 631,
+    "chips": {
+     "l": 8,
+     "r": 41,
+     "t": 690,
+     "b": 708,
+     "text": "—",
+     "empty": "1",
+     "grade": "NORMAL",
+     "state": "none",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 690,
+     "b": 708,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "hudTop": 665,
+    "stageBottom": 665
+   }
+  },
+  {
+   "name": "712-D4. 좌/우 플리퍼 터치: 캔버스 좌·우 pointerdown → L/R 플리퍼 seq 증가 · 칩 pointerdown은 플리퍼 미발동",
+   "pass": true,
+   "detail": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   }
+  },
+  {
+   "name": "712-C4. LV 배지 색: Lv.1 슬레이트 #8FA3B6 · Lv.2 민트 #3FE0C5 · Lv.3 골드 #F3C052",
+   "pass": true,
+   "detail": {
+    "c1": "#8FA3B6",
+    "c2": "#3FE0C5",
+    "c3": "#F3C052"
+   }
+  },
+  {
+   "name": "712-D5. 칩 2개 = 등급 색 점 + 2자 약칭: 별꽃(NORMAL · 슬레이트 점) · 파동(SPECIAL · 민트 점)",
+   "pass": true,
+   "detail": [
+    {
+     "l": 8,
+     "r": 48,
+     "t": 690,
+     "b": 708,
+     "text": "별꽃",
+     "empty": "0",
+     "grade": "NORMAL",
+     "state": "idle",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    {
+     "l": 54,
+     "r": 95,
+     "t": 690,
+     "b": 708,
+     "text": "파동",
+     "empty": "0",
+     "grade": "SPECIAL",
+     "state": "idle",
+     "dotBg": "rgb(63, 224, 197)",
+     "pe": "auto"
+    }
+   ]
+  },
+  {
+   "name": "712-D6. 칩 탭 → 상세 팝업: 이름·조건·효과·범위·규칙이 정의(def)와 1:1 · 라벨 조건/효과/범위 · 블러 0",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   }
+  },
+  {
+   "name": "712-D6a. 팝업 ✕ 닫기",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "712-E1. ACTIVE CHALLENGE 평상시: 차분(idle/progress) · 1px 테두리/inset · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "idle",
+    "chip": "idle"
+   }
+  },
+  {
+   "name": "712-E2. 카운트 전진: chMintPulse 240ms · 쿨다운(240ms)으로 연속 호출 무시(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 3478.899999999907
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-E3. 달성 직전(urgent): 5×5 코너 핍 ::before/::after · chPip 260ms steps(2) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.72) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent",
+    "chipState": "urgent",
+    "blinkLog": [
+     "urgent"
+    ],
+    "dotCls": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "712-E3a. 달성 직전 전이에서 마이크로 칩 색 점 1회만 점멸(urgent 1건 · 같은 상태 반복에 추가 점멸 0 · dot blinkOnce)",
+   "pass": true,
+   "detail": {
+    "u": [
+     "urgent"
+    ],
+    "u2": [
+     "urgent"
+    ],
+    "dot": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "712-E4. CLEAR: chGoldPulse 260ms 골드 플래시 · 블러 0 · CLEAR 전이에서 칩 색 점 1회 점멸(clear 1건 · clearBlink)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ],
+    "dotCls": "mdot blinkOnce clearBlink"
+   }
+  },
+  {
+   "name": "712-E4b. CLEAR 후 차분한 완료(펄스 제거 · 1px inset #C9A96E · 칩 clear 유지 · 추가 점멸 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ]
+   }
+  },
+  {
+   "name": "712-F1. 레벨업 순간에만 LV UP! 단발 팝업(0.7초 · Lv.2) + 황금 플래시(bloomFlash>0) · 중복 팝업 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 10,
+    "flash": 0.78,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ],
+    "allPopCount": 2
+   }
+  },
+  {
+   "name": "712-F2. 레벨이 오르지 않은 타격(hits 10→11 · lv 2 유지)에는 LV UP! 팝업 추가 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 11,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-G1. Stage1 정예전: kind elite · 우측 아웃레인 22.0 개방 · 목표 9,000 상향 · ELITE_SEQ/순차 태그 · 상단 1줄 힌트",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   }
+  },
+  {
+   "name": "712-H1. Stage2: 배경 gameIndex 2 · 범퍼 y 306.7/306.7/352.9 · 타깃 481 · C↔T2 82.1 · gap 41/41 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "712-H2. Stage3: gameIndex 3 · 범퍼 y 294/294/339.6 · 타깃 465.5 · C↔T2 71.4 · gap 48/48 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "playing",
+     "phaseNo": 3,
+     "stageKind": "normal",
+     "renderStage": 3,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 469.19,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": 0,
+     "rollovers": 2
+    },
+    "g": {
+     "by": [
+      294,
+      294,
+      339.6
+     ],
+     "br": [
+      33.5,
+      33.5,
+      33.5
+     ],
+     "ty": [
+      465.5,
+      465.5,
+      465.5
+     ],
+     "cT2": 71.4,
+     "gaps": [
+      48,
+      48
+     ],
+     "gap": 16,
+     "postGap": 16,
+     "rollovers": 2,
+     "boss": 0,
+     "kind": "normal"
+    }
+   }
+  },
+  {
+   "name": "712-I1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "712-I2. 보스전 연타: HP 팝업은 보스 위 고정열(x=보스 중심 ±2 · y=보스.y−r−46 에서 위로 24px씩 스택)",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.25,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 210.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.22,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 186.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.18,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 162.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.15,
+     "halfW": 32,
+     "halfH": 10
+    }
+   ]
+  },
+  {
+   "name": "712-I3. 보스전 점수(+300) 팝업은 타깃 바깥 좌/우 번갈아(bossSide ±1 · |x−보스.x| = r+66) · 최소 1개 이상 보스 밖",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.25,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.22,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.18,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.15,
+     "halfW": 40,
+     "halfH": 34
+    }
+   ]
+  },
+  {
+   "name": "712-I4. −10 HP vs +300 팝업 겹침 0 (교차 0 · HP끼리도 겹침 0)",
+   "pass": true,
+   "detail": {
+    "overlap": 0,
+    "bb": 0,
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-J1. 도감: 열림 · 17종 · 17 miniCv 활성/실행 · 버퍼 138×108 · 비율 1.278 · pixelated · 2.1초 루프",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "712-J2. 도감 텍스트 1:1: 17종 이름·태그·조건·효과·범위·규칙 전부 포함 · 불일치 0 · 잘림 0 · 보유 표시 N01/S13 · 순서 무관 표기",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "712-J3. 도감 열림 동안 게임 일시정지 · 헤더 화면 안 · 가로 넘침 0 · 범례에 가상 타격 미반영/[ball]/[table]/[stage]",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "712-J4. 도감 닫기 → 숨김 · 일시정지 해제",
+   "pass": true,
+   "detail": {
+    "hidden": true,
+    "paused": false
+   }
+  },
+  {
+   "name": "712-K1. 일시정지: 보유 3장 · 조건/효과 라벨 · 3 정의 문구 1:1 · miniCv 138×108 pixelated",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "712-K2. 보상 카드 3장: 라벨 조건/효과만 · 각 정의(조건·효과) 문구 1:1 · 미니루프 138×108 pixelated 1.278 · 잘림 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   }
+  },
+  {
+   "name": "712-K3. 상점: 카드 4장 · 조건/효과 라벨 · 정의 문구 1:1 · 썸네일 138×108 비율 1.278 pixelated · '산 물건은 즉시 적용'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "fitOk": true,
+     "overflowX": false
+    },
+    "sh": {
+     "n": 4,
+     "bad": [],
+     "cvs": [
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      },
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      }
+     ],
+     "hasCond": true,
+     "hasFx": true,
+     "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+    }
+   }
+  },
+  {
+   "name": "712-M1. 에셋 요청 전부 200 OK(요청 46개) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "712-M2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "844-A1. 부팅: phase title · MAX_DPR 1.5 · v2.1.5 타이틀",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "title",
+     "phaseNo": 1,
+     "stageKind": null,
+     "renderStage": 1,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 474.12,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": null,
+     "rollovers": null
+    },
+    "title": "STARFALL GARDEN v2.1.5"
+   }
+  },
+  {
+   "name": "844-A2. 타이틀: 배경 900×1600(9:16) · 화면 안 fit · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "844-B1. 경로 지도: 배경 900×1600 · fit · 오버레이 배경 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "fitOk": true,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "844-C1. Stage1 일반전: 조합 0 · smoothing false · pixelated · 보스 코어 0 · 롤오버 2",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "844-C2. Stage1 지오메트리: 범퍼 y 318/318/364.4 · 타깃 481 · C↔T2 gap 75.5(≤기존 43.5→+32) · 타깃 gap 43/43 · r 27.6",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "844-C3. Stage1 우측 아웃레인 닫힘(16.0) · 분리 기둥 틈 16.0",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "844-D1. 하단 바: #bottomHud·#chCard pointer-events none · chCard 투명(배경 transparent·테두리 0·블러 0) · 두께 ≤24px",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 797,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 822,
+     "b": 840,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 675,
+    "vh": 844,
+    "stageBottom": 797
+   }
+  },
+  {
+   "name": "844-D2. 아랫줄 마이크로 칩 2개 + 도감 버튼 고정 · 조합 0이면 칩 empty 표시(—) · 버튼만 pointer-events auto",
+   "pass": true,
+   "detail": {
+    "hudPE": "none",
+    "chPE": "none",
+    "chBg": "rgba(0, 0, 0, 0)",
+    "chBorder": "0px",
+    "chShadow": "none",
+    "chH": 23,
+    "hudH": 47,
+    "hudTop": 797,
+    "chips": [
+     {
+      "l": 8,
+      "r": 41,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     },
+     {
+      "l": 47,
+      "r": 80,
+      "t": 822,
+      "b": 840,
+      "text": "—",
+      "empty": "1",
+      "grade": "NORMAL",
+      "state": "none",
+      "dotBg": "rgb(159, 176, 192)",
+      "pe": "auto"
+     }
+    ],
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 822,
+     "b": 840,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "flipMax": 675,
+    "vh": 844,
+    "stageBottom": 797
+   }
+  },
+  {
+   "name": "844-D3. 플리퍼 터치 영역 미침범: 칩·도감 버튼 상단(top) > 플리퍼 최대 y+4px · 하단 바가 stage 아래",
+   "pass": true,
+   "detail": {
+    "flipMax": 675,
+    "chips": {
+     "l": 8,
+     "r": 41,
+     "t": 822,
+     "b": 840,
+     "text": "—",
+     "empty": "1",
+     "grade": "NORMAL",
+     "state": "none",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    "codex": {
+     "l": 343,
+     "r": 382,
+     "t": 822,
+     "b": 840,
+     "pe": "auto",
+     "text": "도감"
+    },
+    "hudTop": 797,
+    "stageBottom": 797
+   }
+  },
+  {
+   "name": "844-D4. 좌/우 플리퍼 터치: 캔버스 좌·우 pointerdown → L/R 플리퍼 seq 증가 · 칩 pointerdown은 플리퍼 미발동",
+   "pass": true,
+   "detail": {
+    "l0": 0,
+    "l1": 1,
+    "r0": 0,
+    "r1": 1,
+    "afterChipL": 1,
+    "afterChipR": 1
+   }
+  },
+  {
+   "name": "844-C4. LV 배지 색: Lv.1 슬레이트 #8FA3B6 · Lv.2 민트 #3FE0C5 · Lv.3 골드 #F3C052",
+   "pass": true,
+   "detail": {
+    "c1": "#8FA3B6",
+    "c2": "#3FE0C5",
+    "c3": "#F3C052"
+   }
+  },
+  {
+   "name": "844-D5. 칩 2개 = 등급 색 점 + 2자 약칭: 별꽃(NORMAL · 슬레이트 점) · 파동(SPECIAL · 민트 점)",
+   "pass": true,
+   "detail": [
+    {
+     "l": 8,
+     "r": 48,
+     "t": 822,
+     "b": 840,
+     "text": "별꽃",
+     "empty": "0",
+     "grade": "NORMAL",
+     "state": "idle",
+     "dotBg": "rgb(159, 176, 192)",
+     "pe": "auto"
+    },
+    {
+     "l": 54,
+     "r": 95,
+     "t": 822,
+     "b": 840,
+     "text": "파동",
+     "empty": "0",
+     "grade": "SPECIAL",
+     "state": "idle",
+     "dotBg": "rgb(63, 224, 197)",
+     "pe": "auto"
+    }
+   ]
+  },
+  {
+   "name": "844-D6. 칩 탭 → 상세 팝업: 이름·조건·효과·범위·규칙이 정의(def)와 1:1 · 라벨 조건/효과/범위 · 블러 0",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "grade": "NORMAL",
+    "id": "N01",
+    "hasName": true,
+    "hasTrig": true,
+    "hasFx": true,
+    "hasScope": true,
+    "hasRule": true,
+    "hasCondLbl": true,
+    "hasFxLbl": true,
+    "hasScopeLbl": true,
+    "txt": "✕ | 별꽃 리듬 | NORMAL | 조건5초 안에 범퍼 3번 맞히기 | 효과다음 범퍼 3번 치는 동안 점수 +40% | 범위테이블 [table] | 실제 범퍼 타격만 집계 (가상 타격 미반영) | 현재 · 조건 대기 · 0 / 3 HIT",
+    "pe": "auto",
+    "blur": "none"
+   }
+  },
+  {
+   "name": "844-D6a. 팝업 ✕ 닫기",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "844-E1. ACTIVE CHALLENGE 평상시: 차분(idle/progress) · 1px 테두리/inset · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "idle",
+    "chip": "idle"
+   }
+  },
+  {
+   "name": "844-E2. 카운트 전진: chMintPulse 240ms · 쿨다운(240ms)으로 연속 호출 무시(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.306) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 3443.399999999907
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-E3. 달성 직전(urgent): 5×5 코너 핍 ::before/::after · chPip 260ms steps(2) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "content": "\"\"",
+     "w": "5px",
+     "h": "5px",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent",
+    "chipState": "urgent",
+    "blinkLog": [
+     "urgent"
+    ],
+    "dotCls": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "844-E3a. 달성 직전 전이에서 마이크로 칩 색 점 1회만 점멸(urgent 1건 · 같은 상태 반복에 추가 점멸 0 · dot blinkOnce)",
+   "pass": true,
+   "detail": {
+    "u": [
+     "urgent"
+    ],
+    "u2": [
+     "urgent"
+    ],
+    "dot": "mdot blinkOnce"
+   }
+  },
+  {
+   "name": "844-E4. CLEAR: chGoldPulse 260ms 골드 플래시 · 블러 0 · CLEAR 전이에서 칩 색 점 1회 점멸(clear 1건 · clearBlink)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ],
+    "dotCls": "mdot blinkOnce clearBlink"
+   }
+  },
+  {
+   "name": "844-E4b. CLEAR 후 차분한 완료(펄스 제거 · 1px inset #C9A96E · 칩 clear 유지 · 추가 점멸 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "content": "normal",
+     "w": "295.188px",
+     "h": "11px",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem",
+    "chipState": "clear",
+    "blinkLog": [
+     "urgent",
+     "clear"
+    ]
+   }
+  },
+  {
+   "name": "844-F1. 레벨업 순간에만 LV UP! 단발 팝업(0.7초 · Lv.2) + 황금 플래시(bloomFlash>0) · 중복 팝업 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 10,
+    "flash": 0.78,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ],
+    "allPopCount": 2
+   }
+  },
+  {
+   "name": "844-F2. 레벨이 오르지 않은 타격(hits 10→11 · lv 2 유지)에는 LV UP! 팝업 추가 0",
+   "pass": true,
+   "detail": {
+    "lv": 2,
+    "hits": 11,
+    "pops": [
+     {
+      "text": "LV UP!",
+      "lv": 2,
+      "life": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-G1. Stage1 정예전: kind elite · 우측 아웃레인 22.0 개방 · 목표 9,000 상향 · ELITE_SEQ/순차 태그 · 상단 1줄 힌트",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "goal": 9000,
+    "seqTag": true,
+    "gameTime": 0.52
+   }
+  },
+  {
+   "name": "844-H1. Stage2: 배경 gameIndex 2 · 범퍼 y 306.7/306.7/352.9 · 타깃 481 · C↔T2 82.1 · gap 41/41 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "gap": 16,
+    "postGap": 16,
+    "rollovers": 2,
+    "boss": 0,
+    "kind": "normal"
+   }
+  },
+  {
+   "name": "844-H2. Stage3: gameIndex 3 · 범퍼 y 294/294/339.6 · 타깃 465.5 · C↔T2 71.4 · gap 48/48 · 우측 틈 16.0 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "st": {
+     "phase": "playing",
+     "phaseNo": 3,
+     "stageKind": "normal",
+     "renderStage": 3,
+     "viewRange": "normal",
+     "score": 0,
+     "bossHp": 0,
+     "dpr": 1.5,
+     "maxDpr": 1.5,
+     "smoothing": false,
+     "css": "pixelated",
+     "ww": 469.19,
+     "owned": 0,
+     "overflowX": false,
+     "bossTargets": 0,
+     "rollovers": 2
+    },
+    "g": {
+     "by": [
+      294,
+      294,
+      339.6
+     ],
+     "br": [
+      33.5,
+      33.5,
+      33.5
+     ],
+     "ty": [
+      465.5,
+      465.5,
+      465.5
+     ],
+     "cT2": 71.4,
+     "gaps": [
+      48,
+      48
+     ],
+     "gap": 16,
+     "postGap": 16,
+     "rollovers": 2,
+     "boss": 0,
+     "kind": "normal"
+    }
+   }
+  },
+  {
+   "name": "844-I1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 2,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "844-I2. 보스전 연타: HP 팝업은 보스 위 고정열(x=보스 중심 ±2 · y=보스.y−r−46 에서 위로 24px씩 스택)",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.25,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 210.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.22,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 222.7,
+     "y": 186.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.18,
+     "halfW": 32,
+     "halfH": 10
+    },
+    {
+     "kind": "bossDamage",
+     "x": 226.7,
+     "y": 162.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false,
+     "age": 0.15,
+     "halfW": 32,
+     "halfH": 10
+    }
+   ]
+  },
+  {
+   "name": "844-I3. 보스전 점수(+300) 팝업은 타깃 바깥 좌/우 번갈아(bossSide ±1 · |x−보스.x| = r+66) · 최소 1개 이상 보스 밖",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.25,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.22,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false,
+     "age": 0.18,
+     "halfW": 40,
+     "halfH": 34
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false,
+     "age": 0.15,
+     "halfW": 40,
+     "halfH": 34
+    }
+   ]
+  },
+  {
+   "name": "844-I4. −10 HP vs +300 팝업 겹침 0 (교차 0 · HP끼리도 겹침 0)",
+   "pass": true,
+   "detail": {
+    "overlap": 0,
+    "bb": 0,
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.25,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.25,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 210.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.22,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.22,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 222.7,
+      "y": 186.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.18,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false,
+      "age": 0.18,
+      "halfW": 40,
+      "halfH": 34
+     },
+     {
+      "kind": "bossDamage",
+      "x": 226.7,
+      "y": 162.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false,
+      "age": 0.15,
+      "halfW": 32,
+      "halfH": 10
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false,
+      "age": 0.15,
+      "halfW": 40,
+      "halfH": 34
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-J1. 도감: 열림 · 17종 · 17 miniCv 활성/실행 · 버퍼 138×108 · 비율 1.278 · pixelated · 2.1초 루프",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "844-J2. 도감 텍스트 1:1: 17종 이름·태그·조건·효과·범위·규칙 전부 포함 · 불일치 0 · 잘림 0 · 보유 표시 N01/S13 · 순서 무관 표기",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "844-J3. 도감 열림 동안 게임 일시정지 · 헤더 화면 안 · 가로 넘침 0 · 범례에 가상 타격 미반영/[ball]/[table]/[stage]",
+   "pass": true,
+   "detail": {
+    "open": true,
+    "n": 17,
+    "cvs": 17,
+    "cvBufs": [
+     "138x108"
+    ],
+    "cvAspect": 1.278,
+    "cvPx": "pixelated",
+    "active": 17,
+    "running": true,
+    "loops": 2100,
+    "paused": true,
+    "codexPaused": true,
+    "mismatch": [],
+    "clipped": 0,
+    "owned": [
+     "N01",
+     "S13"
+    ],
+    "note": "모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지",
+    "bodyScrollable": true,
+    "headInside": true,
+    "overflowX": false,
+    "bounty": true
+   }
+  },
+  {
+   "name": "844-J4. 도감 닫기 → 숨김 · 일시정지 해제",
+   "pass": true,
+   "detail": {
+    "hidden": true,
+    "paused": false
+   }
+  },
+  {
+   "name": "844-K1. 일시정지: 보유 3장 · 조건/효과 라벨 · 3 정의 문구 1:1 · miniCv 138×108 pixelated",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "n": 3,
+    "bad": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ],
+     [
+      138,
+      108,
+      "pixelated"
+     ]
+    ],
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "844-K2. 보상 카드 3장: 라벨 조건/효과만 · 각 정의(조건·효과) 문구 1:1 · 미니루프 138×108 pixelated 1.278 · 잘림 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "bad": [],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "badLabels": [],
+    "cvs": [
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ],
+     [
+      138,
+      108,
+      "pixelated",
+      1.278
+     ]
+    ],
+    "active": 3
+   }
+  },
+  {
+   "name": "844-K3. 상점: 카드 4장 · 조건/효과 라벨 · 정의 문구 1:1 · 썸네일 138×108 비율 1.278 pixelated · '산 물건은 즉시 적용'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "fitOk": true,
+     "overflowX": false
+    },
+    "sh": {
+     "n": 4,
+     "bad": [],
+     "cvs": [
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      },
+      {
+       "cw": 138,
+       "aspect": 1.278,
+       "px": "pixelated"
+      }
+     ],
+     "hasCond": true,
+     "hasFx": true,
+     "txt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 맞히기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면"
+    }
+   }
+  },
+  {
+   "name": "844-L1. bench D 30초: 표본≥900 · R p95/max 기록 · over20ms 기록",
+   "pass": true,
+   "detail": {
+    "samples": 1801,
+    "R": {
+     "p95": 0.4,
+     "max": 5.7
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "844-M1. 에셋 요청 전부 200 OK(요청 46개) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "844-M2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "bench": {
+  "D30_844": {
+   "cond": "D",
+   "samples": 1801,
+   "avgRafHz": 60,
+   "intervalMs": {
+    "min": 16.5,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8
+   },
+   "pruMs": {
+    "P": {
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "R": {
+     "p95": 0.4,
+     "max": 5.7
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   },
+   "over": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  }
+ },
+ "shots": [
+  "01-stage1-normal-650.png",
+  "02-stage1-chip-detail.png",
+  "03-active-pulse-chip-blink.png",
+  "09-lvup-badge.png",
+  "07-stage1-elite-650.png",
+  "05-stage2-650.png",
+  "06-stage3-650.png",
+  "04-boss-battle-popups.png",
+  "08-codex-650.png"
+ ],
+ "fails": []
+}

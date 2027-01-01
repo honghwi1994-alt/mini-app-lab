@@ -9,8 +9,8 @@
  *          정적 레이어(bgCanvas) 오프스크린 캐시 + dpr 1.5 상한, Y-분기 포스트·분기 가이드 정적 렌더.
  *  · v1.6.0 STARFALL GARDEN:
  *      - Canvas dpr 상한 MAX_DPR = 1.5 (1.0 실기 렉 비교 후 원복 — 상수 하나로 관리)
- *      - 시설군 공유 성장 레벨을 시설 자체의 작은 문양(1~3 pips) + 색 단계로 표시 (별도 시설 HUD 없음)
- *      - 레벨업 순간 시설군 전체 짧은 섬광 + 작은 'BLOOM UP!' 팝업 (큰 배너 금지)
+ *      - 시설군 공유 성장 레벨을 v2.1.5: 기물 림 하단 밀착 LV.1/2/3 배지(슬레이트·민트·골드) (별도 시설 HUD 없음)
+ *      - 레벨업 순간 시설군 전체 짧은 섬광 + 작은 'LV UP! (0.7s)' 팝업 (큰 배너 금지)
  *  · v1.6.x STARFALL GARDEN 아트 풀세트 (art pass — 물리·좌표·충돌체·로직 무수정):
  *      - 배경(bgCanvas) 캐시 키 = 기하 서명 + stage(1|2|3) → 스테이지 전환/resize 때만 1회 재구축
  *      - 3스테이지 각성 배경(잠든 / 깨어나는 / 별빛 정원) + starfallBotanical.js 덩굴·꽃 (아치 바깥 여백)
@@ -196,11 +196,14 @@
       w('800 12px ' + PRE, '+0123456789 ✦ ✧');
       w('800 12.5px ' + PRE, '+0123456789 ✦ ✧ 장갑 해제! 장갑 파괴! 순차 완성! 순차 단계!');
       w('900 15px ' + PRE, '-10 HP (가상)');
+      w('900 13px ' + PRE, '-10 HP (환산)');
+      w('800 12px ' + PRE, '-2 HP (가상) (환산)');
       w('800 11px ' + PRE, '정예전 기믹 · 장갑 2타 파괴 +600 · 순차 1→2→3 +1,000');
       w('800 10px ' + PRE, '순차');
       w('900 26px ' + PRE, 'SAVE! 구제!');
       w('800 12px ' + PRE, '왼쪽 아웃레인 구제');
-      w('900 ' + (11 / s).toFixed(2) + 'px ' + PRE, 'BLOOM UP!');
+      w('900 ' + (11 / s).toFixed(2) + 'px ' + PRE, 'LV UP!');
+      w('900 ' + (8.2 / s).toFixed(2) + 'px ' + JBM, 'LV.1 LV.2 LV.3');
       w('900 ' + (12.5 / s).toFixed(2) + 'px ' + PRE, 'RETURN!');
       // 구제 팝업 부제 = 보유 효과 이름 (17종) — 한 문자열씩 그려 캔버스 밖으로 잘려 미예열되는 글자가 없게
       var EF = root.PinballEffects;
@@ -461,7 +464,7 @@
       c2.globalAlpha = 1;
     }
 
-    /* v1.6.0 시설군 좌표 목록 / 중심 — BLOOM UP!·섬광 연출용 (시설 외형·물리와 무관한 연출 전용) */
+    /* v1.6.0 시설군 좌표 목록 / 중심 — LV UP!·섬광 연출용 (시설 외형·물리와 무관한 연출 전용) */
     function facilityGroupPoints(run, kind) {
       var out = [], tbl = run && run.world && run.world.table;
       if (!tbl) return out;
@@ -694,7 +697,7 @@
             R.clearFlash = 0.6;
             break;
           case 'bloomUp': {
-            // v1.6.0 시설군 레벨업: 해당 시설군 전체가 짧게 빛나고 작은 BLOOM UP! (큰 배너 없음)
+            // v2.1.5 시설군 레벨업(레벨이 오르는 순간에만): 짧은 황금 플래시 + 'LV UP!' 단발 팝업 0.7초 (큰 배너 없음)
             var kf = f.facility;
             if (R.bloomFlash[kf] != null) R.bloomFlash[kf] = 0.8;
             var grp = facilityGroupPoints(run, kf);
@@ -704,7 +707,7 @@
             }
             var gc = groupCenter(grp);
             var boy = kf === 'bumper' ? -34 : (kf === 'target' ? 42 : 58);
-            R.popups.push({ kind: 'bloom', x: gc.x, y: gc.y + boy, text: 'BLOOM UP!', lv: f.lv, facility: kf, color: '#fde68a', age: 0, life: 0.9 });
+            R.popups.push({ kind: 'bloom', x: gc.x, y: gc.y + boy, text: 'LV UP!', lv: f.lv, facility: kf, color: '#F3C052', age: 0, life: 0.7 });
             break;
           }
           default: break;
@@ -725,8 +728,13 @@
           life: kind === 'hit' ? 1.0 : 1.15
         };
         /* v2.1: 점수·콤보 팝업은 오브젝트 본체를 가리지 않게 위/바깥으로 올려 그린다 */
-        if (kind === 'hit') { np.y = (np.y || 0) - 30; }
-        if (kind === 'hit') {
+        if (kind === 'hit' && !src.bossTarget) { np.y = (np.y || 0) - 30; }
+        if (kind === 'hit' && src.bossTarget) {
+          // v2.1.5 보스전: 점수 팝업은 타깃 바깥 좌/우 번갈아 고정 — HP 팝업('보스 위')과 영역 분리
+          np.bossTarget = true; np.bossSide = src.bossSide || 0;
+          np.x = Math.max(66, Math.min(W - 66, np.x));
+          np.y = Math.max(110, Math.min(H - 120, np.y));
+        } else if (kind === 'hit') {
           // 같은 공의 직전 팝업은 빠르게 페이드아웃시켜 교체 (연속 타격 시 팝업 누적 방지)
           for (var q = R.popups.length - 1; q >= 0; q--) {
             var op = R.popups[q];
@@ -774,15 +782,15 @@
           // v1.6.x VFX: 콤보 발동 ×N — ×5/×10 마일스톤은 comboMilestone 플래시에서 이미 스폰(중복 방지)
           if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) { /* v2.1.4: 약한 연쇄에는 도트 폭발 스탬프 없음 (스파크만) */ }
         } else if (kind === 'bossDamage') {
+          /* v2.1.5: HP 피해 팝업은 '보스 위' 고정열 — 연속 타격 시 위로 16px씩 쌓아 겹침 0 (점수 팝업은 좌/우 바깥) */
           np.x = Math.max(56, Math.min(W - 56, np.x));
-          /* v2.1: 연속 약점 타격 시 HP 피해 팝업이 같은 자리에 겹치지 않게 세로로 쌓는다 */
           var bdStack = 0;
           for (var qb = R.popups.length - 1; qb >= 0; qb--) {
             var ob = R.popups[qb];
             if (ob.kind === 'bossDamage' && ob.age < 0.6) bdStack++;
           }
-          np.y += bdStack * 18;
-          if (bdStack > 0) np.x += ((bdStack % 2) ? 12 : -10);
+          np.y -= bdStack * 24;
+          np.x += ((bdStack % 2) ? 2 : -2);
         } else {
           // info 텍스트도 이전 info 팝업과 가깝지 않게 한 번만 비켜 준다
           for (var q3 = R.popups.length - 1; q3 >= 0; q3--) {
@@ -926,44 +934,38 @@
       ctx.stroke();
     }
 
-    /* v2.1.2: 레벨 핍 — 크기는 소폭(+1px)만 키우고 '선명도·대비'를 우선:
-     *   · 기기 픽셀 격자 정수 스냅 (반픽셀 흐림 제거)
-     *   · 칸마다 짙은 받침(#04080F) + 1px 외곽선
-     *   · 채운 칸 = 고휘도 단색 + 상단 1px 흰 하이라이트 + 하단 1px 그늘 + 어두운 1px 내곽
-     *   · 빈 칸 = 또렷한 차콜(#2B3A4E) + 밝은 회청 1px 외곽선(#5C7189) → 채운 칸과 한눈에 구분 */
-    function drawLvPips(cx, cy, lv, color, spacing, size) {
+    /* v2.1.5: 기물 하단 림 밀착 LV 배지 — 3칸 핍 제거.
+     *   · Lv.1 슬레이트(#8FA3B6) · Lv.2 민트(#3FE0C5) · Lv.3 골드(#F3C052)
+     *   · 정수 기기 픽셀 스냅 · fillRect/fillText만 · 그림자 블러 0 · imageSmoothingEnabled=false 유지 */
+    var LV_BADGE_COL = { 1: '#8FA3B6', 2: '#3FE0C5', 3: '#F3C052' };
+    function lvBadgeColor(lv) { return LV_BADGE_COL[lv] || LV_BADGE_COL[1]; }
+    function drawLvBadge(cx, cy, lv, kind) {
       var n = Math.max(1, Math.min(3, lv || 1));
+      var col = lvBadgeColor(n);
       var px = 1 / ((R.view.scale || 1) * (R.view.dpr || 1));   // 1 기기 픽셀 (월드 단위)
-      var sz = Math.max(3, Math.round((size || 5.5) / px)) * px;   // 정수 픽셀 크기
-      var sp = spacing || 8.4;
-      var baseY = Math.round((cy - sz / 2) / px) * px;
-      for (var i = 0; i < 3; i++) {
-        var x = Math.round((cx + (i - 1) * sp - sz / 2) / px) * px, y = baseY;
-        ctx.fillStyle = '#04080F';                          // 어두운 받침 (칸 사이·바깥 여백 확보)
-        ctx.fillRect(x - px, y - px, sz + 2 * px, sz + 2 * px);
-        if (i < n) {
-          ctx.fillStyle = color;                            // 고휘도 단색
-          ctx.fillRect(x, y, sz, sz);
-          ctx.fillStyle = 'rgba(255,255,255,0.92)';         // 상단 1px 하이라이트
-          ctx.fillRect(x, y, sz, px);
-          ctx.fillStyle = 'rgba(6,10,18,0.55)';             // 하단 1px 그늘
-          ctx.fillRect(x, y + sz - px, sz, px);
-          ctx.strokeStyle = 'rgba(6,10,18,0.95)';           // 1px 또렷한 내곽
-          ctx.lineWidth = px;
-          ctx.strokeRect(x + px * 0.5, y + px * 0.5, sz - px, sz - px);
-        } else {
-          ctx.fillStyle = '#2B3A4E';                        // 빈 칸: 차콜
-          ctx.fillRect(x, y, sz, sz);
-          ctx.strokeStyle = '#5C7189';                      // 빈 칸 1px 외곽선
-          ctx.lineWidth = px;
-          ctx.strokeRect(x + px * 0.5, y + px * 0.5, sz - px, sz - px);
-        }
-      }
-    }
-    var LNG_COLORS = { 1: '#FF8CCB', 2: '#6FEBFF', 3: '#FFE84D' };   // v2.1.2: 고휘도·고대비 3색 (Lv.1/2/3)
-    function lngColor(lv, kind) {
-      if (kind === 'sling') return lv >= 3 ? '#fde047' : (lv === 2 ? '#86efac' : '#fdba74');
-      return LNG_COLORS[lv] || LNG_COLORS[1];
+      var txt = 'LV.' + n;
+      var fs = 8.2 / (R.view.scale || 1);                      // CSS 8.2px 고정
+      setFont('900 ' + fs.toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
+      var tw = ctx.measureText(txt).width;
+      var padX = Math.max(2 * px, Math.round(3 / (R.view.scale || 1) / px) * px);
+      var bw = Math.ceil((tw + padX * 2) / px) * px;
+      var bh = Math.ceil((fs * 1.26) / px) * px;
+      var bx = Math.round((cx - bw / 2) / px) * px;
+      var by = Math.round((cy - bh / 2) / px) * px;
+      // 바깥 1px 어두운 받침 (림·라벨과 분리)
+      ctx.fillStyle = '#04080F';
+      ctx.fillRect(bx - px, by - px, bw + 2 * px, bh + 2 * px);
+      // 배지 몸통 + 1px 레벨 색 테두리 (Lv.1 은 차분한 슬레이트 면)
+      ctx.fillStyle = n === 1 ? 'rgba(20,32,46,0.96)' : '#0C1522';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = col;
+      ctx.fillRect(bx, by, bw, px);                 // 상
+      ctx.fillRect(bx, by + bh - px, bw, px);       // 하
+      ctx.fillRect(bx, by, px, bh);                 // 좌
+      ctx.fillRect(bx + bw - px, by, px, bh);       // 우
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = col;
+      ctx.fillText(txt, bx + bw / 2, by + bh / 2 + px);
     }
 
     /* ---- v1.5 TARGET LOCK: 2중 외곽 링 + 방향 화살표/셰브론 + 번호/진행 배지 ---- *
@@ -1894,8 +1896,8 @@
           setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(cracked ? '!' : bmp.id, bmp.x, bLabY, cracked ? '#FFE89E' : (armored ? '#8CF0CE' : '#FFFDF5'), 1.0);
         }
-        var bPipDy = paintedLabels ? (stg === 4 ? bmp.r + 25 : bmp.r + 30.5) : bmp.r + 16.5;
-        drawLvPips(bmp.x, bmp.y + bPipDy, blv, lngColor(blv, 'bumper'), 8.4, 5.5);
+        var bBadgeDy = paintedLabels ? (stg === 4 ? bmp.r + 27 : bmp.r + 31.5) : bmp.r + 19.5;
+        drawLvBadge(bmp.x, bmp.y + bBadgeDy, blv, 'bumper');
       }
 
       // ── 타깃: 피격 발광 · N02 링 · 현상금 · 번호/핍 · 보스 약점 마커 ──
@@ -1949,8 +1951,8 @@
           setFont('800 11.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(String(tg.num), tg.x, tLabY, tf > 0 ? '#FFE89E' : '#FFFDF5', 1.0);
         }
-        var tPipDy = paintedLabels ? (stg === 4 ? tg.r + 15 : tg.r + 25.5) : tg.r + 17.0;
-        drawLvPips(tg.x, tg.y + tPipDy, tlv, lngColor(tlv, 'target'), 8.4, 5.5);
+        var tBadgeDy = paintedLabels ? (stg === 4 ? tg.r + 17 : tg.r + 26.5) : tg.r + 20.0;
+        drawLvBadge(tg.x, tg.y + tBadgeDy, tlv, 'target');
 
         if (run.effects && run.effects.ownedSet && run.effects.ownedSet.S17 && run.effects.buf.bountyTargetId === tg.id) {
           var bob = Math.sin(run.time * 8) * 2;
@@ -2236,10 +2238,10 @@
           setFont('900 ' + (12.5 / (R.view.scale || 1)).toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
           fillTextCrisp(pp.text, pp.x, pp.y - retRise, pp.color || '#a7f3d0', 1.1 / (R.view.scale || 1));
         } else if (pp.kind === 'bossDamage') {
-          // HP 피해 팝업: 약점 아래에서 아래로 내려가며 사라짐 (총점 팝업과 방향 분리)
-          var down = 18 * Math.min(1, pp.age * 2.2);
-          setFont((pp.virtual ? '800 12px' : '900 15px') + ' Pretendard, -apple-system, sans-serif');
-          fillTextCrisp(pp.text, pp.x, pp.y + down, pp.color || '#f87171', 1.4);
+          // v2.1.5 HP 피해 팝업: 보스 위에서 위로 살짝 떠오르며 사라짐 (점수 팝업은 좌/우 바깥)
+          var upD = 10 * Math.min(1, pp.age * 2.2);
+          setFont((pp.virtual ? '800 12px' : (pp.convert ? '800 13px' : '900 15px')) + ' Pretendard, -apple-system, sans-serif');
+          fillTextCrisp(pp.text, pp.x, pp.y - upD, pp.color || '#f87171', 1.4);
         } else {
           // info 텍스트(장갑 해제·순차 단계 등 — 점수 팝업 아님)
           var rise = 24 * Math.min(1, ageN * 1.4);
@@ -2328,6 +2330,7 @@
     };
 
     R.bgCanvas = bgCanvas;      // v1.9.0: 검증용 참조(베이킹 픽셀 확인)
+    R.lvBadgeColor = lvBadgeColor; R.LV_BADGE_COL = LV_BADGE_COL;   // v2.1.5: LV 배지 색 검증용
     R.bgImgs = bgImgs;
     return R;
   }

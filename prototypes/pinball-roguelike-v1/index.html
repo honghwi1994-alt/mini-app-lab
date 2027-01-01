@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v2.1.4">
-<title>STARFALL GARDEN v2.1.4</title>
+<meta name="version" content="v2.1.5">
+<title>STARFALL GARDEN v2.1.5</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -114,24 +114,32 @@
   #banner[data-kind="save"] { border-color: #3FE0C5; color: #D8FFF5; box-shadow: 0 0 20px rgba(63,224,197,.55); }
   #banner[data-kind="save"] .bnrKick { color: #3FE0C5; }
 
-  /* ── 하단 HUD: ACTIVE CHALLENGE (v2.1.4: 차분한 평상시 · 1px 테두리/불투명도 기반 · 블러 box-shadow 0) ── */
-  #bottomHud { flex: 0 0 auto; padding: 1px 10px calc(4px + env(safe-area-inset-bottom)); position: relative; z-index: 5; pointer-events: none; }
-  #chCard { height: 59px; overflow: hidden; border-radius: 10px; padding: 1px 10px 1px; background: #0A121D; border: 1px solid rgba(201,169,110,.26); display: flex; flex-direction: column; gap: 1px; min-width: 0; box-shadow: none; }
-  #chCard[data-state="idle"] { border-color: rgba(201,169,110,.22); opacity: .86; }
-  #chCard[data-state="progress"] { border-color: rgba(63,224,197,.34); background: #0A141E; }
-  #chCard[data-state="active"] { border-color: rgba(243,192,82,.42); background: #0D141D; }
-  #chCard[data-state="cd"] { opacity: .58; border-color: rgba(201,169,110,.16); }
-  #chCard[data-state="spent"] { opacity: .52; border-color: rgba(201,169,110,.14); }
-  #chCard[data-state="none"] .chBarOuter { display: none; }
-  #chCard[data-state="none"] .chNote { flex: 1 1 auto; text-align: left; }
-  .chHead { height: 8.5px; }
-  #chMore { margin-left: auto; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
-  .chItem { position: relative; height: 22px; display: flex; flex-direction: column; gap: 0; min-width: 0; border-radius: 6px; }
+  /* ── v2.1.5 하단 마이크로 바: 반투명(pointer-events:none) 얇은 2줄 오버레이 + 칩 2개 + 도감 ── */
+  #bottomHud { flex: 0 0 auto; position: relative; z-index: 6; padding: 0 8px calc(2px + env(safe-area-inset-bottom)); pointer-events: none; background: linear-gradient(to top, rgba(5,8,15,.88) 0%, rgba(5,8,15,.55) 58%, rgba(5,8,15,0) 100%); }
+  #chCard { height: 23px; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; min-width: 0; border: 0; background: transparent; box-shadow: none; pointer-events: none; }
+  .chLine { display: flex; align-items: center; gap: 5px; height: 11px; min-width: 0; }
+  .chKicker { flex: 0 0 auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 6px; font-weight: 900; letter-spacing: .7px; color: rgba(201,169,110,.78); white-space: nowrap; }
+  #chMore { flex: 0 0 auto; font-size: 8px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+  .chItem { position: relative; flex: 1 1 auto; height: 11px; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 0 3px; border-radius: 3px; background: transparent; border: 0; }
+  .chItem[data-state="none"] { opacity: .72; }
+  .chItem[data-state="none"] .chName { max-width: none; flex: 1 1 auto; color: #94a3b8; font-weight: 700; }
+  .chName { font-size: 9.5px; font-weight: 800; color: #E6EEF6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; max-width: 96px; }
+  .chId { display: none; }
+  .chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 800; color: #cfe6f5; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .chTime { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 800; color: #F3C052; font-variant-numeric: tabular-nums; white-space: nowrap; flex: 0 0 auto; }
+  .chNote { display: none; }
+  .chBarOuter { position: relative; flex: 1 1 22px; height: 2px; border-radius: 2px; background: rgba(201,169,110,.18); overflow: hidden; min-width: 14px; }
+  .chBar { display: block; height: 100%; width: 100%; border-radius: 2px; background: linear-gradient(90deg, #3FE0C5, #F3C052); transform-origin: left center; transform: scaleX(0); will-change: transform; }
+  #chItemB { display: none; }
+  #chItemB[data-state]:not([data-state="none"]) { display: flex; }
+  #chLineB { display: none; }
+  #chLineB.on { display: flex; }
   .chItem[data-state="active"] .chName { color: #EAD9A8; }
   .chItem[data-state="progress"] .chName { color: #DCE6E2; }
   .chItem[data-state="cd"] .chName, .chItem[data-state="spent"] .chName { color: #94a3b8; }
-  /* 달성 직전: 코너 핍 점멸(260ms 주기 · opacity만 · 블러 0) + 1px 테두리 */
-  .chItem[data-state="urgent"] { background: rgba(243,192,82,.08); box-shadow: inset 0 0 0 1px rgba(243,192,82,.55); }
+  .chItem[data-state="cd"], .chItem[data-state="spent"] { opacity: .58; }
+  /* 달성 직전: 5×5 코너 핍 점멸(260ms · opacity만 · 블러 0) + 1px 테두리 (대비 유지) */
+  .chItem[data-state="urgent"] { background: rgba(243,192,82,.06); box-shadow: inset 0 0 0 1px rgba(243,192,82,.55); }
   .chItem[data-state="urgent"] .chName { color: #FFE89E; }
   .chItem[data-state="urgent"] .chTime { color: #FF8A3D; }
   .chItem[data-state="urgent"] .chBar { background: linear-gradient(90deg, #F3C052, #FF8A3D); }
@@ -139,31 +147,83 @@
   .chItem[data-state="urgent"]::before { left: 1px; top: 1px; }
   .chItem[data-state="urgent"]::after { right: 1px; bottom: 1px; }
   @keyframes chPip { 0% { opacity: 1; } 100% { opacity: .15; } }
-  /* 카운트 전진: 민트 1px 펄스 240ms (쿨다운은 ui.js) */
+  /* 카운트 전진: 민트 1px 펄스 240ms (반투명 배치 → 배경 플래시 알파만 소폭 낮춤) */
   .chItem.chPulseMint { animation: chMintPulse .24s linear; }
-  @keyframes chMintPulse { 0% { box-shadow: inset 0 0 0 1px #3FE0C5; background: rgba(63,224,197,.12); } 100% { box-shadow: inset 0 0 0 1px rgba(63,224,197,0); background: transparent; } }
+  @keyframes chMintPulse { 0% { box-shadow: inset 0 0 0 1px #3FE0C5; background: rgba(63,224,197,.09); } 100% { box-shadow: inset 0 0 0 1px rgba(63,224,197,0); background: transparent; } }
   /* CLEAR: 골드 플래시 260ms 후 차분한 완료 상태 */
-  .chItem[data-state="clear"] { background: rgba(201,169,110,.08); box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); }
+  .chItem[data-state="clear"] { background: rgba(201,169,110,.07); box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); }
   .chItem[data-state="clear"] .chName, .chItem[data-state="clear"] .chCount { color: #EAD9A8; }
   .chItem[data-state="clear"] .chBar { background: #C9A96E; }
   .chItem.chPulseClear { animation: chGoldPulse .26s linear; }
-  @keyframes chGoldPulse { 0% { box-shadow: inset 0 0 0 1px #F3C052; background: rgba(243,192,82,.22); } 100% { box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); background: rgba(201,169,110,.08); } }
-  .chRow { display: flex; align-items: center; gap: 6px; min-width: 0; height: 13px; }
-  .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8px; font-weight: 900; letter-spacing: .9px; color: #C9A96E; white-space: nowrap; }
-  .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #F3C052; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .chName { font-size: 11.5px; font-weight: 900; color: #F5EBD6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-  .chId { display: none; }
-  .chCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #e0f2fe; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  #chSeq, #chSeqB { display: flex; align-items: center; gap: 3px; margin-left: auto; flex: 0 0 auto; }
-  #chSeq .step, #chSeqB .step { min-width: 18px; padding: 0 4px; text-align: center; border-radius: 5px; font-size: 11px; font-weight: 900; line-height: 14px; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
+  @keyframes chGoldPulse { 0% { box-shadow: inset 0 0 0 1px #F3C052; background: rgba(243,192,82,.16); } 100% { box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); background: rgba(201,169,110,.07); } }
+  #chSeq, #chSeqB { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+  #chSeq .step, #chSeqB .step { min-width: 13px; padding: 0 2px; text-align: center; border-radius: 2px; font-size: 8px; font-weight: 900; line-height: 10px; border: 1px solid rgba(148,163,184,.35); color: #64748b; background: rgba(15,23,42,.7); }
   #chSeq .step.done, #chSeqB .step.done { border-color: #34d399; color: #04111f; background: #6ee7b7; }
   #chSeq .step.next, #chSeqB .step.next { border-color: #fde047; color: #04111f; background: #fde047; }
   #chSeq .step.both, #chSeqB .step.both { border-color: #fde047; color: #fde047; background: rgba(253,224,71,.12); }
-  #chSeq .arrow, #chSeqB .arrow { font-size: 9px; color: #64748b; }
-  .chSub { gap: 6px; height: 9px; }
-  .chBarOuter { position: relative; flex: 1 1 auto; height: 3px; border-radius: 3px; background: rgba(201,169,110,.16); overflow: hidden; min-width: 28px; }
-  .chBar { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #3FE0C5, #F3C052); transform-origin: left center; transform: scaleX(0); will-change: transform; }
-  .chNote { flex: 0 1 auto; font-size: 9px; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 9px; }
+  #chSeq .arrow, #chSeqB .arrow { font-size: 7px; color: #64748b; }
+  /* 아랫줄: 마이크로 조합 칩 2개 + 도감 (탭 가능한 요소만 pointer-events auto) */
+  #bottomRow { height: 22px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .mchip { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px 0 5px; border-radius: 4px; border: 1px solid rgba(201,169,110,.36); background: rgba(10,18,29,.72); color: #DCE6F0; font-size: 9.5px; font-weight: 800; line-height: 1; white-space: nowrap; touch-action: manipulation; cursor: pointer; }
+  .mchip:active { filter: brightness(1.2); }
+  .mchip[data-empty="1"] { opacity: .38; border-color: rgba(148,163,184,.25); }
+  .mchip .mdot { width: 6px; height: 6px; border-radius: 50%; background: #9FB0C0; flex: 0 0 auto; display: inline-block; }
+  .mchip[data-grade="SPECIAL"] .mdot { background: #3FE0C5; }
+  .mchip[data-grade="RARE"] .mdot { background: #F3C052; }
+  .mchip[data-grade="LEGEND"] .mdot { background: #B57CFF; }
+  .mchip[data-state="cd"], .mchip[data-state="spent"] { opacity: .45; }
+  .mchip[data-state="clear"] { border-color: rgba(201,169,110,.68); color: #FFE89E; }
+  .mchip[data-state="urgent"] { border-color: rgba(243,192,82,.68); color: #FFE89E; }
+  .mchip .mdot.blinkOnce { animation: mdotBlink .26s steps(2, end) 1; }
+  .mchip .mdot.blinkOnce.clearBlink { animation: mdotClear .26s linear 1; }
+  @keyframes mdotBlink { 0% { transform: scale(1.9); opacity: 1; } 100% { transform: scale(1); opacity: .3; } }
+  @keyframes mdotClear { 0% { background: #F3C052; transform: scale(1.9); } 100% { transform: scale(1); } }
+  .mspacer { flex: 1 1 auto; }
+  .mcodex { pointer-events: auto; height: 18px; padding: 0 10px; border-radius: 4px; border: 1px solid rgba(201,169,110,.55); background: rgba(10,18,29,.8); color: #FFE89E; font-size: 9.5px; font-weight: 900; letter-spacing: .3px; touch-action: manipulation; cursor: pointer; }
+  .mcodex:active { filter: brightness(1.2); }
+  /* 마이크로 칩 상세 팝업 */
+  #chipPop { position: absolute; left: 8px; right: 8px; bottom: calc(48px + env(safe-area-inset-bottom)); z-index: 34; padding: 9px 11px 10px; border-radius: 6px; border: 1px solid #C9A96E; background: rgba(10,18,29,.97); color: #E8EEF4; pointer-events: auto; box-shadow: none; }
+  #chipPop.hidden { display: none; }
+  #chipPop .cpHead { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  #chipPop .cpDot { width: 8px; height: 8px; border-radius: 50%; background: #9FB0C0; flex: 0 0 auto; }
+  #chipPop[data-grade="SPECIAL"] .cpDot { background: #3FE0C5; }
+  #chipPop[data-grade="RARE"] .cpDot { background: #F3C052; }
+  #chipPop[data-grade="LEGEND"] .cpDot { background: #B57CFF; }
+  #chipPop .cpName { font-size: 14px; font-weight: 900; color: #FFF6E0; }
+  #chipPop .cpGrade { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 2px; border: 1px solid currentColor; color: #A9C0D2; }
+  #chipPop .cpClose { position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; border: 0; background: transparent; color: #9FB0C0; font-size: 13px; font-weight: 900; line-height: 1; }
+  #chipPop .cpRow { font-size: 11px; line-height: 1.4; color: #E8EEF4; font-weight: 600; margin-top: 2px; word-break: keep-all; }
+  #chipPop .cpRow .cpLbl { display: inline-block; font-size: 9.5px; font-weight: 900; line-height: 14px; padding: 0 4px; margin-right: 4px; border-radius: 2px; color: #04231F; background: #3FE0C5; vertical-align: 1px; }
+  #chipPop .cpRow .cpLbl.fx { color: #2B1A04; background: #F3C052; }
+  #chipPop .cpRow .cpLbl.scope { color: #E6D9FF; background: #4B3D7A; }
+  #chipPop .cpRule { font-size: 10px; line-height: 1.4; color: #A9B6C2; font-weight: 700; margin-top: 4px; }
+  #chipPop .cpNow { font-size: 10px; line-height: 1.4; color: #8CF0CE; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  /* 조합 도감 */
+  #screenCodex { z-index: 46; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px); }
+  .cxHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex: 0 0 auto; }
+  .cxKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 900; letter-spacing: 1px; color: #C9A96E; }
+  .cxTitle { margin: 0; font-size: 21px; font-weight: 900; color: #FFF6E0; letter-spacing: -.3px; }
+  .cxCount { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #3FE0C5; }
+  .cxClose { flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 5px; border: 1px solid #C9A96E; background: #132234; color: #FFE89E; font-size: 12px; font-weight: 900; }
+  .cxNote { flex: 0 0 auto; font-size: 10px; line-height: 1.4; font-weight: 700; color: #A9B6C2; margin-bottom: 6px; }
+  #codexBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .cxGrade { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 900; letter-spacing: .9px; color: #C9A96E; margin: 8px 2px 4px; }
+  .cxItem { display: flex; gap: 8px; align-items: flex-start; padding: 6px; margin-bottom: 5px; border-radius: 4px; border: 1px solid rgba(201,169,110,.45); background: #132234; }
+  .cxItem[data-grade="SPECIAL"] { border-color: rgba(63,224,197,.6); background: #0F2A2C; }
+  .cxItem[data-grade="RARE"] { border-color: rgba(201,169,110,.8); background: #221C10; }
+  .cxItem[data-grade="LEGEND"] { border-color: #C9A96E; background: #1A1A2A; }
+  .cxItem canvas.miniCv { flex: 0 0 auto; width: 92px; height: 72px; }
+  .cxMain { flex: 1 1 auto; min-width: 0; }
+  .cxTop { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .cxName { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 900; color: #FFF6E0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cxBadge { flex: 0 0 auto; font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 2px; border: 1px solid currentColor; color: #A9C0D2; }
+  .cxOwned { flex: 0 0 auto; font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 2px; background: #3FE0C5; color: #04231F; }
+  .cxTag { font-size: 9px; font-weight: 700; color: #8FA3B6; margin-top: 1px; }
+  .cxRow { font-size: 10.5px; line-height: 1.36; font-weight: 600; color: #E8EEF4; margin-top: 2px; word-break: keep-all; }
+  .cxRow .lbl { display: inline-block; font-size: 9px; font-weight: 900; line-height: 13px; padding: 0 4px; margin-right: 4px; border-radius: 2px; color: #04231F; background: #3FE0C5; vertical-align: 1px; }
+  .cxRow .lbl.fx { color: #2B1A04; background: #F3C052; }
+  .cxRow .lbl.scope { color: #E6D9FF; background: #4B3D7A; }
+  .cxRule { font-size: 9.5px; line-height: 1.36; font-weight: 700; color: #A9B6C2; margin-top: 3px; }
   #pausedNote { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 18px; border-radius: 14px; background: rgba(4,8,18,.9); border: 1px solid #facc15; color: #fef08a; font-weight: 800; font-size: 14px; display: none; z-index: 7; text-align: center; }
   #pausedNote.show { display: block; }
   #perfHud { position: absolute; right: 5px; top: 4px; z-index: 4; pointer-events: none; padding: 1px 4px; border-radius: 5px; background: rgba(4,10,24,.55); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 9px; line-height: 1.25; color: #94a3b8; letter-spacing: -.2px; white-space: pre; font-variant-numeric: tabular-nums; }
@@ -540,38 +600,57 @@
   </main>
 
   <section id="bottomHud" aria-live="off">
-    <div id="chCard" data-state="idle">
-      <div class="chRow chHead">
+    <div id="chCard" data-state="none">
+      <div class="chLine">
         <span class="chKicker">ACTIVE CHALLENGE</span>
-        <span id="chMore"></span>
-      </div>
-      <div class="chItem" id="chItem0" data-state="idle">
-        <div class="chRow">
+        <div class="chItem" id="chItem0" data-state="none">
           <span id="chName" class="chName">보유 조합 없음</span>
           <span id="chId" class="chId"></span>
           <span id="chCount" class="chCount"></span>
           <span id="chSeq"></span>
           <span id="chTime" class="chTime"></span>
-        </div>
-        <div class="chRow chSub">
           <div class="chBarOuter"><i id="chBar" class="chBar"></i></div>
           <span id="chNote" class="chNote"></span>
         </div>
+        <span id="chMore"></span>
       </div>
-      <div class="chItem" id="chItemB" data-state="idle">
-        <div class="chRow">
+      <div class="chLine" id="chLineB">
+        <div class="chItem" id="chItemB" data-state="none">
           <span id="chNameB" class="chName"></span>
           <span id="chIdB" class="chId"></span>
           <span id="chCountB" class="chCount"></span>
           <span id="chSeqB"></span>
           <span id="chTimeB" class="chTime"></span>
-        </div>
-        <div class="chRow chSub">
           <div class="chBarOuter"><i id="chBarB" class="chBar"></i></div>
           <span id="chNoteB" class="chNote"></span>
         </div>
       </div>
     </div>
+    <div id="bottomRow">
+      <button class="mchip" id="mchip0" data-empty="1" data-grade="NORMAL" data-state="none" type="button" aria-label="조합 상세 1"><i class="mdot"></i><span class="mtext">—</span></button>
+      <button class="mchip" id="mchip1" data-empty="1" data-grade="NORMAL" data-state="none" type="button" aria-label="조합 상세 2"><i class="mdot"></i><span class="mtext">—</span></button>
+      <span class="mspacer"></span>
+      <button id="btnCodex" class="mcodex" type="button">도감</button>
+    </div>
+  </section>
+
+  <!-- ═══ 마이크로 칩 상세 팝업 (v2.1.5) ═══ -->
+  <div id="chipPop" class="hidden" role="dialog" aria-label="조합 상세">
+    <button id="chipPopClose" class="cpClose" type="button" aria-label="닫기">✕</button>
+    <div id="chipPopBody"></div>
+  </div>
+
+  <!-- ═══ 조합 도감 (v2.1.5) ═══ -->
+  <section id="screenCodex" class="overlay hidden" aria-label="조합 도감">
+    <div class="cxHead">
+      <div>
+        <div class="cxKicker">STARFALL GARDEN · CODEX</div>
+        <h2 class="cxTitle">조합 도감 <span id="codexCount" class="cxCount">17</span></h2>
+      </div>
+      <button id="btnCodexClose" class="cxClose" type="button">닫기 ✕</button>
+    </div>
+    <div id="codexNote" class="cxNote">모든 조건 카운터는 실제 물리 타격만 집계한다 — 가상 타격 미반영 · 판정 범위 [ball] 공별 / [table] 테이블 / [stage] 스테이지</div>
+    <div id="codexBody"></div>
   </section>
 
   <!-- ═══ 타이틀 (title-bg.png) ═══ -->

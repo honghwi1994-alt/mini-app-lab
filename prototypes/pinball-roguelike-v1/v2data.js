@@ -24,10 +24,12 @@
 
     /* Phase 1~3 — 스테이지 배경(stage1~3) · 목표 점수 · 보스 HP */
     PHASES: [
-      // v2.1.2: Phase 1~2 목표 점수 소폭 완화 (P1 6000→5000 · 9000→7500 / P2 9000→7500 · 13000→11000, P3 유지)
-      { no: 1, name: '잠든 정원', sub: 'PHASE 1', stage: 1, goalNormal: 5000, goalElite: 7500, bossHp: 60 },
-      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 7500, goalElite: 11000, bossHp: 100 },
-      { no: 3, name: '별빛 정원', sub: 'PHASE 3', stage: 3, goalNormal: 13000, goalElite: 18000, bossHp: 140 }
+      // v2.1.2: Phase 1~2 일반 목표 점수 완화 (P1 6000→5000 · P2 9000→7500, P3 유지)
+      // v2.1.5: 정예전 역전 해소 — 순차(+400×3+1,000)·장갑(+600) 보너스는 유지하고 정예 목표만 상향
+      //   P1 7500→9000 · P2 11000→17000 · P3 18000→20000 (30런 시뮬: elite ≤ normal 각 스테이지)
+      { no: 1, name: '잠든 정원', sub: 'PHASE 1', stage: 1, goalNormal: 5000, goalElite: 9000, bossHp: 60 },
+      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 7500, goalElite: 17000, bossHp: 100 },
+      { no: 3, name: '별빛 정원', sub: 'PHASE 3', stage: 3, goalNormal: 13000, goalElite: 20000, bossHp: 140 }
     ],
 
     /* ── 경로 생성 확률 (가중치 합 100) ─────────────────────────────── */

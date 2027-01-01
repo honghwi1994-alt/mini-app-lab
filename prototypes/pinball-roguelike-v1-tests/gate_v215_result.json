@@ -1,0 +1,1333 @@
+{
+ "checks": [
+  {
+   "name": "§2 s1: A·B·C 상향(y 318/318/364.4) · 타깃 481 · C↔T2 gap 75.5 (기존 43.5 → +32.0) · 타깃 gap 43/43 유지",
+   "pass": true,
+   "detail": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "bx": [
+     138.1,
+     306.9,
+     222.5
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "tx": [
+     152.5,
+     222.5,
+     292.5
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "rollovers": 2,
+    "ww": 474.12
+   }
+  },
+  {
+   "name": "§2 s2: A·B·C 상향(y 306.7/306.7/352.9) · 타깃 481 · C↔T2 gap 82.1 (기존 50.1 → +32.0) · 타깃 gap 41/41 유지",
+   "pass": true,
+   "detail": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "bx": [
+     163,
+     343.4,
+     253.2
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "tx": [
+     177,
+     253,
+     329
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "rollovers": 2,
+    "ww": 506.81
+   }
+  },
+  {
+   "name": "§2 s3: A·B·C 상향(y 294/294/339.6) · 타깃 465.5 · C↔T2 gap 71.4 (기존 44.4 → +27.0) · 타깃 gap 48/48 유지",
+   "pass": true,
+   "detail": {
+    "by": [
+     294,
+     294,
+     339.6
+    ],
+    "bx": [
+     137,
+     313,
+     225
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "ty": [
+     465.5,
+     465.5,
+     465.5
+    ],
+    "tx": [
+     135,
+     225,
+     315
+    ],
+    "cT2": 71.4,
+    "gaps": [
+     48,
+     48
+    ],
+    "rollovers": 2,
+    "ww": 469.19
+   }
+  },
+  {
+   "name": "§2 boss(4): 범퍼·타깃 좌표 무수정(377.3/377.7/427.3 · 512) · C↔T2 37.7 유지",
+   "pass": true,
+   "detail": {
+    "by": [
+     377.3,
+     377.7,
+     427.3
+    ],
+    "bx": [
+     144.3,
+     304.5,
+     224.7
+    ],
+    "br": [
+     30,
+     30,
+     30
+    ],
+    "ty": [
+     512,
+     512,
+     512
+    ],
+    "tx": [
+     154.7,
+     224.7,
+     294.7
+    ],
+    "cT2": 37.7,
+    "gaps": [
+     36,
+     36
+    ],
+    "rollovers": 0,
+    "ww": 450
+   }
+  },
+  {
+   "name": "§2 범퍼 반지름 유지(s1 27.6 · s2 28.5 · s3 33.5 · boss 30) · 롤오버 2/2/2/0 유지",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§2 stage1: 일반전 우측 아웃레인 틈 16.0(닫힘) · 정예전 22.0(개방) 유지",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§2 stage1: 공 낙하 — 일반전 통과 0/8 · 정예전 통과 ≥6/8",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§2 stage2: 일반전 우측 아웃레인 틈 16.0(닫힘) · 정예전 22.0(개방) 유지",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§2 stage2: 공 낙하 — 일반전 통과 0/8 · 정예전 통과 ≥6/8",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§2 stage3: 일반전 우측 아웃레인 틈 16.0(닫힘) · 정예전 22.0(개방) 유지",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§2 stage3: 공 낙하 — 일반전 통과 0/8 · 정예전 통과 ≥6/8",
+   "pass": true,
+   "detail": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  {
+   "name": "§3 정예 목표 상향: P1 9,000 · P2 17,000 · P3 20,000 (일반 5,000/7,500/13,000 유지)",
+   "pass": true,
+   "detail": [
+    {
+     "n": 5000,
+     "e": 9000
+    },
+    {
+     "n": 7500,
+     "e": 17000
+    },
+    {
+     "n": 13000,
+     "e": 20000
+    }
+   ]
+  },
+  {
+   "name": "§3 정예 보너스 상수 무수정: 장갑 +600 · 순차 +400 · 완성 +1,000",
+   "pass": true,
+   "detail": {
+    "armor": 600,
+    "step": 400,
+    "complete": 1000,
+    "bossScoreToHp": 600,
+    "bossVirtualCd": 0.4,
+    "bossVirtualMaxPerWin": 3,
+    "multiballMax": 3,
+    "multiballRecompense": 300,
+    "chainDepthMax": 3
+   }
+  },
+  {
+   "name": "§3 보스 환산·다단히트·멀티볼·연쇄 상수: bossScoreToHp 600 · virtualCd 0.4 · maxPerWin 3 · multiballMax 3 · recompense 300 · chainDepthMax 3",
+   "pass": true,
+   "detail": {
+    "armor": 600,
+    "step": 400,
+    "complete": 1000,
+    "bossScoreToHp": 600,
+    "bossVirtualCd": 0.4,
+    "bossVirtualMaxPerWin": 3,
+    "multiballMax": 3,
+    "multiballRecompense": 300,
+    "chainDepthMax": 3
+   }
+  },
+  {
+   "name": "§3 S13 가상 타격 2개는 도전 카운터 미반영 — onRealHit 호출은 실제 1회뿐 · N01 버프 소비도 1회",
+   "pass": true,
+   "detail": {
+    "s13Fired": 1,
+    "onRealCalls": 1,
+    "buffBefore": 3,
+    "buffAfter": 2,
+    "virtualDepth": 0,
+    "maxChain": 1,
+    "suppressed": 0
+   }
+  },
+  {
+   "name": "§3 R20 가상 타격(다른 범퍼·타깃)도 카운터 미반영 — onRealHit 호출 1회뿐",
+   "pass": true,
+   "detail": {
+    "fired": 1,
+    "onRealCalls": 1,
+    "activeAfter": 0,
+    "maxChain": 1
+   }
+  },
+  {
+   "name": "§3 L26 연쇄 가상 타격 카운터 미반영 — onRealHit 호출 1회뿐",
+   "pass": true,
+   "detail": {
+    "onRealCalls": 1,
+    "maxChain": 1,
+    "suppressed": 0
+   }
+  },
+  {
+   "name": "§3 L27 프리즘 가상 타격 카운터 미반영 — onRealHit 호출 1회뿐",
+   "pass": true,
+   "detail": {
+    "onRealCalls": 1,
+    "maxChain": 1,
+    "suppressed": 0
+   }
+  },
+  {
+   "name": "§3 연쇄 깊이 depth <= 3 (실측 maxChain <= 3, virtualDepth 0 복귀)",
+   "pass": true,
+   "detail": {
+    "s13": 1,
+    "r20": 1,
+    "l26": 1,
+    "l27": 1
+   }
+  },
+  {
+   "name": "§3 멀티볼: 첫 발동 2구(b1=2) · 활성 중 재발동은 재분열 없이 공 수 유지(b2=2) + 점수 보정 +300 · 재발동 시점 +6s 로 시간 연장",
+   "pass": true,
+   "detail": {
+    "b0": 1,
+    "b1": 2,
+    "b2": 2,
+    "b3": 2,
+    "recomp": 300,
+    "ext": 0.5,
+    "bMax": 3,
+    "extraBeyondCap": false,
+    "maxSeen": 2,
+    "activations": 3
+   }
+  },
+  {
+   "name": "§3 멀티볼 최대 공 캡 3 (초과 스폰 거부 · maxSeen <= 3)",
+   "pass": true,
+   "detail": {
+    "b0": 1,
+    "b1": 2,
+    "b2": 2,
+    "b3": 2,
+    "recomp": 300,
+    "ext": 0.5,
+    "bMax": 3,
+    "extraBeyondCap": false,
+    "maxSeen": 2,
+    "activations": 3
+   }
+  },
+  {
+   "name": "§2 보스 약점 직접 타격 2회: HP −10씩 · HP 팝업은 보스 위 고정(x=보스 중심, y=보스.y−r−46)",
+   "pass": true,
+   "detail": {
+    "hp1": 50,
+    "hp2": 40,
+    "pops": [
+     {
+      "kind": "bossDamage",
+      "x": 224.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false
+     },
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false
+     },
+     {
+      "kind": "bossDamage",
+      "x": 224.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false
+     }
+    ],
+    "bd": [
+     {
+      "kind": "bossDamage",
+      "x": 224.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false
+     },
+     {
+      "kind": "bossDamage",
+      "x": 224.7,
+      "y": 234.3,
+      "bossTarget": false,
+      "bossSide": 0,
+      "text": "-10 HP",
+      "convert": false
+     }
+    ],
+    "hs": [
+     {
+      "kind": "hit",
+      "x": 310.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": 1,
+      "text": null,
+      "convert": false
+     },
+     {
+      "kind": "hit",
+      "x": 138.7,
+      "y": 306.3,
+      "bossTarget": true,
+      "bossSide": -1,
+      "text": null,
+      "convert": false
+     }
+    ],
+    "overlaps": 0,
+    "bossX": 224.7,
+    "bossY": 300.3,
+    "bossR": 20
+   }
+  },
+  {
+   "name": "§2 점수(+300) 팝업은 타깃 바깥 좌/우 번갈아(bossSide +1/−1 교대 · x = 보스.x ± (r+66))",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false
+    }
+   ]
+  },
+  {
+   "name": "§2 보스 연타 시 −HP 팝업 vs +점수 팝업 겹침 0 (박스 교차 0)",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "§3 보스전 점수형 효과 → HP 환산: 효과 1,200점 = HP −2 (은행 0) · 환산 팝업은 보스 위·텍스트 (환산)",
+   "pass": true,
+   "detail": {
+    "before": 40,
+    "after": 38,
+    "bank": 0,
+    "converted": 2,
+    "pop": [
+     {
+      "x": 224.7,
+      "y": 234.3,
+      "text": "-2 HP (환산)",
+      "convert": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "§3 보스 가상(연쇄·프리즘) 피격 내부 쿨다운 0.4s — 허용 간격 ≥0.4s · 0.55초 동안 최대 2회 · 나머지 억제",
+   "pass": true,
+   "detail": {
+    "allowed": [
+     0,
+     0.4
+    ],
+    "suppressed": 10,
+    "hpDrop": 4
+   }
+  },
+  {
+   "name": "§3 보스 가상 피격 1.5초 창 상한 3회 — 0.45s 간격 8회 중 창 내 최대 3회",
+   "pass": true,
+   "detail": {
+    "allowed": [
+     0,
+     0.45,
+     0.9,
+     1.8,
+     2.25,
+     2.7
+    ],
+    "maxInWin": 3,
+    "suppressed": 2
+   }
+  },
+  {
+   "name": "§4 17종 · ID 집합 일치 · 모든 정의에 short(2자) · scope · scopeText · rule · trigger · effect 존재",
+   "pass": true,
+   "detail": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N08",
+    "S11",
+    "S13",
+    "S14",
+    "S16",
+    "S17",
+    "R19",
+    "R20",
+    "R21",
+    "L26",
+    "L27"
+   ]
+  },
+  {
+   "name": "§4 판정 범위 매핑 1:1 (ball/table/stage) · scopeText 에 [ball]/[table]/[stage] 코드 포함",
+   "pass": true,
+   "detail": {
+    "N01": "table",
+    "N02": "table",
+    "N03": "table",
+    "N04": "ball",
+    "N05": "table",
+    "N06": "table",
+    "N08": "stage",
+    "S11": "ball",
+    "S13": "table",
+    "S14": "table",
+    "S16": "table",
+    "S17": "table",
+    "R19": "ball/table",
+    "R20": "table",
+    "R21": "stage",
+    "L26": "table",
+    "L27": "ball/table"
+   }
+  },
+  {
+   "name": "§4 N08 순서 무관 · N04 스테이지당 1회 · S16 스테이지당 1회 · N04/S16 역할 문구 분리",
+   "pass": true,
+   "detail": [
+    {
+     "id": "N08",
+     "name": "별씨앗 수집",
+     "grade": "NORMAL",
+     "short": "수집",
+     "scope": "stage",
+     "scopeText": "스테이지 [stage]",
+     "rule": "순서 무관 · 스테이지(한 게임) 누적",
+     "trigger": "한 게임 안에 타깃 1·2·3 모두 맞히기 (순서 무관)",
+     "effect": "게임이 끝나면 보너스 재화 +1",
+     "showTrigger": true,
+     "cooldown": 6
+    },
+    {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "short": "가호",
+     "scope": "ball",
+     "scopeText": "공별 [ball]",
+     "rule": "수동 조건 달성형 자동 구제 · 스테이지당 1회 · 재사용 대기 6초",
+     "trigger": "8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 받기",
+     "effect": "이번 판 1번, 공 빠짐 살려 줌 (스테이지당 1회)",
+     "showTrigger": true,
+     "cooldown": 6
+    },
+    {
+     "id": "S16",
+     "name": "마지막 꽃잎",
+     "grade": "SPECIAL",
+     "short": "꽃잎",
+     "scope": "table",
+     "scopeText": "테이블 [table]",
+     "rule": "자동 발동(조건 없음) · 스테이지당 1회 · N04 수동 조건형과 역할 분리",
+     "trigger": "판을 시작하면 자동으로 켜짐",
+     "effect": "이번 판 첫 번째 공 빠짐 자동 구출 (스테이지당 1회)",
+     "showTrigger": false,
+     "cooldown": 8
+    }
+   ]
+  },
+  {
+   "name": "§4 S13 좁은 청록 vs R20 넓은 주황 · 가상 타격 미반영 표기 · L26 방사형 · L27 3분열+프리즘 · 최대 공 3개 표기",
+   "pass": true,
+   "detail": [
+    "좁은 청록 충격파(옆 범퍼 2개) · 가상 타격 미반영",
+    "넓은 주황 폭발(S13보다 넓은 범위·긴 쿨다운 10초) · 연쇄 깊이 3 · 가상 타격 미반영",
+    "방사형 전격 연쇄 · 연쇄 깊이 3 · 가상 타격 미반영 · 보스전 다단히트 상한",
+    "3분열+프리즘 빔 · 최대 공 3개 · 보스 가상 피격 내부 쿨다운 0.4초",
+    "활성 중 재발동은 공 추가 없이 +300·시간 연장 · 최대 공 3개"
+   ]
+  },
+  {
+   "name": "전체 소스 shadowBlur 0건",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "MAX_DPR 1.5 (render.js · minicards.js) · imageSmoothingEnabled=false 유지 · 지도 해골 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "금지 문구 0: 즉사 적용 · 이펙트 카드 · BLOOM UP!",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "v2.1.5 LV 배지: drawLvPips 제거 · drawLvBadge(LV.1/2/3) · 색 슬레이트/민트/골드 · LV UP! 0.7s 팝업",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "LV 배지 호출: 범퍼 3 · 타깃 3(보스 제외 continue) 에서 drawLvBadge 호출(총 2곳) · drawLvPips 잔존 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "render.js: 보스 팝업 분리 — bossTarget 좌우 고정 · bossDamage 보스 위 스택 · 환산 팝업 프리웜",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 하단 바: #bottomHud pointer-events:none · #chCard 투명(테두리/배경 박스 제거) · pointer-events:none",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 하단 바: 얇은 2줄(#chCard height 23px · chLine 11px) · 아랫줄 마이크로 칩 2개 + 도감 버튼(pointer-events auto)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 3상태 CSS 유지(+반투명 알파 소폭): chMintPulse 240ms · chPip 260ms steps(2) 5px 핍 · chGoldPulse 260ms → #C9A96E inset 1px",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 하단 바 블록 블러 box-shadow 0 (inset 1px만)",
+   "pass": true,
+   "detail": [
+    "none",
+    "inset 0 0 0 1px rgba(243,192,82,.55)",
+    "inset 0 0 0 1px #3FE0C5",
+    "inset 0 0 0 1px rgba(63,224,197,0)",
+    "inset 0 0 0 1px rgba(201,169,110,.50)"
+   ]
+  },
+  {
+   "name": "§1 마이크로 칩 색 점: 등급 4색 · 점멸 1회 애니메이션(mdotBlink/mdotClear) · 칩 상태(cd/spent/clear/urgent)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 칩 상세 팝업(#chipPop) + 도감 오버레이(#screenCodex 17종 miniCv) DOM/CSS 존재",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 ui.js: 마이크로 칩 동기화·점멸 로그(getChipBlinkLog) · 칩 상세(showChipDetail) · 도감(renderCodex/openCodex/closeCodex)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 도감/팝업 문구가 정의(def.trigger/effect/scopeText/rule)에서만 생성 — ui.js 하드코딩 효과설명 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§1 main.js: 도감 열림 동안 일시정지(codexPause) · 칩/팝업/도감 pointerdown stopPropagation(플리퍼 오발동 방지)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "minicards 라벨: 순서 무관(N08) · 수동/SAVE 1회(N04) · 재발동 +300(S11) · 좁게 2(S13) · 넓게(R20) · 3분열 +30%(R19) · 방사형 ×1.5(L26) · 3분열+HP -2(L27)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "effects.js: 멀티볼 발동 3곳 모두 id 전달(R19/S11/L27) — 활성 중 재발동 보정 경로",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "collision.js: 가상 타격은 E.onRealHit 이전에 return (virtual hit 카운터 미반영) + depth 가드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "README v2.1.5 요약 + MAX_DPR 1.5 최신화",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "§2 배경 재합성 1:1 비율 오차 ≤ 0.0002 (bg_stage1 711×1200 · 2 760×1200 · 3 704×1200 · boss 675×1200 무수정)",
+   "pass": true,
+   "detail": {
+    "errs": {
+     "1": 0.000155,
+     "2": 0.000181,
+     "3": 0.000182,
+     "4": 0.0
+    },
+    "bg": {
+     "1": {
+      "size": [
+       711,
+       1200
+      ],
+      "ratio_err": 0.0
+     },
+     "2": {
+      "size": [
+       760,
+       1200
+      ],
+      "ratio_err": 0.0
+     },
+     "3": {
+      "size": [
+       704,
+       1200
+      ],
+      "ratio_err": 0.0
+     },
+     "4": {
+      "size": [
+       675,
+       1200
+      ],
+      "ratio_err": 0.0
+     }
+    }
+   }
+  }
+ ],
+ "fails": [],
+ "detail": {
+  "geo": {
+   "1": {
+    "by": [
+     318,
+     318,
+     364.4
+    ],
+    "bx": [
+     138.1,
+     306.9,
+     222.5
+    ],
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "tx": [
+     152.5,
+     222.5,
+     292.5
+    ],
+    "cT2": 75.5,
+    "gaps": [
+     43,
+     43
+    ],
+    "rollovers": 2,
+    "ww": 474.12
+   },
+   "2": {
+    "by": [
+     306.7,
+     306.7,
+     352.9
+    ],
+    "bx": [
+     163,
+     343.4,
+     253.2
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "ty": [
+     481,
+     481,
+     481
+    ],
+    "tx": [
+     177,
+     253,
+     329
+    ],
+    "cT2": 82.1,
+    "gaps": [
+     41,
+     41
+    ],
+    "rollovers": 2,
+    "ww": 506.81
+   },
+   "3": {
+    "by": [
+     294,
+     294,
+     339.6
+    ],
+    "bx": [
+     137,
+     313,
+     225
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "ty": [
+     465.5,
+     465.5,
+     465.5
+    ],
+    "tx": [
+     135,
+     225,
+     315
+    ],
+    "cT2": 71.4,
+    "gaps": [
+     48,
+     48
+    ],
+    "rollovers": 2,
+    "ww": 469.19
+   },
+   "4": {
+    "by": [
+     377.3,
+     377.7,
+     427.3
+    ],
+    "bx": [
+     144.3,
+     304.5,
+     224.7
+    ],
+    "br": [
+     30,
+     30,
+     30
+    ],
+    "ty": [
+     512,
+     512,
+     512
+    ],
+    "tx": [
+     154.7,
+     224.7,
+     294.7
+    ],
+    "cT2": 37.7,
+    "gaps": [
+     36,
+     36
+    ],
+    "rollovers": 0,
+    "ww": 450
+   }
+  },
+  "out": {
+   "1": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   },
+   "2": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   },
+   "3": {
+    "gn": 16,
+    "ge": 22,
+    "normalPass": 0,
+    "elitePass": 8
+   }
+  },
+  "goals": [
+   {
+    "n": 5000,
+    "e": 9000
+   },
+   {
+    "n": 7500,
+    "e": 17000
+   },
+   {
+    "n": 13000,
+    "e": 20000
+   }
+  ],
+  "tune": {
+   "armor": 600,
+   "step": 400,
+   "complete": 1000,
+   "bossScoreToHp": 600,
+   "bossVirtualCd": 0.4,
+   "bossVirtualMaxPerWin": 3,
+   "multiballMax": 3,
+   "multiballRecompense": 300,
+   "chainDepthMax": 3
+  },
+  "virt": {
+   "s13Fired": 1,
+   "onRealCalls": 1,
+   "buffBefore": 3,
+   "buffAfter": 2,
+   "virtualDepth": 0,
+   "maxChain": 1,
+   "suppressed": 0
+  },
+  "virtR20": {
+   "fired": 1,
+   "onRealCalls": 1,
+   "activeAfter": 0,
+   "maxChain": 1
+  },
+  "virtL26": {
+   "onRealCalls": 1,
+   "maxChain": 1,
+   "suppressed": 0
+  },
+  "virtL27": {
+   "onRealCalls": 1,
+   "maxChain": 1,
+   "suppressed": 0
+  },
+  "mb": {
+   "b0": 1,
+   "b1": 2,
+   "b2": 2,
+   "b3": 2,
+   "recomp": 300,
+   "ext": 0.5,
+   "bMax": 3,
+   "extraBeyondCap": false,
+   "maxSeen": 2,
+   "activations": 3
+  },
+  "bossPop": {
+   "hp1": 50,
+   "hp2": 40,
+   "pops": [
+    {
+     "kind": "bossDamage",
+     "x": 224.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false
+    },
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false
+    },
+    {
+     "kind": "bossDamage",
+     "x": 224.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false
+    }
+   ],
+   "bd": [
+    {
+     "kind": "bossDamage",
+     "x": 224.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false
+    },
+    {
+     "kind": "bossDamage",
+     "x": 224.7,
+     "y": 234.3,
+     "bossTarget": false,
+     "bossSide": 0,
+     "text": "-10 HP",
+     "convert": false
+    }
+   ],
+   "hs": [
+    {
+     "kind": "hit",
+     "x": 310.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": 1,
+     "text": null,
+     "convert": false
+    },
+    {
+     "kind": "hit",
+     "x": 138.7,
+     "y": 306.3,
+     "bossTarget": true,
+     "bossSide": -1,
+     "text": null,
+     "convert": false
+    }
+   ],
+   "overlaps": 0,
+   "bossX": 224.7,
+   "bossY": 300.3,
+   "bossR": 20
+  },
+  "conv": {
+   "before": 40,
+   "after": 38,
+   "bank": 0,
+   "converted": 2,
+   "pop": [
+    {
+     "x": 224.7,
+     "y": 234.3,
+     "text": "-2 HP (환산)",
+     "convert": true
+    }
+   ]
+  },
+  "vguard": {
+   "allowed": [
+    0,
+    0.4
+   ],
+   "suppressed": 10,
+   "hpDrop": 4
+  },
+  "vwin": {
+   "allowed": [
+    0,
+    0.45,
+    0.9,
+    1.8,
+    2.25,
+    2.7
+   ],
+   "maxInWin": 3,
+   "suppressed": 2
+  },
+  "defs": [
+   {
+    "id": "N01",
+    "name": "별꽃 리듬",
+    "grade": "NORMAL",
+    "short": "별꽃",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "실제 범퍼 타격만 집계 (가상 타격 미반영)",
+    "trigger": "5초 안에 범퍼 3번 맞히기",
+    "effect": "다음 범퍼 3번 치는 동안 점수 +40%",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N02",
+    "name": "달빛 예열",
+    "grade": "NORMAL",
+    "short": "달빛",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "단순 점수형 · 다음 타깃 1번에만 +300",
+    "trigger": "7초 안에 다른 타깃 2개 맞히기",
+    "effect": "다음 타깃 맞히면 +300",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N03",
+    "name": "꽃잎 날개",
+    "grade": "NORMAL",
+    "short": "날개",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "피벗 고정 · 재사용 대기 6초로 상시 유지 방지",
+    "trigger": "5초 안에 왼쪽·오른쪽 플리퍼 한 번씩 누르기",
+    "effect": "6초 동안 플리퍼가 길어짐",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N04",
+    "name": "뿌리의 가호",
+    "grade": "NORMAL",
+    "short": "가호",
+    "scope": "ball",
+    "scopeText": "공별 [ball]",
+    "rule": "수동 조건 달성형 자동 구제 · 스테이지당 1회 · 재사용 대기 6초",
+    "trigger": "8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 받기",
+    "effect": "이번 판 1번, 공 빠짐 살려 줌 (스테이지당 1회)",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N05",
+    "name": "꽃잎 콤보",
+    "grade": "NORMAL",
+    "short": "콤보",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "실제 물리 충돌만 집계 (가상 타격 미반영)",
+    "trigger": "5초 안에 범퍼·타깃·막대 4번 맞히기",
+    "effect": "바로 +500",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N06",
+    "name": "달빛 정적",
+    "grade": "NORMAL",
+    "short": "정적",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "공만 감속 · 타이머는 정상 흐름 그대로",
+    "trigger": "5초 안에 서로 다른 장치 3개 맞히기",
+    "effect": "4초간 공만 조금 천천히 움직임",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "N08",
+    "name": "별씨앗 수집",
+    "grade": "NORMAL",
+    "short": "수집",
+    "scope": "stage",
+    "scopeText": "스테이지 [stage]",
+    "rule": "순서 무관 · 스테이지(한 게임) 누적",
+    "trigger": "한 게임 안에 타깃 1·2·3 모두 맞히기 (순서 무관)",
+    "effect": "게임이 끝나면 보너스 재화 +1",
+    "showTrigger": true,
+    "cooldown": 6
+   },
+   {
+    "id": "S11",
+    "name": "쌍둥이 별씨앗",
+    "grade": "SPECIAL",
+    "short": "쌍둥",
+    "scope": "ball",
+    "scopeText": "공별 [ball]",
+    "rule": "활성 중 재발동은 공 추가 없이 +300·시간 연장 · 최대 공 3개",
+    "trigger": "7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼 누르기",
+    "effect": "6초간 공 2개로 늘어남",
+    "showTrigger": true,
+    "cooldown": 8
+   },
+   {
+    "id": "S13",
+    "name": "꽃가루 파동",
+    "grade": "SPECIAL",
+    "short": "파동",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "좁은 청록 충격파(옆 범퍼 2개) · 가상 타격 미반영",
+    "trigger": "6초 안에 범퍼 A·B·C 모두 맞히기",
+    "effect": "다음에 범퍼 치면 옆 범퍼 2개도 추가 득점",
+    "showTrigger": true,
+    "cooldown": 8
+   },
+   {
+    "id": "S14",
+    "name": "수호 꽃받침",
+    "grade": "SPECIAL",
+    "short": "받침",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "끝나면 5회 다시 치면 재생성 · 실제 충돌만 집계",
+    "trigger": "한 판에서 범퍼·타깃·막대 5번 맞히기",
+    "effect": "아래 구멍 앞에 안전 범퍼 30초 생성 (끝나면 5회 다시 치면 재생성)",
+    "showTrigger": true,
+    "cooldown": 8
+   },
+   {
+    "id": "S16",
+    "name": "마지막 꽃잎",
+    "grade": "SPECIAL",
+    "short": "꽃잎",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "자동 발동(조건 없음) · 스테이지당 1회 · N04 수동 조건형과 역할 분리",
+    "trigger": "판을 시작하면 자동으로 켜짐",
+    "effect": "이번 판 첫 번째 공 빠짐 자동 구출 (스테이지당 1회)",
+    "showTrigger": false,
+    "cooldown": 8
+   },
+   {
+    "id": "S17",
+    "name": "황금 열매 표식",
+    "grade": "SPECIAL",
+    "short": "표식",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "N02보다 조건 난이도·보상 위계 상향 (재사용 대기 8초)",
+    "trigger": "7초 안에 같은 타깃 2번 맞히기",
+    "effect": "그 타깃에 현상금 — 다음에 맞히면 +1,200",
+    "showTrigger": true,
+    "cooldown": 8
+   },
+   {
+    "id": "R19",
+    "name": "삼중 별씨앗",
+    "grade": "RARE",
+    "short": "삼중",
+    "scope": "ball/table",
+    "scopeText": "공별+테이블 [ball/table]",
+    "rule": "순수 멀티볼·점수형 · 활성 중 재발동은 공 추가 없이 +300·시간 연장 · 최대 공 3개",
+    "trigger": "7초 안에 왼쪽 → 오른쪽 → 왼쪽 플리퍼, 이어서 7초 안에 타깃 맞히기",
+    "effect": "8초간 공 3개 + 모든 점수 +30%",
+    "showTrigger": true,
+    "cooldown": 10
+   },
+   {
+    "id": "R20",
+    "name": "꽃가루 폭풍",
+    "grade": "RARE",
+    "short": "폭풍",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "넓은 주황 폭발(S13보다 넓은 범위·긴 쿨다운 10초) · 연쇄 깊이 3 · 가상 타격 미반영",
+    "trigger": "4초 안에 범퍼 A·B·C 모두 맞히기",
+    "effect": "다음에 범퍼 치면 다른 범퍼·옆 타깃도 추가 득점",
+    "showTrigger": true,
+    "cooldown": 10
+   },
+   {
+    "id": "R21",
+    "name": "별열매 잭팟",
+    "grade": "RARE",
+    "short": "잭팟",
+    "scope": "stage",
+    "scopeText": "스테이지 [stage]",
+    "rule": "스테이지 누적 순서(1→2→3) · 12초 창",
+    "trigger": "12초 안에 타깃 1 → 2 → 3 순서로 맞히기",
+    "effect": "바로 +2,500, 6초간 타깃 점수 3배",
+    "showTrigger": true,
+    "cooldown": 10
+   },
+   {
+    "id": "L26",
+    "name": "별빛 순환",
+    "grade": "LEGEND",
+    "short": "순환",
+    "scope": "table",
+    "scopeText": "테이블 [table]",
+    "rule": "방사형 전격 연쇄 · 연쇄 깊이 3 · 가상 타격 미반영 · 보스전 다단히트 상한",
+    "trigger": "8초 안에 다른 범퍼 2개 + 다른 타깃 2개 맞히기",
+    "effect": "8초간 칠 때마다 가까운 장치 1개 추가 작동 + 점수 1.5배",
+    "showTrigger": true,
+    "cooldown": 12
+   },
+   {
+    "id": "L27",
+    "name": "프리즘 개화",
+    "grade": "LEGEND",
+    "short": "개화",
+    "scope": "ball/table",
+    "scopeText": "공별+테이블 [ball/table]",
+    "rule": "3분열+프리즘 빔 · 최대 공 3개 · 보스 가상 피격 내부 쿨다운 0.4초",
+    "trigger": "8초 안에 왼쪽 → 오른쪽 → 왼쪽 → 오른쪽 플리퍼, 이어서 8초 안에 타깃 맞히기",
+    "effect": "8초간 공 3개 + 아무 장치나 칠 때마다 가까운 타깃 1개 추가 득점 (보스 약점이면 HP −2)",
+    "showTrigger": true,
+    "cooldown": 12
+   }
+  ]
+ },
+ "summary": {
+  "total": 51,
+  "pass": 51,
+  "fail": 0
+ }
+}

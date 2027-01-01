@@ -191,6 +191,9 @@
     run.dangerBalls = {};
     run.respawnAt = 0;
     run.virtualDepth = 0;
+    run.chainDepth = 0; run.maxChainDepth = 0; run.suppressedVirtual = 0;
+    run.bossEffBank = 0; run.bossHpConverted = 0; run.bossVHitCd = 0; run.bossVHitTimes = []; run.bossVHitSuppressed = 0;
+    run.bossHitFlip = false; run.multiballActivations = 0; run.maxBallsSeen = 0;
     run.combo = {};
     run.comboLastBallId = null;
     run.scoreSrc = { base: 0, effect: 0, synergy: 0 };

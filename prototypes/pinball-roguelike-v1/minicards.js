@@ -183,6 +183,7 @@
       if (ext > 2) tag(ctx, '6s', 46, 16, PAL.mint, 7);
     },
     N04: function (ctx, p) {
+      /* v2.1.5: 수동 조건(같은 공으로 좌→우 플리퍼 받기) → 스테이지당 1회 자동 구제 (S16 자동 구제와 구분) */
       var lUp = p > 0.10 && p < 0.22, rUp = p > 0.28 && p < 0.40;
       flipper(ctx, 14, 50, lUp ? -0.55 : 0.4, 16, lUp, false);
       flipper(ctx, 78, 50, rUp ? Math.PI + 0.55 : Math.PI - 0.4, 16, rUp, false);
@@ -193,7 +194,8 @@
         : p < 0.62 ? fly(p, 68, 48, 46, 64, 0.40, 0.62, 0)
         : fly(p, 46, 64, 46, 18, 0.62, 1, -8);
       ball(ctx, pos.x, pos.y, 3.8);
-      if (saved && p < 0.90) tag(ctx, 'SAVE!', 46, 32, PAL.mint, 8);
+      if (!saved) tag(ctx, 'L→R 수동', 46, 20, PAL.mint, 6.5);
+      else if (p < 0.90) tag(ctx, 'SAVE 1회', 46, 32, PAL.mint, 7.5);
     },
     N05: function (ctx, p) {
       bumper(ctx, 16, 20, 6.5, pulse(p, 0.08, 0.06), PAL.mint, '');
@@ -218,6 +220,7 @@
       if (slow) tag(ctx, 'SLOW 4s', 46, 62, PAL.mint, 7);
     },
     N08: function (ctx, p) {
+      /* v2.1.5: 타깃 1·2·3 순서 무관 — 3→1→2 순으로 맞혀도 성립 */
       var tx = [18, 46, 74], done = p >= 0.52;
       target(ctx, tx[0], 22, 20, 15, 1, Math.max(pulse(p, 0.24, 0.07), done ? 0.5 : 0), { gold: done });
       target(ctx, tx[1], 22, 20, 15, 2, Math.max(pulse(p, 0.38, 0.07), done ? 0.5 : 0), { gold: done });
@@ -227,23 +230,28 @@
         : p < 0.38 ? fly(p, tx[0], 30, tx[1], 30, 0.24, 0.38, 6)
         : fly(p, tx[1], 30, 46, 52, 0.38, 1, 0);
       ball(ctx, pos.x, pos.y, 3.6);
-      if (done) tag(ctx, 'END +1', 46, 52, PAL.gold, 7);
+      if (done) tag(ctx, '보상 +1', 46, 52, PAL.gold, 7);
+      else tag(ctx, '순서 무관', 46, 52, PAL.mint, 7);
     },
     S11: function (ctx, p) {
+      /* v2.1.5: L→R→L → 6초 공 2개 멀티볼 · 활성 중 재발동은 공 추가 없이 +300·시간 연장 */
       flipper(ctx, 14, 54, pulse(p, 0.12, 0.07) > 0.2 ? -0.55 : 0.4, 15, false, false);
       flipper(ctx, 78, 54, pulse(p, 0.24, 0.07) > 0.2 ? Math.PI + 0.55 : Math.PI - 0.4, 15, false, false);
       ringPulse(ctx, 46, 32, 10, PAL.mint, p >= 0.46 ? 0.8 : 0.3);
-      if (p < 0.48) {
-        var a = fly(p, 12, 32, 46, 32, 0, 0.48, 0);
+      if (p < 0.46) {
+        var a = fly(p, 12, 32, 46, 32, 0, 0.46, 0);
         ball(ctx, a.x, a.y, 4);
+        tag(ctx, 'L→R→L', 46, 62, PAL.mint, 6.5);
       } else {
-        var k = seg(p, 0.48, 0.96);
+        var k = seg(p, 0.46, 0.94);
         ball(ctx, lerp(46, 78, k), lerp(32, 18, k), 3.8);
         ball(ctx, lerp(46, 78, k), lerp(32, 48, k), 3.8);
-        tag(ctx, 'x2 6s', 46, 62, PAL.mint, 7);
+        if (k >= 0.72) tag(ctx, '재발동 +300', 46, 62, PAL.gold, 6.5);
+        else tag(ctx, 'x2 6s', 46, 62, PAL.mint, 7);
       }
     },
     S13: function (ctx, p) {
+      /* v2.1.5: 좁은 청록 충격파 — 다음 범퍼 타격 시 옆 범퍼 2개만 (가상 타격 · 조건 미반영) */
       var A = [18, 32], B = [46, 16], C = [74, 32], trig = p >= 0.56;
       bumper(ctx, A[0], A[1], 7, Math.max(pulse(p, 0.10, 0.06), trig ? pulse(p, 0.64, 0.08) : 0), PAL.mint, 'A');
       bumper(ctx, B[0], B[1], 7.5, Math.max(pulse(p, 0.22, 0.06), pulse(p, 0.56, 0.07)), PAL.mint, 'B');
@@ -253,7 +261,8 @@
       if (trig && p < 0.86) {
         ctx.strokeStyle = PAL.mint; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(A[0], A[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.stroke();
-      }
+        tag(ctx, '좁게 2', 46, 44, PAL.mint, 6.5);
+      } else if (!trig) tag(ctx, 'A·B·C', 46, 44, PAL.mint, 6.5);
     },
     S14: function (ctx, p) {
       bumper(ctx, 16, 18, 6.5, pulse(p, 0.08, 0.05), PAL.mint, '');
@@ -283,25 +292,31 @@
       if (p >= 0.80) tag(ctx, '+1200', 46, 50, PAL.gold, 7);
     },
     R19: function (ctx, p) {
+      /* v2.1.5: 순수 3분열 멀티볼 + 점수 +30% (프리즘 빔 없음 — L27과 구분) */
       target(ctx, 46, 18, 20, 14, 1, pulse(p, 0.38, 0.07), { gold: p >= 0.46 });
       if (p < 0.46) {
         ball(ctx, 46, lerp(54, 26, seg(p, 0, 0.46)), 3.8);
+        tag(ctx, 'L→R→L', 46, 62, PAL.gold, 6.5);
       } else {
         var k = seg(p, 0.46, 0.92);
         ball(ctx, lerp(46, 18, k), lerp(26, 50, k), 3.6);
         ball(ctx, lerp(46, 46, k), lerp(26, 54, k), 3.6);
         ball(ctx, lerp(46, 74, k), lerp(26, 50, k), 3.6);
-        tag(ctx, 'x3 +30%', 46, 38, PAL.gold, 7);
+        tag(ctx, '3분열 +30%', 46, 38, PAL.gold, 6.5);
       }
     },
     R20: function (ctx, p) {
+      /* v2.1.5: 넓은 주황 폭발 링 — 다른 범퍼 + 옆 타깃까지 (S13 좁은 청록과 범위·색 구분) */
       var A = [18, 22], B = [46, 18], C = [74, 22], blast = p >= 0.56;
       bumper(ctx, A[0], A[1], 7, blast ? 0.8 : 0, PAL.amber, 'A');
       bumper(ctx, B[0], B[1], 7.5, Math.max(pulse(p, 0.24, 0.06), blast ? 0.9 : 0), PAL.amber, 'B');
       bumper(ctx, C[0], C[1], 7, blast ? 0.8 : 0, PAL.amber, 'C');
       target(ctx, 26, 46, 20, 13, 1, blast ? 0.7 : 0, { gold: blast });
       target(ctx, 66, 46, 20, 13, 2, blast ? 0.7 : 0, { gold: blast });
-      if (blast) ringPulse(ctx, 46, 24, 10 + seg(p, 0.56, 0.95) * 34, PAL.amber, 1 - seg(p, 0.56, 0.95));
+      if (blast) {
+        ringPulse(ctx, 46, 24, 10 + seg(p, 0.56, 0.95) * 34, PAL.amber, 1 - seg(p, 0.56, 0.95));
+        tag(ctx, '넓게', 46, 62, PAL.amber, 7);
+      } else tag(ctx, 'A·B·C', 46, 62, PAL.amber, 6.5);
       ball(ctx, 46, 58, 3.6);
     },
     R21: function (ctx, p) {
@@ -314,30 +329,49 @@
       if (done) tag(ctx, '+2500 x3', 46, 50, PAL.gold, 7);
     },
     L26: function (ctx, p) {
+      /* v2.1.5: 방사형 보라 전격 다단 연쇄 (+1.5배) */
       var on = p >= 0.48;
+      var nodes = [[18, 20], [74, 20], [46, 36], [26, 52], [66, 52]];
       bumper(ctx, 18, 20, 6.5, pulse(p, 0.12, 0.06), PAL.violet, 'A');
       bumper(ctx, 74, 20, 6.5, pulse(p, 0.24, 0.06), PAL.violet, 'B');
       bumper(ctx, 46, 36, 7, on ? pulse(p, 0.72, 0.10) : 0, PAL.violet, 'R');
       target(ctx, 26, 52, 18, 12, 1, pulse(p, 0.34, 0.06));
       target(ctx, 66, 52, 18, 12, 2, pulse(p, 0.44, 0.06));
       if (on) {
+        var k = seg(p, 0.48, 0.86);
         ctx.strokeStyle = PAL.violet; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(46, 36); ctx.lineTo(26, 52); ctx.stroke();
-        tag(ctx, 'x1.5', 46, 63, PAL.violet, 7);
-      }
+        for (var i = 0; i < 4; i++) {
+          var nd = nodes[i], jx = (i % 2 ? 2.2 : -2.2);
+          ctx.beginPath(); ctx.moveTo(46, 36);
+          ctx.lineTo((46 + nd[0]) / 2 + jx, (36 + nd[1]) / 2 - jx);
+          ctx.lineTo(nd[0], nd[1]); ctx.stroke();
+        }
+        ringPulse(ctx, 46, 36, 6 + k * 20, PAL.violet, 1 - k * 0.7);
+        tag(ctx, '방사형 ×1.5', 46, 63, PAL.violet, 6.5);
+      } else tag(ctx, 'B2·T2', 46, 63, PAL.violet, 6.5);
       ball(ctx, 46, 14, 3.6);
     },
     L27: function (ctx, p) {
+      /* v2.1.5: 3분열 멀티볼 + 프리즘 빔 추가 타격 (보스 약점이면 HP −2) */
       target(ctx, 46, 16, 22, 13, 1, pulse(p, 0.36, 0.07), { boss: true });
       bumper(ctx, 20, 40, 7, pulse(p, 0.64, 0.08), PAL.gold, 'A');
+      if (p >= 0.30) {
+        var k = seg(p, 0.30, 0.80);
+        ball(ctx, lerp(46, 14, k), lerp(54, 42, k), 3.4);
+        ball(ctx, 46, lerp(54, 56, k), 3.4);
+        ball(ctx, lerp(46, 78, k), lerp(54, 42, k), 3.4);
+        tag(ctx, '3분열', 46, 66, PAL.mint, 6.5);
+      } else {
+        ball(ctx, 46, 56, 3.8);
+        tag(ctx, 'L→R→L→R', 46, 66, PAL.gold, 6);
+      }
       if (p >= 0.56) {
         var g = ctx.createLinearGradient(20, 40, 46, 16);
         g.addColorStop(0, PAL.coral); g.addColorStop(0.5, PAL.gold); g.addColorStop(1, PAL.mint);
         ctx.strokeStyle = g; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(20, 40); ctx.lineTo(46, 16); ctx.stroke();
-        tag(ctx, 'HP -2', 70, 38, PAL.coral, 7);
+        tag(ctx, 'HP -2', 72, 36, PAL.coral, 7);
       }
-      ball(ctx, 46, 56, 3.8);
     }
   };
 

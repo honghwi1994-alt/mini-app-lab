@@ -190,7 +190,7 @@
 
   // 화면 어디든(좌/우 절반) 터치 = 그쪽 플리퍼. 단, 발사 레인에 공이 있을 때 우측 레인 영역은 길게 눌러 발사.
   appEl.addEventListener('pointerdown', function (ev) {
-    if (run.phase !== 'playing' || manualPause) return;
+    if (run.phase !== 'playing' || manualPause || codexPause) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     if (isLaneTouch(ev)) {
@@ -420,12 +420,19 @@
       resetPlunger();
       G.beginRun(run, seedNow());
       renderer.reset();
+    },
+    /* v2.1.5 조합 도감: 열려 있는 동안 게임을 멈추고 입력을 해제한다 */
+    onCodex: function (open) {
+      codexPause = !!open;
+      releaseAll();
+      if (!open) { last = 0; acc = 0; }
     }
   });
 
   /* ── 배경 전환 일시정지 + v1.5.1 수동 일시정지(⏸ · P · Esc) ──────── */
   var paused = false;
   var manualPause = false;
+  var codexPause = false;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       paused = true;
@@ -573,7 +580,7 @@
 
     var pOn = perfOn;
     var tP0 = pOn ? perfNow() : 0;
-    if (!paused && !manualPause) {
+    if (!paused && !manualPause && !codexPause) {
       // 게임이 끝나 에어리어 밖으로 전환되면(결과 화면 등) 눌린 입력을 모두 해제
       if (run.phase !== 'playing' && (anyPointerDown() || keyDown.L || keyDown.R || plunger.down)) releaseAll();
       acc += dt;
@@ -609,7 +616,8 @@
     keys: { down: keyDown },
     pause: pauseGame,
     resume: resumeGame,
-    isPaused: function () { return manualPause || paused; },
+    isPaused: function () { return manualPause || paused || codexPause; },
+    isCodexPaused: function () { return !!codexPause; },
     isManualPaused: function () { return manualPause; },
     toggleSound: toggleSound,
     setSound: function (on) { var v = AudioFx.setEnabled(!!on); if (UI.setSoundState) UI.setSoundState(v); return v; },
