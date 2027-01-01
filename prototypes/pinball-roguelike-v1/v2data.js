@@ -59,7 +59,7 @@
     /* ── 상점 품목·가격 ────────────────────────────────────────────────── */
     SHOP: {
       slots: 4,
-      cardSlots: 2,                      // 슬롯 0·1 = 이펙트 카드
+      cardSlots: 2,                      // 슬롯 0·1 = 조합 카드
       cardMode: 'normal',                // 상점 카드 등급 확률 (rewards.js normal 분포)
       cardPrice: { NORMAL: 5, SPECIAL: 7, RARE: 10, LEGEND: 14 },
       ballPrice: 6,                      // 볼 +1 회복 (다음 전투부터 최대 공 +1)

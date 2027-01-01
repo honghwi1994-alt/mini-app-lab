@@ -11,8 +11,8 @@
  *   · Phase 1~3 (잠든 정원 / 깨어나는 정원 / 별빛 정원) — 각 Phase 는 6구간.
  *   · 1~5구간: 2갈래 중 하나 선택 (일반 / 정예 / 상점 / 이벤트 — 상점·이벤트 최소 1회 보장)
  *   · 6구간: 보스전 고정 (boss-battle.png 실측 테이블 = stage 4)
- *   · 일반/정예 클리어 → 클리어 화면 → 이펙트 카드 3택1 → 경로 지도
- *   · 상점: 이펙트 카드 2 + 볼 +1 회복 + 시설 랜덤 강화 +1Lv (+ 카드 리롤)
+ *   · 일반/정예 클리어 → 클리어 화면 → 조합 카드 3택1 → 경로 지도
+ *   · 상점: 조합 카드 2 + 볼 +1 회복 + 시설 랜덤 강화 +1Lv (+ 카드 리롤)
  *   · 이벤트: 6종 테마 · 2~3선택지 (재화/카드/공±1/시설강화/도박)
  *   · 보스 격파 → 클리어 화면 → 다음 Phase 경로 지도 (Phase 3 보스 격파 → victory)
  *   · 재화(별씨앗): 일반 +2 / 정예 +4 / 보스 +4 / N08 +1 / 이벤트 보상
@@ -196,7 +196,7 @@
     run.scoreSrc = { base: 0, effect: 0, synergy: 0 };
     run.bannerSeen = {};
     run.gameStats = { effectActivations: {}, synergyProcs: {}, effectFires: [] };
-    run.world = C0().createStageWorld(stIdx);
+    run.world = C0().createStageWorld(stIdx, type);
     root.PinballEffects.resetForGame(run);
     run.kickbackStats = { outlaneEntries: 0, saves: 0, savedBalls: {}, redrainAfterSave: 0 };
     run.lastReturnAt = null;
@@ -404,9 +404,9 @@
   }
   function rollShop(run) {
     var d = D().SHOP;
-    var cards = rollShopCards(run).slice(0, d.cardSlots);   // 슬롯 0·1 = 이펙트 카드 2장
+    var cards = rollShopCards(run).slice(0, d.cardSlots);   // 슬롯 0·1 = 조합 카드 2장
     return {
-      cards: cards,                 // 슬롯 0·1 이펙트 카드 (미보유 · 중복 없음)
+      cards: cards,                 // 슬롯 0·1 조합 카드 (미보유 · 중복 없음)
       bought: [false, false],
       ballBought: false,
       facilityBought: false,

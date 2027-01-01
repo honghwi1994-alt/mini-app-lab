@@ -262,7 +262,7 @@
       return;
     }
 
-    // 2) 보상 이펙트 카드 선택: 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
+    // 2) 보상 조합 카드 선택: 1·2·3 즉시 선택 / ←→ 포커스 이동 / Space·Enter 확정
     if (phase === 'reward') {
       if (isSpaceKey(ev) || isEnterKey(ev)) {
         ev.preventDefault();

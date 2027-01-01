@@ -147,10 +147,12 @@
     return P.STAGE_TABLES[stageIdxOf(stage)].sensors;
   }
 
-  /* kind: 'normal' | 'elite' | 'boss'  또는 스테이지 인덱스 1|2|3 */
-  function createStageWorld(kindOrStage) {
+  /* kind: 'normal' | 'elite' | 'boss'  또는 스테이지 인덱스 1|2|3
+   * v2.1.4: kind 를 physics 로 넘겨 일반전 오른쪽 아웃레인 닫힘(16.0)/정예 22.0/보스 개방을 반영한다. */
+  function createStageWorld(kindOrStage, kind) {
     var st = stageIdxOf(kindOrStage);
-    return P.createWorld({ stage: st, kickback: true });   // v1.5: 스테이지 시작 시 왼쪽 아웃레인 구제 장치 자동 충전
+    var k = kind || ((typeof kindOrStage === 'string') ? kindOrStage : 'normal');
+    return P.createWorld({ stage: st, kind: k, kickback: true });   // v1.5: 스테이지 시작 시 왼쪽 아웃레인 구제 장치 자동 충전
   }
 
   /* ---- 공용 헬퍼 ---------------------------------------------------------- */

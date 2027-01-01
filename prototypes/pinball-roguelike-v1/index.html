@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="version" content="v2.1.3">
-<title>STARFALL GARDEN v2.1.3</title>
+<meta name="version" content="v2.1.4">
+<title>STARFALL GARDEN v2.1.4</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -98,6 +98,7 @@
   @keyframes chipFire { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); } 30% { transform: scale(1.16); box-shadow: 0 0 10px rgba(243,192,82,.95); border-color: #F3C052; } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(243,192,82,0); } }
   .chip.firing { animation: chipFire .64s ease-out; z-index: 1; }
   .chipEmpty { font-size: 10px; color: #64748b; padding: 0 2px; white-space: nowrap; }
+  .chipEmpty.eliteHint { color: #EAD9A8; font-weight: 800; letter-spacing: 0; }
 
   /* ── 무대 ────────────────────────────────── */
   #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
@@ -113,30 +114,40 @@
   #banner[data-kind="save"] { border-color: #3FE0C5; color: #D8FFF5; box-shadow: 0 0 20px rgba(63,224,197,.55); }
   #banner[data-kind="save"] .bnrKick { color: #3FE0C5; }
 
-  /* ── 하단 HUD: ACTIVE CHALLENGE ── */
+  /* ── 하단 HUD: ACTIVE CHALLENGE (v2.1.4: 차분한 평상시 · 1px 테두리/불투명도 기반 · 블러 box-shadow 0) ── */
   #bottomHud { flex: 0 0 auto; padding: 1px 10px calc(4px + env(safe-area-inset-bottom)); position: relative; z-index: 5; pointer-events: none; }
-  #chCard { height: 59px; overflow: hidden; border-radius: 10px; padding: 1px 10px 1px; background: rgba(10,18,29,.92); border: 1px solid rgba(201,169,110,.32); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  #chCard[data-state="idle"] { border-color: rgba(201,169,110,.30); opacity: .9; }
-  #chCard[data-state="progress"] { border-color: rgba(63,224,197,.6); background: linear-gradient(180deg, rgba(10,34,36,.92), rgba(10,18,29,.92)); box-shadow: 0 0 10px rgba(63,224,197,.16); }
-  #chCard[data-state="active"] { border-color: rgba(243,192,82,.8); background: linear-gradient(180deg, rgba(30,24,10,.94), rgba(10,18,29,.94)); box-shadow: 0 0 12px rgba(243,192,82,.24); }
-  #chCard[data-state="cd"] { opacity: .6; border-color: rgba(201,169,110,.18); }
-  #chCard[data-state="spent"] { opacity: .5; border-color: rgba(201,169,110,.15); }
+  #chCard { height: 59px; overflow: hidden; border-radius: 10px; padding: 1px 10px 1px; background: #0A121D; border: 1px solid rgba(201,169,110,.26); display: flex; flex-direction: column; gap: 1px; min-width: 0; box-shadow: none; }
+  #chCard[data-state="idle"] { border-color: rgba(201,169,110,.22); opacity: .86; }
+  #chCard[data-state="progress"] { border-color: rgba(63,224,197,.34); background: #0A141E; }
+  #chCard[data-state="active"] { border-color: rgba(243,192,82,.42); background: #0D141D; }
+  #chCard[data-state="cd"] { opacity: .58; border-color: rgba(201,169,110,.16); }
+  #chCard[data-state="spent"] { opacity: .52; border-color: rgba(201,169,110,.14); }
   #chCard[data-state="none"] .chBarOuter { display: none; }
   #chCard[data-state="none"] .chNote { flex: 1 1 auto; text-align: left; }
   .chHead { height: 8.5px; }
   #chMore { margin-left: auto; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
-  .chItem { height: 22px; display: flex; flex-direction: column; gap: 0; min-width: 0; border-radius: 6px; }
-  .chItem[data-state="active"] .chName { color: #FFE89E; }
-  .chItem[data-state="progress"] .chName { color: #F5EBD6; }
+  .chItem { position: relative; height: 22px; display: flex; flex-direction: column; gap: 0; min-width: 0; border-radius: 6px; }
+  .chItem[data-state="active"] .chName { color: #EAD9A8; }
+  .chItem[data-state="progress"] .chName { color: #DCE6E2; }
   .chItem[data-state="cd"] .chName, .chItem[data-state="spent"] .chName { color: #94a3b8; }
-  .chItem[data-state="urgent"] { background: rgba(243,192,82,.12); box-shadow: inset 0 0 0 1px rgba(243,192,82,.6); }
+  /* 달성 직전: 코너 핍 점멸(260ms 주기 · opacity만 · 블러 0) + 1px 테두리 */
+  .chItem[data-state="urgent"] { background: rgba(243,192,82,.08); box-shadow: inset 0 0 0 1px rgba(243,192,82,.55); }
   .chItem[data-state="urgent"] .chName { color: #FFE89E; }
   .chItem[data-state="urgent"] .chTime { color: #FF8A3D; }
   .chItem[data-state="urgent"] .chBar { background: linear-gradient(90deg, #F3C052, #FF8A3D); }
-  .chItem[data-state="clear"] { background: rgba(110,231,183,.16); box-shadow: inset 0 0 0 1px rgba(110,231,183,.75); animation: chClear .6s ease-out; }
-  .chItem[data-state="clear"] .chName, .chItem[data-state="clear"] .chCount { color: #a7f3d0; }
-  .chItem[data-state="clear"] .chBar { background: linear-gradient(90deg, #6ee7b7, #a7f3d0); }
-  @keyframes chClear { 0% { box-shadow: inset 0 0 0 2px rgba(110,231,183,1), 0 0 14px rgba(110,231,183,.85); } 100% { box-shadow: inset 0 0 0 1px rgba(110,231,183,.75); } }
+  .chItem[data-state="urgent"]::before, .chItem[data-state="urgent"]::after { content: ''; position: absolute; width: 5px; height: 5px; background: #F3C052; animation: chPip .26s steps(2, end) infinite; pointer-events: none; }
+  .chItem[data-state="urgent"]::before { left: 1px; top: 1px; }
+  .chItem[data-state="urgent"]::after { right: 1px; bottom: 1px; }
+  @keyframes chPip { 0% { opacity: 1; } 100% { opacity: .15; } }
+  /* 카운트 전진: 민트 1px 펄스 240ms (쿨다운은 ui.js) */
+  .chItem.chPulseMint { animation: chMintPulse .24s linear; }
+  @keyframes chMintPulse { 0% { box-shadow: inset 0 0 0 1px #3FE0C5; background: rgba(63,224,197,.12); } 100% { box-shadow: inset 0 0 0 1px rgba(63,224,197,0); background: transparent; } }
+  /* CLEAR: 골드 플래시 260ms 후 차분한 완료 상태 */
+  .chItem[data-state="clear"] { background: rgba(201,169,110,.08); box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); }
+  .chItem[data-state="clear"] .chName, .chItem[data-state="clear"] .chCount { color: #EAD9A8; }
+  .chItem[data-state="clear"] .chBar { background: #C9A96E; }
+  .chItem.chPulseClear { animation: chGoldPulse .26s linear; }
+  @keyframes chGoldPulse { 0% { box-shadow: inset 0 0 0 1px #F3C052; background: rgba(243,192,82,.22); } 100% { box-shadow: inset 0 0 0 1px rgba(201,169,110,.50); background: rgba(201,169,110,.08); } }
   .chRow { display: flex; align-items: center; gap: 6px; min-width: 0; height: 13px; }
   .chKicker { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 8px; font-weight: 900; letter-spacing: .9px; color: #C9A96E; white-space: nowrap; }
   .chTime { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 800; color: #F3C052; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -183,17 +194,18 @@
   .card .cnr.tr { right: 2px; top: 2px; border-left: 0; border-bottom: 0; }
   .card .cnr.bl { left: 2px; bottom: 2px; border-right: 0; border-top: 0; }
   .card .cnr.br { right: 2px; bottom: 2px; border-left: 0; border-top: 0; }
-  .card.kbdFocus { outline: 3px solid #F3C052; outline-offset: 2px; border-color: #F3C052 !important; box-shadow: 0 0 0 4px rgba(243,192,82,.25), 0 0 26px rgba(243,192,82,.55), inset 0 0 0 1px rgba(4,8,16,.9) !important; transform: scale(1.012); }
-  .card.kbdFocus .cardName::before { content: '▶ '; color: #F3C052; }
+  .card.kbdFocus { outline: none; border-color: #C9A96E !important; box-shadow: inset 0 0 0 2px #C9A96E, inset 0 0 0 3px rgba(63,224,197,.85) !important; transform: none; }
+  .card.kbdFocus::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #3FE0C5; pointer-events: none; }
+  .card.kbdFocus .cardName::before { content: '◆ '; color: #3FE0C5; }
   .card[data-grade="NORMAL"] { border: 1px solid #8FA3B6; background: #132234; color: #A9C0D2; }
   .card[data-grade="SPECIAL"] { border: 1px solid #3FE0C5; background: #0F2A2C; color: #8CF0CE; }
   .card[data-grade="RARE"] { border: 1px solid #C9A96E; background: #221C10; color: #FFE89E; }
-  .card[data-grade="LEGEND"] { border: 1px solid #B57CFF; background: #1D1630; color: #D9B8FF; }
-  .card[data-grade="LEGEND"] .cnr { color: #D9B8FF; }
+  .card[data-grade="LEGEND"] { border: 1px solid #C9A96E; background: #1A1A2A; color: #E6D9FF; }
+  .card[data-grade="LEGEND"] .cnr { color: #C9A96E; }
   .card .cArt { position: relative; flex: 0 0 auto; align-self: center; width: 130px; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #0C1522; border: 1px solid #C9A96E; overflow: hidden; }
   .card[data-grade="SPECIAL"] .cArt { border-color: #3FE0C5; }
   .card[data-grade="RARE"] .cArt { border-color: #C9A96E; }
-  .card[data-grade="LEGEND"] .cArt { border-color: #B57CFF; }
+  .card[data-grade="LEGEND"] .cArt { border-color: #C9A96E; }
   /* v2.1.3: Canvas 2D 17종(92×72 · 2.1초 루프) — 비율 92:72 그대로 contain, 픽셀 렌더링 */
   .miniCv { flex: 0 0 auto; width: 104px; height: 81.4px; display: block; background: transparent; border: 0; border-radius: 0; object-fit: contain; }
   canvas.miniCv { image-rendering: pixelated; }
@@ -215,7 +227,7 @@
   .cSyn { margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #FFE89E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cSelect { height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 3px; border: 1px solid #FFE89E; background: #C9A96E; color: #1B1405; font-size: 12.5px; font-weight: 900; letter-spacing: .5px; }
   .card[data-grade="SPECIAL"] .cSelect { border-color: #A8FFF0; background: #3FE0C5; color: #04211C; }
-  .card[data-grade="LEGEND"] .cSelect { border-color: #E6D2FF; background: #B57CFF; color: #180B2C; }
+  .card[data-grade="LEGEND"] .cSelect { border-color: #FFE89E; background: #C9A96E; color: #1B1405; }
   #screenReward { padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 26px); z-index: 45; }
   #screenReward { background: radial-gradient(circle at 50% 18%, #13253D 0%, #0A1322 46%, #050a14 78%); }
   #screenEnd { padding-bottom: calc(env(safe-area-inset-bottom) + 26px); }
@@ -236,7 +248,8 @@
   .pauseItem { position: relative; display: flex; gap: 8px; align-items: center; padding: 5px 6px; margin-bottom: 6px; border-radius: 3px; background: linear-gradient(180deg, #0F1B2D, #091220); border: 2px solid #7E93A6; color: #A9C0D2; }
   .pauseItem[data-grade="SPECIAL"] { border-color: #3FE0C5; background: linear-gradient(180deg, #0B2B2C, #071A1C); }
   .pauseItem[data-grade="RARE"] { border-color: #F3C052; background: linear-gradient(135deg, #2E2510, #1B160A); }
-  .pauseItem[data-grade="LEGEND"] { border-color: #B57CFF; background: linear-gradient(120deg, #2A1B3E, #1A1228 40%, #3A2A50 60%, #1A1228); }
+  .pauseItem[data-grade="LEGEND"] { border-color: #C9A96E; background: linear-gradient(120deg, #1E1E30, #141826); }
+  .pauseItem[data-grade="LEGEND"] .pGrade { color: #D9B8FF; }
   .pauseItem .pArt { flex: 0 0 auto; width: 130px; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(201,169,110,.55); background: #0A1322; border-radius: 2px; }
   .pauseItem .pText { flex: 1 1 auto; min-width: 0; }
   .pauseItem .pName { font-size: 13.5px; font-weight: 900; color: #FFF6E0; display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -335,8 +348,9 @@
   #recordsPanel .rRow b { color: #F3C052; font-family: 'JetBrains Mono', ui-monospace, monospace; }
   #recordsPanel .rClose { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; font-size: 16px; }
 
-  /* ── 경로 지도 (v2.1.3: 450 world + 브라스·민트 16-bit 톤) ── */
-  #scMap .topBar { left: 10px; top: 8px; width: 430px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+  /* ── 경로 지도 (v2.1.4: 상단 바 = 하단 카드 그리드 폭 정렬 · 완료 노드 채도 낮춤 · 비교 카드 행 고정) ── */
+  #scMap .topBar { left: 12px; top: 8px; width: 426px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; }
+  #scMap .topBar::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 0; height: 1px; background: rgba(201,169,110,.45); pointer-events: none; }
   .mapCur { font-size: 13px; font-weight: 900; color: #3FE0C5; font-family: 'JetBrains Mono', ui-monospace, monospace; }
   .mapMid { text-align: center; line-height: 1.15; }
   .mapMid .t1 { font-size: 13.5px; font-weight: 900; color: #FFE89E; }
@@ -349,25 +363,25 @@
   .mapNode { position: absolute; width: 46px; height: 46px; margin-left: -23px; margin-top: -23px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900;
     background: #111C2D; border: 1px solid #060B13; box-shadow: inset 0 0 0 1.5px #4B3D24; color: #5E7086; z-index: 2; }
   .mapNode .nLab { display: none; }
-  .mapNode.done, .mapNode.taken { background: #162436; box-shadow: inset 0 0 0 1.5px #8F6D38; color: #D9BE86; }
+  .mapNode.done, .mapNode.taken { background: #131C28; box-shadow: inset 0 0 0 1.5px #6B5A3B; color: #8E897C; filter: saturate(.45); }
   .mapNode.next { background: #132234; box-shadow: inset 0 0 0 2px #3FE0C5; color: #F5EBD6; }
   .mapNode.next::after { content: ''; position: absolute; right: -4px; top: -4px; width: 8px; height: 8px; background: #3FE0C5; transform: rotate(45deg); border: 1px solid #071019; }
   /* 정예/이벤트는 링 색상만 미세 구분 (과한 보라/노랑 채우기 금지) */
   .mapNode.elite { box-shadow: inset 0 0 0 1.5px #6B5430; color: #C9A96E; }
-  .mapNode.elite.done, .mapNode.elite.taken { box-shadow: inset 0 0 0 1.5px #C9A96E; color: #F3C052; }
+  .mapNode.elite.done, .mapNode.elite.taken { box-shadow: inset 0 0 0 1.5px #7D6A45; color: #B6A27E; }
   .mapNode.next.elite { box-shadow: inset 0 0 0 2px #C9A96E; color: #F3C052; }
   .mapNode.event { box-shadow: inset 0 0 0 1.5px #2F6B64; color: #7CCFC2; }
-  .mapNode.event.done, .mapNode.event.taken { box-shadow: inset 0 0 0 1.5px #3FE0C5; color: #8CF0CE; }
+  .mapNode.event.done, .mapNode.event.taken { box-shadow: inset 0 0 0 1.5px #3E7A72; color: #7FB5AA; }
   .mapNode.next.event { box-shadow: inset 0 0 0 2px #57E8D0; color: #A8FFF0; }
   .mapNode.shop { box-shadow: inset 0 0 0 1.5px #4E8F86; color: #7CCFC2; }
-  .mapNode.shop.done, .mapNode.shop.taken { box-shadow: inset 0 0 0 1.5px #3FE0C5; color: #8CF0CE; }
+  .mapNode.shop.done, .mapNode.shop.taken { box-shadow: inset 0 0 0 1.5px #3E7A72; color: #7FB5AA; }
   .mapNode.next.shop { box-shadow: inset 0 0 0 2px #3FE0C5; color: #A8FFF0; }
   /* 보스 노드 — 이중 링(외곽 #E85D75 · 내곽 #F3C052) + 별꽃 엠블럼(정예 왕관과 구분 · 글로우 없음) */
   .mapNode.boss { width: 52px; height: 52px; margin-left: -26px; margin-top: -26px; background: #132234; border: 1px solid #060B13;
     box-shadow: inset 0 0 0 2.5px #E85D75, inset 0 0 0 4px #132234, inset 0 0 0 5.5px #F3C052; color: #F3C052; }
   .mapNode.boss::after { content: none; }
   .mapNode.boss.next { box-shadow: inset 0 0 0 2.5px #E85D75, inset 0 0 0 4px #132234, inset 0 0 0 5.5px #F3C052, 0 0 0 1px #E85D75; }
-  .mapNode.boss.done, .mapNode.boss.taken { box-shadow: inset 0 0 0 2.5px #8F6D38, inset 0 0 0 4px #132234, inset 0 0 0 5.5px #C9A96E; }
+  .mapNode.boss.done, .mapNode.boss.taken { box-shadow: inset 0 0 0 2.5px #6B5A3B, inset 0 0 0 4px #131C28, inset 0 0 0 5.5px #7D6A45; filter: saturate(.45); }
   .bossEmblem { display: block; width: 22px; height: 22px; }
   #mapBottom { left: 12px; top: 556px; width: 426px; height: 232px; background: #081221; border-color: #4B3D24; padding: 7px 9px; }
   .mapHint { font-size: 11px; font-weight: 900; color: #C9A96E; letter-spacing: .3px; margin-bottom: 5px; display: flex; justify-content: space-between; }
@@ -396,7 +410,8 @@
   .mapChoice.boss { box-shadow: inset 0 0 0 1.5px #E85D75; }
   .mapChoice.boss .cIcon { border-color: #E85D75; color: #F3C052; background: #132234; width: 50px; height: 50px; }
   .mapChoice.boss .cIcon .bossEmblem { width: 26px; height: 26px; }
-  .mapChoice .cGoal { font-size: 10px; font-weight: 800; color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .mapChoice .cGoal { height: 13px; line-height: 13px; max-width: 100%; font-size: 10px; font-weight: 800; color: #FFE89E; font-family: 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mapChoice .cDesc { height: 13px; line-height: 13px; max-width: 100%; font-size: 10px; color: #B9C7D4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; }
 
   /* ── 상점 (v2.1.3: 450 world · 원본 2×2 카드 프레임에 정렬) ── */
   #scShop .topBar { left: 16px; top: 104px; width: 418px; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }

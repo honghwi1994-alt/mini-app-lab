@@ -49,7 +49,7 @@
       id: 'N04', name: '뿌리의 가호', grade: 'NORMAL', tag: '플리퍼 · 생존',
       showTrigger: true,
       trigger: '8초 안에 같은 공으로 왼쪽·오른쪽 플리퍼 둘 다 받기',
-      effect: '공 빠져도 1번 살려 줌'
+      effect: '이번 판 1번, 공 빠짐 살려 줌 (스테이지당 1회)'
     },
     {
       id: 'N05', name: '꽃잎 콤보', grade: 'NORMAL', tag: '콤보 · 점수',
@@ -199,6 +199,7 @@
       n02Ready: false,        // N02 타깃 워밍업: 다음 타깃 +300 대기
       wideFlipUntil: 0,       // N03 와이드 플리퍼: 플리퍼 확장 종료 시각
       n04Shield: false,       // N04 더블 디펜스: 드레인 1회 구제 충전
+      n04Used: false,         // v2.1.4: N04 스테이지당 최대 1회 제한 (발동 후 이번 스테이지 재충전 불가)
       lastChance: false,      // S16 라스트 찬스: 스테이지 첫 드레인 1회 구제 충전
       slowUntil: 0,           // N06 슬로우 필드: 감속 종료 시각
       safetyBumperSpawned: false, // S14 세이프티 범퍼: 현재 필드에 배치 중
@@ -345,6 +346,7 @@
         break;
       case 'N04':
         buf.n04Shield = true;                        // 드레인 1회 구제 충전 (중첩 없음)
+        buf.n04Used = true;                          // v2.1.4: 스테이지당 1회 — 이번 판 재충전 불가(spent)
         run.flashes.push({ kind: 'n04Ready', t: t });
         break;
       case 'N05':
@@ -421,6 +423,8 @@
     if (owns(st, 'S16') && buf.lastChance) { buf.lastChance = false; source = 'S16'; }
     else if (owns(st, 'N04') && buf.n04Shield) { buf.n04Shield = false; source = 'N04'; }
     if (!source) return null;
+    st.objRev = (st.objRev || 0) + 1;           // v2.1.4: 구제 소비 직후 대표 목표/상태 즉시 갱신(spent)
+    st.objHold = null;
     run.effectTotals[source] = (run.effectTotals[source] || 0) + 1;
     run.gameStats.effectActivations[source] = (run.gameStats.effectActivations[source] || 0) + 1;
     run.gameStats.effectFires.push({ id: source, t: t, save: true });
@@ -479,7 +483,8 @@
         else { w3.side = side; w3.t = t; }
       }
       // v1.2 N04 더블 디펜스: 같은 공으로 8초 안에 좌·우 플리퍼 각각 받아내기
-      if (owns(st, 'N04') && !cooling(st, t, 'N04') && hit.ballId != null) {
+      // v2.1.4: 스테이지당 최대 1회 — 이미 발동/구제에 쓴 스테이지에서는 다시 충전하지 않는다(spent).
+      if (owns(st, 'N04') && !buf.n04Used && !cooling(st, t, 'N04') && hit.ballId != null) {
         var w4 = st.tr.N04 || (st.tr.N04 = initTracker('N04'));
         var rec = w4.byBall[hit.ballId];
         if (rec && rec.side !== side && t - rec.t <= N04_WINDOW) {
@@ -650,6 +655,7 @@
           break;
         case 'N04':
           if (buf.n04Shield) { state = 'active'; text = '구제 대기'; }
+          else if (buf.n04Used) { state = 'spent'; text = '이번 판 사용됨'; }
           else text = '좌우 받기 ' + (n04Latest(tr, t) ? '1' : '0') + '/2';
           break;
         case 'N05': text = '충돌 ' + (tr.times ? tr.times.length : 0) + '/4'; break;
@@ -869,6 +875,9 @@
         if (buf.n04Shield) {
           it.state = 'active'; it.countText = '구제권 1회 준비됨'; it.note = '공 빠짐 1번 살려 줌';
           it.barFrac = 1; it.score = 2.9;
+        } else if (buf.n04Used) {
+          it.state = 'spent'; it.countText = '사용 완료'; it.note = '이번 판 사용함 · 다음 판에 다시 충전';
+          it.barFrac = 0; it.score = -0.5;
         } else {
           var r4 = n04Latest(tr, t);
           if (r4) {
@@ -1145,8 +1154,8 @@
       it.urgent = it.timeLeft <= 2 || it.timeLeft <= 0.25 * (it.timeTotal || 99) ||
         (it.barFrac > 0 && it.barFrac <= 0.25);
     }
-    // 쿨다운 중이고 살아 있는 활성 효과도 없으면 재발동 대기 표시
-    if (it.state !== 'active' && cdLeft > 0) return cdItem();
+    // 쿨다운 중이고 살아 있는 활성 효과도 없으면 재발동 대기 표시 (spent 는 스테이지 내내 유지)
+    if (it.state !== 'active' && it.state !== 'spent' && cdLeft > 0) return cdItem();
     it.clear = clearFlash;
     return it;
   }
@@ -1201,7 +1210,7 @@
   function objectiveSig(o) {
     var tk = [];
     for (var b in o.targets.bumpers) if (Object.prototype.hasOwnProperty.call(o.targets.bumpers, b)) tk.push('b' + b + ':' + o.targets.bumpers[b].mode + ':' + (o.targets.bumpers[b].badge || ''));
-    for (var t in o.targets.targets) if (Object.prototype.hasOwnProperty.call(o.targets.targets, t)) tk.push('t' + t + ':' + o.targets.targets[t].mode + ':' + (o.targets.targets[t].badge || '') + ':' + (o.targets.targets[t].num || ''));
+    for (var t in o.targets.targets) if (Object.prototype.hasOwnProperty.call(o.targets.targets, t)) tk.push('t' + t + ':' + o.targets.targets[t].mode + ':' + (o.targets.targets[t].badge || '') + ':' + (o.targets.targets[t].num || '') + ':' + (o.targets.targets[t].seq ? 'seq' : ''));
     var fl = o.flipper ? o.flipper.pattern.join('') + '/' + o.flipper.states.join(',') : '';
     return [o.id, o.type, o.state, o.text, o.detail, tk.sort().join('|'), fl].join('~');
   }
@@ -1267,6 +1276,7 @@
       }
       case 'N04': {
         if (buf.n04Shield) { o.type = 'none'; o.text = '공 빠짐 1번 살려 줌 준비'; o.detail = ''; }
+        else if (buf.n04Used) { o.type = 'none'; o.text = '뿌리의 가호 사용 완료'; o.detail = ''; }
         else {
           var r4 = n04Latest(tr, t);
           if (r4) {
@@ -1403,7 +1413,7 @@
     o.text = '다음 타깃: ' + run.seqNext + '번'; o.detail = (run.seqNext - 1) + '/3';
     o.barFrac = (run.seqNext - 1) / 3;
     for (var i = 0; i < ts.length; i++) {
-      if ((ts[i].kind || 'target') !== 'boss' && ts[i].num === run.seqNext) o.targets.targets[i] = { mode: 'strong', num: String(run.seqNext) };
+      if ((ts[i].kind || 'target') !== 'boss' && ts[i].num === run.seqNext) o.targets.targets[i] = { mode: 'strong', num: String(run.seqNext), seq: true };
     }
     return o;
   }
@@ -1412,7 +1422,7 @@
     var ts = run.world.table.targets || [];
     for (var i = 0; i < ts.length; i++) {
       if ((ts[i].kind || 'target') !== 'boss' && ts[i].num === run.seqNext) {
-        o.targets.targets[i] = { mode: 'secondary', num: String(run.seqNext) };
+        o.targets.targets[i] = { mode: 'secondary', num: String(run.seqNext), seq: true };
         o.targetSource = 'ELITE_SEQ';
         return;
       }
@@ -1499,7 +1509,7 @@
           else { out.L = true; out.R = true; }
           break;
         case 'N04':
-          if (buf.n04Shield) break;
+          if (buf.n04Shield || buf.n04Used) break;
           var r4 = n04Latest(tr, t);
           if (r4) { if (r4.side === 'L') out.R = true; else out.L = true; }
           else { out.L = true; out.R = true; }

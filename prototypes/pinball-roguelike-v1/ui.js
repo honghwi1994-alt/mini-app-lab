@@ -314,7 +314,7 @@
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = 'round';
     var seg = run.seg;
-    function pt(x, y) { return { x: x, y: y - MAP_PANEL_Y }; }
+    function pt(x, y) { return { x: x - MAP_PANEL_X, y: y - MAP_PANEL_Y }; }
     function line(a, b, style, w, dash) {
       ctx.save();
       ctx.strokeStyle = style; ctx.lineWidth = w;
@@ -322,28 +322,37 @@
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       ctx.restore();
     }
+    /* v2.1.4 경로선 위계 — 지나간 경로는 어둡게 가라앉히고, 현재 선택 가능한 분기선만 밝게 강조 */
+    var PASSED = 'rgba(84,100,122,.38)', FAINT = 'rgba(110,126,148,.20)';
+    var NOW_MINT = 'rgba(63,224,197,.90)', NOW_GOLD = 'rgba(243,192,82,.92)';
     var start = pt(225, MAP_START_Y);
-    // start → row1 (양쪽)
+    var takenRow1 = takenColForRow(run, 1);
+    // start → row1
     for (var c = 0; c < 2; c++) {
-      var t = run.route.rows[0][c].type;
-      var onPath = (seg >= 1) && (takenColForRow(run, 1) === c);
-      line(start, pt(MAP_NODE_X[c], MAP_ROW_Y[0]), onPath ? 'rgba(243,192,82,.95)' : (seg === 0 ? 'rgba(63,224,197,.75)' : 'rgba(110,126,148,.35)'), onPath ? 3 : 2, (onPath || seg === 0) ? null : [4, 5]);
+      var target = pt(MAP_NODE_X[c], MAP_ROW_Y[0]);
+      if (seg === 0) line(start, target, NOW_MINT, 2.4, null);
+      else if (takenRow1 === c) line(start, target, PASSED, 1.6, [4, 5]);
+      else line(start, target, FAINT, 1.4, [4, 5]);
     }
     // row k → row k+1
     for (var r = 0; r < 4; r++) {
+      var takenA = takenColForRow(run, r + 1), takenB = takenColForRow(run, r + 2);
       for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
-        var reached = seg >= r + 1 && takenColForRow(run, r + 1) === a;
-        var isNext = seg === r + 1;
-        var style = (reached && (seg >= r + 2 ? takenColForRow(run, r + 2) === b : false)) ? 'rgba(243,192,82,.95)'
-          : (reached ? (isNext ? 'rgba(63,224,197,.7)' : 'rgba(110,126,148,.3)') : 'rgba(110,126,148,.28)');
-        var w = (reached && seg > r + 1) ? 3 : 1.6;
-        line(pt(MAP_NODE_X[a], MAP_ROW_Y[r]), pt(MAP_NODE_X[b], MAP_ROW_Y[r + 1]), style, w, (isNext ? null : [4, 5]));
+        var pa = pt(MAP_NODE_X[a], MAP_ROW_Y[r]), pb = pt(MAP_NODE_X[b], MAP_ROW_Y[r + 1]);
+        var passed = seg >= r + 2 && takenA === a && takenB === b;
+        var current = seg === r + 1 && takenA === a;
+        if (current) line(pa, pb, NOW_MINT, 2.4, null);
+        else if (passed) line(pa, pb, PASSED, 1.6, [4, 5]);
+        else line(pa, pb, FAINT, 1.4, [4, 5]);
       }
     }
     // row5 → boss
+    var taken5 = takenColForRow(run, 5);
     for (var c2 = 0; c2 < 2; c2++) {
-      var onP = seg >= 5 && takenColForRow(run, 5) === c2;
-      line(pt(MAP_NODE_X[c2], MAP_ROW_Y[4]), pt(225, MAP_BOSS_Y), onP ? 'rgba(243,192,82,.95)' : (seg === 5 ? 'rgba(224,82,82,.8)' : 'rgba(110,126,148,.3)'), onP ? 3 : 2, (seg === 5 || onP) ? null : [4, 5]);
+      var p5 = pt(MAP_NODE_X[c2], MAP_ROW_Y[4]), pB = pt(225, MAP_BOSS_Y);
+      if (seg === 5 && taken5 === c2) line(p5, pB, NOW_GOLD, 2.4, null);
+      else if (seg >= 6 && taken5 === c2) line(p5, pB, PASSED, 1.6, [4, 5]);
+      else line(p5, pB, FAINT, 1.4, [4, 5]);
     }
   }
 
@@ -394,16 +403,17 @@
       for (var cc = 0; cc < 2; cc++) {
         var tp = run.route.rows[row - 1][cc].type;
         var m = d.NODE_META[tp] || d.NODE_META.normal;
-        var goalTxt = '';
-        if (tp === 'normal') goalTxt = '목표 ' + fmt(pi.goalNormal) + '점 · 카드 보상';
-        else if (tp === 'elite') goalTxt = '목표 ' + fmt(pi.goalElite) + '점 · 레어↑ 보상';
-        else if (tp === 'shop') goalTxt = '카드 · 공 회복 · 시설 강화';
-        else if (tp === 'event') goalTxt = '선택에 따라 보상 · 위험';
+        var goalTxt = '', descTxt = '';
+        /* v2.1.4: 비교 카드 텍스트 행 고정(목표 1줄 + 설명 1줄) · 이벤트 중복 문구 제거 */
+        if (tp === 'normal') { goalTxt = '목표 ' + fmt(pi.goalNormal) + '점 · 카드 보상'; descTxt = '달성하면 조합 카드 3택1'; }
+        else if (tp === 'elite') { goalTxt = '목표 ' + fmt(pi.goalElite) + '점 · 레어↑ 보상'; descTxt = '레어 이상 조합 카드 확정'; }
+        else if (tp === 'shop') { goalTxt = '카드 · 공 회복 · 시설 강화'; descTxt = '별씨앗으로 산다'; }
+        else if (tp === 'event') { goalTxt = '선택에 따라 보상 · 위험'; descTxt = '카드 · 별씨앗 · 시설 · 공'; }
         h += '<div class="mapChoice ' + tp + '" data-pick="' + row + '-' + cc + '">' +
           '<div class="cIcon">' + m.icon + '</div>' +
           '<div class="cName">' + esc(m.name) + '</div>' +
           '<div class="cGoal">' + esc(goalTxt) + '</div>' +
-          '<div class="cDesc">' + esc(m.desc) + '</div>' +
+          '<div class="cDesc">' + esc(descTxt || m.desc) + '</div>' +
           '<div class="cGo">▸ 출발</div></div>';
       }
       ch.innerHTML = h;
@@ -696,21 +706,26 @@
       setTxt($('scoreGoal'), '');
     }
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    if (now - U.chipsAt > 100) { U.chipsAt = now; U.syncChips(E.getStatus(run)); }
+    if (now - U.chipsAt > 100) { U.chipsAt = now; U.syncChips(E.getStatus(run), run); }
     U.checkChipPulse(run);
     updateChallenge(run);
     if (run.banners.length) { for (var b = 0; b < run.banners.length; b++) U.enqueueBanner(run.banners[b]); run.banners.length = 0; }
     if (!U.bannerBusy && U.bannerQueue.length) showNextBanner();
   }
 
-  /* v2.1: 상단 보유 칩은 최대 3개만 노출하고 나머지는 "+N" 칩으로 축약한다 (우측 잘림 방지) */
+  /* v2.1: 상단 보유 칩은 최대 3개만 노출하고 나머지는 "+N" 칩으로 축약한다 (우측 잘림 방지)
+   * v2.1.4: 정예전에서는 보유 조합이 없을 때 그 자리에 정예 기믹 1줄 힌트를 보여준다. */
   var CHIP_MAX_SHOWN = 3;
-  U.syncChips = function (st) {
+  U.syncChips = function (st, run) {
     var box = $('effectChips');
+    var eliteEmpty = !!(run && run.stageKind === 'elite');
+    var emptyHtml = eliteEmpty
+      ? '<span class="chipEmpty eliteHint">장갑 2타 +600 · 순차 1→2→3 +1,000</span>'
+      : '<span class="chipEmpty">보유 조합 없음 — 클리어 후 조합 카드 선택</span>';
     if (!st || !st.length) {
-      if (U.chipMode !== 'empty') {
-        U.chipMode = 'empty';
-        box.innerHTML = '<span class="chipEmpty">보유 조합 없음 — 클리어 후 조합 카드 선택</span>';
+      if (U.chipMode !== 'empty' || U.chipEmptyHtml !== emptyHtml) {
+        U.chipMode = 'empty'; U.chipEmptyHtml = emptyHtml;
+        box.innerHTML = emptyHtml;
         U.chipEls = {}; U.chipMoreEl = null; U.dbg.domWrites++;
       }
       return;
@@ -788,6 +803,34 @@
     }
     return html;
   }
+  /* v2.1.4 ACTIVE CHALLENGE 피드백 — 평상시 차분 · 카운트 전진 민트 1px 펄스(240ms·쿨다운) · 달성 직전 코너 핍 점멸(CSS) · CLEAR 골드 플래시 → 차분한 완료
+   *  · 블러 box-shadow 0 · 캔버스 그림자 효과 0 · 1px 테두리·불투명도 기반. */
+  U._chPrev = [null, null]; U._chPulseCd = [0, 0]; U._chPulseLog = []; U._chTimers = [null, null]; U._chStageKey = '';
+  function nowMsUi() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+  U.pulseChItem = function (idx, kind) {
+    var els = U._chEls; if (!els || !els[idx]) return false;
+    var el = els[idx].item; if (!el) return false;
+    var now = nowMsUi();
+    if (kind === 'mint') {
+      if (now - (U._chPulseCd[idx] || 0) < 240) return false;     // 연속 충돌 난사 방지
+      U._chPulseCd[idx] = now;
+      if (U._chTimers[idx]) clearTimeout(U._chTimers[idx]);
+      el.classList.remove('chPulseMint'); el.classList.remove('chPulseClear'); void el.offsetWidth; el.classList.add('chPulseMint');
+      U._chTimers[idx] = setTimeout(function () { el.classList.remove('chPulseMint'); }, 250);
+      U._chPulseLog.push({ idx: idx, kind: 'mint', at: now });
+      return true;
+    }
+    if (kind === 'clear') {
+      if (U._chTimers[idx]) clearTimeout(U._chTimers[idx]);
+      el.classList.remove('chPulseMint'); el.classList.remove('chPulseClear'); void el.offsetWidth; el.classList.add('chPulseClear');
+      U._chTimers[idx] = setTimeout(function () { el.classList.remove('chPulseClear'); }, 270);
+      U._chPulseLog.push({ idx: idx, kind: 'clear', at: now });
+      return true;
+    }
+    return false;
+  };
+  U.getChPulseLog = function () { return U._chPulseLog.slice(); };
+
   function updateChallenge(run) {
     var list = E.getChallengeHudList ? E.getChallengeHudList(run) : null;
     var card = $('chCard');
@@ -798,6 +841,14 @@
       });
     }
     var items = (list && list.items) ? list.items : [];
+    var stageKey = (run.phaseNo || 0) + '|' + (run.stageKind || '') + '|' + (run.world ? (run.world.table.stage || 0) : 0);
+    if (U._chStageKey !== stageKey) {
+      U._chStageKey = stageKey; U._chPrev = [null, null]; U._chPulseCd = [0, 0];
+      for (var ti = 0; ti < 2; ti++) {
+        if (els[ti] && els[ti].item) { els[ti].item.classList.remove('chPulseMint'); els[ti].item.classList.remove('chPulseClear'); }
+        if (U._chTimers[ti]) { clearTimeout(U._chTimers[ti]); U._chTimers[ti] = null; }
+      }
+    }
     var key = items.map(function (it) {
       var seqKey = it.seq ? (it.seq.kind + ':' + (it.seq.kind === 'flipper' ? it.seq.pattern.join('') : it.seq.nums.join('')) + ':' + it.seq.lit + ':' + (it.seq.both ? 'b' : '')) : '';
       return [it.id, it.state, it.clear ? 'CLEAR' : '', it.urgent ? 'URGENT' : '', it.countText, it.note, seqKey].join('|');
@@ -829,6 +880,20 @@
         }
         $('chMore').textContent = list.more > 0 ? ('+' + list.more + '개 진행 중') : '';
       }
+    }
+    // v2.1.4 상태 전이 감지 → 펄스 (카운트 전진 = 민트 / CLEAR = 골드)
+    for (var pj = 0; pj < 2; pj++) {
+      var cur = items[pj], prev = U._chPrev[pj];
+      if (cur && prev && prev.id === cur.id) {
+        if (cur.clear && !prev.clear) U.pulseChItem(pj, 'clear');
+        else if (!cur.clear && (cur.state === 'progress' || cur.state === 'active')) {
+          var curLit = cur.seq ? (cur.seq.lit || 0) : (cur.count || 0);
+          var prevLit = prev.seq ? (prev.seq.lit || 0) : (prev.count || 0);
+          var advanced = curLit > prevLit || (cur.countText && prev.countText && cur.countText !== prev.countText && curLit >= prevLit && prev.state !== 'idle' && cur.state === 'progress');
+          if (advanced) U.pulseChItem(pj, 'mint');
+        }
+      }
+      U._chPrev[pj] = cur ? { id: cur.id, count: cur.count || 0, lit: cur.seq ? (cur.seq.lit || 0) : -1, state: cur.state, clear: !!cur.clear, countText: cur.countText || '', seq: cur.seq } : null;
     }
     for (var j = 0; j < 2; j++) {
       var it2 = items[j], el = els[j];

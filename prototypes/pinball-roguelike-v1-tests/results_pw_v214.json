@@ -1,0 +1,7356 @@
+{
+ "viewports": {
+  "650": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   },
+   "titleCover": {
+    "aL": 33,
+    "bR": 357,
+    "plL": 30,
+    "plR": 360,
+    "gap": 5
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n✦\n♛\n⚔\n◈\n⚔\n✦\n♛\n♛\n◈\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n✦\n이벤트\n선택에 따라 보상 · 위험\n카드 · 별씨앗 · 시설 · 공\n▸ 출발"
+   },
+   "map": {
+    "skull": 0,
+    "bossSvg": true,
+    "bossTxt": "",
+    "bossShadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "bossAfter": "none",
+    "nextShadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+    "nextAfterContent": "\"\"",
+    "nextAfterBg": "rgb(63, 224, 197)",
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(87, 232, 208) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(47, 107, 100) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode taken",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 90, 59) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked boss",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+      "hasEmoji": false,
+      "txt": "",
+      "svg": true
+     }
+    ],
+    "cgos": [
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     },
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     }
+    ],
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice event",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "✦"
+     }
+    ],
+    "panelBottom": 453,
+    "bottomTop": 452,
+    "choicesN": 2,
+    "txt": "◉ 0 PHASE 1 · 잠든 정원 경로 선택 · 0 / 6 ×3 ⚔ ✦ ♛ ⚔ ◈ ⚔ ✦ ♛ ♛ ◈ ✦ 구간 1 / 6 — 경로를 선택하세요 상점·이벤트 각 1회 이상 보장 ⚔ 일반 게임 목표 5,000점 · 카드 보상 달성하면 조합 카드 3택1 ▸ 출발 ✦ 이벤트 선택에 따라 보상 · 위험 카드 · 별씨앗 · 시설 · 공 ▸ 출발"
+   },
+   "mapDetail": {
+    "topL": 21.9,
+    "topR": 368.1,
+    "topW": 346.1,
+    "chL": 30.1,
+    "chR": 359.9,
+    "chW": 329.9,
+    "scale": 0.813,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0,
+    "alignR": 0,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done event ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     },
+     {
+      "cls": "mapChoice event",
+      "goal": "선택에 따라 보상 · 위험",
+      "desc": "카드 · 별씨앗 · 시설 · 공",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "bp": [
+     "138.1,342",
+     "306.9,342",
+     "222.5,388.4"
+    ],
+    "tg": [
+     "152.5,473",
+     "222.5,473",
+     "292.5,473"
+    ],
+    "half": 84.4,
+    "dy": 46.4,
+    "gaps": [
+     43,
+     43
+    ],
+    "cRim": 43.5,
+    "postGap": 16,
+    "rollovers": [
+     [
+      175,
+      168
+     ],
+     [
+      299,
+      168
+     ]
+    ],
+    "boss": 0,
+    "bw": [
+     {
+      "x": 138.1,
+      "y": 342
+     },
+     {
+      "x": 306.9,
+      "y": 342
+     },
+     {
+      "x": 222.5,
+      "y": 388.4
+     }
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ]
+   },
+   "geoR1": {
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "dy": 46.4,
+    "by": [
+     342,
+     342,
+     388.4
+    ],
+    "gap": 16
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.43,
+    "stageNo": 1
+   },
+   "activeChallenge": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.027)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 4026.9000000003725
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.514) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.063)",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(240, 190, 84, 0.192)",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(201, 169, 110, 0.08)",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem"
+    }
+   },
+   "rollover": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   },
+   "vfxStruct": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   },
+   "vfxPix": {
+    "coreMax": 215,
+    "downBright": 0,
+    "downBright2": 0,
+    "sparkUp": 9,
+    "downBase": 0,
+    "downDelta": 0
+   },
+   "pumpShake": {
+    "snap": {
+     "pump": 0.10659999999999942,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   },
+   "trail": {
+    "n": 11,
+    "bright": 504,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   },
+   "pause": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   },
+   "clearScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   },
+   "reward": {
+    "n": 3,
+    "labels": [
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 2,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   },
+   "labelsReward": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   },
+   "cardSelect": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   },
+   "shop": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 37,
+      "t": 149,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 201,
+      "t": 149,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 37,
+      "t": 364,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 201,
+      "t": 364,
+      "w": 156,
+      "h": 203
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 627,
+    "vh": 650,
+    "boxBottom": 650,
+    "leaveInside": true,
+    "safePad": "0px"
+   },
+   "eventScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scEvent",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+   },
+   "s2": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossHit": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   },
+   "vfx4": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     2474,
+     961,
+     136,
+     78
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "712": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   },
+   "titleCover": {
+    "aL": 23,
+    "bR": 367,
+    "plL": 19,
+    "plR": 371,
+    "gap": 5
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n♛\n♛\n✦\n♛\n✦\n⚔\n◈\n◈\n⚔\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n♛\n정예 게임\n목표 7,500점 · 레어↑ 보상\n레어 이상 조합 카드 확정\n▸ 출발"
+   },
+   "map": {
+    "skull": 0,
+    "bossSvg": true,
+    "bossTxt": "",
+    "bossShadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "bossAfter": "none",
+    "nextShadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+    "nextAfterContent": "\"\"",
+    "nextAfterBg": "rgb(63, 224, 197)",
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(47, 107, 100) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(47, 107, 100) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode taken",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 90, 59) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked boss",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+      "hasEmoji": false,
+      "txt": "",
+      "svg": true
+     }
+    ],
+    "cgos": [
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     },
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     }
+    ],
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice elite",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "♛"
+     }
+    ],
+    "panelBottom": 493,
+    "bottomTop": 491,
+    "choicesN": 2,
+    "txt": "◉ 0 PHASE 1 · 잠든 정원 경로 선택 · 0 / 6 ×3 ⚔ ♛ ♛ ✦ ♛ ✦ ⚔ ◈ ◈ ⚔ ✦ 구간 1 / 6 — 경로를 선택하세요 상점·이벤트 각 1회 이상 보장 ⚔ 일반 게임 목표 5,000점 · 카드 보상 달성하면 조합 카드 3택1 ▸ 출발 ♛ 정예 게임 목표 7,500점 · 레어↑ 보상 레어 이상 조합 카드 확정 ▸ 출발"
+   },
+   "mapDetail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "bp": [
+     "138.1,342",
+     "306.9,342",
+     "222.5,388.4"
+    ],
+    "tg": [
+     "152.5,473",
+     "222.5,473",
+     "292.5,473"
+    ],
+    "half": 84.4,
+    "dy": 46.4,
+    "gaps": [
+     43,
+     43
+    ],
+    "cRim": 43.5,
+    "postGap": 16,
+    "rollovers": [
+     [
+      175,
+      168
+     ],
+     [
+      299,
+      168
+     ]
+    ],
+    "boss": 0,
+    "bw": [
+     {
+      "x": 138.1,
+      "y": 342
+     },
+     {
+      "x": 306.9,
+      "y": 342
+     },
+     {
+      "x": 222.5,
+      "y": 388.4
+     }
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ]
+   },
+   "geoR1": {
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "dy": 46.4,
+    "by": [
+     342,
+     342,
+     388.4
+    ],
+    "gap": 16
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   },
+   "activeChallenge": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.027)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 3183.699999999255
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.08)",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(240, 190, 84, 0.192)",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(201, 169, 110, 0.08)",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem"
+    }
+   },
+   "rollover": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   },
+   "vfxStruct": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   },
+   "vfxPix": {
+    "coreMax": 215,
+    "downBright": 1,
+    "downBright2": 1,
+    "sparkUp": 10,
+    "downBase": 1,
+    "downDelta": 0
+   },
+   "pumpShake": {
+    "snap": {
+     "pump": 0.10669999999999977,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   },
+   "trail": {
+    "n": 11,
+    "bright": 527,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   },
+   "pause": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   },
+   "clearScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   },
+   "reward": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   },
+   "labelsReward": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   },
+   "cardSelect": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   },
+   "shop": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 26,
+      "t": 168,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 168,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 26,
+      "t": 398,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 398,
+      "w": 166,
+      "h": 217
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 678,
+    "vh": 712,
+    "boxBottom": 703,
+    "leaveInside": true,
+    "safePad": "0px"
+   },
+   "eventScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scEvent",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+   },
+   "s2": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossHit": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   },
+   "vfx4": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     3106,
+     1199,
+     191,
+     106
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "844": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   },
+   "titleScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   },
+   "titleCover": {
+    "aL": 23,
+    "bR": 367,
+    "plL": 19,
+    "plR": 371,
+    "gap": 5
+   },
+   "mapScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n♛\n♛\n⚔\n⚔\n✦\n◈\n⚔\n◈\n⚔\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n♛\n정예 게임\n목표 7,500점 · 레어↑ 보상\n레어 이상 조합 카드 확정\n▸ 출발"
+   },
+   "map": {
+    "skull": 0,
+    "bossSvg": true,
+    "bossTxt": "",
+    "bossShadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "bossAfter": "none",
+    "nextShadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+    "nextAfterContent": "\"\"",
+    "nextAfterBg": "rgb(63, 224, 197)",
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(47, 107, 100) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked shop ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(78, 143, 134) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "◈",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode taken",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 90, 59) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked boss",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+      "hasEmoji": false,
+      "txt": "",
+      "svg": true
+     }
+    ],
+    "cgos": [
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     },
+     {
+      "t": "▸ 출발",
+      "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+      "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+      "color": "rgb(12, 21, 34)",
+      "bbw": "2px",
+      "bw": "1px",
+      "btc": "rgb(229, 202, 141)"
+     }
+    ],
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice elite",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "♛"
+     }
+    ],
+    "panelBottom": 559,
+    "bottomTop": 557,
+    "choicesN": 2,
+    "txt": "◉ 0 PHASE 1 · 잠든 정원 경로 선택 · 0 / 6 ×3 ⚔ ♛ ♛ ⚔ ⚔ ✦ ◈ ⚔ ◈ ⚔ ✦ 구간 1 / 6 — 경로를 선택하세요 상점·이벤트 각 1회 이상 보장 ⚔ 일반 게임 목표 5,000점 · 카드 보상 달성하면 조합 카드 3택1 ▸ 출발 ♛ 정예 게임 목표 7,500점 · 레어↑ 보상 레어 이상 조합 카드 확정 ▸ 출발"
+   },
+   "mapDetail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   },
+   "s1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "geo1": {
+    "bp": [
+     "138.1,342",
+     "306.9,342",
+     "222.5,388.4"
+    ],
+    "tg": [
+     "152.5,473",
+     "222.5,473",
+     "292.5,473"
+    ],
+    "half": 84.4,
+    "dy": 46.4,
+    "gaps": [
+     43,
+     43
+    ],
+    "cRim": 43.5,
+    "postGap": 16,
+    "rollovers": [
+     [
+      175,
+      168
+     ],
+     [
+      299,
+      168
+     ]
+    ],
+    "boss": 0,
+    "bw": [
+     {
+      "x": 138.1,
+      "y": 342
+     },
+     {
+      "x": 306.9,
+      "y": 342
+     },
+     {
+      "x": 222.5,
+      "y": 388.4
+     }
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ]
+   },
+   "geoR1": {
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "dy": 46.4,
+    "by": [
+     342,
+     342,
+     388.4
+    ],
+    "gap": 16
+   },
+   "elite1": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   },
+   "activeChallenge": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    },
+    "mint": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.027)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "log": [
+      {
+       "idx": 0,
+       "kind": "mint",
+       "at": 3179.0999999996275
+      }
+     ]
+    },
+    "cdPulse": [
+     true,
+     false
+    ],
+    "urgent": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.08)",
+      "cls": "chItem chPulseMint"
+     },
+     "before": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "after": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "chPip",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "\"\"",
+      "bg": "rgb(243, 192, 82)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "urgent"
+    },
+    "clearFlash": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+      "anim": "chGoldPulse",
+      "dur": "0.26s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(240, 190, 84, 0.192)",
+      "cls": "chItem chPulseClear"
+     },
+     "state": "clear"
+    },
+    "clearCalm": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(201, 169, 110, 0.08)",
+      "cls": "chItem"
+     },
+     "state": "clear",
+     "cls": "chItem"
+    }
+   },
+   "rollover": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   },
+   "vfxStruct": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   },
+   "vfxPix": {
+    "coreMax": 217,
+    "downBright": 0,
+    "downBright2": 0,
+    "sparkUp": 11,
+    "downBase": 0,
+    "downDelta": 0
+   },
+   "pumpShake": {
+    "snap": {
+     "pump": 0.10669999999999982,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   },
+   "trail": {
+    "n": 11,
+    "bright": 532,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   },
+   "pause": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   },
+   "clearScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   },
+   "reward": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   },
+   "labelsReward": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   },
+   "cardSelect": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   },
+   "shopScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   },
+   "shop": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 26,
+      "t": 234,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 234,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 26,
+      "t": 464,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 464,
+      "w": 166,
+      "h": 217
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 744,
+    "vh": 844,
+    "boxBottom": 769,
+    "leaveInside": true,
+    "safePad": "0px"
+   },
+   "eventScene": {
+    "ok": true,
+    "bad": [],
+    "scene": "scEvent",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+   },
+   "s2": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "s3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   },
+   "bossHit": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   },
+   "vfx4": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     3823,
+     1474,
+     198,
+     128
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   },
+   "benchD": {
+    "cond": "D",
+    "samples": 1801,
+    "avgRafHz": 60,
+    "intervalMs": {
+     "min": 16.5,
+     "p50": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "max": 16.8
+    },
+    "pruMs": {
+     "P": {
+      "p95": 0.2,
+      "max": 0.4
+     },
+     "R": {
+      "p95": 0.4,
+      "max": 4
+     },
+     "U": {
+      "p95": 0.1,
+      "max": 0.2
+     }
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   },
+   "net": {
+    "count": 46,
+    "bad": {}
+   },
+   "errors": []
+  }
+ },
+ "checks": [
+  {
+   "name": "650-A1. 부팅: phase title · 에러 0 · MAX_DPR 1.5",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   }
+  },
+  {
+   "name": "650-A2. 타이틀: 배경 900×1600(9:16 0.5625) · 화면 안 fit · 오버레이 전부 배경 표시 영역 안(삐져나옴 0)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   }
+  },
+  {
+   "name": "650-A2b. 타이틀 650: 좌우 여백 ≤ 13px (v2.1.2 32.5px · 9:16 채움)",
+   "pass": true,
+   "detail": {
+    "l": 12.2,
+    "r": 12.2
+   }
+  },
+  {
+   "name": "650-A3. 타이틀 하단 메뉴: 이어하기~기록 버튼 + 덮개 판이 아트 버튼 폭 전체를 덮음 (틈 ≤ 6px)",
+   "pass": true,
+   "detail": {
+    "aL": 33,
+    "bR": 357,
+    "plL": 30,
+    "plR": 360,
+    "gap": 5
+   }
+  },
+  {
+   "name": "650-B1. 경로 지도: 배경 900×1600 · fit · 오버레이(노드·카드) 전부 배경 영역 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n✦\n♛\n⚔\n◈\n⚔\n✦\n♛\n♛\n◈\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n✦\n이벤트\n선택에 따라 보상 · 위험\n카드 · 별씨앗 · 시설 · 공\n▸ 출발"
+   }
+  },
+  {
+   "name": "650-B2. 지도: 코드·화면 해골 문자(☠) 0건 · 보스 노드는 별꽃 SVG 엠블럼(텍스트 없음)",
+   "pass": true,
+   "detail": {
+    "skull": 0,
+    "svg": true,
+    "txt": ""
+   }
+  },
+  {
+   "name": "650-B3. 보스 노드 이중 링(외곽 #E85D75 · 내곽 #F3C052) · 글로우/애니메이션 없음",
+   "pass": true,
+   "detail": {
+    "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "after": "none"
+   }
+  },
+  {
+   "name": "650-B4. 모든 맵 노드 원형(radius 50%) · 애니메이션 0 · 상태별 황동/민트 링(과한 채우기 없음·해골 0·정예 왕관 구분 유지)",
+   "pass": true,
+   "detail": {
+    "n": 12,
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(87, 232, 208) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-B5. 선택 가능 노드 코너 다이아몬드 마커(#3FE0C5 ::after)",
+   "pass": true,
+   "detail": {
+    "c": "\"\"",
+    "bg": "rgb(63, 224, 197)"
+   }
+  },
+  {
+   "name": "650-B6. ▸ 출발 버튼: 브라스 수직 베벨(#C9A96E→#8F6D38) · 1px #E5CA8D · 하단 2px #4A3516 · 2px 픽셀 컷 · #0C1522 볼드",
+   "pass": true,
+   "detail": [
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    },
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    }
+   ]
+  },
+  {
+   "name": "650-B7. 하단 비교 카드 테두리 브라스/민트 규격 · 지도 패널-카드 겹침(틈 0)",
+   "pass": true,
+   "detail": {
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice event",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "✦"
+     }
+    ],
+    "pb": 453,
+    "bt": 452
+   }
+  },
+  {
+   "name": "650-B8. 지도 상단 바 = 하단 카드 그리드 폭 정렬(좌우 9px·하단 경계선) · 좌우 safe 여백",
+   "pass": true,
+   "detail": {
+    "topL": 21.9,
+    "topR": 368.1,
+    "topW": 346.1,
+    "chL": 30.1,
+    "chR": 359.9,
+    "chW": 329.9,
+    "scale": 0.813,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0,
+    "alignR": 0,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done event ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     },
+     {
+      "cls": "mapChoice event",
+      "goal": "선택에 따라 보상 · 위험",
+      "desc": "카드 · 별씨앗 · 시설 · 공",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "650-B9. 경로선 위계: 현재 선택 분기선 민트 강조(cur0·cur1 mint) · 지나간 경로선 어둡게 가라앉음(passed dark) · 완료 노드 채도 낮춤(saturate .45)",
+   "pass": true,
+   "detail": {
+    "topL": 21.9,
+    "topR": 368.1,
+    "topW": 346.1,
+    "chL": 30.1,
+    "chR": 359.9,
+    "chW": 329.9,
+    "scale": 0.813,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0,
+    "alignR": 0,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done event ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     },
+     {
+      "cls": "mapChoice event",
+      "goal": "선택에 따라 보상 · 위험",
+      "desc": "카드 · 별씨앗 · 시설 · 공",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 602,
+      "goBottom": 623
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "650-B10. 비교 카드 텍스트 행/CTA 동일 높이 고정(goal 13·desc 13·go 26) · 이벤트 중복 문구 0 · 카드별 CTA 정렬",
+   "pass": true,
+   "detail": [
+    {
+     "cls": "mapChoice normal",
+     "goal": "목표 5,000점 · 카드 보상",
+     "desc": "달성하면 조합 카드 3택1",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 602,
+     "goBottom": 623
+    },
+    {
+     "cls": "mapChoice event",
+     "goal": "선택에 따라 보상 · 위험",
+     "desc": "카드 · 별씨앗 · 시설 · 공",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 602,
+     "goBottom": 623
+    }
+   ]
+  },
+  {
+   "name": "650-C1. Stage1: 조합 0 · MAX_DPR 1.5 · imageSmoothingEnabled false · pixelated · 캔버스 비율 1.000",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-C2. Stage1 일반전: 범퍼 r 27.6(−8%) · y 342/342/388.4(A/B→C 46.4) · 타깃 y 473 · 반폭 84.4 · clearGap 43/43",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3. Stage1 일반전: 오른쪽 아웃레인 닫힘(틈 16.0 < 공 지름 20) · 롤오버 2개 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3a. 타깃 라벨/핍 본체 하단 밀착(라벨 +7.0 · 핍 +17.0 world) · 범퍼 라벨 +5.5 · 핍 +16.5",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "650-E1. Stage1 정예전: kind elite · 오른쪽 아웃레인 22.0 개방 · 오른쪽 플리퍼 캐치 +2",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.43,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-E2. 정예 기믹 안내: 진입 2.8초 이내 배지 + 상단 1줄 힌트(장갑 2타 +600 · 순차 1→2→3 +1,000) + ELITE_SEQ 대상 1번 '순차' 태그",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.43,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-AC1. ACTIVE CHALLENGE 평상시: 저대비 차분(idle/progress, border 1px · box-shadow 블러 0 · 배경 단색)",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    }
+   }
+  },
+  {
+   "name": "650-AC2. 카운트 전진: 민트(#3FE0C5) 1px 펄스(chMintPulse 240ms) · 연속 호출 쿨다운으로 난사 방지(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.027)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 4026.9000000003725
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-AC3. 달성 직전(urgent): 코너 핍 ::before/::after 점멸(chPip 260ms steps(2)) · 1px 테두리 · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.514) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.063)",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent"
+   }
+  },
+  {
+   "name": "650-AC4. CLEAR: 골드 플래시(chGoldPulse 260ms · inset 1px #F3C052) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(240, 190, 84, 0.192)",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear"
+   }
+  },
+  {
+   "name": "650-AC4b. CLEAR 후 차분한 완료 상태 유지(펄스 클래스 제거 · 1px inset #C9A96E · 블러 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(201, 169, 110, 0.08)",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem"
+   }
+  },
+  {
+   "name": "650-C4. 롤오버 게이트: 통과 시 점등(램프>0.9) · 중앙 방향 가이드(vx) · 점수 +40 이상 · 스파크 버스트",
+   "pass": true,
+   "detail": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   }
+  },
+  {
+   "name": "650-C5. §21 피격 VFX 구조: 도트 스파크·꽃잎 6개 · 방출각 전부 상단 팬(-152°..-32°) · 연쇄 3층 상한(FIFO·보스 유지)",
+   "pass": true,
+   "detail": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   }
+  },
+  {
+   "name": "650-C6. §21 픽셀: 1프레임 중심 코어 점등(밝음) · 아래(라벨 방향) 링/밝은점 0 · 위쪽 팬에 스파크 밝은 픽셀 존재",
+   "pass": true,
+   "detail": {
+    "coreMax": 215,
+    "downBright": 0,
+    "downBright2": 0,
+    "sparkUp": 9,
+    "downBase": 0,
+    "downDelta": 0
+   }
+  },
+  {
+   "name": "650-C7. §21 물리 반응: 범퍼 피격 → 펌프(0.24s)·셰이크(1px) 발동 · 쿨다운 중 재요청 무시 · 강도 상한 2px · 0.42s 뒤 펌프 종료",
+   "pass": true,
+   "detail": {
+    "snap": {
+     "pump": 0.10659999999999942,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   }
+  },
+  {
+   "name": "650-C8. §21 다이아 꼬리: 궤적 샘플 존재·뒤쪽에 밝은 다이아 픽셀 · resize 직후 imageSmoothingEnabled=false·pixelated",
+   "pass": true,
+   "detail": {
+    "n": 11,
+    "bright": 504,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   }
+  },
+  {
+   "name": "650-C9. 일시정지: 보유 3장 · 조건/효과 라벨 · 트리거/이펙트/발동 0건 · 3 애니메이션 캔버스 pixelated 92:72",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "650-D1. 클리어: 배경 900×1600 · fit · 오버레이 배경 영역 안 · '다음 → 조합 카드 선택'",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   }
+  },
+  {
+   "name": "650-E1. 보상 카드 3장 · 모든 라벨이 조건/효과 · 다른 표기 0건",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 2,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "650-E2. minicards Canvas 2D: 3캔버스 활성(activeCount 3·isRunning) · 버퍼 92×72×dpr(138×108) · CSS 비율 1.278(contain) · pixelated · 이미지 시트 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 2,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "650-E3. 화면 문구: 트리거/이펙트/발동 0건 · 조건·효과 표기 존재",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "650-E4. minicards stopAll()/start() 규격 유지",
+   "pass": true,
+   "detail": {
+    "afterStop": {
+     "active": 0,
+     "running": false
+    },
+    "afterStart": {
+     "active": 3,
+     "running": true
+    }
+   }
+  },
+  {
+   "name": "650-E5. 카드 선택 강조: 보라/굵은 outline 제거 → 브라스 2px + 민트 인디케이터(블러 0) · LEGEND 테두리도 브라스(#C9A96E)",
+   "pass": true,
+   "detail": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   }
+  },
+  {
+   "name": "650-G1. 상점: 배경 900×1600 · fit · 오버레이 배경 영역 안(카드 4장·버튼)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": 12.2,
+     "r": 377.8,
+     "t": 0,
+     "b": 650,
+     "w": 365.6,
+     "h": 650
+    },
+    "sideGapL": 12.2,
+    "sideGapR": 12.2,
+    "topGap": 0,
+    "botGap": 0,
+    "fitOk": true,
+    "boxW": 366,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   }
+  },
+  {
+   "name": "650-G2. 상점 카드: 4장 · 조건/효과 행 라벨 · 카드 썸네일 92×72 비율(1.278)·pixelated · 새로고침 문구 정상",
+   "pass": true,
+   "detail": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 37,
+      "t": 149,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 201,
+      "t": 149,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 37,
+      "t": 364,
+      "w": 156,
+      "h": 203
+     },
+     {
+      "l": 201,
+      "t": 364,
+      "w": 156,
+      "h": 203
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 627,
+    "vh": 650,
+    "boxBottom": 650,
+    "leaveInside": true,
+    "safePad": "0px"
+   }
+  },
+  {
+   "name": "650-G2a. 상점 문구 '산 물건은 즉시 적용' (즉사 0) · 하단 나가기 버튼 safe-area 안(가림 0)",
+   "pass": true,
+   "detail": {
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPEC",
+    "leaveBottom": 627,
+    "vh": 650,
+    "boxBottom": 650
+   }
+  },
+  {
+   "name": "650-G3. 상점 화면 문구: 트리거/이펙트/발동 0건",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과",
+     "FINAL SCORE",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "650-H1. 이벤트: 배경 900×1600 · fit · 오버레이(선택지 3개) 배경 영역 안 · 표기 'PHASE n · k / 6'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "scene": "scEvent",
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "bgRect": {
+      "l": 12.2,
+      "r": 377.8,
+      "t": 0,
+      "b": 650,
+      "w": 365.6,
+      "h": 650
+     },
+     "sideGapL": 12.2,
+     "sideGapR": 12.2,
+     "topGap": 0,
+     "botGap": 0,
+     "fitOk": true,
+     "boxW": 366,
+     "overflowX": false,
+     "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+    },
+    "ev": {
+     "sub": "PHASE 2 · 2 / 6 · 이벤트",
+     "n": 3
+    }
+   }
+  },
+  {
+   "name": "650-I1. Stage2: 배경 1:1·보스 코어 0·롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-I2. Stage3(Phase 3 일반전): 상단 아치 보스 코어 0 (6구간 보스전에서만) · 롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-I3. Stage3 일반전: 범퍼 r 33.5(−6.9%) · y 316/316/361.6 · 타깃 460.5 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     316,
+     316,
+     361.6
+    ],
+    "tg": [
+     460.5,
+     460.5,
+     460.5
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ]
+   }
+  },
+  {
+   "name": "650-I4. Stage2 일반전: 범퍼 r 28.5(−8.1%) · y 330.7/330.7/376.9 · 타깃 473 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     330.7,
+     330.7,
+     376.9
+    ],
+    "tg": [
+     473,
+     473,
+     473
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ]
+   }
+  },
+  {
+   "name": "650-J1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "650-J2. 보스 약점 타격: HP 감소 · 빨간 원 점멸 링 0(보스 레이어 ring 0) · 보스 레이어에 4프레임 도트 폭발 스탬프(layerBoss dotburst)",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-J2a. 보스 약점 도트 폭발이 4프레임(0→1→2→3) 순차 재생",
+   "pass": true,
+   "detail": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "650-V4. 도트 폭발 4프레임 스탬프: 4프레임 모두 화면에 렌더(밝은 픽셀 >0) · 투명 128×128 4프레임 · imageSmoothingEnabled=false",
+   "pass": true,
+   "detail": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     2474,
+     961,
+     136,
+     78
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   }
+  },
+  {
+   "name": "650-L1. 에셋 전부 200 OK (요청 46개) · 필수 누락 0 · 삭제된 starfall-miniloop17 요청 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "650-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "712-A1. 부팅: phase title · 에러 0 · MAX_DPR 1.5",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   }
+  },
+  {
+   "name": "712-A2. 타이틀: 배경 900×1600(9:16 0.5625) · 화면 안 fit · 오버레이 전부 배경 표시 영역 안(삐져나옴 0)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   }
+  },
+  {
+   "name": "712-A3. 타이틀 하단 메뉴: 이어하기~기록 버튼 + 덮개 판이 아트 버튼 폭 전체를 덮음 (틈 ≤ 6px)",
+   "pass": true,
+   "detail": {
+    "aL": 23,
+    "bR": 367,
+    "plL": 19,
+    "plR": 371,
+    "gap": 5
+   }
+  },
+  {
+   "name": "712-B1. 경로 지도: 배경 900×1600 · fit · 오버레이(노드·카드) 전부 배경 영역 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n♛\n♛\n✦\n♛\n✦\n⚔\n◈\n◈\n⚔\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n♛\n정예 게임\n목표 7,500점 · 레어↑ 보상\n레어 이상 조합 카드 확정\n▸ 출발"
+   }
+  },
+  {
+   "name": "712-B2. 지도: 코드·화면 해골 문자(☠) 0건 · 보스 노드는 별꽃 SVG 엠블럼(텍스트 없음)",
+   "pass": true,
+   "detail": {
+    "skull": 0,
+    "svg": true,
+    "txt": ""
+   }
+  },
+  {
+   "name": "712-B3. 보스 노드 이중 링(외곽 #E85D75 · 내곽 #F3C052) · 글로우/애니메이션 없음",
+   "pass": true,
+   "detail": {
+    "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "after": "none"
+   }
+  },
+  {
+   "name": "712-B4. 모든 맵 노드 원형(radius 50%) · 애니메이션 0 · 상태별 황동/민트 링(과한 채우기 없음·해골 0·정예 왕관 구분 유지)",
+   "pass": true,
+   "detail": {
+    "n": 12,
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked event ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(47, 107, 100) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "✦",
+      "svg": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-B5. 선택 가능 노드 코너 다이아몬드 마커(#3FE0C5 ::after)",
+   "pass": true,
+   "detail": {
+    "c": "\"\"",
+    "bg": "rgb(63, 224, 197)"
+   }
+  },
+  {
+   "name": "712-B6. ▸ 출발 버튼: 브라스 수직 베벨(#C9A96E→#8F6D38) · 1px #E5CA8D · 하단 2px #4A3516 · 2px 픽셀 컷 · #0C1522 볼드",
+   "pass": true,
+   "detail": [
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    },
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    }
+   ]
+  },
+  {
+   "name": "712-B7. 하단 비교 카드 테두리 브라스/민트 규격 · 지도 패널-카드 겹침(틈 0)",
+   "pass": true,
+   "detail": {
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice elite",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "♛"
+     }
+    ],
+    "pb": 493,
+    "bt": 491
+   }
+  },
+  {
+   "name": "712-B8. 지도 상단 바 = 하단 카드 그리드 폭 정렬(좌우 9px·하단 경계선) · 좌우 safe 여백",
+   "pass": true,
+   "detail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "712-B9. 경로선 위계: 현재 선택 분기선 민트 강조(cur0·cur1 mint) · 지나간 경로선 어둡게 가라앉음(passed dark) · 완료 노드 채도 낮춤(saturate .45)",
+   "pass": true,
+   "detail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 652,
+      "goBottom": 674
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "712-B10. 비교 카드 텍스트 행/CTA 동일 높이 고정(goal 13·desc 13·go 26) · 이벤트 중복 문구 0 · 카드별 CTA 정렬",
+   "pass": true,
+   "detail": [
+    {
+     "cls": "mapChoice normal",
+     "goal": "목표 5,000점 · 카드 보상",
+     "desc": "달성하면 조합 카드 3택1",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 652,
+     "goBottom": 674
+    },
+    {
+     "cls": "mapChoice elite",
+     "goal": "목표 7,500점 · 레어↑ 보상",
+     "desc": "레어 이상 조합 카드 확정",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 652,
+     "goBottom": 674
+    }
+   ]
+  },
+  {
+   "name": "712-C1. Stage1: 조합 0 · MAX_DPR 1.5 · imageSmoothingEnabled false · pixelated · 캔버스 비율 1.000",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-C2. Stage1 일반전: 범퍼 r 27.6(−8%) · y 342/342/388.4(A/B→C 46.4) · 타깃 y 473 · 반폭 84.4 · clearGap 43/43",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3. Stage1 일반전: 오른쪽 아웃레인 닫힘(틈 16.0 < 공 지름 20) · 롤오버 2개 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3a. 타깃 라벨/핍 본체 하단 밀착(라벨 +7.0 · 핍 +17.0 world) · 범퍼 라벨 +5.5 · 핍 +16.5",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "650-E1. Stage1 정예전: kind elite · 오른쪽 아웃레인 22.0 개방 · 오른쪽 플리퍼 캐치 +2",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-E2. 정예 기믹 안내: 진입 2.8초 이내 배지 + 상단 1줄 힌트(장갑 2타 +600 · 순차 1→2→3 +1,000) + ELITE_SEQ 대상 1번 '순차' 태그",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-AC1. ACTIVE CHALLENGE 평상시: 저대비 차분(idle/progress, border 1px · box-shadow 블러 0 · 배경 단색)",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    }
+   }
+  },
+  {
+   "name": "650-AC2. 카운트 전진: 민트(#3FE0C5) 1px 펄스(chMintPulse 240ms) · 연속 호출 쿨다운으로 난사 방지(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.027)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 3183.699999999255
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-AC3. 달성 직전(urgent): 코너 핍 ::before/::after 점멸(chPip 260ms steps(2)) · 1px 테두리 · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.08)",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent"
+   }
+  },
+  {
+   "name": "650-AC4. CLEAR: 골드 플래시(chGoldPulse 260ms · inset 1px #F3C052) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(240, 190, 84, 0.192)",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear"
+   }
+  },
+  {
+   "name": "650-AC4b. CLEAR 후 차분한 완료 상태 유지(펄스 클래스 제거 · 1px inset #C9A96E · 블러 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(201, 169, 110, 0.08)",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem"
+   }
+  },
+  {
+   "name": "650-C4. 롤오버 게이트: 통과 시 점등(램프>0.9) · 중앙 방향 가이드(vx) · 점수 +40 이상 · 스파크 버스트",
+   "pass": true,
+   "detail": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   }
+  },
+  {
+   "name": "650-C5. §21 피격 VFX 구조: 도트 스파크·꽃잎 6개 · 방출각 전부 상단 팬(-152°..-32°) · 연쇄 3층 상한(FIFO·보스 유지)",
+   "pass": true,
+   "detail": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   }
+  },
+  {
+   "name": "650-C6. §21 픽셀: 1프레임 중심 코어 점등(밝음) · 아래(라벨 방향) 링/밝은점 0 · 위쪽 팬에 스파크 밝은 픽셀 존재",
+   "pass": true,
+   "detail": {
+    "coreMax": 215,
+    "downBright": 1,
+    "downBright2": 1,
+    "sparkUp": 10,
+    "downBase": 1,
+    "downDelta": 0
+   }
+  },
+  {
+   "name": "650-C7. §21 물리 반응: 범퍼 피격 → 펌프(0.24s)·셰이크(1px) 발동 · 쿨다운 중 재요청 무시 · 강도 상한 2px · 0.42s 뒤 펌프 종료",
+   "pass": true,
+   "detail": {
+    "snap": {
+     "pump": 0.10669999999999977,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   }
+  },
+  {
+   "name": "650-C8. §21 다이아 꼬리: 궤적 샘플 존재·뒤쪽에 밝은 다이아 픽셀 · resize 직후 imageSmoothingEnabled=false·pixelated",
+   "pass": true,
+   "detail": {
+    "n": 11,
+    "bright": 527,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   }
+  },
+  {
+   "name": "712-C9. 일시정지: 보유 3장 · 조건/효과 라벨 · 트리거/이펙트/발동 0건 · 3 애니메이션 캔버스 pixelated 92:72",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "712-D1. 클리어: 배경 900×1600 · fit · 오버레이 배경 영역 안 · '다음 → 조합 카드 선택'",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   }
+  },
+  {
+   "name": "712-E1. 보상 카드 3장 · 모든 라벨이 조건/효과 · 다른 표기 0건",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "712-E2. minicards Canvas 2D: 3캔버스 활성(activeCount 3·isRunning) · 버퍼 92×72×dpr(138×108) · CSS 비율 1.278(contain) · pixelated · 이미지 시트 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "712-E3. 화면 문구: 트리거/이펙트/발동 0건 · 조건·효과 표기 존재",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "712-E4. minicards stopAll()/start() 규격 유지",
+   "pass": true,
+   "detail": {
+    "afterStop": {
+     "active": 0,
+     "running": false
+    },
+    "afterStart": {
+     "active": 3,
+     "running": true
+    }
+   }
+  },
+  {
+   "name": "712-E5. 카드 선택 강조: 보라/굵은 outline 제거 → 브라스 2px + 민트 인디케이터(블러 0) · LEGEND 테두리도 브라스(#C9A96E)",
+   "pass": true,
+   "detail": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   }
+  },
+  {
+   "name": "712-G1. 상점: 배경 900×1600 · fit · 오버레이 배경 영역 안(카드 4장·버튼)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 9.3,
+     "b": 702.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 9.3,
+    "botGap": 9.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   }
+  },
+  {
+   "name": "712-G2. 상점 카드: 4장 · 조건/효과 행 라벨 · 카드 썸네일 92×72 비율(1.278)·pixelated · 새로고침 문구 정상",
+   "pass": true,
+   "detail": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 26,
+      "t": 168,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 168,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 26,
+      "t": 398,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 398,
+      "w": 166,
+      "h": 217
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 678,
+    "vh": 712,
+    "boxBottom": 703,
+    "leaveInside": true,
+    "safePad": "0px"
+   }
+  },
+  {
+   "name": "712-G2a. 상점 문구 '산 물건은 즉시 적용' (즉사 0) · 하단 나가기 버튼 safe-area 안(가림 0)",
+   "pass": true,
+   "detail": {
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPEC",
+    "leaveBottom": 678,
+    "vh": 712,
+    "boxBottom": 703
+   }
+  },
+  {
+   "name": "712-G3. 상점 화면 문구: 트리거/이펙트/발동 0건",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과",
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "712-H1. 이벤트: 배경 900×1600 · fit · 오버레이(선택지 3개) 배경 영역 안 · 표기 'PHASE n · k / 6'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "scene": "scEvent",
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "bgRect": {
+      "l": -0.0,
+      "r": 390,
+      "t": 9.3,
+      "b": 702.7,
+      "w": 390,
+      "h": 693.4
+     },
+     "sideGapL": -0.0,
+     "sideGapR": -0.0,
+     "topGap": 9.3,
+     "botGap": 9.3,
+     "fitOk": true,
+     "boxW": 390,
+     "overflowX": false,
+     "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+    },
+    "ev": {
+     "sub": "PHASE 2 · 2 / 6 · 이벤트",
+     "n": 3
+    }
+   }
+  },
+  {
+   "name": "712-I1. Stage2: 배경 1:1·보스 코어 0·롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "712-I2. Stage3(Phase 3 일반전): 상단 아치 보스 코어 0 (6구간 보스전에서만) · 롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-I3. Stage3 일반전: 범퍼 r 33.5(−6.9%) · y 316/316/361.6 · 타깃 460.5 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     316,
+     316,
+     361.6
+    ],
+    "tg": [
+     460.5,
+     460.5,
+     460.5
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ]
+   }
+  },
+  {
+   "name": "650-I4. Stage2 일반전: 범퍼 r 28.5(−8.1%) · y 330.7/330.7/376.9 · 타깃 473 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     330.7,
+     330.7,
+     376.9
+    ],
+    "tg": [
+     473,
+     473,
+     473
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ]
+   }
+  },
+  {
+   "name": "712-J1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "650-J2. 보스 약점 타격: HP 감소 · 빨간 원 점멸 링 0(보스 레이어 ring 0) · 보스 레이어에 4프레임 도트 폭발 스탬프(layerBoss dotburst)",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-J2a. 보스 약점 도트 폭발이 4프레임(0→1→2→3) 순차 재생",
+   "pass": true,
+   "detail": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "650-V4. 도트 폭발 4프레임 스탬프: 4프레임 모두 화면에 렌더(밝은 픽셀 >0) · 투명 128×128 4프레임 · imageSmoothingEnabled=false",
+   "pass": true,
+   "detail": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     3106,
+     1199,
+     191,
+     106
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   }
+  },
+  {
+   "name": "712-L1. 에셋 전부 200 OK (요청 46개) · 필수 누락 0 · 삭제된 starfall-miniloop17 요청 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "712-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "844-A1. 부팅: phase title · 에러 0 · MAX_DPR 1.5",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "stageKind": null,
+    "gameIndex": 0,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": null,
+    "rollovers": null
+   }
+  },
+  {
+   "name": "844-A2. 타이틀: 배경 900×1600(9:16 0.5625) · 화면 안 fit · 오버레이 전부 배경 표시 영역 안(삐져나옴 0)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scTitle",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "★ 최고 기록0\n♪ 소리 ON\n▶ 게임 시작\n☾ 이어하기\n저장된 런 없음\n✦ 기록"
+   }
+  },
+  {
+   "name": "844-A3. 타이틀 하단 메뉴: 이어하기~기록 버튼 + 덮개 판이 아트 버튼 폭 전체를 덮음 (틈 ≤ 6px)",
+   "pass": true,
+   "detail": {
+    "aL": 23,
+    "bR": 367,
+    "plL": 19,
+    "plR": 371,
+    "gap": 5
+   }
+  },
+  {
+   "name": "844-B1. 경로 지도: 배경 900×1600 · fit · 오버레이(노드·카드) 전부 배경 영역 안 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scMap",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "◉ 0\nPHASE 1 · 잠든 정원\n경로 선택 · 0 / 6\n×3\n⚔\n♛\n♛\n⚔\n⚔\n✦\n◈\n⚔\n◈\n⚔\n✦\n구간 1 / 6 — 경로를 선택하세요\n상점·이벤트 각 1회 이상 보장\n⚔\n일반 게임\n목표 5,000점 · 카드 보상\n달성하면 조합 카드 3택1\n▸ 출발\n♛\n정예 게임\n목표 7,500점 · 레어↑ 보상\n레어 이상 조합 카드 확정\n▸ 출발"
+   }
+  },
+  {
+   "name": "844-B2. 지도: 코드·화면 해골 문자(☠) 0건 · 보스 노드는 별꽃 SVG 엠블럼(텍스트 없음)",
+   "pass": true,
+   "detail": {
+    "skull": 0,
+    "svg": true,
+    "txt": ""
+   }
+  },
+  {
+   "name": "844-B3. 보스 노드 이중 링(외곽 #E85D75 · 내곽 #F3C052) · 글로우/애니메이션 없음",
+   "pass": true,
+   "detail": {
+    "shadow": "rgb(232, 93, 117) 0px 0px 0px 2.5px inset, rgb(19, 34, 52) 0px 0px 0px 4px inset, rgb(243, 192, 82) 0px 0px 0px 5.5px inset",
+    "after": "none"
+   }
+  },
+  {
+   "name": "844-B4. 모든 맵 노드 원형(radius 50%) · 애니메이션 0 · 상태별 황동/민트 링(과한 채우기 없음·해골 0·정예 왕관 구분 유지)",
+   "pass": true,
+   "detail": {
+    "n": 12,
+    "nodes": [
+     {
+      "cls": "mapNode next cur normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(63, 224, 197) 0px 0px 0px 2px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     },
+     {
+      "cls": "mapNode next cur elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked elite ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(107, 84, 48) 0px 0px 0px 1.5px inset",
+      "hasEmoji": true,
+      "txt": "♛",
+      "svg": false
+     },
+     {
+      "cls": "mapNode locked normal ",
+      "anim": "none",
+      "radius": "50%",
+      "shadow": "rgb(75, 61, 36) 0px 0px 0px 1.5px inset",
+      "hasEmoji": false,
+      "txt": "⚔",
+      "svg": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-B5. 선택 가능 노드 코너 다이아몬드 마커(#3FE0C5 ::after)",
+   "pass": true,
+   "detail": {
+    "c": "\"\"",
+    "bg": "rgb(63, 224, 197)"
+   }
+  },
+  {
+   "name": "844-B6. ▸ 출발 버튼: 브라스 수직 베벨(#C9A96E→#8F6D38) · 1px #E5CA8D · 하단 2px #4A3516 · 2px 픽셀 컷 · #0C1522 볼드",
+   "pass": true,
+   "detail": [
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    },
+    {
+     "t": "▸ 출발",
+     "bg": "linear-gradient(rgb(201, 169, 110) 0%, rgb(143, 109, 56) 100%)",
+     "clip": "polygon(2px 0px, calc(100% - 2px) 0px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0px calc(100% - 2px), 0px 2px)",
+     "color": "rgb(12, 21, 34)",
+     "bbw": "2px",
+     "bw": "1px",
+     "btc": "rgb(229, 202, 141)"
+    }
+   ]
+  },
+  {
+   "name": "844-B7. 하단 비교 카드 테두리 브라스/민트 규격 · 지도 패널-카드 겹침(틈 0)",
+   "pass": true,
+   "detail": {
+    "choices": [
+     {
+      "cls": "mapChoice normal",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "⚔"
+     },
+     {
+      "cls": "mapChoice elite",
+      "shadow": "rgb(201, 169, 110) 0px 0px 0px 1.5px inset",
+      "bw": "1px",
+      "icon": "♛"
+     }
+    ],
+    "pb": 559,
+    "bt": 557
+   }
+  },
+  {
+   "name": "844-B8. 지도 상단 바 = 하단 카드 그리드 폭 정렬(좌우 9px·하단 경계선) · 좌우 safe 여백",
+   "pass": true,
+   "detail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "844-B9. 경로선 위계: 현재 선택 분기선 민트 강조(cur0·cur1 mint) · 지나간 경로선 어둡게 가라앉음(passed dark) · 완료 노드 채도 낮춤(saturate .45)",
+   "pass": true,
+   "detail": {
+    "topL": 10.4,
+    "topR": 379.6,
+    "topW": 369.2,
+    "chL": 19.1,
+    "chR": 370.9,
+    "chW": 351.9,
+    "scale": 0.867,
+    "afterLeft": "9px",
+    "afterRight": "9px",
+    "afterH": "1px",
+    "alignL": 0.0003331502278633991,
+    "alignR": 0.0003178914387831355,
+    "startFilter": "",
+    "doneFilters": [
+     {
+      "cls": "mapNode taken normal ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode done elite ",
+      "filter": "saturate(0.45)"
+     },
+     {
+      "cls": "mapNode taken",
+      "filter": "saturate(0.45)"
+     }
+    ],
+    "cards": [
+     {
+      "cls": "mapChoice normal",
+      "goal": "목표 5,000점 · 카드 보상",
+      "desc": "달성하면 조합 카드 3택1",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     },
+     {
+      "cls": "mapChoice elite",
+      "goal": "목표 7,500점 · 레어↑ 보상",
+      "desc": "레어 이상 조합 카드 확정",
+      "goalH": 13,
+      "descH": 13,
+      "goH": 26,
+      "goTop": 718,
+      "goBottom": 740
+     }
+    ],
+    "seg0": {
+     "m0": {
+      "r": 49,
+      "g": 178,
+      "b": 155
+     }
+    },
+    "seg1": {
+     "passed": {
+      "r": 27,
+      "g": 31,
+      "b": 38
+     },
+     "cur0": {
+      "r": 49,
+      "g": 179,
+      "b": 158
+     },
+     "cur1": {
+      "r": 45,
+      "g": 154,
+      "b": 137
+     },
+     "mintPass": true,
+     "passedDark": true
+    },
+    "eventDup": false
+   }
+  },
+  {
+   "name": "844-B10. 비교 카드 텍스트 행/CTA 동일 높이 고정(goal 13·desc 13·go 26) · 이벤트 중복 문구 0 · 카드별 CTA 정렬",
+   "pass": true,
+   "detail": [
+    {
+     "cls": "mapChoice normal",
+     "goal": "목표 5,000점 · 카드 보상",
+     "desc": "달성하면 조합 카드 3택1",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 718,
+     "goBottom": 740
+    },
+    {
+     "cls": "mapChoice elite",
+     "goal": "목표 7,500점 · 레어↑ 보상",
+     "desc": "레어 이상 조합 카드 확정",
+     "goalH": 13,
+     "descH": 13,
+     "goH": 26,
+     "goTop": 718,
+     "goBottom": 740
+    }
+   ]
+  },
+  {
+   "name": "844-C1. Stage1: 조합 0 · MAX_DPR 1.5 · imageSmoothingEnabled false · pixelated · 캔버스 비율 1.000",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 1,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 474.12,
+    "owned": 0,
+    "cur": 0,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-C2. Stage1 일반전: 범퍼 r 27.6(−8%) · y 342/342/388.4(A/B→C 46.4) · 타깃 y 473 · 반폭 84.4 · clearGap 43/43",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3. Stage1 일반전: 오른쪽 아웃레인 닫힘(틈 16.0 < 공 지름 20) · 롤오버 2개 · 보스 코어 0",
+   "pass": true,
+   "detail": {
+    "geo": {
+     "bp": [
+      "138.1,342",
+      "306.9,342",
+      "222.5,388.4"
+     ],
+     "tg": [
+      "152.5,473",
+      "222.5,473",
+      "292.5,473"
+     ],
+     "half": 84.4,
+     "dy": 46.4,
+     "gaps": [
+      43,
+      43
+     ],
+     "cRim": 43.5,
+     "postGap": 16,
+     "rollovers": [
+      [
+       175,
+       168
+      ],
+      [
+       299,
+       168
+      ]
+     ],
+     "boss": 0,
+     "bw": [
+      {
+       "x": 138.1,
+       "y": 342
+      },
+      {
+       "x": 306.9,
+       "y": 342
+      },
+      {
+       "x": 222.5,
+       "y": 388.4
+      }
+     ],
+     "ty": [
+      473,
+      473,
+      473
+     ]
+    },
+    "geor": {
+     "br": [
+      27.6,
+      27.6,
+      27.6
+     ],
+     "dy": 46.4,
+     "by": [
+      342,
+      342,
+      388.4
+     ],
+     "gap": 16
+    }
+   }
+  },
+  {
+   "name": "650-C3a. 타깃 라벨/핍 본체 하단 밀착(라벨 +7.0 · 핍 +17.0 world) · 범퍼 라벨 +5.5 · 핍 +16.5",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "650-E1. Stage1 정예전: kind elite · 오른쪽 아웃레인 22.0 개방 · 오른쪽 플리퍼 캐치 +2",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-E2. 정예 기믹 안내: 진입 2.8초 이내 배지 + 상단 1줄 힌트(장갑 2타 +600 · 순차 1→2→3 +1,000) + ELITE_SEQ 대상 1번 '순차' 태그",
+   "pass": true,
+   "detail": {
+    "kind": "elite",
+    "gap": 22,
+    "rGap": 22,
+    "rLen": 60.07,
+    "hint": "장갑 2타 +600 · 순차 1→2→3 +1,000",
+    "objId": "ELITE_SEQ",
+    "objText": "다음 타깃: 1번",
+    "seqTag": true,
+    "gameTime": 0.42,
+    "stageNo": 1
+   }
+  },
+  {
+   "name": "650-AC1. ACTIVE CHALLENGE 평상시: 저대비 차분(idle/progress, border 1px · box-shadow 블러 0 · 배경 단색)",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "card": {
+      "border": "1px solid",
+      "color": "rgba(201, 169, 110, 0.22)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "0.86",
+      "content": "normal",
+      "bg": "rgb(10, 18, 29)",
+      "cls": ""
+     },
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "none",
+      "anim": "none",
+      "dur": "0s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(0, 0, 0, 0)",
+      "cls": "chItem"
+     },
+     "state": "idle",
+     "cardState": "idle"
+    },
+    "progress": {
+     "item": {
+      "border": "0px none",
+      "color": "rgb(245, 235, 214)",
+      "shadow": "rgba(63, 224, 197, 0.584) 0px 0px 0px 1px inset",
+      "anim": "chMintPulse",
+      "dur": "0.24s",
+      "opacity": "1",
+      "content": "normal",
+      "bg": "rgba(63, 224, 197, 0.07)",
+      "cls": "chItem chPulseMint"
+     },
+     "state": "progress",
+     "name": "별꽃 리듬"
+    }
+   }
+  },
+  {
+   "name": "650-AC2. 카운트 전진: 민트(#3FE0C5) 1px 펄스(chMintPulse 240ms) · 연속 호출 쿨다운으로 난사 방지(true→false)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.235) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.027)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "progress",
+    "log": [
+     {
+      "idx": 0,
+      "kind": "mint",
+      "at": 3179.0999999996275
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-AC3. 달성 직전(urgent): 코너 핍 ::before/::after 점멸(chPip 260ms steps(2)) · 1px 테두리 · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(63, 224, 197, 0.65) 0px 0px 0px 1px inset",
+     "anim": "chMintPulse",
+     "dur": "0.24s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(63, 224, 197, 0.08)",
+     "cls": "chItem chPulseMint"
+    },
+    "before": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "after": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "none",
+     "anim": "chPip",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "\"\"",
+     "bg": "rgb(243, 192, 82)",
+     "cls": "chItem chPulseMint"
+    },
+    "state": "urgent"
+   }
+  },
+  {
+   "name": "650-AC4. CLEAR: 골드 플래시(chGoldPulse 260ms · inset 1px #F3C052) · 블러 0",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(239, 190, 85, 0.906) 0px 0px 0px 1px inset",
+     "anim": "chGoldPulse",
+     "dur": "0.26s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(240, 190, 84, 0.192)",
+     "cls": "chItem chPulseClear"
+    },
+    "state": "clear"
+   }
+  },
+  {
+   "name": "650-AC4b. CLEAR 후 차분한 완료 상태 유지(펄스 클래스 제거 · 1px inset #C9A96E · 블러 0)",
+   "pass": true,
+   "detail": {
+    "item": {
+     "border": "0px none",
+     "color": "rgb(245, 235, 214)",
+     "shadow": "rgba(201, 169, 110, 0.5) 0px 0px 0px 1px inset",
+     "anim": "none",
+     "dur": "0s",
+     "opacity": "1",
+     "content": "normal",
+     "bg": "rgba(201, 169, 110, 0.08)",
+     "cls": "chItem"
+    },
+    "state": "clear",
+    "cls": "chItem"
+   }
+  },
+  {
+   "name": "650-C4. 롤오버 게이트: 통과 시 점등(램프>0.9) · 중앙 방향 가이드(vx) · 점수 +40 이상 · 스파크 버스트",
+   "pass": true,
+   "detail": {
+    "hits": 1,
+    "lampMax": 1,
+    "vx": 55,
+    "toward": true,
+    "scoreDelta": 340,
+    "pulses": 2
+   }
+  },
+  {
+   "name": "650-C5. §21 피격 VFX 구조: 도트 스파크·꽃잎 6개 · 방출각 전부 상단 팬(-152°..-32°) · 연쇄 3층 상한(FIFO·보스 유지)",
+   "pass": true,
+   "detail": {
+    "nSparks": 6,
+    "angs": [
+     -152,
+     -124,
+     -90,
+     -62,
+     -32,
+     -108
+    ],
+    "shapes": [
+     1,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "cap": {
+     "n": 3,
+     "drops": 3,
+     "bossKept": true
+    },
+    "coreLife": 0.05
+   }
+  },
+  {
+   "name": "650-C6. §21 픽셀: 1프레임 중심 코어 점등(밝음) · 아래(라벨 방향) 링/밝은점 0 · 위쪽 팬에 스파크 밝은 픽셀 존재",
+   "pass": true,
+   "detail": {
+    "coreMax": 217,
+    "downBright": 0,
+    "downBright2": 0,
+    "sparkUp": 11,
+    "downBase": 0,
+    "downDelta": 0
+   }
+  },
+  {
+   "name": "650-C7. §21 물리 반응: 범퍼 피격 → 펌프(0.24s)·셰이크(1px) 발동 · 쿨다운 중 재요청 무시 · 강도 상한 2px · 0.42s 뒤 펌프 종료",
+   "pass": true,
+   "detail": {
+    "snap": {
+     "pump": 0.10669999999999982,
+     "shakeT": 0.05,
+     "shakeAmp": 1,
+     "cd": 0
+    },
+    "a1": true,
+    "a2": false,
+    "cdAfter": 0.12,
+    "a3": true,
+    "capAmp": 2,
+    "pumpAfter": 0
+   }
+  },
+  {
+   "name": "650-C8. §21 다이아 꼬리: 궤적 샘플 존재·뒤쪽에 밝은 다이아 픽셀 · resize 직후 imageSmoothingEnabled=false·pixelated",
+   "pass": true,
+   "detail": {
+    "n": 11,
+    "bright": 532,
+    "smoothingAfterResize": false,
+    "cssAfterResize": "pixelated",
+    "trailAge": 0.18
+   }
+  },
+  {
+   "name": "844-C9. 일시정지: 보유 3장 · 조건/효과 라벨 · 트리거/이펙트/발동 0건 · 3 애니메이션 캔버스 pixelated 92:72",
+   "pass": true,
+   "detail": {
+    "shown": true,
+    "items": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "px": "pixelated"
+     }
+    ],
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "hasCond": true,
+    "hasFx": true
+   }
+  },
+  {
+   "name": "844-D1. 클리어: 배경 900×1600 · fit · 오버레이 배경 영역 안 · '다음 → 조합 카드 선택'",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scClear",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "STAGE CLEAR\nPHASE 1 · 잠든 정원 — 일반 게임\nFINAL SCORE\n5,000 / 5,000\n기본 점수\n3,100\n✦ 조합 보너스\n+1,400\n✧ 시너지 보너스\n+500\n남은 공\n3\n별씨앗 획득\n+2\n최고 콤보\n×5\n플레이 시간\n0:03\n조합 효과\n0\n시너지 효과\n0\n다음 → 조합 카드 선택 (3장 중 1장)"
+   }
+  },
+  {
+   "name": "844-E1. 보상 카드 3장 · 모든 라벨이 조건/효과 · 다른 표기 0건",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "844-E2. minicards Canvas 2D: 3캔버스 활성(activeCount 3·isRunning) · 버퍼 92×72×dpr(138×108) · CSS 비율 1.278(contain) · pixelated · 이미지 시트 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "condN": 3,
+    "fxN": 3,
+    "badLabels": [],
+    "cvs": 3,
+    "buf": [
+     138,
+     108
+    ],
+    "css": [
+     1.278,
+     104,
+     81
+    ],
+    "pixelated": "pixelated",
+    "active": 3,
+    "running": true,
+    "loops": 2100,
+    "hasImg": false,
+    "sheet": 0
+   }
+  },
+  {
+   "name": "844-E3. 화면 문구: 트리거/이펙트/발동 0건 · 조건·효과 표기 존재",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "844-E4. minicards stopAll()/start() 규격 유지",
+   "pass": true,
+   "detail": {
+    "afterStop": {
+     "active": 0,
+     "running": false
+    },
+    "afterStart": {
+     "active": 3,
+     "running": true
+    }
+   }
+  },
+  {
+   "name": "844-E5. 카드 선택 강조: 보라/굵은 outline 제거 → 브라스 2px + 민트 인디케이터(블러 0) · LEGEND 테두리도 브라스(#C9A96E)",
+   "pass": true,
+   "detail": {
+    "cls": "card kbdFocus",
+    "outline": "none",
+    "focusBorder": "rgb(201, 169, 110)",
+    "focusShadow": "rgb(201, 169, 110) 0px 0px 0px 2px inset, rgba(63, 224, 197, 0.85) 0px 0px 0px 3px inset",
+    "afterBg": "rgb(63, 224, 197)",
+    "lg": {
+     "border": "rgb(201, 169, 110)",
+     "cArt": "rgb(201, 169, 110)",
+     "selBg": "rgb(201, 169, 110)"
+    }
+   }
+  },
+  {
+   "name": "844-G1. 상점: 배경 900×1600 · fit · 오버레이 배경 영역 안(카드 4장·버튼)",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "scene": "scShop",
+    "bgNatural": [
+     900,
+     1600
+    ],
+    "bgRatio": 0.5625,
+    "bgRect": {
+     "l": -0.0,
+     "r": 390,
+     "t": 75.3,
+     "b": 768.7,
+     "w": 390,
+     "h": 693.4
+    },
+    "sideGapL": -0.0,
+    "sideGapR": -0.0,
+    "topGap": 75.3,
+    "botGap": 75.3,
+    "fitOk": true,
+    "boxW": 390,
+    "overflowX": false,
+    "sceneTxt": "별씨앗◉ 40\nPHASE 1 · 상점\n산 물건은 즉시 적용\n↻ 카드 새로고침 ◉3\n별꽃 리듬\nNORMAL\n조건5초 안에 범퍼 3번 치기\n효과다음 범퍼 3번 치는 동안 점수 +40%\n◉ 5\nBUY\n꽃가루 파동\nSPECIAL\n조건6초 안에 범퍼 A·B·C 모두 맞히기\n효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점\n◉ 7\nBUY\n별빛 회복\n공 +1\n●\n효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4)\n◉ 6\nBUY\n정원사의 가호\n시설 ↑\n✿\n효과시설 하나(별꽃 범퍼 · 달빛 열매 · 탄성 덩굴)를 무작위로 Lv+1 강화한다. (최대 Lv.3)\n◉ 8\nBUY\n나가기 → 경로 지도"
+   }
+  },
+  {
+   "name": "844-G2. 상점 카드: 4장 · 조건/효과 행 라벨 · 카드 썸네일 92×72 비율(1.278)·pixelated · 새로고침 문구 정상",
+   "pass": true,
+   "detail": {
+    "n": 4,
+    "slots": [
+     {
+      "l": 26,
+      "t": 234,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 234,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 26,
+      "t": 464,
+      "w": 166,
+      "h": 217
+     },
+     {
+      "l": 201,
+      "t": 464,
+      "w": 166,
+      "h": 217
+     }
+    ],
+    "cvs": [
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     },
+     {
+      "cw": 138,
+      "ch": 108,
+      "aspect": 1.278,
+      "pxAspect": 1.278,
+      "fit": "contain",
+      "px": "pixelated"
+     }
+    ],
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPECIAL 조건6초 안에 범퍼 A·B·C 모두 맞히기 효과다음에 범퍼 치면 옆 범퍼 2개도 추가 득점 ◉ 7 BUY 별빛 회복 공 +1 ● 효과다음 전투부터 시작 공이 1개 늘어난다. (현재 3 → 4) ◉ 6 BUY ",
+    "btn": "↻ 카드 새로고침 ◉3",
+    "leaveBottom": 744,
+    "vh": 844,
+    "boxBottom": 769,
+    "leaveInside": true,
+    "safePad": "0px"
+   }
+  },
+  {
+   "name": "844-G2a. 상점 문구 '산 물건은 즉시 적용' (즉사 0) · 하단 나가기 버튼 safe-area 안(가림 0)",
+   "pass": true,
+   "detail": {
+    "text": "별씨앗◉ 40 PHASE 1 · 상점 산 물건은 즉시 적용 ↻ 카드 새로고침 ◉3 별꽃 리듬 NORMAL 조건5초 안에 범퍼 3번 치기 효과다음 범퍼 3번 치는 동안 점수 +40% ◉ 5 BUY 꽃가루 파동 SPEC",
+    "leaveBottom": 744,
+    "vh": 844,
+    "boxBottom": 769
+   }
+  },
+  {
+   "name": "844-G3. 상점 화면 문구: 트리거/이펙트/발동 0건",
+   "pass": true,
+   "detail": {
+    "badTrig": 0,
+    "badEff": 0,
+    "badAct": 0,
+    "labels": [
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "효과",
+     "효과",
+     "FINAL SCORE",
+     "조건",
+     "효과",
+     "조건",
+     "효과",
+     "조건",
+     "효과"
+    ],
+    "hasCond": true,
+    "hasFx": true,
+    "skullInHtml": 0
+   }
+  },
+  {
+   "name": "844-H1. 이벤트: 배경 900×1600 · fit · 오버레이(선택지 3개) 배경 영역 안 · 표기 'PHASE n · k / 6'",
+   "pass": true,
+   "detail": {
+    "sc": {
+     "ok": true,
+     "bad": [],
+     "scene": "scEvent",
+     "bgNatural": [
+      900,
+      1600
+     ],
+     "bgRatio": 0.5625,
+     "bgRect": {
+      "l": -0.0,
+      "r": 390,
+      "t": 75.3,
+      "b": 768.7,
+      "w": 390,
+      "h": 693.4
+     },
+     "sideGapL": -0.0,
+     "sideGapR": -0.0,
+     "topGap": 75.3,
+     "botGap": 75.3,
+     "fitOk": true,
+     "boxW": 390,
+     "overflowX": false,
+     "sceneTxt": "별씨앗◉ 40\nPHASE 2 · 2 / 6 · 이벤트\n별꽃의 샘\nCELESTIAL FOUNTAIN\n별빛이 솟는 오래된 샘. 물속에서 작은 꽃들이 천천히 피고 진다.\n1. 샘물을 마신다\n시설 하나 Lv+1\n2. 별씨앗을 건진다\n재화 +2\n3. 조용히 지나친다\n아무 일도 없다"
+    },
+    "ev": {
+     "sub": "PHASE 2 · 2 / 6 · 이벤트",
+     "n": 3
+    }
+   }
+  },
+  {
+   "name": "844-I1. Stage2: 배경 1:1·보스 코어 0·롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 2,
+    "renderStage": 2,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 506.81,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "844-I2. Stage3(Phase 3 일반전): 상단 아치 보스 코어 0 (6구간 보스전에서만) · 롤오버 2개",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 1,
+    "node": "normal",
+    "stageKind": "normal",
+    "gameIndex": 3,
+    "renderStage": 3,
+    "viewRange": "normal",
+    "score": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 469.19,
+    "owned": 0,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 0,
+    "rollovers": 2
+   }
+  },
+  {
+   "name": "650-I3. Stage3 일반전: 범퍼 r 33.5(−6.9%) · y 316/316/361.6 · 타깃 460.5 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     316,
+     316,
+     361.6
+    ],
+    "tg": [
+     460.5,
+     460.5,
+     460.5
+    ],
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ]
+   }
+  },
+  {
+   "name": "650-I4. Stage2 일반전: 범퍼 r 28.5(−8.1%) · y 330.7/330.7/376.9 · 타깃 473 · 우측 기둥 틈 16.0(닫힘)",
+   "pass": true,
+   "detail": {
+    "postGap": 16,
+    "b": [
+     330.7,
+     330.7,
+     376.9
+    ],
+    "tg": [
+     473,
+     473,
+     473
+    ],
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ]
+   }
+  },
+  {
+   "name": "844-J1. 6구간 보스전: gameIndex 4 · 보스 코어 1개 · boss 뷰 · 롤오버 0",
+   "pass": true,
+   "detail": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "boss",
+    "stageKind": "boss",
+    "gameIndex": 4,
+    "renderStage": 4,
+    "viewRange": "boss",
+    "score": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "ww": 450,
+    "owned": 3,
+    "cur": 40,
+    "overflowX": false,
+    "bossTargets": 1,
+    "rollovers": 0
+   }
+  },
+  {
+   "name": "650-J2. 보스 약점 타격: HP 감소 · 빨간 원 점멸 링 0(보스 레이어 ring 0) · 보스 레이어에 4프레임 도트 폭발 스탬프(layerBoss dotburst)",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 40,
+    "bossP": true,
+    "bossRings": 0,
+    "bumpTop": 347.3,
+    "clipBottom": 345.3,
+    "bossY": 300.3,
+    "bossR0": 20,
+    "pulseAbove": true,
+    "vfxLayer": [
+     [
+      225,
+      300,
+      "dotburst",
+      0
+     ]
+    ],
+    "burstSeen": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "burstNow": [
+     {
+      "type": "dotburst",
+      "frame": 0,
+      "layerBoss": true,
+      "age": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-J2a. 보스 약점 도트 폭발이 4프레임(0→1→2→3) 순차 재생",
+   "pass": true,
+   "detail": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "650-V4. 도트 폭발 4프레임 스탬프: 4프레임 모두 화면에 렌더(밝은 픽셀 >0) · 투명 128×128 4프레임 · imageSmoothingEnabled=false",
+   "pass": true,
+   "detail": {
+    "vfxN": 4,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "smoothing": false,
+    "bright": [
+     3823,
+     1474,
+     198,
+     128
+    ],
+    "artReady": true,
+    "explDims": [
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ],
+     [
+      128,
+      128
+     ]
+    ]
+   }
+  },
+  {
+   "name": "844-K1. bench D 30초: 표본≥900 · R p95/max 기록",
+   "pass": true,
+   "detail": {
+    "samples": 1801,
+    "R": {
+     "p95": 0.4,
+     "max": 4
+    },
+    "P": {
+     "p95": 0.2,
+     "max": 0.4
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "844-L1. 에셋 전부 200 OK (요청 46개) · 필수 누락 0 · 삭제된 starfall-miniloop17 요청 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "844-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "bench": {
+  "D30_844": {
+   "cond": "D",
+   "samples": 1801,
+   "avgRafHz": 60,
+   "intervalMs": {
+    "min": 16.5,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8
+   },
+   "pruMs": {
+    "P": {
+     "p95": 0.2,
+     "max": 0.4
+    },
+    "R": {
+     "p95": 0.4,
+     "max": 4
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   },
+   "over": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  }
+ },
+ "shots": [
+  "00-title-650.png",
+  "01-phase-map-650.png",
+  "02-stage1-normal-650.png",
+  "03-stage1-elite-650.png",
+  "07-reward-3cards.png",
+  "06-shop-650.png",
+  "08-stage2-650.png",
+  "04-boss-battle-650.png",
+  "05-vfx-4frame-explosion.png",
+  "09-vfx-16bit-action.png"
+ ],
+ "fails": []
+}

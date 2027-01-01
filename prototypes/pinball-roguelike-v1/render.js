@@ -196,6 +196,8 @@
       w('800 12px ' + PRE, '+0123456789 ✦ ✧');
       w('800 12.5px ' + PRE, '+0123456789 ✦ ✧ 장갑 해제! 장갑 파괴! 순차 완성! 순차 단계!');
       w('900 15px ' + PRE, '-10 HP (가상)');
+      w('800 11px ' + PRE, '정예전 기믹 · 장갑 2타 파괴 +600 · 순차 1→2→3 +1,000');
+      w('800 10px ' + PRE, '순차');
       w('900 26px ' + PRE, 'SAVE! 구제!');
       w('800 12px ' + PRE, '왼쪽 아웃레인 구제');
       w('900 ' + (11 / s).toFixed(2) + 'px ' + PRE, 'BLOOM UP!');
@@ -368,9 +370,19 @@
     }
     R.addShake = addShake;
 
-    /* v2.1.3 §21: 16-bit 충돌 VFX — 매끈한 원형 링 대신 '오프스크린 캐시 사각 도트 스파크·꽃잎 4~6개 + 1프레임 중심 코어 점등'.
+    /* v2.1.4: 4프레임 도트 폭발 스탬프 — vfx-explosion-ring.png 참고(투명 픽셀 4프레임: 코어 섬광 → 스파크 링 → 비산 → 잔여 도트).
+     *  · 보스 약점 / 강한 충돌 / 연쇄 폭발에만 제한 사용 · imageSmoothingEnabled=false · life 0.36s(프레임 0.09s) */
+    var DOTBURST_N = 4, DOTBURST_LIFE = 0.36;
+    function spawnDotBurst(x, y, size, layerBoss) {
+      var cnt = 0;
+      for (var i = 0; i < R.vfx.length; i++) if (R.vfx[i].type === 'dotburst') cnt++;
+      if (cnt >= 6) { for (var j = 0; j < R.vfx.length; j++) if (R.vfx[j].type === 'dotburst') { R.vfx.splice(j, 1); break; } }
+      R.vfx.push({ type: 'dotburst', x: x, y: y, count: size || 80, age: 0, life: DOTBURST_LIFE, layerBoss: !!layerBoss, frame: 0, acc: 0 });
+    }
+    R.spawnDotBurst = spawnDotBurst;
+    /* v2.1.3 §21: 16-bit 충돌 VFX — 사각 도트 스파크·꽃잎 6개 + 1프레임 중심 코어 점등.
      *  · 최대 3버스트(FIFO, 보스는 유지 우선) · 방출은 위쪽 팬(−152°..−32°)만 → 아래의 범퍼 A/B/C 라벨·타깃 번호와 겹침 0
-     *  · 스파크 타일은 1회만 오프스크린 캔버스에 픽셀 단위로 캐시(drawImage · imageSmoothingEnabled=false) — shadowBlur 0 */
+     *  · 스파크 타일은 1회만 오프스크린 캔버스에 픽셀 단위로 캐시(drawImage · imageSmoothingEnabled=false) — 캔버스 그림자 효과 0 */
     var PULSE_LAYERS = 3, PULSE_MLIFE = 0.26, PULSE_CORE = 0.05;
     var SPARK_TILE = 8;
     var sparkAtlas = null;
@@ -517,7 +529,8 @@
             R.bossFlash = Math.max(R.bossFlash, 0.45);
             R.bossShake = Math.max(R.bossShake, f.virtual ? 0.12 : 0.32);
             if (t) {
-              R.ring(t.x, t.y, f.virtual ? 26 : 42, '#F87171', 0.3, true);   // 보스 레이어(범퍼 위쪽 띠)만 — 96 → 42
+              // v2.1.4: 빨간 원 점멸 링 제거 → 4프레임 도트 폭발 스탬프(보스 약점) + 도트 스파크
+              spawnDotBurst(t.x, t.y, 86, true);
               pushPulse('boss', t.x, t.y, t.r, 1.4);
               if (!f.virtual) addShake(2, 0.22);
             }
@@ -534,7 +547,6 @@
             var s = run.world.table.slings[f.idx];
             if (s) {
               R.burst((s.ax + s.bx) / 2, (s.ay + s.by) / 2, 7, ['#FFE89E', '#C9A96E', '#3FE0C5'], 90, 260, 0.38);
-              spawnVfx('normal', (s.ax + s.bx) / 2, (s.ay + s.by) / 2, 0, 0.20);
             }
             break;
           case 'flipper':
@@ -545,8 +557,7 @@
             R.armorFlash[f.idx] = 0.4;
             if (b) {
               R.burst(b.x, b.y, 12, ['#3FE0C5', '#8CF0CE', '#E0FFF8'], 90, 300, 0.55);
-              R.ring(b.x, b.y, 44, '#3FE0C5', 0.35);
-              spawnVfx('strong', b.x, b.y, 0, 0.32);
+              spawnDotBurst(b.x, b.y, 74);
             }
             break;
           case 'armorDestroy':
@@ -554,17 +565,16 @@
             R.armorFlash[f.idx] = 0.45;
             if (b) {
               R.burst(b.x, b.y, 18, ['#F3C052', '#FFE89E', '#FF8A3D', '#FFFFFF'], 120, 380, 0.6);
-              R.ring(b.x, b.y, 58, '#F3C052', 0.4);
-              spawnVfx('strong', b.x, b.y, 0, 0.38);
+              spawnDotBurst(b.x, b.y, 86);
             }
             break;
           case 'shockwave':
             b = run.world.table.bumpers[f.idx];
-            if (b) { R.ring(b.x, b.y, 120, '#a78bfa', 0.45); R.ring(b.x, b.y, 80, '#e9d5ff', 0.35); }
+            if (b) { spawnDotBurst(b.x, b.y, 92); R.burst(b.x, b.y, 12, ['#D9B8FF', '#F3C052', '#FFFDF5'], 120, 360, 0.5); }
             break;
           case 'chainblast':
             b = run.world.table.bumpers[f.idx];
-            if (b) { R.ring(b.x, b.y, 130, '#fb923c', 0.45); }
+            if (b) { spawnDotBurst(b.x, b.y, 96); R.burst(b.x, b.y, 14, ['#FF8A3D', '#F3C052', '#FFFDF5'], 120, 380, 0.55); }
             break;
           case 'effect':
             R.effectFlash = 0.6;
@@ -576,8 +586,8 @@
               var safeY = Math.max(150, bumpTop - 44);
               var bossArena = !!(tabS && tabS.stage === 4);
               if (f.id === 'L26') { R.effectColor = '#B57CFF'; spawnVfx('chaos', CXs, Math.min(316, safeY), 0, 0.5, bossArena); }
-              else if (f.id === 'L27') { R.effectColor = '#B57CFF'; spawnVfx('explosion', CXs, Math.min(300, safeY), 0, 0.46, bossArena); }
-              else if (f.id === 'R20' || f.id === 'S13') { R.effectColor = '#FF8A3D'; spawnVfx('explosion', CXs, Math.min(372, safeY), 0, 0.44, bossArena); }
+              else if (f.id === 'L27') { R.effectColor = '#B57CFF'; spawnDotBurst(CXs, Math.min(300, safeY), 104, bossArena); }
+              else if (f.id === 'R20' || f.id === 'S13') { R.effectColor = '#FF8A3D'; spawnDotBurst(CXs, Math.min(372, safeY), 96, bossArena); }
             })();
             break;
           case 'synergy':
@@ -587,11 +597,9 @@
           case 'multiballSpawn':
             R.ring(f.x, f.y, 36, '#3FE0C5', 0.4);
             R.burst(f.x, f.y, 10, ['#3FE0C5', '#A8FFF0', '#FFFFFF'], 80, 230, 0.45);
-            spawnVfx('multiball', f.x, f.y, 0, 0.46);
             break;
           case 'multiball':
             R.ring(CXs, 330, 150, '#3FE0C5', 0.5);
-            spawnVfx('multiball', CXs, 330, 0, 0.50);
             break;
           case 'launch':
             R.laneFlash = 0.2;
@@ -607,11 +615,11 @@
             R.ring(run.world.table.laneX, run.world.table.laneRestY, 22, '#7dd3fc', 0.3);
             break;
           case 'comboMilestone':
-            // v1.3: ×5(+300) / ×10(+700) 콤보 마일스톤 — ×10은 더 강한 파티클·링
+            // v1.3: ×5(+300) / ×10(+700) 콤보 마일스톤 — ×10은 더 강한 파티클·도트 폭발 스탬프
             R.burst(f.x, f.y, f.count >= 10 ? 24 : 15, ['#F3C052', '#FF8A3D', '#FFFDF5', '#3FE0C5'], 140, 440, 0.65);
             R.ring(f.x, f.y, f.count >= 10 ? 96 : 66, f.count >= 10 ? '#F3C052' : '#FFE89E', 0.45);
             R.comboMilestone = f.count >= 10 ? 2 : 1;
-            spawnVfx('combo', f.x, f.y, f.count, 0.46);
+            spawnDotBurst(f.x, f.y, f.count >= 10 ? 96 : 78);
             break;
           case 'safetyExpire':
             R.ring(f.x != null ? f.x : CXs, f.y != null ? f.y : 768, 60, '#6ee7b7', 0.4);
@@ -764,7 +772,7 @@
           np.y = Math.max(84, Math.min(H - 96, pick.y));
           np.staggerIdx = pick.idx;
           // v1.6.x VFX: 콤보 발동 ×N — ×5/×10 마일스톤은 comboMilestone 플래시에서 이미 스폰(중복 방지)
-          if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) spawnVfx('combo', np.x, np.y - 4, np.combo, 0.34);
+          if (np.combo >= 3 && np.combo !== 5 && np.combo !== 10) { /* v2.1.4: 약한 연쇄에는 도트 폭발 스탬프 없음 (스파크만) */ }
         } else if (kind === 'bossDamage') {
           np.x = Math.max(56, Math.min(W - 56, np.x));
           /* v2.1: 연속 약점 타격 시 HP 피해 팝업이 같은 자리에 겹치지 않게 세로로 쌓는다 */
@@ -967,13 +975,29 @@
       return 0.5 + 0.5 * Math.sin(time * Math.PI * 2 / LOCK_PULSE_PERIOD);
     }
 
-    function drawLockBadge(cx, cy, text, pulse) {
+    function drawLockBadge(cx, cy, text, pulse, sub) {
       var s = R.view.scale || 1;
       var fpx = 10.5 / s;                      // CSS 10.5px 고정
       setFont('900 ' + fpx.toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
       var tw = ctx.measureText(text).width;
       var bw = Math.max(14 / s, tw + 7 / s), bh = 13.5 / s;
       var bx = cx - bw / 2, by = cy - bh / 2;
+      if (sub) {
+        // v2.1.4: 정예 순차 타깃 — 번호 배지 옆 짧은 '순차' 태그 (브라스 프레임 · 픽셀 크기)
+        var sfpx = 8.5 / s;
+        setFont('800 ' + sfpx.toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
+        var sw = ctx.measureText(sub).width + 8 / s, sh = 12 / s;
+        var sx0 = bx - 3 / s - sw, sy0 = cy - sh / 2;
+        rrPath(sx0 - 1.2 / s, sy0 - 1.2 / s, sw + 2.4 / s, sh + 2.4 / s, 3 / s);
+        ctx.fillStyle = 'rgba(4,8,16,0.92)'; ctx.fill();
+        rrPath(sx0, sy0, sw, sh, 2 / s);
+        ctx.fillStyle = '#0C1522'; ctx.fill();
+        ctx.strokeStyle = '#C9A96E'; ctx.lineWidth = 1 / s; ctx.stroke();
+        ctx.fillStyle = '#FFE89E';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sub, sx0 + sw / 2, cy + 0.4 / s);
+        setFont('900 ' + fpx.toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
+      }
       rrPath(bx - 1.4 / s, by - 1.4 / s, bw + 2.8 / s, bh + 2.8 / s, bh);
       ctx.fillStyle = 'rgba(4,8,16,0.92)'; ctx.fill();
       rrPath(bx, by, bw, bh, bh / 2);
@@ -1012,9 +1036,9 @@
         ctx.beginPath(); ctx.arc(cx, cy, rr - 4.4 / s, 0, Math.PI * 2);
         ctx.lineWidth = 1.7 / s; ctx.strokeStyle = 'rgba(255,255,255,' + (0.72 + 0.24 * pul).toFixed(3) + ')'; ctx.stroke();
         drawLockChevron(cx, cy, time, '#fde047', rr);
-        // 번호/진행 배지 (링 오른쪽 위)
+        // 번호/진행 배지 (링 오른쪽 위) — 정예 순차 타깃은 옆에 '순차' 태그
         var badge = tgt.badge || (tgt.num != null ? String(tgt.num) : null);
-        if (badge) drawLockBadge(cx + rr * 0.78, cy - rr * 0.78, badge, pul);
+        if (badge) drawLockBadge(cx + rr * 0.78, cy - rr * 0.78, badge, pul, tgt.seq ? '순차' : null);
       } else {
         // 복수 유효 대상: 남은 유효 대상 모두 동일한 보조 링 (단일 링 + 짙은 키라인, 화살표 없음)
         var rr2 = r + 8 + 0.7 * pul;
@@ -1022,7 +1046,7 @@
         ctx.lineWidth = 4.4 / s; ctx.strokeStyle = 'rgba(4,8,16,0.86)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, rr2, 0, Math.PI * 2);
         ctx.lineWidth = 2.4 / s; ctx.strokeStyle = 'rgba(253,224,71,' + (0.76 + 0.22 * pul).toFixed(3) + ')'; ctx.stroke();
-        if (tgt.badge) drawLockBadge(cx + rr2 * 0.78, cy - rr2 * 0.78, tgt.badge, pul);
+        if (tgt.badge) drawLockBadge(cx + rr2 * 0.78, cy - rr2 * 0.78, tgt.badge, pul, tgt.seq ? '순차' : null);
       }
     }
 
@@ -1516,42 +1540,61 @@
       c2.fillRect(cx + 5, cy - 10, 2, 2);
     }
 
-    /* v2.1.3: VFX 레이어 — 링·시트·도트 스파크. 보스전(6구간)은 layerBoss 항목만 먼저(범퍼 위쪽 띠 클립) 그린다. */
+    /* v2.1.4: VFX 레이어 — 픽셀 도트 링 · 4프레임 도트 폭발 스탬프 · 도트 스파크.
+     *  · 매끈한 arc() 링 제거 → 원주를 사각 도트로 찍은 링(1~2px 정수 스냅). 보스전(6구간)은 layerBoss 항목만 먼저(범퍼 위쪽 띠 클립) 그린다. */
+    var RING_DOTS = 20;
+    function drawDotRing(rg, rgA) {
+      var r = Math.max(4, rg.r);
+      var n = RING_DOTS;
+      var sz = Math.max(1.5, Math.round(r * 0.10));
+      for (var k = 0; k < n; k++) {
+        var a = k * Math.PI * 2 / n;
+        var px = Math.round(rg.x + Math.cos(a) * r / sz) * sz;
+        var py = Math.round(rg.y + Math.sin(a) * r / sz) * sz;
+        ctx.fillStyle = rg.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, rgA * (k % 2 === 0 ? 0.85 : 0.55)));
+        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      }
+      // 안쪽 1도트 링 (얇은 잔광)
+      var sz2 = Math.max(1, Math.round(sz * 0.6));
+      for (var k2 = 0; k2 < n; k2 += 2) {
+        var a2 = k2 * Math.PI * 2 / n + Math.PI / n;
+        var qx = Math.round((rg.x + Math.cos(a2) * r * 0.82) / sz2) * sz2;
+        var qy = Math.round((rg.y + Math.sin(a2) * r * 0.82) / sz2) * sz2;
+        ctx.globalAlpha = Math.max(0, Math.min(1, rgA * 0.45));
+        ctx.fillRect(qx - sz2 / 2, qy - sz2 / 2, sz2, sz2);
+      }
+    }
     function drawFxLayer(onlyBossLayer, skipBossLayer) {
       var i;
-      // 링
+      ctx.imageSmoothingEnabled = false;
+      // 링 — 사각 도트 링
       for (i = 0; i < R.rings.length; i++) {
         var rg = R.rings[i];
         if (onlyBossLayer && !rg.layerBoss) continue;
         if (skipBossLayer && rg.layerBoss) continue;
         var rgA = Math.max(0, rg.life / rg.max);
-        ctx.strokeStyle = rg.color;
-        ctx.globalAlpha = rgA * 0.30;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r * 0.86, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = rgA * 0.8;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+        drawDotRing(rg, rgA);
       }
       ctx.globalAlpha = 1;
-      // VFX 시트(폭발·카오스 등)
+      // VFX 시트 — 4프레임 도트 폭발(dotburst: 보스 약점/강한 충돌/연쇄 폭발만) + 카오스 리액터(chaos)
       if (ART && R.vfx.length) {
         for (i = 0; i < R.vfx.length; i++) {
           var vf2 = R.vfx[i];
           if (onlyBossLayer && !vf2.layerBoss) continue;
           if (skipBossLayer && vf2.layerBoss) continue;
-          var vKind = vf2.type === 'bumper' ? 'bumper' : (vf2.type === 'chaos' ? 'chaos' : ((vf2.type === 'explosion' || vf2.type === 'strong' || vf2.type === 'combo' || vf2.type === 'multiball') ? 'explosion' : null));
+          var vKind = vf2.type === 'dotburst' ? 'explosion' : (vf2.type === 'chaos' ? 'chaos' : null);
           if (!vKind) continue;
           var vk = Math.max(0, Math.min(0.999, vf2.age / vf2.life));
           var vFrame = (vf2.frame == null) ? Math.floor(vk * ART.VFX_N) : vf2.frame;
+          vFrame = Math.max(0, Math.min(ART.VFX_N - 1, vFrame));
           var vImg = ART.vfx(vKind, vFrame);
           if (!vImg) continue;
-          var vSize = vKind === 'bumper' ? 58 : (vKind === 'chaos' ? 78 : (vf2.type === 'combo' ? 96 : 78));
-          var vA = 0.94 * (1 - vk * 0.5);
+          var vSize = (vf2.type === 'dotburst') ? (vf2.count || 84) : 78;
+          var vA = (vf2.type === 'dotburst') ? (vFrame >= 3 ? 0.92 * (1 - (vk - 0.75) / 0.25 * 0.55) : 0.96) : 0.94 * (1 - vk * 0.5);
           ctx.globalAlpha = Math.max(0, Math.min(1, vA));
-          ctx.imageSmoothingEnabled = true;
-          ctx.drawImage(vImg, vf2.x - vSize / 2, vf2.y - vSize / 2, vSize, vSize);
           ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(vImg, Math.round(vf2.x - vSize / 2), Math.round(vf2.y - vSize / 2), vSize, vSize);
         }
         ctx.globalAlpha = 1;
       }
@@ -1643,6 +1686,40 @@
       var lastChanceOn = !!(eBuf && eBuf.lastChance && run.effects.ownedSet && run.effects.ownedSet.S16);
       var n04On = !!(eBuf && eBuf.n04Shield && run.effects.ownedSet && run.effects.ownedSet.N04);
       var safetyOn = world.table.safety;
+
+      // v2.1.4: 정예전 기믹 안내 배지 — 진입 2.8초 동안만 (캔버스 높이를 깎지 않는 필드 위 오버레이)
+      if (run.stageKind === 'elite' && run.gameTime < 2.8) {
+        var ehT = run.gameTime;
+        var ehA = ehT < 0.22 ? ehT / 0.22 : (ehT > 2.3 ? Math.max(0, (2.8 - ehT) / 0.5) : 1);
+        var ehS = R.view.scale || 1;
+        var ehL1 = '정예전 기믹';
+        var ehL2 = '장갑 2타 파괴 +600 · 순차 1→2→3 +1,000';
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, ehA));
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        setFont('900 ' + (9.5 / ehS).toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
+        var ehW1 = ctx.measureText(ehL1).width;
+        setFont('800 ' + (11.5 / ehS).toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
+        var ehW2 = ctx.measureText(ehL2).width;
+        var ehW = Math.min(wwD - 24, Math.max(ehW1, ehW2) + 28 / ehS);
+        var ehH = 38 / ehS, ehX = CXd - ehW / 2, ehY = 64;
+        rrPath(ehX, ehY, ehW, ehH, 5 / ehS);
+        ctx.fillStyle = 'rgba(8,16,30,0.90)'; ctx.fill();
+        ctx.strokeStyle = '#C9A96E'; ctx.lineWidth = 1.2 / ehS; ctx.stroke();
+        // 민트 코너 1px 픽셀
+        var ecp = Math.max(2, 2.4 / ehS);
+        ctx.fillStyle = '#3FE0C5';
+        ctx.fillRect(ehX + 3 / ehS, ehY + 3 / ehS, ecp, ecp);
+        ctx.fillRect(ehX + ehW - 3 / ehS - ecp, ehY + ehH - 3 / ehS - ecp, ecp, ecp);
+        setFont('900 ' + (9.5 / ehS).toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, monospace');
+        ctx.fillStyle = '#C9A96E';
+        ctx.fillText(ehL1, CXd, ehY + 11.5 / ehS);
+        setFont('800 ' + (11 / ehS).toFixed(2) + 'px Pretendard, -apple-system, sans-serif');
+        ctx.fillStyle = '#F5EBD6';
+        ctx.fillText(ehL2, CXd, ehY + 26 / ehS);
+        ctx.restore();
+        lastFont = '';
+      }
 
       // v1.2 슬로우 필드: 옅은 청록 틴트 + 천천히 내려가는 스캔라인 (과하지 않게)
       if (slowActive) {
@@ -1817,7 +1894,7 @@
           setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(cracked ? '!' : bmp.id, bmp.x, bLabY, cracked ? '#FFE89E' : (armored ? '#8CF0CE' : '#FFFDF5'), 1.0);
         }
-        var bPipDy = paintedLabels ? (stg === 4 ? bmp.r + 25 : bmp.r + 37.5) : bmp.r + 16.5;
+        var bPipDy = paintedLabels ? (stg === 4 ? bmp.r + 25 : bmp.r + 30.5) : bmp.r + 16.5;
         drawLvPips(bmp.x, bmp.y + bPipDy, blv, lngColor(blv, 'bumper'), 8.4, 5.5);
       }
 
@@ -1836,43 +1913,7 @@
           drawPumpCrop(tg.x, tg.y, tg.r * 1.45, tsc);
         }
         if (isBoss) {
-          var bp = 0.5 + 0.5 * Math.sin(run.time * 5);
-          if (stg === 4) {
-            /* v2.1: 보스 약점 마커는 폭발 VFX·파티클 뒤에(가장 위 레이어)서 따로 그린다 */
-            continue;
-          }
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, tg.r + 9 + bp * 4, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(248,113,113,' + (0.10 + 0.10 * bp).toFixed(3) + ')';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
-          ctx.fillStyle = tf > 0 ? 'rgba(254,202,202,' + (0.4 + 0.5 * tf).toFixed(3) + ')' : 'rgba(69,10,10,0.42)';
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = tf > 0 ? '#ffffff' : '#f87171';
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, tg.r - 8, 0, Math.PI * 2);
-          ctx.lineWidth = 1.4;
-          ctx.strokeStyle = 'rgba(252,165,165,0.75)';
-          ctx.stroke();
-          // 중앙 코어 + 십자 조준
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, 6 + bp * 1.5, 0, Math.PI * 2);
-          ctx.fillStyle = tf > 0 ? '#ffffff' : '#ef4444';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(254,202,202,0.85)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(tg.x - tg.r - 4, tg.y); ctx.lineTo(tg.x - tg.r + 5, tg.y);
-          ctx.moveTo(tg.x + tg.r - 5, tg.y); ctx.lineTo(tg.x + tg.r + 4, tg.y);
-          ctx.moveTo(tg.x, tg.y - tg.r - 4); ctx.lineTo(tg.x, tg.y - tg.r + 5);
-          ctx.moveTo(tg.x, tg.y + tg.r - 5); ctx.lineTo(tg.x, tg.y + tg.r + 4);
-          ctx.stroke();
-          ctx.fillStyle = '#fecaca';
-          setFont('800 9px Pretendard, -apple-system, sans-serif');
-          ctx.fillText('약점', tg.x, tg.y + tg.r + 12);
+          /* v2.1.4: 보스 약점 마커는 가장 위 레이어(픽셀 코너 브래킷)에서만 그린다 — 매끈한 원형 링/빨간 점멸 없음 */
           continue;
         }
 
@@ -1904,11 +1945,11 @@
           ctx.imageSmoothingEnabled = false;
         }
         if (!paintedLabels) {
-          var tLabY = tg.y + tg.r + 10.5;
+          var tLabY = tg.y + tg.r + 7.0;
           setFont('800 11.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(String(tg.num), tg.x, tLabY, tf > 0 ? '#FFE89E' : '#FFFDF5', 1.0);
         }
-        var tPipDy = paintedLabels ? (stg === 4 ? tg.r + 15 : tg.r + 25.5) : tg.r + 21.5;
+        var tPipDy = paintedLabels ? (stg === 4 ? tg.r + 15 : tg.r + 25.5) : tg.r + 17.0;
         drawLvPips(tg.x, tg.y + tPipDy, tlv, lngColor(tlv, 'target'), 8.4, 5.5);
 
         if (run.effects && run.effects.ownedSet && run.effects.ownedSet.S17 && run.effects.buf.bountyTargetId === tg.id) {
@@ -2222,17 +2263,29 @@
         for (i = 0; i < ts.length; i++) {
           var btg = ts[i];
           if (btg.kind !== 'boss') continue;
-          var bbp = 0.5 + 0.5 * Math.sin(run.time * 5);
           var btf = Math.max(0, Math.min(1, (R.targetFlash[i] || 0) / 0.26));
-          ctx.beginPath();
-          ctx.arc(btg.x, btg.y, btg.r + 6 + bbp * 5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(248,113,113,' + (0.07 + 0.07 * bbp).toFixed(3) + ')';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(btg.x, btg.y, btg.r + 2 + bbp * 2, 0, Math.PI * 2);
-          ctx.lineWidth = 2.4;
-          ctx.strokeStyle = btf > 0 ? '#ffffff' : 'rgba(252,165,165,' + (0.55 + 0.35 * bbp).toFixed(2) + ')';
-          ctx.stroke();
+          // v2.1.4: 빨간 원 점멸 제거 → 황동/민트 픽셀 코너 브래킷 (정적 · fillRect만 · 사각 모서리)
+          var bR = Math.round(btg.r + 7), bLen = 9, bT = 2.4;
+          var bX = Math.round(btg.x), bY = Math.round(btg.y);
+          var bCol = btf > 0 ? '#FFFDF5' : '#F3C052';
+          var sgn = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+          for (var bi2 = 0; bi2 < 4; bi2++) {
+            var sx2 = sgn[bi2][0], sy2 = sgn[bi2][1];
+            var hx = sx2 < 0 ? bX - bR : bX + bR - bLen;
+            var vy = sy2 < 0 ? bY - bR : bY + bR - bLen;
+            ctx.fillStyle = 'rgba(4,8,16,0.82)';
+            ctx.fillRect(hx - 0.6, (sy2 < 0 ? bY - bR : bY + bR) - bT / 2 - 0.6, bLen + 1.2, bT + 1.2);
+            ctx.fillRect((sx2 < 0 ? bX - bR : bX + bR) - bT / 2 - 0.6, vy - 0.6, bT + 1.2, bLen + 1.2);
+            ctx.fillStyle = bCol;
+            ctx.fillRect(hx, (sy2 < 0 ? bY - bR : bY + bR) - bT / 2, bLen, bT);
+            ctx.fillRect((sx2 < 0 ? bX - bR : bX + bR) - bT / 2, vy, bT, bLen);
+          }
+          // 면 중앙 민트 픽셀 핍 (4방향 · 정적)
+          ctx.fillStyle = '#3FE0C5';
+          ctx.fillRect(bX - 1.5, bY - bR - 1.5, 3, 3);
+          ctx.fillRect(bX - 1.5, bY + bR - 1.5, 3, 3);
+          ctx.fillRect(bX - bR - 1.5, bY - 1.5, 3, 3);
+          ctx.fillRect(bX + bR - 1.5, bY - 1.5, 3, 3);
         }
       }
 

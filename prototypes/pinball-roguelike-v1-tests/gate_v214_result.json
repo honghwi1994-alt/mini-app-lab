@@ -1,0 +1,714 @@
+{
+ "checks": [
+  {
+   "name": "A1 N04: 같은 공 좌→우 첫 발동 1회 · n04Shield/n04Used true",
+   "pass": true,
+   "detail": {
+    "fired1": 1,
+    "shield1": true,
+    "used1": true,
+    "fired2": 1,
+    "beforeSave": 1,
+    "fired3": 2,
+    "save": "N04",
+    "shieldAfter": false,
+    "usedAfter": true,
+    "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+    "statusAfter": {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "state": "spent",
+     "text": "이번 판 사용됨"
+    },
+    "hudState": "spent",
+    "hudCount": "사용 완료",
+    "objTxt": "뿌리의 가호 사용 완료",
+    "usedReset": false,
+    "shieldReset": false,
+    "firedNext": 3
+   }
+  },
+  {
+   "name": "A1 N04: 쿨다운 지난 뒤 반복해도 스테이지 내 재발동 0 (1회 고정)",
+   "pass": true,
+   "detail": {
+    "fired1": 1,
+    "shield1": true,
+    "used1": true,
+    "fired2": 1,
+    "beforeSave": 1,
+    "fired3": 2,
+    "save": "N04",
+    "shieldAfter": false,
+    "usedAfter": true,
+    "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+    "statusAfter": {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "state": "spent",
+     "text": "이번 판 사용됨"
+    },
+    "hudState": "spent",
+    "hudCount": "사용 완료",
+    "objTxt": "뿌리의 가호 사용 완료",
+    "usedReset": false,
+    "shieldReset": false,
+    "firedNext": 3
+   }
+  },
+  {
+   "name": "A1 N04: 구제 소비 → shield false · used true(재충전 불가) · 상태 spent/사용 완료",
+   "pass": true,
+   "detail": {
+    "fired1": 1,
+    "shield1": true,
+    "used1": true,
+    "fired2": 1,
+    "beforeSave": 1,
+    "fired3": 2,
+    "save": "N04",
+    "shieldAfter": false,
+    "usedAfter": true,
+    "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+    "statusAfter": {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "state": "spent",
+     "text": "이번 판 사용됨"
+    },
+    "hudState": "spent",
+    "hudCount": "사용 완료",
+    "objTxt": "뿌리의 가호 사용 완료",
+    "usedReset": false,
+    "shieldReset": false,
+    "firedNext": 3
+   }
+  },
+  {
+   "name": "A1 N04: 대표 목표 문구 사용 완료 · 구제 후 반복에도 재발동 0(발동1+구제1=2)",
+   "pass": true,
+   "detail": {
+    "fired1": 1,
+    "shield1": true,
+    "used1": true,
+    "fired2": 1,
+    "beforeSave": 1,
+    "fired3": 2,
+    "save": "N04",
+    "shieldAfter": false,
+    "usedAfter": true,
+    "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+    "statusAfter": {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "state": "spent",
+     "text": "이번 판 사용됨"
+    },
+    "hudState": "spent",
+    "hudCount": "사용 완료",
+    "objTxt": "뿌리의 가호 사용 완료",
+    "usedReset": false,
+    "shieldReset": false,
+    "firedNext": 3
+   }
+  },
+  {
+   "name": "A1 N04: 다음 스테이지 resetForGame → n04Used false/충전 해제 → 다시 1회 발동 가능(누적 3)",
+   "pass": true,
+   "detail": {
+    "fired1": 1,
+    "shield1": true,
+    "used1": true,
+    "fired2": 1,
+    "beforeSave": 1,
+    "fired3": 2,
+    "save": "N04",
+    "shieldAfter": false,
+    "usedAfter": true,
+    "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+    "statusAfter": {
+     "id": "N04",
+     "name": "뿌리의 가호",
+     "grade": "NORMAL",
+     "state": "spent",
+     "text": "이번 판 사용됨"
+    },
+    "hudState": "spent",
+    "hudCount": "사용 완료",
+    "objTxt": "뿌리의 가호 사용 완료",
+    "usedReset": false,
+    "shieldReset": false,
+    "firedNext": 3
+   }
+  },
+  {
+   "name": "A1 S16 우선순위 유지(S16 → N04 순차 소비)",
+   "pass": true,
+   "detail": {
+    "first": "S16",
+    "second": "N04"
+   }
+  },
+  {
+   "name": "A4 stage1: 일반전 right gap 16.0(<20 닫힘) · 정예전 22.0 개방",
+   "pass": true,
+   "detail": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   }
+  },
+  {
+   "name": "A4 stage1: 공 낙하 — 일반전 통과 0/12 · 정예전 통과 ≥10/12",
+   "pass": true,
+   "detail": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   }
+  },
+  {
+   "name": "A4 stage2: 일반전 right gap 16.0(<20 닫힘) · 정예전 22.0 개방",
+   "pass": true,
+   "detail": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   }
+  },
+  {
+   "name": "A4 stage2: 공 낙하 — 일반전 통과 0/12 · 정예전 통과 ≥10/12",
+   "pass": true,
+   "detail": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   }
+  },
+  {
+   "name": "A4 stage3: 일반전 right gap 16.0(<20 닫힘) · 정예전 22.0 개방",
+   "pass": true,
+   "detail": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   }
+  },
+  {
+   "name": "A4 stage3: 공 낙하 — 일반전 통과 0/12 · 정예전 통과 ≥10/12",
+   "pass": true,
+   "detail": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   }
+  },
+  {
+   "name": "B2 Stage1: 범퍼 r 27.6(−8%) · y 342/342/388.4(세로 46.4) · 타깃 clearGap 43/43 유지",
+   "pass": true,
+   "detail": {
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "by": [
+     342,
+     342,
+     388.4
+    ],
+    "tx": [
+     152.5,
+     222.5,
+     292.5
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ],
+    "gaps": [
+     43,
+     43
+    ],
+    "flips": [
+     53.51,
+     58.07
+    ]
+   }
+  },
+  {
+   "name": "B2 Stage2: 범퍼 r 28.5(−8.1%) · y 330.7/330.7/376.9(세로 46.2) · clearGap 41/41 유지",
+   "pass": true,
+   "detail": {
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "by": [
+     330.7,
+     330.7,
+     376.9
+    ],
+    "tx": [
+     177,
+     253,
+     329
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ],
+    "gaps": [
+     41,
+     41
+    ],
+    "flips": [
+     50.64,
+     55.47
+    ]
+   }
+  },
+  {
+   "name": "B2 Stage3: 범퍼 r 33.5(−6.9%) · y 316/316/361.6(세로 45.6) · clearGap 48/48 유지",
+   "pass": true,
+   "detail": {
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "by": [
+     316,
+     316,
+     361.6
+    ],
+    "tx": [
+     135,
+     225,
+     315
+    ],
+    "ty": [
+     460.5,
+     460.5,
+     460.5
+    ],
+    "gaps": [
+     48,
+     48
+    ],
+    "flips": [
+     51.94,
+     56.43
+    ]
+   }
+  },
+  {
+   "name": "B2 Boss(4): 범퍼 r 30 · y 377.3/377.7/427.3 · clearGap 36 유지(무수정)",
+   "pass": true,
+   "detail": {
+    "br": [
+     30,
+     30,
+     30
+    ],
+    "by": [
+     377.3,
+     377.7,
+     427.3
+    ],
+    "tx": [
+     154.7,
+     224.7,
+     294.7
+    ],
+    "ty": [
+     512,
+     512,
+     512
+    ],
+    "gaps": [
+     36,
+     36
+    ],
+    "flips": [
+     51.39,
+     56.64
+    ]
+   }
+  },
+  {
+   "name": "B2 정예/보스 오른쪽 플리퍼 캐치 +2 (일반 대비)",
+   "pass": true,
+   "detail": {
+    "nR": 58.07,
+    "eR": 60.07,
+    "bR": 56.64,
+    "bRn": 54.64
+   }
+  },
+  {
+   "name": "A3 정예 목표 ELITE_SEQ · 다음 타깃 1번에 seq 태그 true",
+   "pass": true,
+   "detail": {
+    "id": "ELITE_SEQ",
+    "name": "정예 순차 타깃",
+    "text": "다음 타깃: 1번",
+    "targets": [
+     {
+      "k": "0",
+      "mode": "strong",
+      "num": "1",
+      "seq": true
+     }
+    ],
+    "seqNext": 1
+   }
+  },
+  {
+   "name": "A3 기믹 보너스 상수: 장갑 파괴 +600 · 순차 단계 +400 · 완성 +1,000",
+   "pass": true,
+   "detail": {
+    "armor": 600,
+    "step": 400,
+    "complete": 1000
+   }
+  },
+  {
+   "name": "B4 shadowBlur 0건 (전체 소스)",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "지도 해골(☠) 0건",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "금지 문구 0건: 산 물건은 즉사 적용 · 이펙트 카드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "문구 확인: 산 물건은 즉시 적용 · 조합 카드",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "MAX_DPR 1.5 (render.js·minicards.js) · imageSmoothingEnabled=false (minicards)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "B4 VFX: arc() 링 스트로크 제거 — drawFxLayer 에 ctx.arc/stroke 링 없음",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "B4 VFX: 빨간 원 점멸 링(#F87171 ring) 제거 · 보스 마커 arc 제거",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "B4 4프레임 도트 폭발: dotburst 스폰 제한(보스·장갑·연쇄·효과·콤보) · 일반 범퍼/타깃 피격 스폰 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "B4 도트 폭발 렌더 imageSmoothingEnabled=false · 4프레임 life 0.36s(0.09s/프레임)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "A3 안내 문구 소스: 장갑 2타 파괴 +600 · 순차 1→2→3 +1,000 · 순차 태그",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "B2 라벨/핍 밀착: 타깃 라벨 +7.0 · 핍 +17.0 (기존 +10.5 / +21.5)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "ACTIVE CHALLENGE 평상시: #chCard/상태 규칙 box-shadow 없음(블러 0) · 1px 테두리",
+   "pass": true,
+   "detail": [
+    " border-color: rgba(201,169,110,.22); opacity: .86; ",
+    " border-color: rgba(63,224,197,.34); background: #0A141E; ",
+    " border-color: rgba(243,192,82,.42); background: #0D141D; ",
+    " opacity: .58; border-color: rgba(201,169,110,.16); ",
+    " opacity: .52; border-color: rgba(201,169,110,.14); "
+   ]
+  },
+  {
+   "name": "ACTIVE CHALLENGE 카운트 전진: chPulseMint 240ms · inset 0 0 0 1px #3FE0C5 (블러 0)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "ACTIVE CHALLENGE 달성 직전: urgent 코너 핍 ::before/::after · chPip 260ms steps(2) (opacity만)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "ACTIVE CHALLENGE CLEAR: chPulseClear 260ms 골드 플래시 → 차분한 완료(1px inset #C9A96E)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "ACTIVE CHALLENGE 블록에 블러 box-shadow 0 (모든 px 3번째 blur=0 · none)",
+   "pass": true,
+   "detail": [
+    "none",
+    "inset 0 0 0 1px rgba(243,192,82,.55)",
+    "inset 0 0 0 1px #3FE0C5",
+    "inset 0 0 0 1px rgba(63,224,197,0)"
+   ]
+  },
+  {
+   "name": "지도: 완료 노드 채도 낮춤 filter saturate(.45) · 상단 바 left 12/width 426/경계선 9px 정렬",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "카드 선택 강조: kbdFocus 보라/굵은 outline 제거 → 브라스 2px + 민트 인디케이터(블러 0)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "LEGEND 카드 테두리 보라(#B57CFF) 제거 → 브라스 #C9A96E",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "fails": [],
+ "detail": {
+  "n04": {
+   "fired1": 1,
+   "shield1": true,
+   "used1": true,
+   "fired2": 1,
+   "beforeSave": 1,
+   "fired3": 2,
+   "save": "N04",
+   "shieldAfter": false,
+   "usedAfter": true,
+   "statusWhile": "{\"id\":\"N04\",\"name\":\"뿌리의 가호\",\"grade\":\"NORMAL\",\"state\":\"active\",\"text\":\"구제 대기\"}",
+   "statusAfter": {
+    "id": "N04",
+    "name": "뿌리의 가호",
+    "grade": "NORMAL",
+    "state": "spent",
+    "text": "이번 판 사용됨"
+   },
+   "hudState": "spent",
+   "hudCount": "사용 완료",
+   "objTxt": "뿌리의 가호 사용 완료",
+   "usedReset": false,
+   "shieldReset": false,
+   "firedNext": 3
+  },
+  "s16": {
+   "first": "S16",
+   "second": "N04"
+  },
+  "gaps": {
+   "1": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   },
+   "2": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   },
+   "3": {
+    "normal": 16,
+    "elite": 22,
+    "kindN": "normal",
+    "kindE": "elite"
+   }
+  },
+  "drop": {
+   "1": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   },
+   "2": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   },
+   "3": {
+    "normalPass": 0,
+    "elitePass": 12,
+    "trials": 12
+   }
+  },
+  "geo": {
+   "1": {
+    "br": [
+     27.6,
+     27.6,
+     27.6
+    ],
+    "by": [
+     342,
+     342,
+     388.4
+    ],
+    "tx": [
+     152.5,
+     222.5,
+     292.5
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ],
+    "gaps": [
+     43,
+     43
+    ],
+    "flips": [
+     53.51,
+     58.07
+    ]
+   },
+   "2": {
+    "br": [
+     28.5,
+     28.5,
+     28.5
+    ],
+    "by": [
+     330.7,
+     330.7,
+     376.9
+    ],
+    "tx": [
+     177,
+     253,
+     329
+    ],
+    "ty": [
+     473,
+     473,
+     473
+    ],
+    "gaps": [
+     41,
+     41
+    ],
+    "flips": [
+     50.64,
+     55.47
+    ]
+   },
+   "3": {
+    "br": [
+     33.5,
+     33.5,
+     33.5
+    ],
+    "by": [
+     316,
+     316,
+     361.6
+    ],
+    "tx": [
+     135,
+     225,
+     315
+    ],
+    "ty": [
+     460.5,
+     460.5,
+     460.5
+    ],
+    "gaps": [
+     48,
+     48
+    ],
+    "flips": [
+     51.94,
+     56.43
+    ]
+   },
+   "4": {
+    "br": [
+     30,
+     30,
+     30
+    ],
+    "by": [
+     377.3,
+     377.7,
+     427.3
+    ],
+    "tx": [
+     154.7,
+     224.7,
+     294.7
+    ],
+    "ty": [
+     512,
+     512,
+     512
+    ],
+    "gaps": [
+     36,
+     36
+    ],
+    "flips": [
+     51.39,
+     56.64
+    ]
+   }
+  },
+  "flipCatch": {
+   "nR": 58.07,
+   "eR": 60.07,
+   "bR": 56.64,
+   "bRn": 54.64
+  },
+  "eliteObj": {
+   "id": "ELITE_SEQ",
+   "name": "정예 순차 타깃",
+   "text": "다음 타깃: 1번",
+   "targets": [
+    {
+     "k": "0",
+     "mode": "strong",
+     "num": "1",
+     "seq": true
+    }
+   ],
+   "seqNext": 1
+  },
+  "tune": {
+   "armor": 600,
+   "step": 400,
+   "complete": 1000
+  }
+ },
+ "summary": {
+  "total": 38,
+  "pass": 38,
+  "fail": 0
+ }
+}
