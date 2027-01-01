@@ -2,7 +2,7 @@
 
 - 앱: `0c654c5f-6796-46e3-89fc-91e4f32a9400` (`mini-apps/pinball-roguelike/`, 제목 `STARFALL GARDEN v2.1.3`)
 - 요청: 사용자 `"다 묶어서 고고"` 승인 통합 패치 6종(①기물 중간 상향 ②우측 아웃레인 틈 22~24 재개방 ③장면 배경 9:16 복원+정렬 ④경로 지도 브라스/민트 16-bit ⑤`조건/효과` 표기 통일 ⑥`minicards.js` Canvas 2D 교체+픽셀 CSS+구 시트 삭제) + 추가 지시 3건(⑥-1 보스 코어 6구간 전용·보스 VFX 레이어/y 오프셋 · ⑥-2 상단 리턴 레인 롤오버 게이트 · ⑥-3 타깃~플리퍼 사이 새 충돌체 금지) + §21 16-bit VFX 리워크
-- 기준 커밋: `299dbd0` (v2.1.2 리포트) → 코드 커밋 **`<SHA_PLACEHOLDER>`** (이 리포트가 그 커밋에 포함)
+- 기준 커밋: `299dbd0` (v2.1.2 리포트) → 코드 커밋 **`7fadda2`** (이 리포트가 그 커밋에 포함)
 - 배포 `index.html` md5: **`b699929a30f6597fa86ebe79c436a4c6`** (`mini-app pull` md5 일치 확인 · 46파일 업로드 · `.md` 2개는 업로드 제외)
 - `prototypes/pinball-roguelike/phase1/` diff **0줄** · `MAX_DPR = 1.5` · `bg_stage1~3` 비율 오차 ≤0.00019 · `bg_boss.webp` md5 `26b0e282458f3fbbbdf88a6db11439bf` **무수정** · 폴더 48파일 **2,186,628 B (2.09MB)** (v2.1.2 49파일 1,597,375 B → +589,253 B)
 
@@ -159,7 +159,7 @@
 
 - `mini-app update 0c654c5f-… --file mini-apps/pinball-roguelike/index.html --seen pDGVMX2e…` → `updated` (페이지 + 폴더 45파일 = 46파일 · saved values 2개 유지)
 - `mini-app pull … --out tmp/starfall-v213/pulled-index.html` → md5 `b699929a30f6597fa86ebe79c436a4c6` = 로컬 `index.html` md5 일치
-- `repos/mini-app-lab` `origin/main` 푸시: 코드 커밋 `<SHA_PLACEHOLDER>` · `prototypes/pinball-roguelike-v1/` 앱과 diff 0 · `prototypes/pinball-roguelike/phase1/` diff 0줄
+- `repos/mini-app-lab` `origin/main` 푸시: 코드 커밋 `7fadda2` · `prototypes/pinball-roguelike-v1/` 앱과 diff 0 · `prototypes/pinball-roguelike/phase1/` diff 0줄
 - 참고: `minicards.js` 는 사용자가 대화에 붙여 준 코드이며 사용자 승인("다 묶어서 고고")으로 그대로 적용했다(`--adds-received` 미사용 — 백엔드·계정 없는 정적 페이지).
 
 ---
