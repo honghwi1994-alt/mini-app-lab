@@ -30,6 +30,14 @@
   var VIEW_TOP = 4, VIEW_BOTTOM = 800;
   /* v1.9.0: 배경 PNG 바깥(월드 밖 여백) 프레임 색 — 각 PNG 가장자리 남색과 동일 계열 */
   var STAGE_FRAME_BG = { 1: '#121e2e', 2: '#182535', 3: '#192840', 4: '#0f1c2b' };
+  /* v2.1.2: 좌우 여백 밤하늘 그라데이션 팔레트 — 배경 webp 가장자리 실측 톤(edge)을 월드 경계에 그대로 잇고
+   *  화면 가장자리(outer)로 갈수록 어두워진다. bgCanvas 1회 베이킹이라 프레임 비용은 0. */
+  var SIDE_PAL = {
+    1: { edge: '#1e2e3b', mid: '#132230', outer: '#091320' },
+    2: { edge: '#1e3444', mid: '#122634', outer: '#08161f' },
+    3: { edge: '#0e1824', mid: '#0a121c', outer: '#050b13' },
+    4: { edge: '#1a2436', mid: '#111a2a', outer: '#080f1a' }
+  };
   /* v1.6.0: Canvas 렌더 dpr 상한 — 실기 렉 비교 실험용 1.0 에서 1.5 로 원복. 상수 하나로 관리 */
   var MAX_DPR = 1.5;
   /* v1.8.1 시각 스프라이트 확대(중앙 밀도·존재감) — 물리 좌표·반지름·히트박스는 그대로,
@@ -246,6 +254,9 @@
       kickStreak: null,
       popups: [],
       rings: [],
+      pulses: [],          // v2.1.2: 피격 2단 펄스(중심 하이라이트 0~0.08s + 외곽 링 0.08~0.28s) · 최대 3층
+      pulseDrops: 0,       // v2.1.2: 연쇄 과다 겹침으로 컷된 펄스 수(검증용)
+      trailAge: 0.18,      // v2.1.2: 별빛 꼬리 잔상 수명(s)
       gradBg: null, gradDrain: null,
       lastTime: 0,
       fontWrites: 0,
@@ -342,6 +353,19 @@
       R.rings.push({ x: x, y: y, r: 4, maxR: maxR, life: life, max: life, color: color });
     };
 
+    /* v2.1.2: 2단 펄스 — ① 중심 고휘도 하이라이트(0~0.08s) ② 외곽으로 번지는 얇은 링(0.08~0.28s).
+     *  연쇄 발동 시 겹침은 3층까지만 (FIFO — 가장 오래된 펄스부터 컷, 보스 타격은 유지 우선). */
+    var PULSE_LAYERS = 3, PULSE_HL = 0.08, PULSE_LIFE = 0.28;
+    function pushPulse(kind, x, y, r, power) {
+      if (R.pulses.length >= PULSE_LAYERS) {
+        var drop = 0;
+        if (kind !== 'boss') { for (var q = 0; q < R.pulses.length; q++) { if (R.pulses[q].kind !== 'boss') { drop = q; break; } } }
+        R.pulses.splice(drop, 1); R.pulseDrops++;
+      }
+      R.pulses.push({ kind: kind, x: x, y: y, r: r, power: power || 1, age: 0 });
+    }
+    R.pushPulse = pushPulse;
+
     /* v1.6.0 시설군 좌표 목록 / 중심 — BLOOM UP!·섬광 연출용 (시설 외형·물리와 무관한 연출 전용) */
     function facilityGroupPoints(run, kind) {
       var out = [], tbl = run && run.world && run.world.table;
@@ -387,10 +411,9 @@
             if (b) {
               if (f.virtual) R.burst(b.x, b.y, 5, ['#FFE89E', '#C9A96E'], 60, 160, 0.35);
               else {
-                R.burst(b.x, b.y, 11, ['#FFE89E', '#F3C052', '#3FE0C5', '#A8FFF0'], 110, 330, 0.5);
-                // v1.6.x VFX: 범퍼 활성화(별 링) + 절제된 일반 충돌 스파크
-                spawnVfx('bumper', b.x, b.y, 0, 0.30);
-                spawnVfx('normal', b.x, b.y, 0, 0.20);
+                R.burst(b.x, b.y, 9, ['#FFE89E', '#F3C052', '#3FE0C5', '#A8FFF0'], 110, 330, 0.46);
+                // v2.1.2: 피격 2단 펄스 (별빛 스프라이트 시트 대신 중심 하이라이트 + 얇은 링)
+                pushPulse('bumper', b.x, b.y, b.r, 1);
               }
             }
             break;
@@ -398,8 +421,8 @@
             t = run.world.table.targets[f.idx];
             R.targetFlash[f.idx] = 0.26;
             if (t) {
-              R.burst(t.x, t.y, f.virtual ? 4 : 9, f.virtual ? ['#B57CFF', '#D9B8FF'] : ['#F3C052', '#FFE89E', '#FFFDF5'], 80, 260, 0.45);
-              if (!f.virtual) spawnVfx('normal', t.x, t.y, 0, 0.24);
+              R.burst(t.x, t.y, f.virtual ? 4 : 8, f.virtual ? ['#B57CFF', '#D9B8FF'] : ['#F3C052', '#FFE89E', '#FFFDF5'], 80, 260, 0.42);
+              if (!f.virtual) pushPulse('target', t.x, t.y, t.r, 1);
             }
             break;
           case 'bossHit':
@@ -408,9 +431,9 @@
             R.bossFlash = Math.max(R.bossFlash, 0.45);
             R.bossShake = Math.max(R.bossShake, f.virtual ? 0.12 : 0.32);
             if (t) {
-              R.burst(t.x, t.y, f.virtual ? 7 : 20, ['#F87171', '#FCA5A5', '#F3C052', '#FFFFFF'], 120, 420, 0.6);
+              R.burst(t.x, t.y, f.virtual ? 7 : 18, ['#F87171', '#FCA5A5', '#F3C052', '#FFFFFF'], 120, 420, 0.6);
               R.ring(t.x, t.y, f.virtual ? 52 : 96, '#F87171', 0.4);
-              if (!f.virtual) spawnVfx('strong', t.x, t.y, 0, 0.36);
+              if (!f.virtual) pushPulse('boss', t.x, t.y, t.r, 1.4);
             }
             break;
           case 'bossDamage':
@@ -727,18 +750,24 @@
         if (R.popups[u].age > (R.popups[u].life || 1.15)) R.popups.splice(u, 1);
       }
       if (R.comboMilestone > 0) { R.comboMilestoneTimer = (R.comboMilestoneTimer || 0) + dt; if (R.comboMilestoneTimer > 0.5) { R.comboMilestone = 0; R.comboMilestoneTimer = 0; } }
-      // 궤적
+      // v2.1.2 피격 펄스 나이 진행 · 최대 3층
+      for (var pu = R.pulses.length - 1; pu >= 0; pu--) {
+        R.pulses[pu].age += dt;
+        if (R.pulses[pu].age >= PULSE_LIFE) R.pulses.splice(pu, 1);
+      }
+      // v2.1.2 궤적 — dt 기반(시간 타임스탬프) 별빛 꼬리: 프레임레이트와 무관하게 수명 대비 나이로 알파 페이드
       if (run.world) {
-        var seen = {}, bs = run.world.balls;
+        var seen = {}, bs = run.world.balls, nowT = run.time;
         for (var bi = 0; bi < bs.length; bi++) {
           var ball = bs[bi];
           seen[ball.id] = true;
           var arr = R.trails[ball.id] || (R.trails[ball.id] = []);
           var lp = arr[arr.length - 1];
-          if (!lp || Math.abs(lp.x - ball.x) + Math.abs(lp.y - ball.y) > 2.2) {
-            arr.push({ x: ball.x, y: ball.y });
-            if (arr.length > 20) arr.shift();
+          if (!lp || ((lp.x - ball.x) * (lp.x - ball.x) + (lp.y - ball.y) * (lp.y - ball.y)) > 0.36 || (nowT - lp.t) > 0.012) {
+            arr.push({ x: ball.x, y: ball.y, t: nowT });
           }
+          while (arr.length && (nowT - arr[0].t) > R.trailAge) arr.shift();
+          if (arr.length > 48) arr.shift();
         }
         for (var tid in R.trails) if (!seen[tid]) delete R.trails[tid];
       } else {
@@ -747,7 +776,7 @@
     };
 
     R.reset = function () {
-      R.particles.length = 0; R.trails = {}; R.popups.length = 0; R.rings.length = 0; R.vfx.length = 0;
+      R.particles.length = 0; R.trails = {}; R.popups.length = 0; R.rings.length = 0; R.vfx.length = 0; R.pulses.length = 0;
       R.bumperFlash = {}; R.targetFlash = {}; R.slingFlash = {}; R.armorFlash = {};
       R.flipperFlash.L = 0; R.flipperFlash.R = 0; R.laneFlash = 0;
       R.bossFlash = 0; R.bossShake = 0; R.effectFlash = 0;
@@ -787,32 +816,41 @@
       ctx.stroke();
     }
 
-    /* v2.1: 레벨 핍 — 3칸을 크게(4.4) 키우고 어두운 테두리 + 밝은 상단 하이라이트로 Lv.1~3 단계가 또렷하게 읽히게 */
+    /* v2.1.2: 레벨 핍 — 크기는 소폭(+1px)만 키우고 '선명도·대비'를 우선:
+     *   · 기기 픽셀 격자 정수 스냅 (반픽셀 흐림 제거)
+     *   · 칸마다 짙은 받침(#04080F) + 1px 외곽선
+     *   · 채운 칸 = 고휘도 단색 + 상단 1px 흰 하이라이트 + 하단 1px 그늘 + 어두운 1px 내곽
+     *   · 빈 칸 = 또렷한 차콜(#2B3A4E) + 밝은 회청 1px 외곽선(#5C7189) → 채운 칸과 한눈에 구분 */
     function drawLvPips(cx, cy, lv, color, spacing, size) {
       var n = Math.max(1, Math.min(3, lv || 1));
-      var sz = Math.max(4.4, size || 4.4);
-      var sp = spacing || 6.8;
+      var px = 1 / ((R.view.scale || 1) * (R.view.dpr || 1));   // 1 기기 픽셀 (월드 단위)
+      var sz = Math.max(3, Math.round((size || 5.5) / px)) * px;   // 정수 픽셀 크기
+      var sp = spacing || 8.4;
+      var baseY = Math.round((cy - sz / 2) / px) * px;
       for (var i = 0; i < 3; i++) {
-        var off = (i - 1) * sp;
-        var x = cx + off - sz / 2, y = cy - sz / 2;
-        ctx.fillStyle = '#03060E';
-        ctx.fillRect(Math.round(x) - 1.5, Math.round(y) - 1.5, sz + 3, sz + 3);
+        var x = Math.round((cx + (i - 1) * sp - sz / 2) / px) * px, y = baseY;
+        ctx.fillStyle = '#04080F';                          // 어두운 받침 (칸 사이·바깥 여백 확보)
+        ctx.fillRect(x - px, y - px, sz + 2 * px, sz + 2 * px);
         if (i < n) {
-          ctx.fillStyle = color;
-          ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
-          ctx.fillStyle = 'rgba(255,255,255,0.78)';
-          ctx.fillRect(Math.round(x), Math.round(y), sz, Math.max(1.2, sz * 0.32));
-          ctx.fillStyle = 'rgba(4,6,13,0.35)';
-          ctx.fillRect(Math.round(x), Math.round(y + sz - 1.1), sz, 1.1);
+          ctx.fillStyle = color;                            // 고휘도 단색
+          ctx.fillRect(x, y, sz, sz);
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';         // 상단 1px 하이라이트
+          ctx.fillRect(x, y, sz, px);
+          ctx.fillStyle = 'rgba(6,10,18,0.55)';             // 하단 1px 그늘
+          ctx.fillRect(x, y + sz - px, sz, px);
+          ctx.strokeStyle = 'rgba(6,10,18,0.95)';           // 1px 또렷한 내곽
+          ctx.lineWidth = px;
+          ctx.strokeRect(x + px * 0.5, y + px * 0.5, sz - px, sz - px);
         } else {
-          ctx.fillStyle = 'rgba(58,74,96,0.85)';
-          ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
-          ctx.fillStyle = 'rgba(140,160,184,0.35)';
-          ctx.fillRect(Math.round(x), Math.round(y), sz, 1.1);
+          ctx.fillStyle = '#2B3A4E';                        // 빈 칸: 차콜
+          ctx.fillRect(x, y, sz, sz);
+          ctx.strokeStyle = '#5C7189';                      // 빈 칸 1px 외곽선
+          ctx.lineWidth = px;
+          ctx.strokeRect(x + px * 0.5, y + px * 0.5, sz - px, sz - px);
         }
       }
     }
-    var LNG_COLORS = { 1: '#f472b6', 2: '#67e8f9', 3: '#fde047' };
+    var LNG_COLORS = { 1: '#FF8CCB', 2: '#6FEBFF', 3: '#FFE84D' };   // v2.1.2: 고휘도·고대비 3색 (Lv.1/2/3)
     function lngColor(lv, kind) {
       if (kind === 'sling') return lv >= 3 ? '#fde047' : (lv === 2 ? '#86efac' : '#fdba74');
       return LNG_COLORS[lv] || LNG_COLORS[1];
@@ -1214,20 +1252,63 @@
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
       bgCtx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * v.ox, v.dpr * v.oy);
       bgCtx.imageSmoothingEnabled = false;
-      // v2.1.1: 배경 webp 는 소스 crop 의 진짜 비율(월드 ww:800) 그대로.
-      //   배경 전체를 단색 #0C1522 로 깔고(좌우 레터박스 = 거울 여백 없이 단색), 월드 (0,0)-(ww,800) 에 1:1 출력.
+      // v2.1.1: 배경 webp 는 소스 crop 의 진짜 비율(월드 ww:800) 그대로 — 월드 (0,0)-(ww,800) 에 1:1 출력.
+      // v2.1.2: 좌우 좁은 여백은 단색 박스 대신 '배경 밤하늘 톤과 이어지는 그라데이션 + 은은한 별빛' (여기서 1회 베이킹 → 프레임 비용 0).
       var wwB = (world && world.table && world.table.worldW) || viewWorldW();
-      bgCtx.setTransform(1, 0, 0, 1, 0, 0);
-      bgCtx.fillStyle = '#0C1522';
-      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+      var img = bgImgs[st1 - 1];
       bgCtx.setTransform(v.dpr * v.scale, 0, 0, v.dpr * v.scale, v.dpr * v.ox, v.dpr * v.oy);
       bgCtx.imageSmoothingEnabled = false;
-      var img = bgImgs[st1 - 1];
+      var c0 = v.crop ? v.crop.x0 : 0, c1 = v.crop ? v.crop.x1 : wwB;
+      var cy0 = v.crop ? v.crop.y0 : 0, cy1 = v.crop ? v.crop.y1 : H;
+      // 1) 전체를 어두운 밤하늘 톤으로 (월드 밖이 남는 경우 대비)
+      bgCtx.fillStyle = SIDE_PAL[st1].outer;
+      bgCtx.fillRect(c0, cy0, c1 - c0, cy1 - cy0);
+      // 2) 좌우 여백 가로 그라데이션: 화면 가장자리(어두움) → 월드 경계(배경 가장자리 톤)
+      if (c0 < 0) {
+        var gl = bgCtx.createLinearGradient(c0, 0, 0, 0);
+        gl.addColorStop(0, SIDE_PAL[st1].outer); gl.addColorStop(0.55, SIDE_PAL[st1].mid); gl.addColorStop(1, SIDE_PAL[st1].edge);
+        bgCtx.fillStyle = gl; bgCtx.fillRect(c0, cy0, -c0, cy1 - cy0);
+      }
+      if (c1 > wwB) {
+        var gr = bgCtx.createLinearGradient(wwB, 0, c1, 0);
+        gr.addColorStop(0, SIDE_PAL[st1].edge); gr.addColorStop(0.45, SIDE_PAL[st1].mid); gr.addColorStop(1, SIDE_PAL[st1].outer);
+        bgCtx.fillStyle = gr; bgCtx.fillRect(wwB, cy0, c1 - wwB, cy1 - cy0);
+      }
+      // 3) 좌우 여백 별빛 — 결정적 난수, 1~2px 점 + 아주 드문 십자 반짝임
+      (function () {
+        var seed = 20270101 + st1 * 977;
+        function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+        var sides = [];
+        if (c0 < -0.5) sides.push([c0 + 0.6, -0.6]);
+        if (c1 > wwB + 0.5) sides.push([wwB + 0.6, c1 - 0.6]);
+        var pxs = 1 / ((v.scale || 1) * (v.dpr || 1));    // 1 기기 픽셀(월드)
+        for (var si = 0; si < sides.length; si++) {
+          var xa = sides[si][0], xb = sides[si][1];
+          if (xb - xa < 1.5) continue;
+          var n = Math.round((xb - xa) * (cy1 - cy0) / 55);
+          for (var k = 0; k < n; k++) {
+            var sx = xa + rnd() * (xb - xa), sy = cy0 + 4 + rnd() * (cy1 - cy0 - 8);
+            var t = rnd();
+            var col = st1 === 2 ? (t < 0.35 ? 'rgba(168,255,240,' : 'rgba(150,190,220,') : (t < 0.3 ? 'rgba(255,232,158,' : 'rgba(150,190,220,');
+            var al = 0.14 + rnd() * 0.34;
+            var sz2 = (rnd() < 0.22 ? 2 : 1) * pxs;
+            sx = Math.round(sx / pxs) * pxs; sy = Math.round(sy / pxs) * pxs;
+            bgCtx.fillStyle = col + al.toFixed(3) + ')';
+            bgCtx.fillRect(sx, sy, sz2, sz2);
+            if (rnd() < 0.06) {          // 은은한 십자 별
+              var arm = 2.4 * pxs;
+              bgCtx.fillStyle = col + (al * 0.7).toFixed(3) + ')';
+              bgCtx.fillRect(sx - arm, sy + pxs * 0.5, arm * 2 + pxs, pxs);
+              bgCtx.fillRect(sx + pxs * 0.5, sy - arm, pxs, arm * 2 + pxs);
+            }
+          }
+        }
+      })();
+      // 4) 월드 배경 1:1 출력 + 은은한 1px 금선 프레임
       if (img && img.complete !== false && img.width) {
         bgCtx.drawImage(img, 0, 0, wwB, H);
-        // 바깥 프레임: 캔버스 표시 기준 1px 금선 (좌우 레터박스 경계)
         var fpx = 1 / (v.scale * v.dpr);
-        bgCtx.strokeStyle = 'rgba(201,169,110,0.62)';
+        bgCtx.strokeStyle = 'rgba(201,169,110,0.42)';
         bgCtx.lineWidth = fpx;
         bgCtx.strokeRect(0, 0, wwB, H);
       }
@@ -1288,7 +1369,7 @@
       }
       ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;                 // v1.6.x: 픽셀 아트 — 안티앨리어싱 끔
-      ctx.fillStyle = '#0C1522';                         // v2.1.1: 레터박스와 같은 단색
+      ctx.fillStyle = '#0A1220';                         // v2.1.2: 여백 그라데이션의 바깥 톤 (bgCanvas 가 전체를 덮는다)
       ctx.fillRect(0, 0, v.w, v.h);
       var wwD = (run && run.world && run.world.table && run.world.table.worldW) || v.ww || W;
       var CXd = wwD / 2;
@@ -1434,15 +1515,6 @@
         var cracked = elite && run.armor[i] === 1;
         var pulse = 0.5 + 0.5 * Math.sin(run.time * 7 + i);
         var bbf = R.bloomFlash.bumper > 0 ? R.bloomFlash.bumper / 0.8 : 0;
-        if (fl > 0) {
-          ctx.beginPath();
-          ctx.arc(bmp.x, bmp.y, bmp.r + 2 + fl * 12, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,232,158,' + (0.12 + 0.34 * fl).toFixed(3) + ')';
-          ctx.fill();
-          ctx.lineWidth = 2.4;
-          ctx.strokeStyle = 'rgba(255,248,220,' + (0.35 + 0.55 * fl).toFixed(3) + ')';
-          ctx.stroke();
-        }
         if (bbf > 0) {
           ctx.beginPath();
           ctx.arc(bmp.x, bmp.y, bmp.r + 10 + (1 - bbf) * 16, 0, Math.PI * 2);
@@ -1489,8 +1561,8 @@
           setFont('800 10.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(cracked ? '!' : bmp.id, bmp.x, bLabY, cracked ? '#FFE89E' : (armored ? '#8CF0CE' : '#FFFDF5'), 1.0);
         }
-        var bPipDy = paintedLabels ? (stg === 4 ? bmp.r + 25 : bmp.r + 33) : bmp.r + 15.5;
-        drawLvPips(bmp.x, bmp.y + bPipDy, blv, lngColor(blv, 'bumper'), 6.8, 4.4);
+        var bPipDy = paintedLabels ? (stg === 4 ? bmp.r + 25 : bmp.r + 37.5) : bmp.r + 16.5;
+        drawLvPips(bmp.x, bmp.y + bPipDy, blv, lngColor(blv, 'bumper'), 8.4, 5.5);
       }
 
       // ── 타깃: 피격 발광 · N02 링 · 현상금 · 번호/핍 · 보스 약점 마커 ──
@@ -1545,16 +1617,6 @@
         /* v2.1: 첫판(이펙트 0개) 타깃 노란 원 버그 — 원인은 피격 순간의 targetFlash 링(stroke)이었다.
          *  n02Ready 는 N02 보유 시에만, bountyTargetId 는 S17 보유 시에만 켜지므로 0개 첫판엔 false/null (실측 확인).
          *  링 대신 몸통 안쪽 부드러운 글로우만 깔아 타깃 위에 둘레 원이 그려지지 않게 한다. */
-        if (tf > 0) {
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, tg.r + 2 + tf * 3, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,232,158,' + (0.10 + 0.24 * tf).toFixed(3) + ')';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(tg.x, tg.y, tg.r + 0.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,248,220,' + (0.06 + 0.22 * tf).toFixed(3) + ')';
-          ctx.fill();
-        }
         if (tbf > 0) {
           ctx.beginPath();
           ctx.arc(tg.x, tg.y, tg.r + 10 + (1 - tbf) * 16, 0, Math.PI * 2);
@@ -1584,8 +1646,8 @@
           setFont('800 11.5px "JetBrains Mono", ui-monospace, Menlo, monospace');
           fillTextCrisp(String(tg.num), tg.x, tLabY, tf > 0 ? '#FFE89E' : '#FFFDF5', 1.0);
         }
-        var tPipDy = paintedLabels ? (stg === 4 ? tg.r + 14 : tg.r + 25.5) : tg.r + 19.5;
-        drawLvPips(tg.x, tg.y + tPipDy, tlv, lngColor(tlv, 'target'), 6.8, 4.4);
+        var tPipDy = paintedLabels ? (stg === 4 ? tg.r + 15 : tg.r + 25.5) : tg.r + 21.5;
+        drawLvPips(tg.x, tg.y + tPipDy, tlv, lngColor(tlv, 'target'), 8.4, 5.5);
 
         if (run.effects && run.effects.ownedSet && run.effects.ownedSet.S17 && run.effects.buf.bountyTargetId === tg.id) {
           var bob = Math.sin(run.time * 8) * 2;
@@ -1599,6 +1661,37 @@
           ctx.lineTo(tg.x - 5, tg.y - tg.r - 10 + bob);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
+        }
+      }
+
+      // ── v2.1.2 피격 2단 펄스 — ① 중심 고휘도 하이라이트(0~0.08s) ② 외곽으로 번지는 얇은 링(0.08~0.28s) ──
+      //    상시 링 없음(대기 상태는 아무것도 그리지 않는다). 펄스는 최대 3층(FIFO 컷).
+      for (i = 0; i < R.pulses.length; i++) {
+        var pu = R.pulses[i];
+        var puA = pu.age;
+        if (puA < PULSE_HL) {
+          var hk = puA / PULSE_HL;                       // 0 → 1 고휘도 하이라이트
+          var ha = 1 - hk;
+          var hr = pu.r * (0.56 + 0.30 * hk);
+          ctx.beginPath(); ctx.arc(pu.x, pu.y, hr, 0, Math.PI * 2);
+          ctx.fillStyle = pu.kind === 'boss' ? 'rgba(255,196,180,' + (0.36 * ha).toFixed(3) + ')' : 'rgba(255,232,158,' + (0.34 * ha).toFixed(3) + ')';
+          ctx.fill();
+          ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r * (0.46 - 0.28 * hk), 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,253,244,' + (0.85 * ha).toFixed(3) + ')';
+          ctx.fill();
+        } else {
+          var rk = (puA - PULSE_HL) / (PULSE_LIFE - PULSE_HL);   // 0 → 1 얇은 확산 링
+          if (rk >= 1) continue;
+          var ra = 1 - rk;
+          var rrad = pu.r * (1.28 + 0.50 * rk);      // v2.1.2: 링은 스프라이트 바깥(1.28r~1.78r)부터 — 본체와 겹치지 않게
+          ctx.beginPath(); ctx.arc(pu.x, pu.y, rrad, 0, Math.PI * 2);
+          ctx.lineWidth = 2.6 - 1.2 * rk;
+          ctx.strokeStyle = pu.kind === 'boss' ? 'rgba(255,140,120,' + (0.85 * ra).toFixed(3) + ')'
+            : (pu.kind === 'target' ? 'rgba(255,214,120,' + (0.85 * ra).toFixed(3) + ')' : 'rgba(255,236,170,' + (0.85 * ra).toFixed(3) + ')');
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r * (1.02 + 0.26 * rk), 0, Math.PI * 2);
+          ctx.fillStyle = pu.kind === 'boss' ? 'rgba(255,150,130,' + (0.08 * ra).toFixed(3) + ')' : 'rgba(255,240,190,' + (0.07 * ra).toFixed(3) + ')';
+          ctx.fill();
         }
       }
 
@@ -1731,33 +1824,46 @@
         ctx.fillRect(lnP.dividerX + 1, lnP.floorY - 48, lnP.wallX - lnP.dividerX + 1, 46);
       }
 
-      // 별빛 공 궤적 (VFX 5) — 공 뒤로 짧은 골드→민트 점묘 꼬리. 공 중심은 절대 가리지 않는다.
+      // 별빛 공 궤적 (v2.1.2 dt 기반 알파 잔상 2~3단계) — 공 뒤로 골드→민트 점묘 꼬리 + 위치별 반투명 원 잔상.
+      //   각 샘플의 나이(nowT − t)로 알파를 정하므로 프레임레이트와 무관하게 같은 시간·같은 페이드.
       //   R.trails 는 sync 에서만 기록 → bench C(이펙트 OFF)에서는 그릴 것이 없다(0).
-      ctx.lineCap = 'round';
-      for (var tid in R.trails) {
-        var arr = R.trails[tid];
-        if (!arr || arr.length < 2) continue;
-        var bAll = world.balls || [], bRef = null, bi2;
-        for (bi2 = 0; bi2 < bAll.length; bi2++) if (String(bAll[bi2].id) === String(tid)) { bRef = bAll[bi2]; break; }
-        for (var k = 1; k < arr.length; k++) {
-          var a0 = k / arr.length;                    // 0(꼬리 끝) → 1(공 쪽)
-          var tp = arr[k - 1];
-          if (bRef) {
-            var ddx = tp.x - bRef.x, ddy = tp.y - bRef.y;
-            if (ddx * ddx + ddy * ddy < (bRef.r + 4) * (bRef.r + 4)) continue;   // 공 몸통·금테 안쪽은 그리지 않음
+      if (run) {
+        var nowT2 = run.time, TL = R.trailAge || 0.18;
+        for (var tid in R.trails) {
+          var arr = R.trails[tid];
+          if (!arr || !arr.length) continue;
+          var bAll = world.balls || [], bRef = null, bi2;
+          for (bi2 = 0; bi2 < bAll.length; bi2++) if (String(bAll[bi2].id) === String(tid)) { bRef = bAll[bi2]; break; }
+          var ghostSeen = 0;
+          for (var k = 0; k < arr.length; k++) {
+            var sp2 = arr[k];
+            var sAge = nowT2 - sp2.t;
+            if (sAge < 0) sAge = 0;
+            var ak = 1 - sAge / TL;                    // 1(방금) → 0(수명 끝)
+            if (ak <= 0) continue;
+            if (bRef) {
+              var ddx = sp2.x - bRef.x, ddy = sp2.y - bRef.y;
+              if (ddx * ddx + ddy * ddy < (bRef.r + 4) * (bRef.r + 4)) continue;   // 공 몸통·금테 안쪽은 그리지 않음
+            }
+            ctx.fillStyle = ak > 0.5 ? 'rgba(255,232,158,' + (ak * 0.72).toFixed(3) + ')' : 'rgba(63,224,197,' + (ak * 0.50).toFixed(3) + ')';
+            var tw2 = 1.6 + ak * 2.2;
+            ctx.fillRect(sp2.x - tw2 / 2, sp2.y - tw2 / 2, tw2, tw2);
           }
-          // v2.0: 별가루 꼬리 — 금빛→민트 2px 스퀘어 점묘 (사전 캐시 없음)
-          ctx.fillStyle = a0 > 0.55 ? 'rgba(255,232,158,' + (a0 * 0.62).toFixed(3) + ')' : 'rgba(63,224,197,' + (a0 * 0.42).toFixed(3) + ')';
-          var tw2 = a0 > 0.6 ? 3 : 2;
-          ctx.fillRect(tp.x - tw2 / 2, tp.y - tw2 / 2, tw2, tw2);
-        }
-        /* v2.1: 공 궤적 알파 잔상 2단계 — 직전 위치에 반투명 원을 겹쳐 스톱모션 끊김 완화 */
-        if (bRef && arr.length >= 5) {
-          var g1 = arr[arr.length - 4], g2 = arr[Math.max(0, arr.length - 11)];
-          ctx.beginPath(); ctx.arc(g1.x, g1.y, bRef.r * 1.05, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,232,158,0.22)'; ctx.fill();
-          ctx.beginPath(); ctx.arc(g2.x, g2.y, bRef.r * 0.9, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(63,224,197,0.13)'; ctx.fill();
+          // 2~3단계 알파 잔상 원 — 나이 구간(0~0.06 / 0.06~0.12 / 0.12~0.18s)마다 구간 첫 샘플 하나씩
+          if (bRef) {
+            var gStage = -1;
+            for (var g = arr.length - 1; g >= 0; g--) {
+              var gAge = nowT2 - arr[g].t;
+              if (gAge < 0 || gAge >= TL) continue;
+              var stg2 = Math.floor(gAge / (TL / 3));
+              if (stg2 === gStage || stg2 > 2) continue;
+              gStage = stg2;
+              ctx.beginPath();
+              ctx.arc(arr[g].x, arr[g].y, bRef.r * (1.0 - 0.13 * stg2), 0, Math.PI * 2);
+              ctx.fillStyle = stg2 === 0 ? 'rgba(255,232,158,0.26)' : (stg2 === 1 ? 'rgba(63,224,197,0.15)' : 'rgba(63,224,197,0.08)');
+              ctx.fill();
+            }
+          }
         }
       }
       ctx.globalAlpha = 1;

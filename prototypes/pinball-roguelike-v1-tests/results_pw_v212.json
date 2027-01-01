@@ -1,0 +1,5234 @@
+{
+ "viewports": {
+  "650": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.6658,
+     "ww": 474.12,
+     "crop": [
+      -55.8,
+      4,
+      529.9,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 530,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitTitle": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {
+     "btnPlay": {
+      "b": 535,
+      "t": 481,
+      "h": 54
+     },
+     "btnContinue": {
+      "b": 590,
+      "t": 554,
+      "h": 36
+     },
+     "btnRecords": {
+      "b": 590,
+      "t": 554,
+      "h": 36
+     }
+    }
+   },
+   "map0": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.6658,
+     "ww": 474.12,
+     "crop": [
+      -55.8,
+      4,
+      529.9,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 530,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitMap": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {}
+   },
+   "play1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 0,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.6658,
+     "ww": 474.12,
+     "crop": [
+      -55.8,
+      4,
+      529.9,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 530,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "viewCheck": {
+    "ww": 474.12,
+    "scaleExp": 0.6658,
+    "scale": 0.6658,
+    "crop": [
+     -55.8,
+     4,
+     529.9,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 530
+    },
+    "bgSize": [
+     585,
+     795
+    ],
+    "leftStrip": {
+     "widthPx": 54,
+     "innerL": 42,
+     "outerL": 17.4,
+     "meanL": 31.5,
+     "star": 5,
+     "n": 212,
+     "maxL": 146
+    },
+    "rightStrip": {
+     "widthPx": 53,
+     "innerL": 41.6,
+     "outerL": 17.4,
+     "meanL": 31.6,
+     "star": 5,
+     "n": 208,
+     "maxL": 166
+    },
+    "imgNat": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "letterboxSide": true,
+    "lbOk": true,
+    "lbSample": [
+     {
+      "widthPx": 54,
+      "innerL": 42,
+      "outerL": 17.4,
+      "meanL": 31.5,
+      "star": 5,
+      "n": 212,
+      "maxL": 146
+     },
+     {
+      "widthPx": 53,
+      "innerL": 41.6,
+      "outerL": 17.4,
+      "meanL": 31.6,
+      "star": 5,
+      "n": 208,
+      "maxL": 166
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 38.8,
+      "rL": 40.1,
+      "rU": 38.8,
+      "ratio": 1.017,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 39.2,
+      "rL": 39.7,
+      "rU": 39.1,
+      "ratio": 1.008,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 39.3,
+      "rL": 39.3,
+      "rU": 38,
+      "ratio": 1.035,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "ballR": 10,
+    "frameGoldLeft": 146,
+    "frameGoldRight": 147
+   },
+   "layout": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 530,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   },
+   "positions": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   },
+   "pips": {
+    "l1": [
+     {
+      "bright": 6,
+      "minL": 6,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 5,
+      "maxL": 109
+     },
+     {
+      "bright": 0,
+      "minL": 6,
+      "maxL": 109
+     }
+    ],
+    "l2": [
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 200
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 6,
+      "maxL": 109
+     }
+    ],
+    "l3": [
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     }
+    ]
+   },
+   "firstRunState": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   },
+   "pulse": {
+    "samples": [],
+    "hlSeen": true,
+    "ringSeen": true,
+    "kinds": {
+     "bumper": true
+    },
+    "leftAfter": 0
+   },
+   "pulseCap": {
+    "n": 3,
+    "drops": 3,
+    "kinds": [
+     "boss",
+     "bumper",
+     "bumper"
+    ]
+   },
+   "trail": {
+    "arrays": 1,
+    "n": 11,
+    "hasT": true,
+    "maxAge": 0.167,
+    "minAge": 0,
+    "trailAge": 0.18
+   },
+   "targetRing": {
+    "idle": {
+     "flash": [],
+     "pulses": 1,
+     "maxL": 210,
+     "avgL": 51,
+     "nBright": 4,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 2,
+     "maxL": 250,
+     "avgL": 69,
+     "nBright": 27,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 210,
+     "avgL": 51,
+     "nBright": 4,
+     "nPed": 270
+    }
+   },
+   "chips": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   },
+   "challenge": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   },
+   "fitClear": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {
+     "btnClearNext": {
+      "b": 583,
+      "t": 540,
+      "h": 44
+     }
+    }
+   },
+   "reward": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 538,
+    "overflowX": false
+   },
+   "map1": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 5000,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.6658,
+     "ww": 474.12,
+     "crop": [
+      -55.8,
+      4,
+      529.9,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 530,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 2,
+    "owned": 6,
+    "starDust": 0
+   },
+   "fitEvent": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {}
+   },
+   "event": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 650,
+     "btns": {}
+    },
+    "ev": {
+     "id": "moontrade",
+     "sub": "PHASE 1 · 2 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "달빛 거래",
+     "en": "MOONLIGHT TRADE"
+    }
+   },
+   "fitShop": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {
+     "shopLeave": {
+      "b": 567,
+      "t": 527,
+      "h": 41
+     }
+    }
+   },
+   "shop": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 650,
+     "btns": {
+      "shopLeave": {
+       "b": 567,
+       "t": 527,
+       "h": 41
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 146,
+       "b": 289,
+       "h": 143
+      },
+      {
+       "t": 146,
+       "b": 289,
+       "h": 143
+      },
+      {
+       "t": 294,
+       "b": 437,
+       "h": 143
+      },
+      {
+       "t": 294,
+       "b": 437,
+       "h": 143
+      }
+     ],
+     "leaveTop": 527,
+     "gap": 90
+    },
+    "thumb": {
+     "n": 2,
+     "a": [
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 104,
+       "cssH": 37,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      },
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 104,
+       "cssH": 37,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      }
+     ]
+    }
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 5,
+    "node": "boss",
+    "gameIndex": 4,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "bgRebuilds": 7,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 450,
+    "view": {
+     "scale": 0.7169,
+     "ww": 450,
+     "crop": [
+      -47,
+      65,
+      497,
+      775
+     ],
+     "stage": {
+      "w": 390,
+      "h": 509,
+      "top": 77
+     }
+    },
+    "table": {
+     "worldW": 450,
+     "sx": 1.125,
+     "targets": [
+      {
+       "n": 1,
+       "x": 154.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 2,
+       "x": 224.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 3,
+       "x": 294.7,
+       "y": 512,
+       "r": 17
+      }
+     ]
+    },
+    "canvasRatio": 0.9993,
+    "overflowX": false,
+    "cur": 33,
+    "owned": 9,
+    "starDust": 0
+   },
+   "bossView": {
+    "ww": 450,
+    "scaleExp": 0.7169,
+    "scale": 0.7169,
+    "crop": [
+     -47,
+     65,
+     497,
+     775
+    ],
+    "stage": {
+     "w": 390,
+     "h": 509
+    },
+    "bgSize": [
+     585,
+     764
+    ],
+    "leftStrip": {
+     "widthPx": 49,
+     "innerL": 34.5,
+     "outerL": 14.1,
+     "meanL": 25.5,
+     "star": 1,
+     "n": 192,
+     "maxL": 90
+    },
+    "rightStrip": {
+     "widthPx": 48,
+     "innerL": 34,
+     "outerL": 14.1,
+     "meanL": 25.6,
+     "star": 1,
+     "n": 188,
+     "maxL": 70
+    },
+    "imgNat": [
+     675,
+     1200
+    ],
+    "imgRatio": 0.5625,
+    "worldRatio": 0.5625,
+    "ratioDiff": 0,
+    "letterboxSide": true,
+    "lbOk": true,
+    "lbSample": [
+     {
+      "widthPx": 49,
+      "innerL": 34.5,
+      "outerL": 14.1,
+      "meanL": 25.5,
+      "star": 1,
+      "n": 192,
+      "maxL": 90
+     },
+     {
+      "widthPx": 48,
+      "innerL": 34,
+      "outerL": 14.1,
+      "meanL": 25.6,
+      "star": 1,
+      "n": 188,
+      "maxL": 70
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.6,
+      "rL": 30.6,
+      "rU": 40.8,
+      "ratio": 0.763,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.6,
+      "rL": 31,
+      "rU": 31,
+      "ratio": 1.012,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 30.9,
+      "rL": 30.4,
+      "rU": 31.3,
+      "ratio": 0.979,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ],
+    "ballR": 10,
+    "frameGoldLeft": 141,
+    "frameGoldRight": 141
+   },
+   "bossHud": {
+    "scoreInHud": true,
+    "hpB": 41,
+    "srT": 42,
+    "srInHud": "hud",
+    "bossAttr": "1"
+   },
+   "stage2View650": {
+    "ww": 506.81,
+    "scaleExp": 0.6658,
+    "scale": 0.6658,
+    "crop": [
+     -39.5,
+     4,
+     546.3,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 530
+    },
+    "bgSize": [
+     585,
+     795
+    ],
+    "leftStrip": {
+     "widthPx": 37,
+     "innerL": 51.6,
+     "outerL": 19,
+     "meanL": 33.6,
+     "star": 3,
+     "n": 144,
+     "maxL": 103
+    },
+    "rightStrip": {
+     "widthPx": 36,
+     "innerL": 44.8,
+     "outerL": 19,
+     "meanL": 33,
+     "star": 1,
+     "n": 140,
+     "maxL": 83
+    },
+    "imgNat": [
+     760,
+     1200
+    ],
+    "imgRatio": 0.63333,
+    "worldRatio": 0.63352,
+    "ratioDiff": 0.00019,
+    "letterboxSide": true,
+    "lbOk": true,
+    "lbSample": [
+     {
+      "widthPx": 37,
+      "innerL": 51.6,
+      "outerL": 19,
+      "meanL": 33.6,
+      "star": 3,
+      "n": 144,
+      "maxL": 103
+     },
+     {
+      "widthPx": 36,
+      "innerL": 44.8,
+      "outerL": 19,
+      "meanL": 33,
+      "star": 1,
+      "n": 140,
+      "maxL": 83
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 40.3,
+      "rL": 40.7,
+      "rU": 39.7,
+      "ratio": 1.021,
+      "r": 31
+     },
+     {
+      "id": "B",
+      "rR": 41.1,
+      "rL": 40.8,
+      "rU": 39.5,
+      "ratio": 1.036,
+      "r": 31
+     },
+     {
+      "id": "C",
+      "rR": 40.5,
+      "rL": 40.8,
+      "rU": 40,
+      "ratio": 1.017,
+      "r": 31
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 76,
+      "gap": 41
+     },
+     {
+      "i": 1,
+      "spacing": 76,
+      "gap": 41
+     }
+    ],
+    "ballR": 10,
+    "frameGoldLeft": 147,
+    "frameGoldRight": 147
+   },
+   "net": {
+    "count": 47,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "712": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.7437,
+     "ww": 474.12,
+     "crop": [
+      -25.1,
+      4,
+      499.3,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 592,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitTitle": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {
+     "btnPlay": {
+      "b": 586,
+      "t": 527,
+      "h": 59
+     },
+     "btnContinue": {
+      "b": 646,
+      "t": 607,
+      "h": 39
+     },
+     "btnRecords": {
+      "b": 646,
+      "t": 607,
+      "h": 39
+     }
+    }
+   },
+   "map0": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.7437,
+     "ww": 474.12,
+     "crop": [
+      -25.1,
+      4,
+      499.3,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 592,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitMap": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {}
+   },
+   "play1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 0,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.7437,
+     "ww": 474.12,
+     "crop": [
+      -25.1,
+      4,
+      499.3,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 592,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "viewCheck": {
+    "ww": 474.12,
+    "scaleExp": 0.7437,
+    "scale": 0.7437,
+    "crop": [
+     -25.1,
+     4,
+     499.3,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 592
+    },
+    "bgSize": [
+     585,
+     888
+    ],
+    "leftStrip": {
+     "widthPx": 26,
+     "innerL": 41.6,
+     "outerL": 18.1,
+     "meanL": 31.4,
+     "star": 2,
+     "n": 100,
+     "maxL": 95
+    },
+    "rightStrip": {
+     "widthPx": 25,
+     "innerL": 40.2,
+     "outerL": 18.1,
+     "meanL": 30.4,
+     "star": 0,
+     "n": 96,
+     "maxL": 64
+    },
+    "imgNat": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "letterboxSide": true,
+    "lbOk": true,
+    "lbSample": [
+     {
+      "widthPx": 26,
+      "innerL": 41.6,
+      "outerL": 18.1,
+      "meanL": 31.4,
+      "star": 2,
+      "n": 100,
+      "maxL": 95
+     },
+     {
+      "widthPx": 25,
+      "innerL": 40.2,
+      "outerL": 18.1,
+      "meanL": 30.4,
+      "star": 0,
+      "n": 96,
+      "maxL": 64
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 38.5,
+      "rL": 39.9,
+      "rU": 39,
+      "ratio": 1.005,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 39.5,
+      "rL": 39.2,
+      "rU": 39.4,
+      "ratio": 0.999,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 39.4,
+      "rL": 39.4,
+      "rU": 37.3,
+      "ratio": 1.056,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "ballR": 10,
+    "frameGoldLeft": 2,
+    "frameGoldRight": 2
+   },
+   "layout": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 592,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   },
+   "positions": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   },
+   "pips": {
+    "l1": [
+     {
+      "bright": 12,
+      "minL": 8,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     }
+    ],
+    "l2": [
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 200
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     }
+    ],
+    "l3": [
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     }
+    ]
+   },
+   "firstRunState": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   },
+   "targetRing": {
+    "idle": {
+     "flash": [],
+     "pulses": 0,
+     "maxL": 183,
+     "avgL": 49,
+     "nBright": 2,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 1,
+     "maxL": 242,
+     "avgL": 66,
+     "nBright": 25,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 183,
+     "avgL": 49,
+     "nBright": 2,
+     "nPed": 270
+    }
+   },
+   "chips": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   },
+   "challenge": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   },
+   "fitClear": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {
+     "btnClearNext": {
+      "b": 639,
+      "t": 591,
+      "h": 48
+     }
+    }
+   },
+   "reward": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 545,
+    "overflowX": false
+   },
+   "map1": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 5000,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.7437,
+     "ww": 474.12,
+     "crop": [
+      -25.1,
+      4,
+      499.3,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 592,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 2,
+    "owned": 6,
+    "starDust": 0
+   },
+   "fitShop": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {
+     "shopLeave": {
+      "b": 621,
+      "t": 577,
+      "h": 45
+     }
+    }
+   },
+   "shop": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 712,
+     "btns": {
+      "shopLeave": {
+       "b": 621,
+       "t": 577,
+       "h": 45
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 160,
+       "b": 317,
+       "h": 157
+      },
+      {
+       "t": 160,
+       "b": 317,
+       "h": 157
+      },
+      {
+       "t": 322,
+       "b": 479,
+       "h": 157
+      },
+      {
+       "t": 322,
+       "b": 479,
+       "h": 157
+      }
+     ],
+     "leaveTop": 577,
+     "gap": 98
+    },
+    "thumb": {
+     "n": 2,
+     "a": [
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 114,
+       "cssH": 41,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      },
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 114,
+       "cssH": 41,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      }
+     ]
+    }
+   },
+   "fitEvent": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {}
+   },
+   "event": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 712,
+     "btns": {}
+    },
+    "ev": {
+     "id": "seed",
+     "sub": "PHASE 1 · 3 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "고대의 씨앗",
+     "en": "ANCIENT SEED"
+    }
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 5,
+    "node": "boss",
+    "gameIndex": 4,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "bgRebuilds": 7,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 450,
+    "view": {
+     "scale": 0.8042,
+     "ww": 450,
+     "crop": [
+      -17.5,
+      65,
+      467.5,
+      775
+     ],
+     "stage": {
+      "w": 390,
+      "h": 571,
+      "top": 77
+     }
+    },
+    "table": {
+     "worldW": 450,
+     "sx": 1.125,
+     "targets": [
+      {
+       "n": 1,
+       "x": 154.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 2,
+       "x": 224.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 3,
+       "x": 294.7,
+       "y": 512,
+       "r": 17
+      }
+     ]
+    },
+    "canvasRatio": 0.9994,
+    "overflowX": false,
+    "cur": 41,
+    "owned": 9,
+    "starDust": 0
+   },
+   "bossView": {
+    "ww": 450,
+    "scaleExp": 0.8042,
+    "scale": 0.8042,
+    "crop": [
+     -17.5,
+     65,
+     467.5,
+     775
+    ],
+    "stage": {
+     "w": 390,
+     "h": 571
+    },
+    "bgSize": [
+     585,
+     857
+    ],
+    "leftStrip": {
+     "widthPx": 19,
+     "innerL": 33.6,
+     "outerL": 14.4,
+     "meanL": 24.5,
+     "star": 1,
+     "n": 72,
+     "maxL": 80
+    },
+    "rightStrip": {
+     "widthPx": 18,
+     "innerL": 32,
+     "outerL": 14.4,
+     "meanL": 26.9,
+     "star": 2,
+     "n": 68,
+     "maxL": 87
+    },
+    "imgNat": [
+     675,
+     1200
+    ],
+    "imgRatio": 0.5625,
+    "worldRatio": 0.5625,
+    "ratioDiff": 0,
+    "letterboxSide": true,
+    "lbOk": true,
+    "lbSample": [
+     {
+      "widthPx": 19,
+      "innerL": 33.6,
+      "outerL": 14.4,
+      "meanL": 24.5,
+      "star": 1,
+      "n": 72,
+      "maxL": 80
+     },
+     {
+      "widthPx": 18,
+      "innerL": 32,
+      "outerL": 14.4,
+      "meanL": 26.9,
+      "star": 2,
+      "n": 68,
+      "maxL": 87
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.4,
+      "rL": 30.6,
+      "rU": 40.8,
+      "ratio": 0.761,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.3,
+      "rL": 30.7,
+      "rU": 30.9,
+      "ratio": 1.004,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 30.8,
+      "rL": 30.5,
+      "rU": 30.8,
+      "ratio": 0.995,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ],
+    "ballR": 10,
+    "frameGoldLeft": 1,
+    "frameGoldRight": 0
+   },
+   "bossHud": {
+    "scoreInHud": true,
+    "hpB": 41,
+    "srT": 42,
+    "srInHud": "hud",
+    "bossAttr": "1"
+   },
+   "net": {
+    "count": 47,
+    "bad": {}
+   },
+   "errors": []
+  },
+  "844": {
+   "boot": {
+    "phase": "title",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.8226,
+     "ww": 474.12,
+     "crop": [
+      0,
+      4,
+      474.1,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitTitle": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {
+     "btnPlay": {
+      "b": 674,
+      "t": 609,
+      "h": 64
+     },
+     "btnContinue": {
+      "b": 740,
+      "t": 697,
+      "h": 43
+     },
+     "btnRecords": {
+      "b": 740,
+      "t": 697,
+      "h": 43
+     }
+    }
+   },
+   "map0": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": null,
+    "gameIndex": 0,
+    "stageKind": null,
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 3,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.8226,
+     "ww": 474.12,
+     "crop": [
+      0,
+      4,
+      474.1,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": null,
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "fitMap": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {}
+   },
+   "play1": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 0,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 0,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.8226,
+     "ww": 474.12,
+     "crop": [
+      0,
+      4,
+      474.1,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 0,
+    "owned": 0,
+    "starDust": 0
+   },
+   "viewCheck": {
+    "ww": 474.12,
+    "scaleExp": 0.8226,
+    "scale": 0.8226,
+    "crop": [
+     0,
+     4,
+     474.1,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 724
+    },
+    "bgSize": [
+     585,
+     1086
+    ],
+    "imgNat": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "letterboxSide": false,
+    "lbOk": true,
+    "lbSample": [],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 39,
+      "rL": 39.7,
+      "rU": 38.7,
+      "ratio": 1.017,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 39.6,
+      "rL": 39.2,
+      "rU": 38.9,
+      "ratio": 1.011,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 39.3,
+      "rL": 39.3,
+      "rU": 37.9,
+      "ratio": 1.039,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "ballR": 10
+   },
+   "layout": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 724,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   },
+   "positions": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   },
+   "pips": {
+    "l1": [
+     {
+      "bright": 25,
+      "minL": 13,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 16,
+      "maxL": 109
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 109
+     }
+    ],
+    "l2": [
+     {
+      "bright": 25,
+      "minL": 14,
+      "maxL": 200
+     },
+     {
+      "bright": 25,
+      "minL": 14,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 109
+     }
+    ],
+    "l3": [
+     {
+      "bright": 25,
+      "minL": 15,
+      "maxL": 222
+     },
+     {
+      "bright": 25,
+      "minL": 15,
+      "maxL": 222
+     },
+     {
+      "bright": 25,
+      "minL": 8,
+      "maxL": 222
+     }
+    ]
+   },
+   "firstRunState": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   },
+   "targetRing": {
+    "idle": {
+     "flash": [],
+     "pulses": 0,
+     "maxL": 242,
+     "avgL": 52,
+     "nBright": 9,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 1,
+     "maxL": 243,
+     "avgL": 70,
+     "nBright": 35,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 242,
+     "avgL": 52,
+     "nBright": 9,
+     "nPed": 270
+    }
+   },
+   "chips": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   },
+   "challenge": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   },
+   "fitClear": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {
+     "btnClearNext": {
+      "b": 732,
+      "t": 679,
+      "h": 53
+     }
+    }
+   },
+   "reward": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 627,
+    "overflowX": false
+   },
+   "map1": {
+    "phase": "map",
+    "phaseNo": 1,
+    "seg": 1,
+    "node": "normal",
+    "gameIndex": 1,
+    "stageKind": "normal",
+    "renderStage": 1,
+    "viewRange": "normal",
+    "bgRebuilds": 4,
+    "score": 5000,
+    "goal": 5000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 474.12,
+    "view": {
+     "scale": 0.8226,
+     "ww": 474.12,
+     "crop": [
+      0,
+      4,
+      474.1,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 474.12,
+     "sx": 1.185309,
+     "targets": [
+      {
+       "n": 1,
+       "x": 152.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 2,
+       "x": 222.5,
+       "y": 518,
+       "r": 13.5
+      },
+      {
+       "n": 3,
+       "x": 292.5,
+       "y": 518,
+       "r": 13.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 2,
+    "owned": 6,
+    "starDust": 0
+   },
+   "fitShop": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {
+     "shopLeave": {
+      "b": 713,
+      "t": 664,
+      "h": 49
+     }
+    }
+   },
+   "shop": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 844,
+     "btns": {
+      "shopLeave": {
+       "b": 713,
+       "t": 664,
+       "h": 49
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 208,
+       "b": 379,
+       "h": 172
+      },
+      {
+       "t": 208,
+       "b": 379,
+       "h": 172
+      },
+      {
+       "t": 385,
+       "b": 557,
+       "h": 172
+      },
+      {
+       "t": 385,
+       "b": 557,
+       "h": 172
+      }
+     ],
+     "leaveTop": 664,
+     "gap": 107
+    },
+    "thumb": {
+     "n": 2,
+     "a": [
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 125,
+       "cssH": 45,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      },
+      {
+       "cw": 192,
+       "ch": 69,
+       "cssW": 125,
+       "cssH": 45,
+       "cssAspect": 2.783,
+       "pxAspect": 2.783,
+       "fit": "contain",
+       "oy": "50% 50%"
+      }
+     ]
+    }
+   },
+   "fitEvent": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {}
+   },
+   "event": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 844,
+     "btns": {}
+    },
+    "ev": {
+     "id": "gardener",
+     "sub": "PHASE 1 · 3 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "잊힌 정원사",
+     "en": "FORGOTTEN GARDENER"
+    }
+   },
+   "boss": {
+    "phase": "playing",
+    "phaseNo": 1,
+    "seg": 5,
+    "node": "boss",
+    "gameIndex": 4,
+    "stageKind": "boss",
+    "renderStage": 4,
+    "viewRange": "boss",
+    "bgRebuilds": 7,
+    "score": 0,
+    "goal": 0,
+    "bossHp": 60,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 450,
+    "view": {
+     "scale": 0.8667,
+     "ww": 450,
+     "crop": [
+      0,
+      65,
+      450,
+      775
+     ],
+     "stage": {
+      "w": 390,
+      "h": 703,
+      "top": 77
+     }
+    },
+    "table": {
+     "worldW": 450,
+     "sx": 1.125,
+     "targets": [
+      {
+       "n": 1,
+       "x": 154.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 2,
+       "x": 224.7,
+       "y": 512,
+       "r": 17
+      },
+      {
+       "n": 3,
+       "x": 294.7,
+       "y": 512,
+       "r": 17
+      }
+     ]
+    },
+    "canvasRatio": 0.9995,
+    "overflowX": false,
+    "cur": 46,
+    "owned": 9,
+    "starDust": 0
+   },
+   "bossView": {
+    "ww": 450,
+    "scaleExp": 0.8667,
+    "scale": 0.8667,
+    "crop": [
+     0,
+     65,
+     450,
+     775
+    ],
+    "stage": {
+     "w": 390,
+     "h": 703
+    },
+    "bgSize": [
+     585,
+     1055
+    ],
+    "imgNat": [
+     675,
+     1200
+    ],
+    "imgRatio": 0.5625,
+    "worldRatio": 0.5625,
+    "ratioDiff": 0,
+    "letterboxSide": false,
+    "lbOk": true,
+    "lbSample": [],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.4,
+      "rL": 30.7,
+      "rU": 40.9,
+      "ratio": 0.759,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.6,
+      "rL": 31,
+      "rU": 30.9,
+      "ratio": 1.013,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 31.1,
+      "rL": 30.7,
+      "rU": 31,
+      "ratio": 0.998,
+      "r": 30
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ],
+    "ballR": 10
+   },
+   "bossHud": {
+    "scoreInHud": true,
+    "hpB": 41,
+    "srT": 42,
+    "srInHud": "hud",
+    "bossAttr": "1"
+   },
+   "stage2": {
+    "phase": "playing",
+    "phaseNo": 2,
+    "seg": 2,
+    "node": "normal",
+    "gameIndex": 2,
+    "stageKind": "normal",
+    "renderStage": 2,
+    "viewRange": "normal",
+    "bgRebuilds": 10,
+    "score": 0,
+    "goal": 7500,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 506.81,
+    "view": {
+     "scale": 0.7695,
+     "ww": 506.81,
+     "crop": [
+      0,
+      4,
+      506.8,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 506.81,
+     "sx": 1.26703,
+     "targets": [
+      {
+       "n": 1,
+       "x": 177,
+       "y": 518,
+       "r": 17.5
+      },
+      {
+       "n": 2,
+       "x": 253,
+       "y": 518,
+       "r": 17.5
+      },
+      {
+       "n": 3,
+       "x": 329,
+       "y": 518,
+       "r": 17.5
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 17,
+    "owned": 9,
+    "starDust": 0
+   },
+   "stage2View": {
+    "ww": 506.81,
+    "scaleExp": 0.7695,
+    "scale": 0.7695,
+    "crop": [
+     0,
+     4,
+     506.8,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 724
+    },
+    "bgSize": [
+     585,
+     1086
+    ],
+    "imgNat": [
+     760,
+     1200
+    ],
+    "imgRatio": 0.63333,
+    "worldRatio": 0.63352,
+    "ratioDiff": 0.00019,
+    "letterboxSide": false,
+    "lbOk": true,
+    "lbSample": [],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 40.8,
+      "rL": 40.6,
+      "rU": 39.4,
+      "ratio": 1.034,
+      "r": 31
+     },
+     {
+      "id": "B",
+      "rR": 41.1,
+      "rL": 40.8,
+      "rU": 39.5,
+      "ratio": 1.036,
+      "r": 31
+     },
+     {
+      "id": "C",
+      "rR": 40.6,
+      "rL": 40.8,
+      "rU": 39.9,
+      "ratio": 1.021,
+      "r": 31
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 76,
+      "gap": 41
+     },
+     {
+      "i": 1,
+      "spacing": 76,
+      "gap": 41
+     }
+    ],
+    "ballR": 10
+   },
+   "stage3": {
+    "phase": "playing",
+    "phaseNo": 3,
+    "seg": 2,
+    "node": "normal",
+    "gameIndex": 3,
+    "stageKind": "normal",
+    "renderStage": 3,
+    "viewRange": "normal",
+    "bgRebuilds": 11,
+    "score": 0,
+    "goal": 13000,
+    "bossHp": 0,
+    "dpr": 1.5,
+    "maxDpr": 1.5,
+    "smoothing": false,
+    "css": "pixelated",
+    "perfOn": false,
+    "perfDisplay": "none",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bgImgs": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "ww": 469.19,
+    "view": {
+     "scale": 0.8312,
+     "ww": 469.19,
+     "crop": [
+      0,
+      4,
+      469.2,
+      800
+     ],
+     "stage": {
+      "w": 390,
+      "h": 724,
+      "top": 56
+     }
+    },
+    "table": {
+     "worldW": 469.19,
+     "sx": 1.172966,
+     "targets": [
+      {
+       "n": 1,
+       "x": 135,
+       "y": 505.5,
+       "r": 21
+      },
+      {
+       "n": 2,
+       "x": 225,
+       "y": 505.5,
+       "r": 21
+      },
+      {
+       "n": 3,
+       "x": 315,
+       "y": 505.5,
+       "r": 21
+      }
+     ]
+    },
+    "canvasRatio": 1,
+    "overflowX": false,
+    "cur": 17,
+    "owned": 9,
+    "starDust": 0
+   },
+   "stage3View": {
+    "ww": 469.19,
+    "scaleExp": 0.8312,
+    "scale": 0.8312,
+    "crop": [
+     0,
+     4,
+     469.2,
+     800
+    ],
+    "stage": {
+     "w": 390,
+     "h": 724
+    },
+    "bgSize": [
+     585,
+     1086
+    ],
+    "imgNat": [
+     704,
+     1200
+    ],
+    "imgRatio": 0.58667,
+    "worldRatio": 0.58648,
+    "ratioDiff": 0.00019,
+    "letterboxSide": false,
+    "lbOk": true,
+    "lbSample": [],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 54.2,
+      "rL": 46.1,
+      "rU": 50.4,
+      "ratio": 0.994,
+      "r": 36
+     },
+     {
+      "id": "B",
+      "rR": 50.4,
+      "rL": 55.6,
+      "rU": 51.1,
+      "ratio": 1.036,
+      "r": 36
+     },
+     {
+      "id": "C",
+      "rR": 55.6,
+      "rL": 55.4,
+      "rU": 51.4,
+      "ratio": 1.081,
+      "r": 36
+     }
+    ],
+    "targetGaps": [
+     {
+      "i": 0,
+      "spacing": 90,
+      "gap": 48
+     },
+     {
+      "i": 1,
+      "spacing": 90,
+      "gap": 48
+     }
+    ],
+    "ballR": 10
+   },
+   "benchD": {
+    "cond": "D",
+    "samples": 1801,
+    "avgRafHz": 60,
+    "intervalMs": {
+     "min": 16.5,
+     "p50": 16.7,
+     "p95": 16.7,
+     "p99": 16.8,
+     "max": 16.8
+    },
+    "pruMs": {
+     "P": {
+      "p95": 0.2,
+      "max": 0.3
+     },
+     "R": {
+      "p95": 0.3,
+      "max": 0.5
+     },
+     "U": {
+      "p95": 0.1,
+      "max": 0.2
+     }
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   },
+   "net": {
+    "count": 47,
+    "bad": {}
+   },
+   "errors": []
+  }
+ },
+ "checks": [
+  {
+   "name": "650-A1. 부팅: phase title · 아트 23/23 · 배경 4장 · 에러 0",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bg": [
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "name": "650-A2. 타이틀: contain fit · 하단 버튼 잘림 0 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {
+     "btnPlay": {
+      "b": 535,
+      "t": 481,
+      "h": 54
+     },
+     "btnContinue": {
+      "b": 590,
+      "t": 554,
+      "h": 36
+     },
+     "btnRecords": {
+      "b": 590,
+      "t": 554,
+      "h": 36
+     }
+    }
+   }
+  },
+  {
+   "name": "650-B1. 경로 지도: contain fit · 400×800 전체 가시 · 하단 선택지 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {}
+   }
+  },
+  {
+   "name": "650-B2. 지도: 상점/이벤트 최소 1회 · 화면 '이펙트' 0건 · 일반 게임 desc '조합 카드'",
+   "pass": true,
+   "detail": {
+    "flat": [
+     "elite",
+     "normal",
+     "event",
+     "normal",
+     "normal",
+     "event",
+     "elite",
+     "normal",
+     "elite",
+     "shop"
+    ],
+    "term": {
+     "noEff": true,
+     "desc": "목표 점수를 달성하면 조합 카드를 고른다"
+    }
+   }
+  },
+  {
+   "name": "650-C1. 첫판(stage1 normal): 조합 0 · MAX_DPR 1.5 · pixelated · perfHud OFF · canvas 비율 1.00",
+   "pass": true,
+   "detail": {
+    "owned": 0,
+    "kind": "normal",
+    "css": "pixelated",
+    "ratio": 1
+   }
+  },
+  {
+   "name": "650-C1a. contain 등비(왜곡 0): scale = min(h/ch, w/ww) · bg 이미지 비율 = 월드 비율(오차≤0.002) · ww=474.12",
+   "pass": true,
+   "detail": {
+    "scale": 0.6658,
+    "scaleExp": 0.6658,
+    "img": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "ww": 474.12
+   }
+  },
+  {
+   "name": "650-C1b. 좌우 여백 그라데이션(가장자리 어두움 < 월드 경계 밝음) + 별빛 산포(거울 아트 0) · 1px 금선",
+   "pass": true,
+   "detail": {
+    "strips": [
+     {
+      "widthPx": 54,
+      "innerL": 42,
+      "outerL": 17.4,
+      "meanL": 31.5,
+      "star": 5,
+      "n": 212,
+      "maxL": 146
+     },
+     {
+      "widthPx": 53,
+      "innerL": 41.6,
+      "outerL": 17.4,
+      "meanL": 31.6,
+      "star": 5,
+      "n": 208,
+      "maxL": 166
+     }
+    ],
+    "goldL": 146,
+    "goldR": 147,
+    "crop": [
+     -55.8,
+     4,
+     529.9,
+     800
+    ]
+   }
+  },
+  {
+   "name": "650-C1c. 범퍼 A/B/C 방사형 원형 비율 1.00 (±0.14, v2.1.0 0.82~0.88 → 복원)",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "rR": 38.8,
+     "rL": 40.1,
+     "rU": 38.8,
+     "ratio": 1.017,
+     "r": 30
+    },
+    {
+     "id": "B",
+     "rR": 39.2,
+     "rL": 39.7,
+     "rU": 39.1,
+     "ratio": 1.008,
+     "r": 30
+    },
+    {
+     "id": "C",
+     "rR": 39.3,
+     "rL": 39.3,
+     "rU": 38,
+     "ratio": 1.035,
+     "r": 30
+    }
+   ]
+  },
+  {
+   "name": "650-C1d. 타겟 1↔2·2↔3 clear gap ≥ 24 world (2·BALL_R+4)",
+   "pass": true,
+   "detail": {
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "targets": [
+     {
+      "n": 1,
+      "x": 152.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 2,
+      "x": 222.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 3,
+      "x": 292.5,
+      "y": 518,
+      "r": 13.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-C1e. 슬림 레이아웃: 가운데 캔버스 530px (650: v2.1.1 488 → +35~50) · HUD 56 · 하단 64 · 카드 내용 잘림 0",
+   "pass": true,
+   "detail": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 530,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   }
+  },
+  {
+   "name": "650-C1f. Stage1 범퍼·타겟 좌표 = v2.1.2 확정값(배경 1:1) · 반폭 84.4 · A/B→C 49.8 (보스 밀도 정렬)",
+   "pass": true,
+   "detail": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   }
+  },
+  {
+   "name": "650-C1g. 레벨 핍 Lv.1/2/3 구분: 7x7 창 밝은 픽셀(휘도>150) 수 Lv.1=[채움,0,0] · Lv.2=[채움,채움,0] · Lv.3=[채움×3] · 받침 어두움(min≤25) 존재",
+   "pass": true,
+   "detail": {
+    "l1": [
+     {
+      "bright": 6,
+      "minL": 6,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 5,
+      "maxL": 109
+     },
+     {
+      "bright": 0,
+      "minL": 6,
+      "maxL": 109
+     }
+    ],
+    "l2": [
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 200
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 6,
+      "maxL": 109
+     }
+    ],
+    "l3": [
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     },
+     {
+      "bright": 9,
+      "minL": 5,
+      "maxL": 222
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-C2. 첫판: n02Ready false · bounty null · TARGET LOCK 0 · 미발사(힌트 표시 조건)",
+   "pass": true,
+   "detail": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   }
+  },
+  {
+   "name": "650-C3. 플레이 진입 시 상단 배너 잔상 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "650-C4. '길게 눌러 발사' 힌트: 첫 발사 전 true → 발사 후 숨김(everLaunched)",
+   "pass": true,
+   "detail": {
+    "before": true,
+    "after": true
+   }
+  },
+  {
+   "name": "650-C9. 피격 2단 펄스: 하이라이트(≤0.08s) → 링(0.08~0.28s) 단계 모두 관측 · 0.52s 뒤 소멸",
+   "pass": true,
+   "detail": {
+    "samples": [],
+    "hlSeen": true,
+    "ringSeen": true,
+    "kinds": {
+     "bumper": true
+    },
+    "leftAfter": 0
+   }
+  },
+  {
+   "name": "650-C10. 연쇄 펄스 3층 제한(FIFO) — 6연속 push → 3층 유지 · 초과 3컷 · 보스 펄스 유지",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "drops": 3,
+    "kinds": [
+     "boss",
+     "bumper",
+     "bumper"
+    ]
+   }
+  },
+  {
+   "name": "650-C11. 공 궤적 dt 기반 알파 잔상: 시간 타임스탬프 기록 · 최대 나이 ≤ trailAge(0.18s) · 샘플≥3",
+   "pass": true,
+   "detail": {
+    "arrays": 1,
+    "n": 11,
+    "hasT": true,
+    "maxAge": 0.167,
+    "minAge": 0,
+    "trailAge": 0.18
+   }
+  },
+  {
+   "name": "650-C6. 첫판 타깃 대기 상태 노란 원 0 (히트 전 밴드 평균휘도<110·밝은 픽셀≤15) · 히트 순간 펄스 떴다가 0.42s 뒤 다시 0",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "flash": [],
+     "pulses": 1,
+     "maxL": 210,
+     "avgL": 51,
+     "nBright": 4,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 2,
+     "maxL": 250,
+     "avgL": 69,
+     "nBright": 27,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 210,
+     "avgL": 51,
+     "nBright": 4,
+     "nPed": 270
+    }
+   }
+  },
+  {
+   "name": "650-C7. 상단 보유 칩 최대 3개 + '+N' 축약 · 가로 스크롤/잘림 없음",
+   "pass": true,
+   "detail": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   }
+  },
+  {
+   "name": "650-C8. ACTIVE CHALLENGE: 상세 2행 + 우측 상단 '+3개 진행 중' 배지",
+   "pass": true,
+   "detail": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   }
+  },
+  {
+   "name": "650-D1. 클리어: contain fit · 하단 '다음 → 조합 카드 선택' 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 650,
+    "btns": {
+     "btnClearNext": {
+      "b": 583,
+      "t": 540,
+      "h": 44
+     }
+    }
+   }
+  },
+  {
+   "name": "650-E1. 조합 카드 3장 · 세로 중앙 정렬(±6px) · 제목에 '이펙트' 없음 · 시트 ready · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 538,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "650-E2. 카드 선택 → 지도 · seg 1 · 보유 6",
+   "pass": true,
+   "detail": {
+    "seg": 1,
+    "owned": 6
+   }
+  },
+  {
+   "name": "650-H1. 이벤트: 상단 표기 'PHASE n · k / 6' · 꽃 아이콘 제거 · 명판 겹침 0 · fit",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 650,
+     "btns": {}
+    },
+    "ev": {
+     "id": "moontrade",
+     "sub": "PHASE 1 · 2 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "달빛 거래",
+     "en": "MOONLIGHT TRADE"
+    }
+   }
+  },
+  {
+   "name": "650-G1. 상점: 2×2 4장 압축(h≤180) · 버튼과 겹침 0 · '산 물건은 즉시 적용' · 하단 패딩 잘림 0",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 650,
+     "btns": {
+      "shopLeave": {
+       "b": 567,
+       "t": 527,
+       "h": 41
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 146,
+       "b": 289,
+       "h": 143
+      },
+      {
+       "t": 146,
+       "b": 289,
+       "h": 143
+      },
+      {
+       "t": 294,
+       "b": 437,
+       "h": 143
+      },
+      {
+       "t": 294,
+       "b": 437,
+       "h": 143
+      }
+     ],
+     "leaveTop": 527,
+     "gap": 90
+    }
+   }
+  },
+  {
+   "name": "650-G1b. 상점 미니루프 썸네일 contain (object-fit contain · 캔버스 픽셀 비율 = CSS 박스 비율, 세로 찌그러짐 0)",
+   "pass": true,
+   "detail": {
+    "n": 2,
+    "a": [
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 104,
+      "cssH": 37,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     },
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 104,
+      "cssH": 37,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-G2. 상점 구매 동작",
+   "pass": true,
+   "detail": {
+    "b": {
+     "cur": 40,
+     "owned": 8
+    },
+    "m": {
+     "cur": 33,
+     "owned": 9
+    }
+   }
+  },
+  {
+   "name": "650-F0. 보스전 비율/여백: contain 등비 · bg 비율=월드 비율 · 여백 그라데이션+별빛(거울 아트 0)",
+   "pass": true,
+   "detail": {
+    "scale": 0.7169,
+    "scaleExp": 0.7169,
+    "ratioDiff": 0,
+    "img": [
+     675,
+     1200
+    ],
+    "lbOk": true,
+    "lb": [
+     {
+      "widthPx": 49,
+      "innerL": 34.5,
+      "outerL": 14.1,
+      "meanL": 25.5,
+      "star": 1,
+      "n": 192,
+      "maxL": 90
+     },
+     {
+      "widthPx": 48,
+      "innerL": 34,
+      "outerL": 14.1,
+      "meanL": 25.6,
+      "star": 1,
+      "n": 188,
+      "maxL": 70
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.6,
+      "rL": 30.6,
+      "rU": 40.8,
+      "ratio": 0.763,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.6,
+      "rL": 31,
+      "rU": 31,
+      "ratio": 1.012,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 30.9,
+      "rL": 30.4,
+      "rU": 31.3,
+      "ratio": 0.979,
+      "r": 30
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-F1. 보스전: 게임인덱스 4 · boss 뷰 · HP 바 줄과 점수 줄 분리(#hud)",
+   "pass": true,
+   "detail": {
+    "st": 4,
+    "bh": {
+     "scoreInHud": true,
+     "hpB": 41,
+     "srT": 42,
+     "srInHud": "hud",
+     "bossAttr": "1"
+    }
+   }
+  },
+  {
+   "name": "650-F2. 보스 약점 타격 → HP 감소",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 30
+   }
+  },
+  {
+   "name": "650-F3. 보스 클리어 → 다음 Phase 지도(또는 승리)",
+   "pass": true,
+   "detail": {
+    "phase": "map",
+    "phaseNo": 2
+   }
+  },
+  {
+   "name": "650-I1. 전 화면 순회: 상점·이벤트·보스 방문",
+   "pass": true,
+   "detail": {
+    "shop": true,
+    "event": true,
+    "boss": true
+   }
+  },
+  {
+   "name": "650-I2b. 스테이지2(650): contain 등비 · bg 비율 오차≤0.002 · 범퍼 원형(±0.14) · 타겟 gap≥24 · 여백 그라데이션",
+   "pass": true,
+   "detail": {
+    "scale": 0.6658,
+    "ratioDiff": 0.00019,
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 40.3,
+      "rL": 40.7,
+      "rU": 39.7,
+      "ratio": 1.021,
+      "r": 31
+     },
+     {
+      "id": "B",
+      "rR": 41.1,
+      "rL": 40.8,
+      "rU": 39.5,
+      "ratio": 1.036,
+      "r": 31
+     },
+     {
+      "id": "C",
+      "rR": 40.5,
+      "rL": 40.8,
+      "rU": 40,
+      "ratio": 1.017,
+      "r": 31
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 76,
+      "gap": 41
+     },
+     {
+      "i": 1,
+      "spacing": 76,
+      "gap": 41
+     }
+    ],
+    "strips": [
+     {
+      "widthPx": 37,
+      "innerL": 51.6,
+      "outerL": 19,
+      "meanL": 33.6,
+      "star": 3,
+      "n": 144,
+      "maxL": 103
+     },
+     {
+      "widthPx": 36,
+      "innerL": 44.8,
+      "outerL": 19,
+      "meanL": 33,
+      "star": 1,
+      "n": 140,
+      "maxL": 83
+     }
+    ]
+   }
+  },
+  {
+   "name": "650-L1. 에셋 전부 200 OK (요청 47개, webp) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "650-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "712-A1. 부팅: phase title · 아트 23/23 · 배경 4장 · 에러 0",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bg": [
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "name": "712-A2. 타이틀: contain fit · 하단 버튼 잘림 0 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {
+     "btnPlay": {
+      "b": 586,
+      "t": 527,
+      "h": 59
+     },
+     "btnContinue": {
+      "b": 646,
+      "t": 607,
+      "h": 39
+     },
+     "btnRecords": {
+      "b": 646,
+      "t": 607,
+      "h": 39
+     }
+    }
+   }
+  },
+  {
+   "name": "712-B1. 경로 지도: contain fit · 400×800 전체 가시 · 하단 선택지 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {}
+   }
+  },
+  {
+   "name": "712-B2. 지도: 상점/이벤트 최소 1회 · 화면 '이펙트' 0건 · 일반 게임 desc '조합 카드'",
+   "pass": true,
+   "detail": {
+    "flat": [
+     "normal",
+     "shop",
+     "shop",
+     "normal",
+     "event",
+     "normal",
+     "elite",
+     "normal",
+     "event",
+     "elite"
+    ],
+    "term": {
+     "noEff": true,
+     "desc": "목표 점수를 달성하면 조합 카드를 고른다"
+    }
+   }
+  },
+  {
+   "name": "712-C1. 첫판(stage1 normal): 조합 0 · MAX_DPR 1.5 · pixelated · perfHud OFF · canvas 비율 1.00",
+   "pass": true,
+   "detail": {
+    "owned": 0,
+    "kind": "normal",
+    "css": "pixelated",
+    "ratio": 1
+   }
+  },
+  {
+   "name": "712-C1a. contain 등비(왜곡 0): scale = min(h/ch, w/ww) · bg 이미지 비율 = 월드 비율(오차≤0.002) · ww=474.12",
+   "pass": true,
+   "detail": {
+    "scale": 0.7437,
+    "scaleExp": 0.7437,
+    "img": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "ww": 474.12
+   }
+  },
+  {
+   "name": "712-C1b. 좌우 여백 그라데이션(가장자리 어두움 < 월드 경계 밝음) + 별빛 산포(거울 아트 0) · 1px 금선",
+   "pass": true,
+   "detail": {
+    "strips": [
+     {
+      "widthPx": 26,
+      "innerL": 41.6,
+      "outerL": 18.1,
+      "meanL": 31.4,
+      "star": 2,
+      "n": 100,
+      "maxL": 95
+     },
+     {
+      "widthPx": 25,
+      "innerL": 40.2,
+      "outerL": 18.1,
+      "meanL": 30.4,
+      "star": 0,
+      "n": 96,
+      "maxL": 64
+     }
+    ],
+    "goldL": 2,
+    "goldR": 2,
+    "crop": [
+     -25.1,
+     4,
+     499.3,
+     800
+    ]
+   }
+  },
+  {
+   "name": "712-C1c. 범퍼 A/B/C 방사형 원형 비율 1.00 (±0.14, v2.1.0 0.82~0.88 → 복원)",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "rR": 38.5,
+     "rL": 39.9,
+     "rU": 39,
+     "ratio": 1.005,
+     "r": 30
+    },
+    {
+     "id": "B",
+     "rR": 39.5,
+     "rL": 39.2,
+     "rU": 39.4,
+     "ratio": 0.999,
+     "r": 30
+    },
+    {
+     "id": "C",
+     "rR": 39.4,
+     "rL": 39.4,
+     "rU": 37.3,
+     "ratio": 1.056,
+     "r": 30
+    }
+   ]
+  },
+  {
+   "name": "712-C1d. 타겟 1↔2·2↔3 clear gap ≥ 24 world (2·BALL_R+4)",
+   "pass": true,
+   "detail": {
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "targets": [
+     {
+      "n": 1,
+      "x": 152.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 2,
+      "x": 222.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 3,
+      "x": 292.5,
+      "y": 518,
+      "r": 13.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-C1e. 슬림 레이아웃: 가운데 캔버스 592px (650: v2.1.1 488 → +35~50) · HUD 56 · 하단 64 · 카드 내용 잘림 0",
+   "pass": true,
+   "detail": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 592,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   }
+  },
+  {
+   "name": "712-C1f. Stage1 범퍼·타겟 좌표 = v2.1.2 확정값(배경 1:1) · 반폭 84.4 · A/B→C 49.8 (보스 밀도 정렬)",
+   "pass": true,
+   "detail": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   }
+  },
+  {
+   "name": "712-C1g. 레벨 핍 Lv.1/2/3 구분: 7x7 창 밝은 픽셀(휘도>150) 수 Lv.1=[채움,0,0] · Lv.2=[채움,채움,0] · Lv.3=[채움×3] · 받침 어두움(min≤25) 존재",
+   "pass": true,
+   "detail": {
+    "l1": [
+     {
+      "bright": 12,
+      "minL": 8,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     }
+    ],
+    "l2": [
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 200
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 108
+     }
+    ],
+    "l3": [
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     },
+     {
+      "bright": 12,
+      "minL": 9,
+      "maxL": 222
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-C2. 첫판: n02Ready false · bounty null · TARGET LOCK 0 · 미발사(힌트 표시 조건)",
+   "pass": true,
+   "detail": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   }
+  },
+  {
+   "name": "712-C3. 플레이 진입 시 상단 배너 잔상 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "712-C6. 첫판 타깃 대기 상태 노란 원 0 (히트 전 밴드 평균휘도<110·밝은 픽셀≤15) · 히트 순간 펄스 떴다가 0.42s 뒤 다시 0",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "flash": [],
+     "pulses": 0,
+     "maxL": 183,
+     "avgL": 49,
+     "nBright": 2,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 1,
+     "maxL": 242,
+     "avgL": 66,
+     "nBright": 25,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 183,
+     "avgL": 49,
+     "nBright": 2,
+     "nPed": 270
+    }
+   }
+  },
+  {
+   "name": "712-C7. 상단 보유 칩 최대 3개 + '+N' 축약 · 가로 스크롤/잘림 없음",
+   "pass": true,
+   "detail": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   }
+  },
+  {
+   "name": "712-C8. ACTIVE CHALLENGE: 상세 2행 + 우측 상단 '+3개 진행 중' 배지",
+   "pass": true,
+   "detail": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   }
+  },
+  {
+   "name": "712-D1. 클리어: contain fit · 하단 '다음 → 조합 카드 선택' 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 712,
+    "btns": {
+     "btnClearNext": {
+      "b": 639,
+      "t": 591,
+      "h": 48
+     }
+    }
+   }
+  },
+  {
+   "name": "712-E1. 조합 카드 3장 · 세로 중앙 정렬(±6px) · 제목에 '이펙트' 없음 · 시트 ready · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 545,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "712-E2. 카드 선택 → 지도 · seg 1 · 보유 6",
+   "pass": true,
+   "detail": {
+    "seg": 1,
+    "owned": 6
+   }
+  },
+  {
+   "name": "712-G1. 상점: 2×2 4장 압축(h≤180) · 버튼과 겹침 0 · '산 물건은 즉시 적용' · 하단 패딩 잘림 0",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 712,
+     "btns": {
+      "shopLeave": {
+       "b": 621,
+       "t": 577,
+       "h": 45
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 160,
+       "b": 317,
+       "h": 157
+      },
+      {
+       "t": 160,
+       "b": 317,
+       "h": 157
+      },
+      {
+       "t": 322,
+       "b": 479,
+       "h": 157
+      },
+      {
+       "t": 322,
+       "b": 479,
+       "h": 157
+      }
+     ],
+     "leaveTop": 577,
+     "gap": 98
+    }
+   }
+  },
+  {
+   "name": "712-G1b. 상점 미니루프 썸네일 contain (object-fit contain · 캔버스 픽셀 비율 = CSS 박스 비율, 세로 찌그러짐 0)",
+   "pass": true,
+   "detail": {
+    "n": 2,
+    "a": [
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 114,
+      "cssH": 41,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     },
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 114,
+      "cssH": 41,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-G2. 상점 구매 동작",
+   "pass": true,
+   "detail": {
+    "b": {
+     "cur": 40,
+     "owned": 6
+    },
+    "m": {
+     "cur": 35,
+     "owned": 7
+    }
+   }
+  },
+  {
+   "name": "712-H1. 이벤트: 상단 표기 'PHASE n · k / 6' · 꽃 아이콘 제거 · 명판 겹침 0 · fit",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 712,
+     "btns": {}
+    },
+    "ev": {
+     "id": "seed",
+     "sub": "PHASE 1 · 3 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "고대의 씨앗",
+     "en": "ANCIENT SEED"
+    }
+   }
+  },
+  {
+   "name": "712-F0. 보스전 비율/여백: contain 등비 · bg 비율=월드 비율 · 여백 그라데이션+별빛(거울 아트 0)",
+   "pass": true,
+   "detail": {
+    "scale": 0.8042,
+    "scaleExp": 0.8042,
+    "ratioDiff": 0,
+    "img": [
+     675,
+     1200
+    ],
+    "lbOk": true,
+    "lb": [
+     {
+      "widthPx": 19,
+      "innerL": 33.6,
+      "outerL": 14.4,
+      "meanL": 24.5,
+      "star": 1,
+      "n": 72,
+      "maxL": 80
+     },
+     {
+      "widthPx": 18,
+      "innerL": 32,
+      "outerL": 14.4,
+      "meanL": 26.9,
+      "star": 2,
+      "n": 68,
+      "maxL": 87
+     }
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.4,
+      "rL": 30.6,
+      "rU": 40.8,
+      "ratio": 0.761,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.3,
+      "rL": 30.7,
+      "rU": 30.9,
+      "ratio": 1.004,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 30.8,
+      "rL": 30.5,
+      "rU": 30.8,
+      "ratio": 0.995,
+      "r": 30
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ]
+   }
+  },
+  {
+   "name": "712-F1. 보스전: 게임인덱스 4 · boss 뷰 · HP 바 줄과 점수 줄 분리(#hud)",
+   "pass": true,
+   "detail": {
+    "st": 4,
+    "bh": {
+     "scoreInHud": true,
+     "hpB": 41,
+     "srT": 42,
+     "srInHud": "hud",
+     "bossAttr": "1"
+    }
+   }
+  },
+  {
+   "name": "712-F2. 보스 약점 타격 → HP 감소",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 30
+   }
+  },
+  {
+   "name": "712-F3. 보스 클리어 → 다음 Phase 지도(또는 승리)",
+   "pass": true,
+   "detail": {
+    "phase": "map",
+    "phaseNo": 2
+   }
+  },
+  {
+   "name": "712-I1. 전 화면 순회: 상점·이벤트·보스 방문",
+   "pass": true,
+   "detail": {
+    "shop": true,
+    "event": true,
+    "boss": true
+   }
+  },
+  {
+   "name": "712-L1. 에셋 전부 200 OK (요청 47개, webp) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "712-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "844-A1. 부팅: phase title · 아트 23/23 · 배경 4장 · 에러 0",
+   "pass": true,
+   "detail": {
+    "phase": "title",
+    "art": {
+     "total": 23,
+     "loaded": 23,
+     "failed": 0
+    },
+    "bg": [
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "name": "844-A2. 타이틀: contain fit · 하단 버튼 잘림 0 · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {
+     "btnPlay": {
+      "b": 674,
+      "t": 609,
+      "h": 64
+     },
+     "btnContinue": {
+      "b": 740,
+      "t": 697,
+      "h": 43
+     },
+     "btnRecords": {
+      "b": 740,
+      "t": 697,
+      "h": 43
+     }
+    }
+   }
+  },
+  {
+   "name": "844-B1. 경로 지도: contain fit · 400×800 전체 가시 · 하단 선택지 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {}
+   }
+  },
+  {
+   "name": "844-B2. 지도: 상점/이벤트 최소 1회 · 화면 '이펙트' 0건 · 일반 게임 desc '조합 카드'",
+   "pass": true,
+   "detail": {
+    "flat": [
+     "normal",
+     "elite",
+     "event",
+     "shop",
+     "event",
+     "elite",
+     "elite",
+     "shop",
+     "normal",
+     "elite"
+    ],
+    "term": {
+     "noEff": true,
+     "desc": "목표 점수를 달성하면 조합 카드를 고른다"
+    }
+   }
+  },
+  {
+   "name": "844-C1. 첫판(stage1 normal): 조합 0 · MAX_DPR 1.5 · pixelated · perfHud OFF · canvas 비율 1.00",
+   "pass": true,
+   "detail": {
+    "owned": 0,
+    "kind": "normal",
+    "css": "pixelated",
+    "ratio": 1
+   }
+  },
+  {
+   "name": "844-C1a. contain 등비(왜곡 0): scale = min(h/ch, w/ww) · bg 이미지 비율 = 월드 비율(오차≤0.002) · ww=474.12",
+   "pass": true,
+   "detail": {
+    "scale": 0.8226,
+    "scaleExp": 0.8226,
+    "img": [
+     711,
+     1200
+    ],
+    "imgRatio": 0.5925,
+    "worldRatio": 0.59265,
+    "ratioDiff": 0.00015,
+    "ww": 474.12
+   }
+  },
+  {
+   "name": "844-C1b. 좌우 여백 그라데이션(가장자리 어두움 < 월드 경계 밝음) + 별빛 산포(거울 아트 0) · 1px 금선",
+   "pass": true,
+   "detail": {
+    "strips": [],
+    "goldL": null,
+    "goldR": null,
+    "crop": [
+     0,
+     4,
+     474.1,
+     800
+    ]
+   }
+  },
+  {
+   "name": "844-C1c. 범퍼 A/B/C 방사형 원형 비율 1.00 (±0.14, v2.1.0 0.82~0.88 → 복원)",
+   "pass": true,
+   "detail": [
+    {
+     "id": "A",
+     "rR": 39,
+     "rL": 39.7,
+     "rU": 38.7,
+     "ratio": 1.017,
+     "r": 30
+    },
+    {
+     "id": "B",
+     "rR": 39.6,
+     "rL": 39.2,
+     "rU": 38.9,
+     "ratio": 1.011,
+     "r": 30
+    },
+    {
+     "id": "C",
+     "rR": 39.3,
+     "rL": 39.3,
+     "rU": 37.9,
+     "ratio": 1.039,
+     "r": 30
+    }
+   ]
+  },
+  {
+   "name": "844-C1d. 타겟 1↔2·2↔3 clear gap ≥ 24 world (2·BALL_R+4)",
+   "pass": true,
+   "detail": {
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 43
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 43
+     }
+    ],
+    "targets": [
+     {
+      "n": 1,
+      "x": 152.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 2,
+      "x": 222.5,
+      "y": 518,
+      "r": 13.5
+     },
+     {
+      "n": 3,
+      "x": 292.5,
+      "y": 518,
+      "r": 13.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-C1e. 슬림 레이아웃: 가운데 캔버스 724px (650: v2.1.1 488 → +35~50) · HUD 56 · 하단 64 · 카드 내용 잘림 0",
+   "pass": true,
+   "detail": {
+    "hudH": 56,
+    "botH": 64,
+    "stageH": 724,
+    "stageW": 390,
+    "chScroll": 58,
+    "chClient": 57,
+    "pauseH": 24,
+    "pauseW": 24,
+    "chipsH": 14
+   }
+  },
+  {
+   "name": "844-C1f. Stage1 범퍼·타겟 좌표 = v2.1.2 확정값(배경 1:1) · 반폭 84.4 · A/B→C 49.8 (보스 밀도 정렬)",
+   "pass": true,
+   "detail": {
+    "bumpers": [
+     [
+      138.1,
+      387
+     ],
+     [
+      306.9,
+      387
+     ],
+     [
+      222.5,
+      436.8
+     ]
+    ],
+    "targets": [
+     [
+      152.5,
+      518
+     ],
+     [
+      222.5,
+      518
+     ],
+     [
+      292.5,
+      518
+     ]
+    ],
+    "okB": true,
+    "okT": true,
+    "halfSpan": 84.4,
+    "dyAB_C": 49.8
+   }
+  },
+  {
+   "name": "844-C1g. 레벨 핍 Lv.1/2/3 구분: 7x7 창 밝은 픽셀(휘도>150) 수 Lv.1=[채움,0,0] · Lv.2=[채움,채움,0] · Lv.3=[채움×3] · 받침 어두움(min≤25) 존재",
+   "pass": true,
+   "detail": {
+    "l1": [
+     {
+      "bright": 25,
+      "minL": 13,
+      "maxL": 181
+     },
+     {
+      "bright": 0,
+      "minL": 16,
+      "maxL": 109
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 109
+     }
+    ],
+    "l2": [
+     {
+      "bright": 25,
+      "minL": 14,
+      "maxL": 200
+     },
+     {
+      "bright": 25,
+      "minL": 14,
+      "maxL": 200
+     },
+     {
+      "bright": 0,
+      "minL": 8,
+      "maxL": 109
+     }
+    ],
+    "l3": [
+     {
+      "bright": 25,
+      "minL": 15,
+      "maxL": 222
+     },
+     {
+      "bright": 25,
+      "minL": 15,
+      "maxL": 222
+     },
+     {
+      "bright": 25,
+      "minL": 8,
+      "maxL": 222
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-C2. 첫판: n02Ready false · bounty null · TARGET LOCK 0 · 미발사(힌트 표시 조건)",
+   "pass": true,
+   "detail": {
+    "n02Ready": false,
+    "bounty": null,
+    "lockB": 0,
+    "lockT": 0,
+    "targetFlash": 0,
+    "everLaunched": false,
+    "laneBall": true
+   }
+  },
+  {
+   "name": "844-C3. 플레이 진입 시 상단 배너 잔상 0",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "name": "844-C6. 첫판 타깃 대기 상태 노란 원 0 (히트 전 밴드 평균휘도<110·밝은 픽셀≤15) · 히트 순간 펄스 떴다가 0.42s 뒤 다시 0",
+   "pass": true,
+   "detail": {
+    "idle": {
+     "flash": [],
+     "pulses": 0,
+     "maxL": 242,
+     "avgL": 52,
+     "nBright": 9,
+     "nPed": 270
+    },
+    "hit": {
+     "flash": [
+      0.19
+     ],
+     "pulses": 1,
+     "maxL": 243,
+     "avgL": 70,
+     "nBright": 35,
+     "nPed": 270
+    },
+    "after": {
+     "flash": [
+      0
+     ],
+     "pulses": 0,
+     "maxL": 242,
+     "avgL": 52,
+     "nBright": 9,
+     "nPed": 270
+    }
+   }
+  },
+  {
+   "name": "844-C7. 상단 보유 칩 최대 3개 + '+N' 축약 · 가로 스크롤/잘림 없음",
+   "pass": true,
+   "detail": {
+    "chips": 3,
+    "more": "+2",
+    "overflow": false,
+    "owned": 5
+   }
+  },
+  {
+   "name": "844-C8. ACTIVE CHALLENGE: 상세 2행 + 우측 상단 '+3개 진행 중' 배지",
+   "pass": true,
+   "detail": {
+    "more": "+3개 진행 중",
+    "vis": [
+     "visible",
+     "visible"
+    ],
+    "state": "idle"
+   }
+  },
+  {
+   "name": "844-D1. 클리어: contain fit · 하단 '다음 → 조합 카드 선택' 잘림 0",
+   "pass": true,
+   "detail": {
+    "ok": true,
+    "bad": [],
+    "vw": 390,
+    "vh": 844,
+    "btns": {
+     "btnClearNext": {
+      "b": 732,
+      "t": 679,
+      "h": 53
+     }
+    }
+   }
+  },
+  {
+   "name": "844-E1. 조합 카드 3장 · 세로 중앙 정렬(±6px) · 제목에 '이펙트' 없음 · 시트 ready · 가로 넘침 0",
+   "pass": true,
+   "detail": {
+    "n": 3,
+    "title": "✦ 조합 카드 선택 ✦",
+    "cvs": 3,
+    "sheet": "ready",
+    "centerDelta": 0,
+    "lastBottom": 627,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "844-E2. 카드 선택 → 지도 · seg 1 · 보유 6",
+   "pass": true,
+   "detail": {
+    "seg": 1,
+    "owned": 6
+   }
+  },
+  {
+   "name": "844-G1. 상점: 2×2 4장 압축(h≤180) · 버튼과 겹침 0 · '산 물건은 즉시 적용' · 하단 패딩 잘림 0",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 844,
+     "btns": {
+      "shopLeave": {
+       "b": 713,
+       "t": 664,
+       "h": 49
+      }
+     }
+    },
+    "note": "산 물건은 즉시 적용",
+    "slots": {
+     "s": [
+      {
+       "t": 208,
+       "b": 379,
+       "h": 172
+      },
+      {
+       "t": 208,
+       "b": 379,
+       "h": 172
+      },
+      {
+       "t": 385,
+       "b": 557,
+       "h": 172
+      },
+      {
+       "t": 385,
+       "b": 557,
+       "h": 172
+      }
+     ],
+     "leaveTop": 664,
+     "gap": 107
+    }
+   }
+  },
+  {
+   "name": "844-G1b. 상점 미니루프 썸네일 contain (object-fit contain · 캔버스 픽셀 비율 = CSS 박스 비율, 세로 찌그러짐 0)",
+   "pass": true,
+   "detail": {
+    "n": 2,
+    "a": [
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 125,
+      "cssH": 45,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     },
+     {
+      "cw": 192,
+      "ch": 69,
+      "cssW": 125,
+      "cssH": 45,
+      "cssAspect": 2.783,
+      "pxAspect": 2.783,
+      "fit": "contain",
+      "oy": "50% 50%"
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-G2. 상점 구매 동작",
+   "pass": true,
+   "detail": {
+    "b": {
+     "cur": 40,
+     "owned": 6
+    },
+    "m": {
+     "cur": 35,
+     "owned": 7
+    }
+   }
+  },
+  {
+   "name": "844-H1. 이벤트: 상단 표기 'PHASE n · k / 6' · 꽃 아이콘 제거 · 명판 겹침 0 · fit",
+   "pass": true,
+   "detail": {
+    "fit": {
+     "ok": true,
+     "bad": [],
+     "vw": 390,
+     "vh": 844,
+     "btns": {}
+    },
+    "ev": {
+     "id": "gardener",
+     "sub": "PHASE 1 · 3 / 6 · 이벤트",
+     "hasIcon": false,
+     "name": "잊힌 정원사",
+     "en": "FORGOTTEN GARDENER"
+    }
+   }
+  },
+  {
+   "name": "844-F0. 보스전 비율/여백: contain 등비 · bg 비율=월드 비율 · 여백 그라데이션+별빛(거울 아트 0)",
+   "pass": true,
+   "detail": {
+    "scale": 0.8667,
+    "scaleExp": 0.8667,
+    "ratioDiff": 0,
+    "img": [
+     675,
+     1200
+    ],
+    "lbOk": true,
+    "lb": [],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 31.4,
+      "rL": 30.7,
+      "rU": 40.9,
+      "ratio": 0.759,
+      "r": 30
+     },
+     {
+      "id": "B",
+      "rR": 31.6,
+      "rL": 31,
+      "rU": 30.9,
+      "ratio": 1.013,
+      "r": 30
+     },
+     {
+      "id": "C",
+      "rR": 31.1,
+      "rL": 30.7,
+      "rU": 31,
+      "ratio": 0.998,
+      "r": 30
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 70,
+      "gap": 36
+     },
+     {
+      "i": 1,
+      "spacing": 70,
+      "gap": 36
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-F1. 보스전: 게임인덱스 4 · boss 뷰 · HP 바 줄과 점수 줄 분리(#hud)",
+   "pass": true,
+   "detail": {
+    "st": 4,
+    "bh": {
+     "scoreInHud": true,
+     "hpB": 41,
+     "srT": 42,
+     "srInHud": "hud",
+     "bossAttr": "1"
+    }
+   }
+  },
+  {
+   "name": "844-F2. 보스 약점 타격 → HP 감소",
+   "pass": true,
+   "detail": {
+    "hp0": 60,
+    "hp1": 30
+   }
+  },
+  {
+   "name": "844-F3. 보스 클리어 → 다음 Phase 지도(또는 승리)",
+   "pass": true,
+   "detail": {
+    "phase": "map",
+    "phaseNo": 2
+   }
+  },
+  {
+   "name": "844-I1. 전 화면 순회: 상점·이벤트·보스 방문",
+   "pass": true,
+   "detail": {
+    "shop": true,
+    "event": true,
+    "boss": true
+   }
+  },
+  {
+   "name": "844-I2. 스테이지2: worldW 506.81 · contain · bg 비율=월드 비율 · 범퍼 원형(±0.14) · 타겟 gap≥24",
+   "pass": true,
+   "detail": {
+    "scale": 0.7695,
+    "scaleExp": 0.7695,
+    "ratioDiff": 0.00019,
+    "img": [
+     760,
+     1200
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 40.8,
+      "rL": 40.6,
+      "rU": 39.4,
+      "ratio": 1.034,
+      "r": 31
+     },
+     {
+      "id": "B",
+      "rR": 41.1,
+      "rL": 40.8,
+      "rU": 39.5,
+      "ratio": 1.036,
+      "r": 31
+     },
+     {
+      "id": "C",
+      "rR": 40.6,
+      "rL": 40.8,
+      "rU": 39.9,
+      "ratio": 1.021,
+      "r": 31
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 76,
+      "gap": 41
+     },
+     {
+      "i": 1,
+      "spacing": 76,
+      "gap": 41
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-I3. 스테이지3: worldW 469.19 · contain · bg 비율=월드 비율 · 범퍼 원형(±0.14) · 타겟 gap≥24",
+   "pass": true,
+   "detail": {
+    "scale": 0.8312,
+    "scaleExp": 0.8312,
+    "ratioDiff": 0.00019,
+    "img": [
+     704,
+     1200
+    ],
+    "bumpers": [
+     {
+      "id": "A",
+      "rR": 54.2,
+      "rL": 46.1,
+      "rU": 50.4,
+      "ratio": 0.994,
+      "r": 36
+     },
+     {
+      "id": "B",
+      "rR": 50.4,
+      "rL": 55.6,
+      "rU": 51.1,
+      "ratio": 1.036,
+      "r": 36
+     },
+     {
+      "id": "C",
+      "rR": 55.6,
+      "rL": 55.4,
+      "rU": 51.4,
+      "ratio": 1.081,
+      "r": 36
+     }
+    ],
+    "gaps": [
+     {
+      "i": 0,
+      "spacing": 90,
+      "gap": 48
+     },
+     {
+      "i": 1,
+      "spacing": 90,
+      "gap": 48
+     }
+    ]
+   }
+  },
+  {
+   "name": "844-K1. bench D 30초: 표본≥900 · R max 기록",
+   "pass": true,
+   "detail": {
+    "samples": 1801,
+    "R": {
+     "p95": 0.3,
+     "max": 0.5
+    },
+    "P": {
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "over": {
+     "gt20": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt33": {
+      "n": 0,
+      "pct": 0
+     },
+     "gt50": {
+      "n": 0,
+      "pct": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "844-L1. 에셋 전부 200 OK (요청 47개, webp) · 필수 누락 0",
+   "pass": true,
+   "detail": {
+    "bad": {},
+    "missing": []
+   }
+  },
+  {
+   "name": "844-L2. 콘솔 error 0 · 페이지 에러 0",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "bench": {
+  "D30_844": {
+   "cond": "D",
+   "samples": 1801,
+   "avgRafHz": 60,
+   "intervalMs": {
+    "min": 16.5,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8
+   },
+   "pruMs": {
+    "P": {
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "R": {
+     "p95": 0.3,
+     "max": 0.5
+    },
+    "U": {
+     "p95": 0.1,
+     "max": 0.2
+    }
+   },
+   "over": {
+    "gt20": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt33": {
+     "n": 0,
+     "pct": 0
+    },
+    "gt50": {
+     "n": 0,
+     "pct": 0
+    }
+   }
+  }
+ },
+ "shots": [
+  "01-stage1-ios-650.png",
+  "02-stage1-vfx-action.png",
+  "05-shop-compact.png",
+  "03-boss-battle.png",
+  "04-stage2-ios-650.png",
+  "_stage3-650.png",
+  "_stage1-844.png",
+  "_boss_844.png"
+ ],
+ "fails": []
+}

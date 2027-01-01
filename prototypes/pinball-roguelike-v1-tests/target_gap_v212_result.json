@@ -1,0 +1,682 @@
+{
+ "1": {
+  "stage": 1,
+  "worldW": 474.12,
+  "ball_r": 10,
+  "targets": [
+   {
+    "num": 1,
+    "id": "T1",
+    "x": 152.5,
+    "y": 518,
+    "r": 13.5
+   },
+   {
+    "num": 2,
+    "id": "T2",
+    "x": 222.5,
+    "y": 518,
+    "r": 13.5
+   },
+   {
+    "num": 3,
+    "id": "T3",
+    "x": 292.5,
+    "y": 518,
+    "r": 13.5
+   }
+  ],
+  "gaps": [
+   {
+    "gap": "1<->2",
+    "spacing": 70,
+    "clearGap": 43,
+    "corridorWidth": 23,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   },
+   {
+    "gap": "2<->3",
+    "spacing": 70,
+    "clearGap": 43,
+    "corridorWidth": 23,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   }
+  ]
+ },
+ "2": {
+  "stage": 2,
+  "worldW": 506.81,
+  "ball_r": 10,
+  "targets": [
+   {
+    "num": 1,
+    "id": "T1",
+    "x": 177,
+    "y": 518,
+    "r": 17.5
+   },
+   {
+    "num": 2,
+    "id": "T2",
+    "x": 253,
+    "y": 518,
+    "r": 17.5
+   },
+   {
+    "num": 3,
+    "id": "T3",
+    "x": 329,
+    "y": 518,
+    "r": 17.5
+   }
+  ],
+  "gaps": [
+   {
+    "gap": "1<->2",
+    "spacing": 76,
+    "clearGap": 41,
+    "corridorWidth": 21,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   },
+   {
+    "gap": "2<->3",
+    "spacing": 76,
+    "clearGap": 41,
+    "corridorWidth": 21,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   }
+  ]
+ },
+ "3": {
+  "stage": 3,
+  "worldW": 469.19,
+  "ball_r": 10,
+  "targets": [
+   {
+    "num": 1,
+    "id": "T1",
+    "x": 135,
+    "y": 505.5,
+    "r": 21
+   },
+   {
+    "num": 2,
+    "id": "T2",
+    "x": 225,
+    "y": 505.5,
+    "r": 21
+   },
+   {
+    "num": 3,
+    "id": "T3",
+    "x": 315,
+    "y": 505.5,
+    "r": 21
+   }
+  ],
+  "gaps": [
+   {
+    "gap": "1<->2",
+    "spacing": 90,
+    "clearGap": 48,
+    "corridorWidth": 28,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   },
+   {
+    "gap": "2<->3",
+    "spacing": 90,
+    "clearGap": 48,
+    "corridorWidth": 28,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 65,
+    "inTotal": 65,
+    "outHit": 0,
+    "outTotal": 0,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": null
+   }
+  ]
+ },
+ "4": {
+  "stage": 4,
+  "worldW": 450,
+  "ball_r": 10,
+  "targets": [
+   {
+    "num": 1,
+    "id": "T1",
+    "x": 154.7,
+    "y": 512,
+    "r": 17
+   },
+   {
+    "num": 2,
+    "id": "T2",
+    "x": 224.7,
+    "y": 512,
+    "r": 17
+   },
+   {
+    "num": 3,
+    "id": "T3",
+    "x": 294.7,
+    "y": 512,
+    "r": 17
+   }
+  ],
+  "gaps": [
+   {
+    "gap": "1<->2",
+    "spacing": 70,
+    "clearGap": 36,
+    "corridorWidth": 16,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 55,
+    "inTotal": 55,
+    "outHit": 0,
+    "outTotal": 10,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": 0
+   },
+   {
+    "gap": "2<->3",
+    "spacing": 70,
+    "clearGap": 36,
+    "corridorWidth": 16,
+    "pass": 65,
+    "total": 65,
+    "hits": 0,
+    "byOffset": {
+     "0": {
+      "pass": 5,
+      "total": 5
+     },
+     "1": {
+      "pass": 5,
+      "total": 5
+     },
+     "2": {
+      "pass": 5,
+      "total": 5
+     },
+     "3": {
+      "pass": 5,
+      "total": 5
+     },
+     "4": {
+      "pass": 5,
+      "total": 5
+     },
+     "6": {
+      "pass": 5,
+      "total": 5
+     },
+     "8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-8": {
+      "pass": 5,
+      "total": 5
+     },
+     "-6": {
+      "pass": 5,
+      "total": 5
+     },
+     "-4": {
+      "pass": 5,
+      "total": 5
+     },
+     "-3": {
+      "pass": 5,
+      "total": 5
+     },
+     "-2": {
+      "pass": 5,
+      "total": 5
+     },
+     "-1": {
+      "pass": 5,
+      "total": 5
+     }
+    },
+    "inPass": 55,
+    "inTotal": 55,
+    "outHit": 0,
+    "outTotal": 10,
+    "rate": 1,
+    "inRate": 1,
+    "outHitRate": 0
+   }
+  ]
+ }
+}

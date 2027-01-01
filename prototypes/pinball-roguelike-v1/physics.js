@@ -45,7 +45,7 @@
   var BALL_R = 10;
   var WALL_R = 2;                  // 선분 벽 충돌 반지름 (화면 선 두께 4 = 2*WALL_R)
   var FLIP_R = 8;                  // 플리퍼 캡슐 반지름 (화면 두께 16 = 2*FLIP_R)
-  var GRAVITY = 950;               // 월드 단위/s^2
+  var GRAVITY = 890;               // 월드 단위/s^2 — v2.1.2: 950→890 (−6.32%) 난이도 완화
   var MAX_SPEED = 2200;            // 공 최대 속도 상한
   var STALL_SPEED = 16;            // 이 속도 미만이
   var STALL_TIME = 1.5;            // 1.5초 지속되면 저속 끼임 탈출 넛지
@@ -126,16 +126,18 @@
   var E_ARCH = 0.50;
   var E_GUIDE = 0.50;
   var E_FLIPPER = 0.35;
-  var E_BUMPER = 0.98;
-  var BUMPER_KICK = 420;           // v2.1: 440→420 — 연속 튕김 자살골 완화 (기본 반발 감각 유지)
+  var E_BUMPER = 0.93;
+  var BUMPER_KICK = 390;           // v2.1.2: 0.98/420 → 0.93/390 — 연속 튕김 완화
   var E_BALL = 0.95;
   var IMPACT_MIN = 25;             // 접촉 법선 상대속도가 이보다 클 때만 '충돌'로 집계 (정지 접촉 제외)
 
   /* ---- v1 확장 상수 ------------------------------------------------------ */
-  var E_TARGET = 0.52;             // v2.1: 0.55→0.52 타깃 반발계수 (연속 튕김 완화)
-  var TARGET_KICK = 150;           // v2.1: 170→150 타깃 최소 반발 속도
-  var E_SLING = 0.58;              // v2.1: 0.60→0.58 슬링샷 반발계수
-  var SLING_KICK = 300;            // v2.1: 320→300 슬링샷 최소 반발 속도
+  var E_TARGET = 0.47;             // v2.1.2: 0.52→0.47 타깃 반발계수 (연속 튕김 완화)
+  var TARGET_KICK = 132;           // v2.1.2: 150→132 타깃 최소 반발 속도
+  var E_SLING = 0.55;              // v2.1.2: 0.58→0.55 슬링샷 반발계수
+  var SLING_KICK = 280;            // v2.1.2: 300→280 슬링샷 최소 반발 속도
+  var CHAIN_WINDOW = 0.40;         // v2.1.2: 범퍼·타깃 연속 히트 판정 창(s)
+  var CHAIN_SPEED_CAP = 1050;      // v2.1.2: 연속 히트 직후 공 속도 상한 (예측 가능한 리바운드)
   var CONTACT_COOLDOWN = 0.16;     // v2.1: 0.12→0.16 — 같은 페어 연속 재타격 완화
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -153,10 +155,10 @@
       targets: [{"id":"T1","num":1,"x":146.7,"y":505.8,"r":13.5},{"id":"T2","num":2,"x":187.7,"y":505.8,"r":13.5},{"id":"T3","num":3,"x":229.0,"y":505.8,"r":13.5}],
       boss: null,
       slings: {"SL":{"hy":[[83,561],[122,661]],"sup":[[[75.3,569],[75.3,637]],[[75.3,637],[115,666]]]},"SR":{"hy":[[283,561],[247,659]],"sup":[[[293.3,568],[293.3,637]],[[293.3,637],[254,666]]]}},
-      posts: [[327.0,576.0,3.5]],
-      flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":49}],
+      posts: [[329.6,576.0,8.0]],
+      flippers: [{"side":"L","px":120.2,"py":729.8,"rest":31.2,"active":-26.8,"len":47},{"side":"R","px":249.0,"py":729.6,"rest":148.8,"active":206.8,"len":51}],
       lane: {"dividerX":354.7,"wallX":385.65,"dividerTopY":214,"floorY":604.7,"x":370.3,"restY":594.7,"gate":[[356.0,207.0],[385.0,199.0]],"gateClearY":191.0,"laneArmY":209.0},
-      kickback: {"cx":29.5,"cy":699.0,"moonX":29.4,"moonY":698.9,"triggerY":690.0,"xMax":42.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
+      kickback: {"cx":29.5,"cy":699.0,"moonX":29.4,"moonY":698.9,"triggerY":676.0,"xMax":44.0,"startX":63.0,"startY":600.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":726,"w":322,"h":70},{"id":"outlaneL","kind":"outlane","side":"L","x":18,"y":598,"w":22,"h":90},{"id":"inlaneL","kind":"inlane","side":"L","x":52,"y":598,"w":22,"h":44},{"id":"inlaneR","kind":"inlane","side":"R","x":296,"y":598,"w":22,"h":44}],
       safety: {"x":184.0,"y":763.0,"r":12.0}
     },
@@ -168,10 +170,10 @@
       targets: [{"id":"T1","num":1,"x":148.0,"y":508.0,"r":17.5},{"id":"T2","num":2,"x":199.7,"y":508.0,"r":17.5},{"id":"T3","num":3,"x":251.3,"y":508.0,"r":17.5}],
       boss: null,
       slings: {"SL":{"hy":[[103,566],[137,662]],"sup":[[[94.5,573],[96,652]],[[96,652],[132,678]]]},"SR":{"hy":[[296,566],[263,660]],"sup":[[[304,571],[303.5,653]],[[303.5,653],[268,678]]]}},
-      posts: [[69.5,575.5,4.5],[330.0,575.5,4.5]],
-      flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":44}],
+      posts: [[69.5,575.5,4.5],[332.6,575.5,10.0]],
+      flippers: [{"side":"L","px":140.3,"py":731.7,"rest":30.0,"active":-28.0,"len":42},{"side":"R","px":259.3,"py":731.6,"rest":150.0,"active":208.0,"len":46}],
       lane: {"dividerX":357.65,"wallX":385.65,"dividerTopY":206,"floorY":693.3,"x":371.5,"restY":683.3,"gate":[[357.7,205.0],[385.0,202.0]],"gateClearY":193.0,"laneArmY":208.0},
-      kickback: {"cx":27.0,"cy":659.0,"moonX":26.3,"moonY":658.8,"triggerY":640.0,"xMax":39.0,"startX":82.5,"startY":610.0,"vx":170.0,"speed":1150.0},
+      kickback: {"cx":27.0,"cy":659.0,"moonX":26.3,"moonY":658.8,"triggerY":628.0,"xMax":41.0,"startX":82.5,"startY":610.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":24,"y":720,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":17,"y":576,"w":22,"h":110},{"id":"inlaneL","kind":"inlane","side":"L","x":72,"y":590,"w":20,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":308,"y":590,"w":20,"h":55}],
       safety: {"x":200.0,"y":762.0,"r":12.0}
     },
@@ -183,8 +185,8 @@
       targets: [{"id":"T1","num":1,"x":131.6,"y":493.5,"r":21.0},{"id":"T2","num":2,"x":191.5,"y":493.5,"r":21.0},{"id":"T3","num":3,"x":252.0,"y":493.5,"r":21.0}],
       boss: {"x":200.5,"y":203.0,"r":24.0},
       slings: {"SL":{"hy":[[81,559],[122,652]],"sup":[[[73.3,565],[74.7,641]],[[74.7,641],[118,669]]]},"SR":{"hy":[[285,559],[247,652]],"sup":[[[293.5,560],[296,638.7]],[[296,638.7],[251.3,670.7]]]}},
-      posts: [[328.5,563.0,3.5]],
-      flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":48}],
+      posts: [[331.4,563.0,8.0]],
+      flippers: [{"side":"L","px":120.9,"py":718.3,"rest":31.2,"active":-26.8,"len":46},{"side":"R","px":249.6,"py":718.2,"rest":148.6,"active":206.6,"len":50}],
       lane: {"dividerX":356.3,"wallX":386.0,"dividerTopY":188,"floorY":615.5,"x":370.2,"restY":605.5,"gate":[[358.7,186.0],[385.0,199.3]],"gateClearY":176.0,"laneArmY":189.0},
       kickback: {"cx":29.0,"cy":673.5,"moonX":28.4,"moonY":673.6,"triggerY":650.0,"xMax":42.0,"startX":61.0,"startY":600.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":22,"y":724,"w":322,"h":72},{"id":"outlaneL","kind":"outlane","side":"L","x":16,"y":576,"w":26,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":49,"y":576,"w":22,"h":55},{"id":"inlaneR","kind":"inlane","side":"R","x":298,"y":576,"w":22,"h":55}],
@@ -200,7 +202,7 @@
       boss: {"x":199.7,"y":300.3,"r":20},
       slings: {"SL":{"hy":[[97,530],[129,617]],"sup":[[[86.5,540],[86.5,598]],[[86.5,598],[126,617]]]},"SR":{"hy":[[290,530],[258,617]],"sup":[[[299.0,540],[299.0,598]],[[299.0,598],[261,617]]]}},
       posts: [],
-      flippers: [{"side":"L","px":135.0,"py":669.3,"rest":30.9,"active":-27.1,"len":47},{"side":"R","px":256.7,"py":669.7,"rest":148.8,"active":206.8,"len":49}],
+      flippers: [{"side":"L","px":135.0,"py":669.3,"rest":30.9,"active":-27.1,"len":47},{"side":"R","px":256.7,"py":669.7,"rest":148.8,"active":206.8,"len":50}],
       lane: {"dividerX":351.0,"wallX":377.0,"dividerTopY":290,"floorY":594.0,"x":364.0,"restY":584.0,"gate":[[351.5,289.0],[377.0,281.0]],"gateClearY":270.0,"laneArmY":287.0},
       kickback: {"cx":42.0,"cy":612.0,"moonX":42.0,"moonY":612.0,"triggerY":590.0,"xMax":54.0,"startX":74.0,"startY":556.0,"vx":170.0,"speed":1150.0},
       sensors: [{"id":"danger","kind":"drainDanger","x":26,"y":655,"w":318,"h":66},{"id":"outlaneL","kind":"outlane","side":"L","x":25,"y":530,"w":24,"h":100},{"id":"inlaneL","kind":"inlane","side":"L","x":54,"y":540,"w":26,"h":60},{"id":"inlaneR","kind":"inlane","side":"R","x":300,"y":540,"w":26,"h":60}],
@@ -218,11 +220,19 @@
    *    (clear gap = spacing - 2*r ≥ 2*BALL_R+4 = 24 world). 배경 스프라이트 이동값과 동일.
    * ══════════════════════════════════════════════════════════════════════ */
   var ART_SCALE = { 1: 1.185309, 2: 1.267030, 3: 1.172966, 4: 1.125000 };
+  /* v2.1.2: Stage 1~3 을 보스전 밀도로 정렬 — 범퍼 삼각형(반폭 0.178·ww, A/B→C 간격 49.8, C rim→타깃 rim 37.7/44),
+   *  타깃 행은 슬링샷 위로 소폭 내리고 Stage 1 간격 58→70(clear gap 43)으로 벌렸다. 좌표는 배경 스프라이트와 1:1. */
   var TARGETS_NEW_X = {
-    1: [164.5, 222.5, 280.5],   // 간격 58.0 · r 13.5 → clear gap 31.0
+    1: [152.5, 222.5, 292.5],   // 간격 70.0 · r 13.5 → clear gap 43.0 (v2.1.1: 58.0 / 31.0)
     2: [177.0, 253.0, 329.0],   // 간격 76.0 · r 17.5 → clear gap 41.0
     3: [135.0, 225.0, 315.0],   // 간격 90.0 · r 21.0 → clear gap 48.0
     4: [154.7, 224.7, 294.7]    // 보스 간격 70.0 · r 17.0 → clear gap 36.0
+  };
+  var TARGETS_NEW_Y = { 1: 518.0, 2: 518.0, 3: 505.5, 4: 512.0 };
+  var BUMPERS_NEW_XY = {
+    1: [[138.1, 387.0], [306.9, 387.0], [222.5, 436.8]],
+    2: [[163.0, 375.7], [343.4, 375.7], [253.2, 425.5]],
+    3: [[137.0, 361.0], [313.0, 361.0], [225.0, 410.8]]
   };
   function _txPoly(poly, sx) { for (var i = 0; i < poly.length; i++) poly[i] = [poly[i][0] * sx, poly[i][1]]; }
   function _applyArtScale() {
@@ -267,6 +277,9 @@
       }
       var nx = TARGETS_NEW_X[st];
       if (nx && G.targets.length === nx.length) for (var t2 = 0; t2 < nx.length; t2++) G.targets[t2].x = nx[t2];
+      if (TARGETS_NEW_Y[st] != null) for (var ty2 = 0; ty2 < G.targets.length; ty2++) G.targets[ty2].y = TARGETS_NEW_Y[st];
+      var nb = BUMPERS_NEW_XY[st];
+      if (nb && G.bumpers.length === nb.length) for (var b2 = 0; b2 < nb.length; b2++) { G.bumpers[b2].x = nb[b2][0]; G.bumpers[b2].y = nb[b2][1]; }
     }
   }
   _applyArtScale();
@@ -413,7 +426,7 @@
       var d = defs[i];
       flippers.push({
         side: d.side, px: d.px, py: d.py,
-        len: d.len, r: FLIP_R,
+        len: d.len, baseLen: d.len, r: FLIP_R,
         rest: deg(d.rest), active: deg(d.active),
         angle: deg(d.rest), angVel: 0, up: false, rising: false,
         power: 1,
@@ -447,7 +460,7 @@
         targetHits: 0, slingHits: 0, suppressedHits: 0, sensorEnters: 0,
         steps: 0, substeps: 0, lastSubsteps: 0,
         speedClamps: 0, nudges: 0, drains: 0, outOfBounds: 0,
-        safetyHits: 0, kickbackSaves: 0,
+        safetyHits: 0, kickbackSaves: 0, chainCaps: 0,
         lastFlipperHit: null
       }
     };
@@ -480,7 +493,7 @@
     s.wallHits = 0; s.archHits = 0; s.ballHits = 0; s.bumperHits = 0; s.flipperHits = 0;
     s.targetHits = 0; s.slingHits = 0; s.suppressedHits = 0; s.sensorEnters = 0;
     s.speedClamps = 0; s.nudges = 0; s.drains = 0; s.outOfBounds = 0;
-    s.safetyHits = 0; s.kickbackSaves = 0;
+    s.safetyHits = 0; s.kickbackSaves = 0; s.chainCaps = 0;
     s.lastFlipperHit = null;
     for (var i = 0; i < world.flippers.length; i++) world.flippers[i].hitCount = 0;
   }
@@ -872,6 +885,12 @@
           ball.vx += add * nx;
           ball.vy += add * ny;
         }
+        /* v2.1.2 연속 히트 속도 상한: 범퍼·타깃에 연달아 맞으면 튕김 속도를 제한해 예측 가능하게 */
+        if (ball.lastObjHitT != null && (world.time - ball.lastObjHitT) < CHAIN_WINDOW) {
+          var spC = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+          if (spC > CHAIN_SPEED_CAP) { var kC = CHAIN_SPEED_CAP / spC; ball.vx *= kC; ball.vy *= kC; world.stats.chainCaps++; }
+        }
+        ball.lastObjHitT = world.time;
         world.stats.bumperHits++;
         if (beginContact(world, ball, 'bumper', i, b.id)) {
           world.events.push({
@@ -914,6 +933,11 @@
           ball.vx += add * nx;
           ball.vy += add * ny;
         }
+        if (ball.lastObjHitT != null && (world.time - ball.lastObjHitT) < CHAIN_WINDOW) {
+          var spC2 = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+          if (spC2 > CHAIN_SPEED_CAP) { var kC2 = CHAIN_SPEED_CAP / spC2; ball.vx *= kC2; ball.vy *= kC2; world.stats.chainCaps++; }
+        }
+        ball.lastObjHitT = world.time;
         world.stats.targetHits++;
         if (beginContact(world, ball, 'target', i, t.id)) {
           world.events.push({
@@ -1104,7 +1128,9 @@
       f.rising = !!f.up && (f.angle !== f.active) &&
                  ((f.active - f.rest) * f.angVel > 0);
       // v1.2 동적 길이: 목표 길이로 서서히 확장/복원 (f.len 을 충돌·렌더가 함께 읽는다)
-      var lenT = (world.flipperLenTarget == null) ? ((world.flipLenBase == null) ? FLIP_LEN : world.flipLenBase) : world.flipperLenTarget;
+      /* v2.1.2: 플리퍼별 기본 길이(baseLen) 보존 — 우측 플리퍼 캐치 여유(+길이)가 런타임 길이 보정에 덮이지 않게 */
+      var fBase = (f.baseLen != null) ? f.baseLen : ((world.flipLenBase == null) ? FLIP_LEN : world.flipLenBase);
+      var lenT = (world.flipperLenTarget == null) ? fBase : (fBase + (world.flipperLenTarget - (world.flipLenBase == null ? FLIP_LEN : world.flipLenBase)));
       if (f.len !== lenT) {
         var dl = FLIP_LEN_RATE * h;
         if (Math.abs(lenT - f.len) <= dl) f.len = lenT;
@@ -1353,6 +1379,8 @@
     WORLD_H: WORLD_H,
     ART_SCALE: ART_SCALE,
     TARGETS_NEW_X: TARGETS_NEW_X,
+    TARGETS_NEW_Y: TARGETS_NEW_Y,
+    BUMPERS_NEW_XY: BUMPERS_NEW_XY,
     stageWorldWidth: stageWorldWidth,
     E_WALL: E_WALL,
     E_FLIPPER: E_FLIPPER,

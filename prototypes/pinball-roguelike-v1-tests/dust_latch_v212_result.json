@@ -1,0 +1,34 @@
+{
+ "1": {
+  "dup": 0,
+  "rightGiven": 0,
+  "newBallGiven": 1,
+  "total": 2,
+  "currencyGain": 2,
+  "latchKeys": 2
+ },
+ "2": {
+  "dup": 0,
+  "rightGiven": 0,
+  "newBallGiven": 1,
+  "total": 2,
+  "currencyGain": 2,
+  "latchKeys": 2
+ },
+ "3": {
+  "dup": 0,
+  "rightGiven": 0,
+  "newBallGiven": 1,
+  "total": 2,
+  "currencyGain": 2,
+  "latchKeys": 2
+ },
+ "4": {
+  "dup": 0,
+  "rightGiven": 0,
+  "newBallGiven": 1,
+  "total": 2,
+  "currencyGain": 2,
+  "latchKeys": 2
+ }
+}

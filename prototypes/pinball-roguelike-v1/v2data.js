@@ -24,8 +24,9 @@
 
     /* Phase 1~3 — 스테이지 배경(stage1~3) · 목표 점수 · 보스 HP */
     PHASES: [
-      { no: 1, name: '잠든 정원', sub: 'PHASE 1', stage: 1, goalNormal: 6000, goalElite: 9000, bossHp: 60 },
-      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 9000, goalElite: 13000, bossHp: 100 },
+      // v2.1.2: Phase 1~2 목표 점수 소폭 완화 (P1 6000→5000 · 9000→7500 / P2 9000→7500 · 13000→11000, P3 유지)
+      { no: 1, name: '잠든 정원', sub: 'PHASE 1', stage: 1, goalNormal: 5000, goalElite: 7500, bossHp: 60 },
+      { no: 2, name: '깨어나는 정원', sub: 'PHASE 2', stage: 2, goalNormal: 7500, goalElite: 11000, bossHp: 100 },
       { no: 3, name: '별빛 정원', sub: 'PHASE 3', stage: 3, goalNormal: 13000, goalElite: 18000, bossHp: 140 }
     ],
 
