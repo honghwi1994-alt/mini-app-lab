@@ -3,7 +3,7 @@
 - 날짜: 2027-01-01
 - 앱: `0c654c5f-6796-46e3-89fc-91e4f32a9400` (라이브 배포 완료, 제목 **`STARFALL GARDEN v0.9`**)
 - 기준: v2.1.8 (`index.html` md5 `480d681fa6088f27ee6c6a7beb1daec4` · GitHub `fb6488e`)
-- 결과물: **v0.9** `index.html` md5 **`6ecf907f858afaaab3528d4b7f08bd06`** (63,698 B) · 폴더 61파일 2,429,905 B(v2.1.8 66파일 2,459,660 B → −5파일 trail 시트 · 코드만 −37.6 KB) · GitHub 코드 커밋 **`(SHA)`**
+- 결과물: **v0.9** `index.html` md5 **`6ecf907f858afaaab3528d4b7f08bd06`** (63,698 B) · 폴더 61파일 2,429,905 B(v2.1.8 66파일 2,459,660 B → −5파일 trail 시트 · 코드만 −37.6 KB) · GitHub 코드 커밋 **`1d5b945`**
 - 검증: quickjs `gate_v09.py` **63/63 PASS** · Playwright `pw_v09.py` **24/24 PASS**(390×650·712·844@2x · 콘솔/페이지 에러 0 · 에셋 200 OK · 아트 36/36) · bench D 30초 **`over20ms 0`** · R p95 0.4 / max 0.5ms
 - 불변: `MAX_DPR = 1.5` · `imageSmoothingEnabled = false` · `shadowBlur` 코드 0 · `phase1/` diff 0줄 · `effects.js`·`synergy.js`·`rewards.js`·`v2data.js`·`minicards.js`·`collision.js`·`main.js`·`bench.js` md5 동일(17종 효과 테이블·판정 로직 무수정) · v2.1.7/v2.1.8 회귀 0(보스 하단 복원 · `railPolys` · `SAVE!` 30/30 · 칩 팝업 자동 일시정지 · 발사 게이지 단일화 · 플리퍼 `fxHit` · 일반전 우측 차단 구조물)
 - 스크린샷 6장: `/workspace/tmp/starfall-v09/01-stage1-skillshot-hole-650.png` · `02-active-strip-rich-650.png` · `03-curved-ball-trail-650.png` · `04-stage2-hole-layout-650.png` · `05-boss-battle-650.png` · `06-skillshot-arc-compare.png`
