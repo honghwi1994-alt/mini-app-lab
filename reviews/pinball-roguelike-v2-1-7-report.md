@@ -128,7 +128,7 @@
 ## 6. 배포 · GitHub
 - `mini-app list` seen `pDGVMX2eWRuOJ_JHk8yqUAM34dLmYMkrzrzJvt1xLYL4` → `mini-app update 0c654c5f-… --file mini-apps/pinball-roguelike/index.html --seen …` → `updated` · 제목 **`STARFALL GARDEN v2.1.7`** · 63파일 전송(`README`/`BACKLOG` 는 형식 제외) · 저장 값 2개 유지 · 경고 `files_missing` 은 삭제된 구 explosion/chaos 8장(이제 참조 없음).
 - `mini-app pull … --out tmp/starfall-v217/pulled-index.html` md5 **`4aac4b3dd12f8745cd697ac2ea737ef5`** = 로컬 `index.html` md5 3자 일치.
-- GitHub `repos/mini-app-lab` `origin/main`: 코드+리포트 커밋 **`__CODE_SHA__`** — `prototypes/pinball-roguelike-v1/` (수정 11 + 삭제 8 + 추가 23) + `prototypes/pinball-roguelike-v1-tests/{gate_v217.py, gate_v217_result.json, pw_v217.py, results_pw_v217.json}` + `reviews/pinball-roguelike-v2-1-7-report.md` · `phase1/` diff 0줄 · 이 문서의 커밋 SHA 기록 커밋이 직후 이어진다.
+- GitHub `repos/mini-app-lab` `origin/main`: 코드+리포트 커밋 **`c349a0a`** — `prototypes/pinball-roguelike-v1/` (수정 11 + 삭제 8 + 추가 23) + `prototypes/pinball-roguelike-v1-tests/{gate_v217.py, gate_v217_result.json, pw_v217.py, results_pw_v217.json}` + `reviews/pinball-roguelike-v2-1-7-report.md` · `phase1/` diff 0줄 · 이 문서의 커밋 SHA 기록 커밋이 직후 이어진다.
 
 ## 7. 알려진 한계 · 남은 주의사항
 - iOS 실기 WKWebView 체감(발열·렌더 스파이크)은 이번에도 Chromium 헤드리스 실측까지이며, `env(safe-area-inset-*)` 실제 값은 0px 기준으로 검증했다.
