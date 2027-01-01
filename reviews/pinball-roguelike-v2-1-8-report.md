@@ -114,7 +114,7 @@ var fh = (vb < artBot - 0.5) ? 5 : 30;               // 보스 뷰 = 맨 끝 5 w
 ## 5. 배포 · GitHub
 
 - `mini-app update 0c654c5f-…` → 제목 **`STARFALL GARDEN v2.1.7` → `STARFALL GARDEN v2.1.8`** · 63 파일 업로드 · `mini-app pull` md5 **`480d681fa6088f27ee6c6a7beb1daec4`** = 로컬 = repo 3자 일치
-- GitHub `mini-app-lab` `origin/main`: 코드 + 테스트 + 리포트 커밋 (아래 SHA), `phase1/` diff 0줄
+- GitHub `mini-app-lab` `origin/main`: 코드 + 테스트 + 리포트 커밋 **`351a526`** → SHA 기록 커밋 (아래), `phase1/` diff 0줄
 
 ### 수정 파일
 
