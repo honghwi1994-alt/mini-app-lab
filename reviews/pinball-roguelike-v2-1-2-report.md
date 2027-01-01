@@ -2,7 +2,7 @@
 
 - 앱: `0c654c5f-6796-46e3-89fc-91e4f32a9400` (`mini-apps/pinball-roguelike/`, 제목 `STARFALL GARDEN v2.1.2`)
 - 요청: 피클 앱(`390×650`) 좌우 여백 제거 · 일반전 기물 위치를 보스전 밀도로 · VFX 미학(2단 펄스·dt 잔상·연쇄 3층) · 난이도 완화 · **레벨 네모(핍) 선명도**
-- 기준 커밋: `3466582` (v2.1.1) → 코드 커밋 **`(아래 push 후 SHA)`**
+- 기준 커밋: `3466582` (v2.1.1) → 코드 커밋 **`71e59b9`** (이 리포트 커밋이 바로 뒤)
 - 배포 `index.html` md5: **`97f4a87bc1e855ff9061d151699a5410`** (`mini-app pull` md5 일치 확인)
 - `phase1/` diff 0줄 · `MAX_DPR = 1.5` · 원본 비율(`ART_SCALE`, 오차 ≤0.0002) 유지 · 폴더 49파일 **1.60MB**(1,597,375 B)
 
@@ -167,7 +167,7 @@
   - 보조: `05-shop-compact.png`(상점 하단 그라데이션 푸터) · `06-pips-zoom-stage1.png` · `06-pips-zoom-stage2.png`(레벨 핍 확대) · `_stage3-650.png` · `_map2_650.png` · `_stage1-844.png` · `_boss_844.png` · `_stage3_844.png`
 - **배포**: `mini-app update 0c654c5f-…` → `updated`, 제목 `STARFALL GARDEN v2.1.2`, 46파일 업로드(저장값 2개 유지) · `mini-app pull` md5 **`97f4a87bc1e855ff9061d151699a5410`** = 로컬 `index.html` 일치.
 - **용량**: 폴더 49파일 **1,597,375 B (1.52MiB)** — 배경 4장 399 KB (69.7/106.1/135.2/88.1).
-- **GitHub**: `honghwi1994-alt/mini-app-lab` `origin/main` 커밋 **`(아래 SHA)`**, `prototypes/pinball-roguelike-v1/` 갱신 + 테스트 `prototypes/pinball-roguelike-v1-tests/`(pw_v212·sim_v212·target_gap_v212·gate_v212·dust_latch_v212·prep_bg_v212 + 결과) 추가, `phase1/` diff **0줄**.
+- **GitHub**: `honghwi1994-alt/mini-app-lab` `origin/main` **`71e59b9`**, `prototypes/pinball-roguelike-v1/` 갱신 + 테스트 `prototypes/pinball-roguelike-v1-tests/`(pw_v212·sim_v212·target_gap_v212·gate_v212·dust_latch_v212·prep_bg_v212 + 결과) 추가, `phase1/` diff **0줄**.
 
 ### 알려진 한계 / 남은 것
 - stage2·stage3 배경은 원본 범퍼가 있던 자리를 배경 채움(inpaint)으로 메웠다 — stage3 는 별자리 링이 스프라이트 뒤를 지나던 자리에서 링 선이 일부 끊겨 보인다(별가루 보강으로 완화, 물리·기능 영향 없음).
